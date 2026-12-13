@@ -1,0 +1,79 @@
+name: Build IPA (unsigned)
+
+# Construit une .ipa NON SIGNÉE à la demande, à partir de main.
+#
+# Pourquoi non signée : ce dépôt n'a aucun secret de signature Apple, et un
+# compte Apple Developer n'est pas requis pour la compilation. Une telle .ipa
+# ne s'installe PAS telle quelle sur un iPhone — elle se re-signe ensuite sur
+# un poste avec un Apple ID gratuit (AltStore / Sideloadly), validité 7 jours.
+# Aucun secret, aucun identifiant : le workflow ne fait que compiler et zipper.
+#
+# Mêmes recettes que le reste de la CI : runner xcode-27, brew install
+# xcodegen, xcodegen generate, et les drapeaux de signature désactivée déjà
+# utilisés par app-store-screenshots.yml / demo-videos.yml.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: xcode-27
+    steps:
+      - name: Run actions/checkout@v7
+        uses: actions/checkout@v7
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build the app for a device, unsigned
+        # 3000 s : une build propre de l'app dépasse 25 min (cf. ci.yml),
+        # alarm tue xcodebuild au-delà plutôt que de faire capoter le job.
+        run: |
+          set -euo pipefail
+          perl -e 'alarm shift; exec @ARGV' 3000 xcodebuild build \
+            -project Conduit.xcodeproj -scheme Conduit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath dd \
+            -enableCodeCoverage NO COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            > build-ipa.log 2>&1
+          rc=$?
+          if [ "$rc" -ne 0 ]; then
+            grep -E "error:" build-ipa.log | head -40
+            tail -n 40 build-ipa.log
+            echo "xcodebuild exited $rc"
+            exit "$rc"
+          fi
+          echo "build OK"
+          grep -cE "warning:" build-ipa.log || true
+
+      - name: Package Payload/Conduit.app into a .ipa
+        run: |
+          set -euo pipefail
+          APP=$(ls -d dd/Build/Products/Release-iphoneos/*.app | head -n 1)
+          test -n "$APP" || { echo "::error::no .app produced by the build"; exit 1; }
+          echo "app: $APP"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$APP/Info.plist" || true
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist"
+          # Extensions embarquées (widgets, notifications, share, watch) :
+          # elles doivent voyager DANS le .app pour survivre au re-signage.
+          find "$APP/PlugIns" -maxdepth 1 -name '*.appex' 2>/dev/null | wc -l || true
+          rm -rf package Conduit-unsigned.ipa
+          mkdir -p package/Payload
+          cp -R "$APP" package/Payload/
+          (cd package && zip -qry ../Conduit-unsigned.ipa Payload)
+          ls -l Conduit-unsigned.ipa
+          echo "entrées zip: $(unzip -l Conduit-unsigned.ipa | tail -n 1)"
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: conduit-unsigned-ipa
+          path: Conduit-unsigned.ipa
+          retention-days: 30
