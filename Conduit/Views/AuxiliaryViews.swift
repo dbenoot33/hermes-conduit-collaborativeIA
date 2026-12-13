@@ -5311,7 +5311,13 @@ private struct AboutSettingsDetail: View {
 
     var body: some View {
         SettingsDetailContainer {
-            ConduitSettingsSection(title: "Hermes Conduit", symbol: "info.circle", tint: .conduitAccent) {
+            ConduitSettingsSection(title: "CollaborativeIA", symbol: "info.circle", tint: .conduitAccent) {
+                Image("LogoCollaborativeIA")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 220)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
                 HStack(spacing: 12) {
                     ConduitAppIconArtwork(
                         assetName: appState.appIconChoice.previewAssetName,
