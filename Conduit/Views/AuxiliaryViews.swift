@@ -5311,7 +5311,7 @@ private struct AboutSettingsDetail: View {
 
     var body: some View {
         SettingsDetailContainer {
-            ConduitSettingsSection(title: "CollaborativeIA", symbol: "info.circle", tint: .conduitAccent) {
+            ConduitSettingsSection(title: AppLocalization.string("CollaborativeIA"), symbol: "info.circle", tint: .conduitAccent) {
                 Image("LogoCollaborativeIA")
                     .resizable()
                     .scaledToFit()

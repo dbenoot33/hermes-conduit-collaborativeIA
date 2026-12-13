@@ -877,7 +877,7 @@ struct LoginHeader: View {
             VStack(spacing: 4) {
                 switch style {
                 case .firstLaunch:
-                    Text("CollaborativeIA")
+                    Text(AppLocalization.string("CollaborativeIA"))
                         .scaledFont(.system(.largeTitle, design: .rounded, weight: .bold))
                     Text("A focused home for your Hermes work")
                         .scaledFont(.subheadline)
