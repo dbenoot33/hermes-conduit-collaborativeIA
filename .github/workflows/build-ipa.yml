@@ -15,6 +15,11 @@ name: Build IPA (unsigned)
 on:
   workflow_dispatch:
 
+# La .ipa part en ASSET DE RELEASE (pas en artefact Actions) : David la
+# télécharge depuis l'onglet Releases, le tag dit d'où elle vient.
+permissions:
+  contents: write
+
 jobs:
   ipa:
     runs-on: xcode-27
@@ -73,9 +78,22 @@ jobs:
           ls -l Conduit-unsigned.ipa
           echo "entrées zip: $(unzip -l Conduit-unsigned.ipa | tail -n 1)"
 
-      - name: Upload the .ipa
-        uses: actions/upload-artifact@v4
-        with:
-          name: conduit-unsigned-ipa
-          path: Conduit-unsigned.ipa
-          retention-days: 30
+      - name: Publish the .ipa as a release asset
+        # gh est présent sur les runners ; GH_TOKEN = jeton du workflow,
+        # portée contents:write déclarée en tête de fichier.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          test -s Conduit-unsigned.ipa || { echo "::error::Conduit-unsigned.ipa absent"; exit 1; }
+          TAG="ipa-${GITHUB_SHA::7}-run${GITHUB_RUN_ID}"
+          gh release create "$TAG" Conduit-unsigned.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "CollaborativeIA — IPA non signée (${GITHUB_SHA::7})" \
+            --notes "Build Release iOS non signée depuis le commit ${GITHUB_SHA}. Elle ne s'installe pas telle : re-signez-la sur un poste avec un Apple ID (AltStore/Sideloadly, validité 7 jours). Aucun secret de signature n'est utilisé." \
+            --latest=false
+          rc=$?
+          if [ "$rc" -ne 0 ]; then echo "::error::gh release create exited $rc"; exit "$rc"; fi
+          echo "release publiee: $TAG"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,assets --jq '.tagName, (.assets[] | "\(.name) \(.size) octets")'
