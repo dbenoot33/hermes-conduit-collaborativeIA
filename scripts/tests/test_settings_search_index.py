@@ -68,7 +68,7 @@ class SettingsSearchIndexTests(unittest.TestCase):
 
     def test_string_titles_are_shown_as_written(self):
         # ConduitSettingsSection takes a String: a bare literal isn't a key.
-        _page, title, _within, _rows, _choices = self.card("about", "Hermes Conduit")
+        _page, title, _within, _rows, _choices = self.card("gateway", "Hermes")
         self.assertEqual(title[1], self.index.VERBATIM)
 
     def test_rows_in_helpers_menu_pickers_and_choices_are_found(self):

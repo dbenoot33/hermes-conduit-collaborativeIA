@@ -174,7 +174,7 @@ extension SettingsSearch {
         Card(page: .carPlayWatch, title: .key("Apple Watch", .watchCarPlay), within: [], rows: [.key("Approve from the Watch")], choices: [.key("Approve from the Watch"): [.key("Tap"), .key("Tap or voice", .watchCarPlay)]]),
         Card(page: .screenQuestion, title: .key("Setup"), within: [], rows: []),
         Card(page: .screenQuestion, title: .key("How it works"), within: [], rows: []),
-        Card(page: .about, title: .verbatim("Hermes Conduit"), within: [], rows: []),
+        Card(page: .about, title: .key("CollaborativeIA"), within: [], rows: []),
         Card(page: .about, title: .key("Data handling", .settings), within: [], rows: []),
         Card(page: .about, title: .key("Links"), within: [], rows: []),
         Card(page: .about, title: .key("Disclaimer", .settings), within: [], rows: []),
