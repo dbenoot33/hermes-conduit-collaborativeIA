@@ -77,6 +77,13 @@ jobs:
           rm -rf package Conduit-unsigned.ipa
           mkdir -p package/Payload
           cp -R "$APP" package/Payload/
+          # L'app Watch embarquée contient ConduitWatch + ConduitWatchWidgets en
+          # FAT arm64/arm64_32 (pointeurs 32 bits) : iOS 27 refuse l'installation
+          # (« this IPA contains a 32-bit binary ») et elle consomme 2 App IDs de
+          # plus (7 au lieu de 5, quota Apple ID gratuit = 10). L'iPhone n'a pas
+          # besoin du compagnon Watch pour tourner → retiré du .ipa.
+          rm -rf package/Payload/*/Watch
+          find package/Payload -name '*.appex' -maxdepth 3 | wc -l
           (cd package && zip -qry ../Conduit-unsigned.ipa Payload)
           ls -l Conduit-unsigned.ipa
           echo "entrées zip: $(unzip -l Conduit-unsigned.ipa | tail -n 1)"
