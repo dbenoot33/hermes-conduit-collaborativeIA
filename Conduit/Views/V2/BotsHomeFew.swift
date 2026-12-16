@@ -268,7 +268,7 @@ struct BotsHomeAskField: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 4) {
-            TextField(AppLocalization.string("Message \(agent.displayLabel)…"), text: $text, axis: .vertical)
+            TextField(AppLocalization.string("Message \(bot.displayLabel)…"), text: $text, axis: .vertical)
                 .scaledFont(.callout)
                 .lineLimit(1...5)
                 .focused($focused)

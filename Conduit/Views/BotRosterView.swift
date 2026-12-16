@@ -444,7 +444,7 @@ struct BotRosterView: View {
 
     private var deleteDialogTitle: String {
         guard let bot = pendingDelete else { return "" }
-        return AppLocalization.string("Delete \(agent.displayLabel)?")
+        return AppLocalization.string("Delete \(bot.displayLabel)?")
     }
 
     /// A dismissible notice for the last management action that needs
@@ -1779,7 +1779,7 @@ struct BotRosterView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(creatingNewRoom)
-                        .accessibilityLabel(Text(AppLocalization.string("Take \(agent.displayLabel) out", table: .bots)))
+                        .accessibilityLabel(Text(AppLocalization.string("Take \(bot.displayLabel) out", table: .bots)))
                     }
                     // Another combined dashboard's, with its picture as
                     // saved on this phone.
@@ -1871,7 +1871,7 @@ struct BotRosterView: View {
                 Task { managementNotice = await appState.setBotHidden(bot, hidden: !bot.isHiddenByMeta) }
             },
             duplicate: {
-                managementNotice = AppLocalization.string("Duplicating \(agent.displayLabel)…", table: .bots)
+                managementNotice = AppLocalization.string("Duplicating \(bot.displayLabel)…", table: .bots)
                 Task { managementNotice = await appState.duplicateBot(bot) }
             },
             newChat: {

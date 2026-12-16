@@ -1854,7 +1854,7 @@ extension AppState {
         case .bot(let name):
             guard usual.bot?.name != name,
                   let bot = pulseDoItBotChoices.first(where: { $0.name == name }) else { return nil }
-            return AppLocalization.string("Do it goes to \(agent.displayLabel)'s Agent Chat, like last time", table: .pulse)
+            return AppLocalization.string("Do it goes to \(bot.displayLabel)'s Agent Chat, like last time", table: .pulse)
         case .newChat:
             guard usual.opensOwn || usual.bot != nil else { return nil }
             return AppLocalization.string("Do it opens a new chat, like last time", table: .pulse)

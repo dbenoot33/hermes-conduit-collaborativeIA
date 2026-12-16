@@ -630,7 +630,7 @@ struct BotEditorSheet: View {
                 TextField(bot.displayName.isEmpty ? bot.name : bot.displayName, text: $draft.name)
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.words)
-                Text(AppLocalization.string("Profile ID: \(agent.name)", table: .bots))
+                Text(AppLocalization.string("Profile ID: \(bot.name)", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -745,7 +745,7 @@ struct BotEditorSheet: View {
                     SettingsLinkRow(title: AppLocalization.string("Work (workstreams)", table: .bots))
                 }
                 .buttonStyle(.plain)
-                Text(AppLocalization.string("How \(agent.displayLabel) hands tasks to workstreams and keeps track of them in its Agent Chat.", table: .bots))
+                Text(AppLocalization.string("How \(bot.displayLabel) hands tasks to workstreams and keeps track of them in its Agent Chat.", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -759,7 +759,7 @@ struct BotEditorSheet: View {
     private var pluginSection: some View {
         if let bot = editedBot, let state = pluginState, state.offersTurnOn {
             SettingsCard {
-                Text(AppLocalization.string("The Conduit plugin is off for \(agent.displayLabel), so its notifications, group rooms, Folder and cards don't work.", table: .bots))
+                Text(AppLocalization.string("The Conduit plugin is off for \(bot.displayLabel), so its notifications, group rooms, Folder and cards don't work.", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
                 if let pluginError {

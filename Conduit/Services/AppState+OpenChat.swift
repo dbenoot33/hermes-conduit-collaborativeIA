@@ -314,7 +314,7 @@ extension AppState {
                 botsListNotice = error
                 errorMessage = nil
             } else {
-                botsListNotice = AppLocalization.string("Could not open \(agent.displayLabel)'s Agent Chat.")
+                botsListNotice = AppLocalization.string("Could not open \(bot.displayLabel)'s Agent Chat.")
             }
         }
         endOpeningBotChat(bot.name)
@@ -461,7 +461,7 @@ extension AppState {
            // an error from before it doesn't.
            errorMessage == nil || errorMessageWrites == writes {
             showChatOpenFailure(AppLocalization.string(
-                "Could not open \(agent.displayLabel)'s Agent Chat."
+                "Could not open \(bot.displayLabel)'s Agent Chat."
             ), sessionIDs: [resumeID, registryID])
         }
         return outcome == .opened
@@ -696,15 +696,15 @@ extension AppState {
             switch stage {
             case .lookup:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not check \(agent.displayLabel)'s Agent Chat — not starting a new chat."
+                    "Could not check \(bot.displayLabel)'s Agent Chat — not starting a new chat."
                 ))
             case .create:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not create \(agent.displayLabel)'s Agent Chat."
+                    "Could not create \(bot.displayLabel)'s Agent Chat."
                 ))
             case .title:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not title \(agent.displayLabel)'s Agent Chat — not starting a new chat."
+                    "Could not title \(bot.displayLabel)'s Agent Chat — not starting a new chat."
                 ))
             }
         }
@@ -714,7 +714,7 @@ extension AppState {
     private func refuseBotChatConfirmation(_ bot: BotProfile, transition: UInt64?) {
         guard chatViewportTransitionIsCurrent(transition) else { return }
         showChatOpenFailure(AppLocalization.string(
-            "Could not confirm \(agent.displayLabel)'s Agent Chat — not starting a new chat."
+            "Could not confirm \(bot.displayLabel)'s Agent Chat — not starting a new chat."
         ))
     }
 

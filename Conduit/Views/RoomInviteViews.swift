@@ -272,7 +272,7 @@ struct RoomInviteSheet: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(AppLocalization.string("\(agent.displayLabel)'s choices", table: .rooms))
+                    Text(AppLocalization.string("\(bot.displayLabel)'s choices", table: .rooms))
                         .scaledFont(.subheadline)
                         .foregroundStyle(.primary)
                     Text(verbatim: RoomInviteChoicesView.summary(binding.wrappedValue))

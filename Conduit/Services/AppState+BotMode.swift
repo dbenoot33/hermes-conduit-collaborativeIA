@@ -1713,7 +1713,7 @@ extension AppState {
         if BotCategories.editPatch(current: bot.category, to: draft.category, among: botRoster) != nil {
             let tag = BotCategories.clean(draft.category).map { BotCategories.tag(named: $0, among: botRoster) }
             if !(await writeBotCategory(bot.name, tag: tag, client: client)) {
-                problems.append(AppLocalization.string("Could not update \(agent.displayLabel)."))
+                problems.append(AppLocalization.string("Could not update \(bot.displayLabel)."))
             }
         }
         // Skills, tools and MCP: only the sections the user changed, and
@@ -1805,10 +1805,10 @@ extension AppState {
             }
             await refreshBotRosterAfterWrite()
             return outcome == .failed || outcome == .conflict
-                ? AppLocalization.string("Could not update \(agent.displayLabel).")
+                ? AppLocalization.string("Could not update \(bot.displayLabel).")
                 : nil
         } catch {
-            return AppLocalization.string("Could not update \(agent.displayLabel).")
+            return AppLocalization.string("Could not update \(bot.displayLabel).")
         }
     }
 
@@ -1834,10 +1834,10 @@ extension AppState {
             }
             await refreshBotRosterAfterWrite()
             return outcome == .failed || outcome == .conflict
-                ? AppLocalization.string("Could not update \(agent.displayLabel).")
+                ? AppLocalization.string("Could not update \(bot.displayLabel).")
                 : nil
         } catch {
-            return AppLocalization.string("Could not update \(agent.displayLabel).")
+            return AppLocalization.string("Could not update \(bot.displayLabel).")
         }
     }
 
@@ -1889,7 +1889,7 @@ extension AppState {
             return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         guard let name = BotDuplicate.name(for: bot.name, taken: botRoster.map(\.name) + profiles) else {
-            return AppLocalization.string("No free name for the copy of \(agent.displayLabel).")
+            return AppLocalization.string("No free name for the copy of \(bot.displayLabel).")
         }
         let epoch = botRosterEpoch
         do {
@@ -1920,11 +1920,11 @@ extension AppState {
         await refreshBotRosterAfterWrite()
         await loadProfiles()
         if lookSaved {
-            return AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel).")
+            return AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel).")
         }
         return metaSaved
-            ? AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel), but its picture was not copied.")
-            : AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel), but its look was not copied.")
+            ? AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel), but its picture was not copied.")
+            : AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel), but its look was not copied.")
     }
 
     /// Whether Conduit lets this bot be deleted: never the gateway's primary
@@ -1965,7 +1965,7 @@ extension AppState {
             // goes below, and the screen's state is left alone (the bridge
             // check after that stops there).
         } catch {
-            return AppLocalization.string("Could not delete \(agent.displayLabel): \(UserFacingError.message(for: error))")
+            return AppLocalization.string("Could not delete \(bot.displayLabel): \(UserFacingError.message(for: error))")
         }
         // Its pinned replies keep reply text: they go from the dashboard it
         // was deleted on, even if the screen moved to another one meanwhile.
