@@ -115,9 +115,119 @@ extension ShareDraftTests {
         XCTAssertEqual(inbox.pending().map(\.envelope.id), [envelope.id], "kept until the composer has it")
         appState.pickUpSharedDrafts()
         XCTAssertNil(appState.sharedDraftLaunch, "a draft already on its way to the composer isn't opened again")
+        XCTAssertNotNil(openingMark(appState), "marked as opening until the composer has it")
         appState.consumeComposerRestoreRequest(request.id)
         XCTAssertTrue(inbox.pending().isEmpty, "the draft left the inbox")
+        XCTAssertNil(openingMark(appState), "the composer has it: the mark goes")
         try? FileManager.default.removeItem(at: staged)
+    }
+
+    @MainActor
+    private func openingMark(_ appState: AppState) -> [String: String]? {
+        appState.defaults.dictionary(forKey: AppState.sharedDraftOpeningKey) as? [String: String]
+    }
+
+    @MainActor
+    func testADraftAnEarlierRunWasOpeningIsSetAsideNotOpenedAgain() async throws {
+        let appState = try makeAppState(active: home, dashboards: [home])
+        let stuck = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"), createdAt: Date().addingTimeInterval(-60))
+        let next = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+        // An earlier run was opening it when iOS killed it (issue 4482).
+        appState.defaults.set(["draft": stuck.id.uuidString, "run": UUID().uuidString], forKey: AppState.sharedDraftOpeningKey)
+
+        appState.pickUpSharedDrafts()
+
+        XCTAssertEqual(inbox.pending().map(\.envelope.id), [next.id], "the draft that stopped Conduit is let go")
+        XCTAssertEqual(appState.sharedDraftLaunch?.envelopeID, next.id, "the next draft opens as usual")
+        XCTAssertEqual(appState.errorMessage, AppLocalization.string("Conduit stopped while opening what you shared from another app, so it let that go. Share it again if you still need it."))
+        XCTAssertEqual(openingMark(appState)?["draft"], next.id.uuidString)
+        XCTAssertEqual(openingMark(appState)?["run"], appState.sharedDraftRunID.uuidString)
+        guard await waitForDelivery(appState) else { return }
+        XCTAssertEqual(appState.composerRestoreRequests.last?.sharedDraftID, next.id)
+    }
+
+    @MainActor
+    func testGoingToTheBackgroundMidDeliveryClearsTheMarkAndOpensNothingMore() async throws {
+        let appState = try makeAppState(active: home, dashboards: [home])
+        let first = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"), createdAt: Date().addingTimeInterval(-60))
+        _ = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+        appState.pickUpSharedDrafts()
+        XCTAssertEqual(appState.sharedDraftLaunch?.envelopeID, first.id)
+        guard await waitUntil({ appState.isDeliveringSharedDraft || appState.sharedDraftLaunch == nil }, "the launch did not end") else { return }
+
+        _ = appState.handleScenePhase(.background)
+        XCTAssertNil(openingMark(appState), "left cleanly, so iOS ending the suspended app sets nothing aside")
+
+        guard await waitForDelivery(appState) else { return }
+        XCTAssertNil(appState.sharedDraftLaunch, "the next draft waits until Conduit is on screen")
+        XCTAssertNil(openingMark(appState))
+    }
+
+    @MainActor
+    func testThisRunsOwnOpeningMarkDoesNotSetTheDraftAside() throws {
+        let appState = try makeAppState(active: home, dashboards: [home])
+        appState.isConnected = false
+        appState.isConnecting = true
+        let envelope = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+        appState.pickUpSharedDrafts()
+        XCTAssertEqual(appState.sharedDraftLaunch?.envelopeID, envelope.id)
+        // The launch let go without ending, so the next pickup reaches the
+        // set-aside check with this run's own mark in place.
+        appState.sharedDraftLaunch = nil
+        appState.widgetLaunchCoordinator.supersede()
+
+        appState.pickUpSharedDrafts()
+
+        XCTAssertEqual(inbox.pending().map(\.envelope.id), [envelope.id], "this run's own mark never sets its draft aside")
+        XCTAssertEqual(appState.sharedDraftLaunch?.envelopeID, envelope.id, "and the same run opens it again")
+        XCTAssertNil(appState.errorMessage)
+    }
+
+    /// A sign-out's `forgetDrafts` drops the dashboard's shared drafts on
+    /// their way to a composer and clears their own opening mark, never
+    /// another draft's (issue 4533).
+    @MainActor
+    func testForgettingADashboardsDraftsClearsOnlyTheirOwnOpeningMark() async throws {
+        let appState = try makeAppState(active: home, dashboards: [home])
+        let delivered = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+        appState.pickUpSharedDrafts()
+        guard await waitForDelivery(appState) else { return }
+        let request = try XCTUnwrap(appState.composerRestoreRequests.last)
+        XCTAssertEqual(request.sharedDraftID, delivered.id)
+        XCTAssertEqual(openingMark(appState)?["draft"], delivered.id.uuidString)
+        defer { request.draft.attachments.compactMap { URL(string: $0.uri) }.forEach { try? FileManager.default.removeItem(at: $0) } }
+
+        // Another draft starts opening: the mark is now its.
+        let next = UUID()
+        appState.noteSharedDraftOpening(next)
+        appState.forgetDrafts(ofDashboard: home.id)
+        XCTAssertFalse(appState.composerRestoreRequests.contains { $0.dashboardID == home.id })
+        XCTAssertEqual(openingMark(appState)?["draft"], next.uuidString, "the other draft's mark stays")
+
+        // With only its own draft opening, the mark goes with it.
+        appState.sharedDraftOpeningEnded(next)
+        inbox.remove(id: delivered.id)
+        let second = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+        appState.pickUpSharedDrafts()
+        guard await waitForDelivery(appState) else { return }
+        let secondRequest = try XCTUnwrap(appState.composerRestoreRequests.last)
+        defer { secondRequest.draft.attachments.compactMap { URL(string: $0.uri) }.forEach { try? FileManager.default.removeItem(at: $0) } }
+        XCTAssertEqual(openingMark(appState)?["draft"], second.id.uuidString)
+        appState.forgetDrafts(ofDashboard: home.id)
+        XCTAssertNil(openingMark(appState), "its own mark goes with the dropped request")
+    }
+
+    @MainActor
+    func testAMarkForADraftAlreadyGoneIsClearedQuietly() throws {
+        let appState = try makeAppState(active: home, dashboards: [home])
+        appState.defaults.set(["draft": UUID().uuidString, "run": UUID().uuidString], forKey: AppState.sharedDraftOpeningKey)
+        let envelope = try share(workspace: WidgetWorkspaceID(dashboardID: home.id, profile: "default"))
+
+        appState.pickUpSharedDrafts()
+
+        XCTAssertEqual(appState.sharedDraftLaunch?.envelopeID, envelope.id)
+        XCTAssertNil(appState.errorMessage)
+        XCTAssertEqual(openingMark(appState)?["draft"], envelope.id.uuidString)
     }
 
     @MainActor
@@ -372,6 +482,7 @@ extension ShareDraftTests {
         XCTAssertFalse(appState.sharedDraftLaunchOwnsFinish, "the widget's own finish keeps its words")
         XCTAssertTrue(appState.composerRestoreRequests.isEmpty, "not put in a chat it wasn't for")
         XCTAssertEqual(inbox.pending().map(\.envelope.id), [envelope.id])
+        XCTAssertNil(openingMark(appState), "left for next time cleanly, so it isn't set aside")
     }
 
     @MainActor
@@ -413,6 +524,7 @@ extension ShareDraftTests {
         XCTAssertNil(appState.sharedDraftLaunch)
         XCTAssertTrue(appState.composerRestoreRequests.isEmpty)
         XCTAssertEqual(inbox.pending().map(\.envelope.id), [other.id])
+        XCTAssertNil(openingMark(appState), "left cleanly, so the draft kept for Work isn't set aside next run")
     }
 
     @MainActor
@@ -513,6 +625,7 @@ extension ShareDraftTests {
         XCTAssertFalse(appState.isDeliveringSharedDraft)
         XCTAssertTrue(appState.composerRestoreRequests.isEmpty)
         XCTAssertEqual(inbox.pending().map(\.envelope.id), [envelope.id], "picked up next time")
+        XCTAssertNil(openingMark(appState), "left cleanly, so it isn't set aside next time")
     }
 
     @MainActor

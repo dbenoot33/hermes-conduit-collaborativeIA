@@ -110,6 +110,16 @@ extension BotModeTests {
         // Another combined dashboard's bots join the grid: one or two give way.
         XCTAssertEqual(BotsHomeLayout.of(visibleBots: 1, accessibilitySize: false, othersShown: true), .grid)
         XCTAssertEqual(BotsHomeLayout.of(visibleBots: 2, accessibilitySize: false, othersShown: true), .grid)
+        // The grid and the list decide it alike (issue 4478): a category
+        // heading or another dashboard's bots give way to the grid, so the
+        // list keeps a lone bot's work only where the grid shows it large.
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 1, accessibilitySize: false, containsOther: false, hasCategories: false), .solo)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 1, accessibilitySize: true, containsOther: false, hasCategories: false), .solo)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 1, accessibilitySize: false, containsOther: false, hasCategories: true), .grid)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 1, accessibilitySize: false, containsOther: true, hasCategories: false), .grid)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 2, accessibilitySize: false, containsOther: false, hasCategories: false), .pair)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 2, accessibilitySize: false, containsOther: false, hasCategories: true), .grid)
+        XCTAssertEqual(BotsHomeLayout.of(visibleBots: 2, accessibilitySize: false, containsOther: true, hasCategories: false), .grid)
         // The grid's faces step down as bots are added (1b), four across
         // from five (issue 3845).
         let steps = [3, 4, 5, 9, 10, 12, 13, 16].map { BotPortraitStep.of(count: $0) }
@@ -1441,7 +1451,7 @@ extension BotModeTests {
     /// Bots Home (Eric 2026-11-03, layout A): Bots is the first tab and
     /// the old Chats tab is Sessions.
     func testBotsComeFirstAndChatsIsSessions() {
-        XCTAssertEqual(V2TabLayout.standard.shown, [.bots, .chats, .tasks, .settings])
+        XCTAssertEqual(V2TabLayout.standard.shown, [.bots, .chats, .tasks, .places, .settings])
         XCTAssertEqual(V2TabLayout.standard.first, .bots)
         XCTAssertEqual(V2Tab.chats.title, AppLocalization.string("Sessions"))
     }

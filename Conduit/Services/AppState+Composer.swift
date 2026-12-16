@@ -24,9 +24,24 @@ extension AppState {
         composerIsEnabled
     }
 
-    /// Selected transcript text goes into the draft as a `>` quote.
-    func quoteIntoComposer(_ selectedText: String) {
+    /// Text selected in a reply attaches as a quote chip, after any already
+    /// there, its passage marked in the reply while it waits (desktop issue
+    /// 1672). Text selected anywhere else in the chat (your own message, a
+    /// note) goes into the draft as a `>` quote.
+    func quoteIntoComposer(_ selectedText: String, inMessage messageID: String? = nil, occurrence: QuoteOccurrence? = nil) {
         guard canQuoteIntoComposer() else { return }
+        guard selectedText.contains(where: { !$0.isWhitespace }) else { return }
+        if let messageID, messages.contains(where: { $0.id == messageID && $0.role == .assistant }) {
+            let reference = ComposerReplyReference(
+                authorName: conversationAgentIdentity.name,
+                text: selectedText.trimmingCharacters(in: .whitespacesAndNewlines),
+                messageID: messageID,
+                isPassage: true,
+                occurrence: occurrence
+            )
+            composerQuoteRequest = ComposerQuoteRequest(content: .reply(reference))
+            return
+        }
         let quote = ChatQuote.blockquote(selectedText)
         guard !quote.isEmpty else { return }
         composerQuoteRequest = ComposerQuoteRequest(content: .text(quote))
@@ -50,7 +65,8 @@ extension AppState {
         guard message.content.contains(where: { !$0.isWhitespace }) else { return }
         let reference = ComposerReplyReference(
             authorName: conversationAgentIdentity.name,
-            text: message.content
+            text: message.content,
+            messageID: message.id
         )
         composerQuoteRequest = ComposerQuoteRequest(content: .reply(reference))
     }
@@ -91,18 +107,73 @@ extension AppState {
         }?.id
     }
 
-    /// The newest reply before `messageID` whose words are `quote`. The
-    /// envelope carries only the words, so a reply is found by them, as
+    /// The newest reply before `messageID` whose words are `quote`, or,
+    /// failing that, the newest that holds it (a passage selected in it).
+    /// The envelope carries only the words, so a reply is found by them, as
     /// a Markdown quote compares them (trailing spaces and blank edges
-    /// dropped).
+    /// dropped); a passage is looked for with whitespace folded, since a
+    /// selection spans lines as drawn.
     static func quotedReplyMessageID(quote: String, quotedIn messageID: String, in transcript: [ChatMessage]) -> String? {
         let quoted = ChatQuote.blockquote(quote)
         guard !quoted.isEmpty else { return nil }
         // A waiting message isn't in the transcript yet: it comes last.
         let index = transcript.firstIndex { $0.id == messageID } ?? transcript.endIndex
-        return transcript[..<index].last {
-            $0.role == .assistant && ChatQuote.blockquote($0.content) == quoted
+        let earlier = transcript[..<index]
+        if let whole = earlier.last(where: { $0.role == .assistant && ChatQuote.blockquote($0.content) == quoted }) {
+            return whole.id
+        }
+        let passage = passageFolded(quote)
+        guard !passage.isEmpty else { return nil }
+        // A word or two is in too many replies to say which one it came
+        // from, unless it's a whole line of one, as its mark is drawn
+        // (`Yes`, `No`; #4654's review).
+        guard passage.count >= PinnedPassageMatch.minimumLineLength else {
+            return earlier.last { reply in
+                reply.role == .assistant && reply.content.split(whereSeparator: \.isNewline).contains {
+                    passageFolded(drawnLine(String($0))) == passage
+                }
+            }?.id
+        }
+        return earlier.last {
+            $0.role == .assistant && passageFolded($0.content).contains(passage)
         }?.id
+    }
+
+    /// Quotes given back by Edit and resend or /undo carry only their words:
+    /// each finds the reply it came from again (as `quotedReplyMessageID`
+    /// does for a "Replying to" card), so a passage's mark shows in it
+    /// again (issue 4524). Only replies before the message given back: the
+    /// rows after it answered it. Once /undo has taken that message out,
+    /// every reply left is before it. A quote no reply holds stays as it was.
+    static func recoveringQuotedReplies(_ reference: ComposerReplyReference, sent text: String,
+                                        in transcript: [ChatMessage]) -> ComposerReplyReference {
+        let end = transcript.lastIndex { $0.role == .user && $0.content == text } ?? transcript.endIndex
+        let earlier = Array(transcript[..<end])
+        let quotes = reference.quotes.map { quote -> ComposerQuote in
+            guard quote.messageID == nil,
+                  let id = quotedReplyMessageID(quote: quote.text, quotedIn: "", in: earlier),
+                  let reply = earlier.first(where: { $0.id == id }) else { return quote }
+            let whole = ChatQuote.blockquote(reply.content) == ChatQuote.blockquote(quote.text)
+            return ComposerQuote(authorName: quote.authorName, text: quote.text, comment: quote.comment,
+                                 messageID: id, isPassage: !whole)
+        }
+        return ComposerReplyReference(quotes: quotes, threadID: reference.threadID) ?? reference
+    }
+
+    /// A Markdown line without its block marks (a quote's `>`s, a
+    /// heading's `#`, a list's bullet or number, a task's checkbox), as
+    /// it's drawn; the desktop reads a line the same way (quote.ts drawnLine).
+    static func drawnLine(_ line: String) -> String {
+        line.replacingOccurrences(of: #"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?)?"#,
+                                  with: "", options: .regularExpression)
+    }
+
+    /// Words as a selection reads them: whitespace folded, a link's text
+    /// without its address, and Markdown's emphasis and code marks left
+    /// out, which the drawn text doesn't show.
+    static func passageFolded(_ text: String) -> String {
+        let linkText = text.replacingOccurrences(of: #"!?\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
+        return PinnedReply.folded(String(linkText.filter { !"*_`~".contains($0) }), limit: .max)
     }
 
     /// The newest reply, when no message was sent after it: the turn /retry

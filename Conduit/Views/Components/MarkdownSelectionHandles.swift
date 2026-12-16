@@ -513,9 +513,14 @@ final class MarkdownSelectionHandleContainerView: UIView, UIGestureRecognizerDel
         else { return }
         let selected = coordinator.copiedAttributedTextForActiveSelection().string
         guard selected.contains(where: { !$0.isWhitespace }) else { return }
+        // The reply it was selected in, where the passage is marked.
+        let messageID = coordinator.pinReplyAction?.messageID
+        // A selection dragged back into one block marks its own showing,
+        // as the text view's menu does (#4654's review).
+        let occurrence = coordinator.quoteOccurrenceForActiveSelection(of: selected)
         coordinator.clearSelection()
         setNeedsLayout()
-        quoteAction(selected)
+        quoteAction(selected, inMessage: messageID, occurrence: occurrence)
     }
 
     /// Pins the whole cross-block selection as a passage of its reply, or

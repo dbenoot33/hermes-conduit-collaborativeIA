@@ -330,7 +330,9 @@ final class AppState: ObservableObject {
                 restoreBusyInputMode()
                 dismissChatTakeover()
                 agentSettings.leave(scope: agentSettingsScope)
-                presentedScreens.leave()
+                // Every profile's confirmations stay through a profile
+                // switch (issue 4547); another dashboard's go.
+                presentedScreens.leave(unlessFrom: presentedScreensDashboard)
                 schedulePendingComposerSendCheck()
                 Task { await syncPreferences() }
                 updateChatOnScreen()
@@ -652,6 +654,10 @@ final class AppState: ObservableObject {
     /// Drafts the user put off choosing a dashboard for: not asked about
     /// again until Conduit next comes to the front.
     var postponedSharedDraftIDs: Set<UUID> = []
+    /// This run, for the mark a shared draft carries while it opens: a mark
+    /// from another run means that run stopped before the draft reached the
+    /// composer (issue 4482).
+    let sharedDraftRunID = UUID()
     // MARK: New chat links (AppState+NewChatLink.swift)
     /// A `conduit://new` link's launch, and what it carries (issue 3389).
     var newChatLinkLaunch: NewChatLinkLaunch?
@@ -2089,6 +2095,9 @@ final class AppState: ObservableObject {
         set { shownRuntime.pulseSources = newValue }
     }
     @Published var pulseOpenRequest: PulseOpenRequest?
+    /// An artifact Places' preview was tapped on: the Artifacts page it
+    /// pushes opens it and clears this.
+    @Published var artifactOpenRequest: ArtifactOpenRequest?
     /// The open chat's reply speeds while Show reply speed is on
     /// (AppState+ReplySpeeds.swift, read by ReplySpeedReader).
     @Published var openChatReplySpeeds: ReplySpeeds?
@@ -3488,7 +3497,7 @@ final class AppState: ObservableObject {
     var chatUsageForTesting: (@MainActor (VoiceThreadTarget) async -> SessionUsageReadout?)?
     /// Test-only seam: answers the live-row read that names a call's chat
     /// when the device has no stored id for it (`hostStoredChatID`).
-    var hostStoredChatIDForTesting: (@MainActor (VoiceThreadTarget) async -> String?)?
+    var hostStoredChatIDForTesting: (@MainActor (VoiceThreadTarget, String?, HermesClient?) async -> String?)?
 
     // MARK: - Cron
 
@@ -3588,30 +3597,61 @@ final class AppState: ObservableObject {
     /// shows again, or the open has had chatListHoldSeconds to land
     /// (issue 4390).
     var chatListClosedForOpen: String? {
-        didSet { if chatListClosedForOpen == nil { chatListClosedForOpenUntil = nil } }
+        didSet {
+            if chatListClosedForOpen == nil {
+                chatListClosedForOpenUntil = nil
+                chatListHoldOwner = nil
+            }
+        }
     }
     var chatListClosedForOpenUntil: Date?
+    /// The Bot Chat open that holds the chat the list closed over, when one
+    /// does (beginOpeningBotChat): only its own end hands the chat back, so
+    /// an older open's late cleanup can't release a newer open's hold
+    /// (issue 4405). Nil for any other open, whose end releases it.
+    var chatListHoldOwner: String?
+    /// Counts the holds dismissSidebarDrawer(opening:) makes: an open's late
+    /// cleanup passes the one it closed the list for, so it can't hand back
+    /// a newer open's hold on the same chat (issue 4405).
+    var chatListHoldID = 0
+    /// Another profile's New Chat between its switch and its create.
+    var chatListSwitchingOpens = 0
     static let chatListHoldSeconds: TimeInterval = 20
+    /// A New Chat or a Bot Chat still on its way keeps the hold past its
+    /// chatListHoldSeconds: it hasn't failed, only taken long (issue 4405).
+    /// Read from what is in flight, not from the marks a shell clears once
+    /// it has placed the chat: a create (a folder's too), another profile's
+    /// switch before one, a Bot Chat's open until it ends, a far one's flight.
+    var chatListHoldOpenPending: Bool {
+        isStartingNewChat || newSessionCreationsInFlight > 0 || chatListSwitchingOpens > 0
+            || botChatOpening != nil || !botChatMarks.isEmpty || !botChatOpenFlights.isEmpty
+    }
     /// Whether the chat on screen is still the one the list closed over for
     /// an open on its way.
     var chatListHoldsChatOnScreen: Bool {
         guard let held = chatListClosedForOpen, held == activeSessionId,
               let until = chatListClosedForOpenUntil else { return false }
-        return until > chatReadStateNow()
+        return until > chatReadStateNow() || chatListHoldOpenPending
     }
     /// The open the list closed for won't land (it failed, or nothing was
-    /// started): the chat it closed over shows again.
-    func releaseChatListHold() {
+    /// started): the chat it closed over shows again. `owner`: a Bot Chat
+    /// open's, which releases only the hold it owns; any other open releases
+    /// only one no Bot Chat owns. `hold`: the chatListHoldID the open closed
+    /// the list with, when it settles after an await.
+    func releaseChatListHold(owner: String? = nil, hold: Int? = nil) {
         guard chatListClosedForOpen == activeSessionId else { return }
+        if let hold, hold != chatListHoldID { return }
+        guard chatListHoldOwner == owner else { return }
         chatListClosedForOpen = nil
         // It shows from here on, so leaving it counts again (noteChatLeft).
         if chatLeftForList == activeSessionId { chatLeftForList = nil }
     }
     /// The open the list closed over this chat for has had its
-    /// chatListHoldSeconds: the chat counts as showing again.
+    /// chatListHoldSeconds, and none is still on its way: the chat counts as
+    /// showing again.
     func chatListHoldExpired(for sessionID: String) -> Bool {
         guard chatListClosedForOpen == sessionID, let until = chatListClosedForOpenUntil else { return false }
-        return until <= chatReadStateNow()
+        return until <= chatReadStateNow() && !chatListHoldOpenPending
     }
     var activeAutomaticChatResumeWork: ChatResumeAutomaticWorkToken?
     var chatViewportSnapshotProvider: (
@@ -4261,8 +4301,10 @@ final class AppState: ObservableObject {
     var voiceCallRecorder: VoiceTranscriptRecorder?
     /// The dashboard the recorded call is on, and its bridge when it had
     /// one. Switching selects the next dashboard before it closes the call,
-    /// so the call's saves never go by the selection.
-    var voiceCallDashboard: (id: String, owner: DashboardRuntimeOwner?)?
+    /// so the call's saves never go by the selection. `client`: the client
+    /// as the call began, which the hang-up asks for the chat's stored id
+    /// after a switch away and back (issue 4475).
+    var voiceCallDashboard: (id: String, owner: DashboardRuntimeOwner?, client: HermesClient?)?
     /// The chat the recorded call is attached to, linked to its row once saved.
     var voiceCallAttachment: VoiceCallAttachment?
     lazy var voiceCallChatLinks = VoiceCallChatLinks.load(from: defaults)
@@ -4296,7 +4338,10 @@ final class AppState: ObservableObject {
     var pendingResumeSideChatContext: String?
     /// The last call attached to a chat, which a reconnect in the same chat
     /// goes on as (#556) instead of starting a second call.
-    var lastChatCall: (recorder: VoiceTranscriptRecorder, chatID: String, startedAt: Date, endedAt: Date)?
+    var lastChatCall: (recorder: VoiceTranscriptRecorder, chatID: String, runtimeID: String?, dashboard: String, startedAt: Date, endedAt: Date)?
+    /// Calls begun so far, so a hang-up's late lookup can tell a newer call
+    /// has begun since.
+    var voiceCallStarts = 0
     /// The call kept with its chat whose transcript is open (#556).
     @Published var chatCallTranscript: VoiceChatCall?
     /// The call card tap whose fetch may still set the transcript.
@@ -4894,7 +4939,8 @@ final class AppState: ObservableObject {
     /// Bumped on every dashboard switch; a restore that started under an
     /// older generation must not install its connection underneath a newer
     /// switch.
-    var dashboardSwitchGeneration: UInt64 = 0 {
+    /// Published so a screen holding the old dashboard's reads (Studio's cover) can close when it moves.
+    @Published var dashboardSwitchGeneration: UInt64 = 0 {
         didSet { recomputeSavedCredentialRestore() }
     }
 
@@ -5075,7 +5121,8 @@ final class AppState: ObservableObject {
     /// profile, and the calendar changes Hermes asks for (AppState+PhoneSync).
     lazy var phoneSync: PhoneSyncEngine = {
         let engine = PhoneSyncEngine(calendarSource: EventKitPhoneSource(), statusSource: DevicePhoneStatusSource(),
-                                     defaults: defaults, deviceName: { UIDevice.current.name })
+                                     defaults: defaults, deviceName: { UIDevice.current.name },
+                                     focusReader: { await HermesFocusFilter.currentReading() })
         engine.onRanWithoutAsking = { [weak self] in _ = await self?.runPhoneSync(reason: .answered) }
         return engine
     }()
@@ -5102,8 +5149,9 @@ final class AppState: ObservableObject {
     /// join it instead of replacing it.
     var classicVoiceCardParts: [PresentedCard] = []
     /// The Go confirmation for Apple Maps that opens without a tap, and
-    /// until when: Hermes was just seen asking for it in the chat on screen.
-    var mapsNavigateExpected: (promptID: String, until: Date)?
+    /// until when: Hermes was just seen asking for it in the chat on screen,
+    /// on that chat's profile.
+    var mapsNavigateExpected: (promptID: String, profile: String, until: Date)?
 
     lazy var chatTakeoverClient = ChatTakeoverClient(request: { [weak self] path, method, body in
         guard let bridge = self?.dashboardTicketBridge else { throw DashboardTicketBridgeError.notReady }

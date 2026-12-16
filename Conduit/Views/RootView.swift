@@ -540,7 +540,7 @@ struct MainView: View {
             VoiceConversationSheet(
                 controller: appState.voiceConversationController,
                 backgroundJobs: appState.voiceBackgroundJobSupervisor,
-                profile: appState.activeProfile,
+                profile: appState.classicCallHeaderProfile,
                 chatTitle: appState.chatOnScreenSessionSummary?.title,
                 appState: appState,
                 onClose: appState.closeVoiceConversation,
@@ -974,7 +974,9 @@ struct MainView: View {
             // Typed on the panel, so it stays open over a call too.
             onSayInstead: { prompt, text in
                 Task { await appState.answerPresentedConfirm(prompt, outcome: .edit, via: .tap, editText: text) }
-            }
+            },
+            otherBot: { appState.presentedConfirmOtherBot($0) },
+            answersAloud: { appState.presentedConfirmAnswersAloud($0) }
         )
     }
 

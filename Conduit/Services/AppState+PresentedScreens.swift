@@ -14,22 +14,101 @@ import Foundation
 import UIKit
 
 extension AppState {
-    /// Exchanges when the host's plugin serves it; silent otherwise.
-    func syncPresentedScreens() async {
+    /// Exchanges when the host's plugin serves it; silent otherwise. With
+    /// the profile voice runs on, whose cards a call shows, and with
+    /// `everyProfile` (connecting, coming to the front, a confirmation's
+    /// push) every profile the dashboard lists after it: a confirmation
+    /// another bot asked for shows whichever bot is on screen, as its push
+    /// names no profile the phone can read before the exchange (issue 4547).
+    /// `deadline`: no profile's exchange starts after it (a background
+    /// push's wake has about 30 seconds to report back, and stops waiting
+    /// for one still running before then).
+    func syncPresentedScreens(everyProfile: Bool = false, deadline: Date? = nil) async {
+        let voice = voiceCallProfile
+        var profiles = [voice]
+        if everyProfile {
+            profiles += needsYouProfiles.filter { !Self.profilesMatch($0, voice) }
+        }
+        await syncPresentedScreens(profiles: profiles, forgettingUnlisted: everyProfile, deadline: deadline)
+    }
+
+    /// Exchanges with one profile: the one a confirmation was answered for.
+    func syncPresentedScreens(profile: String) async {
+        let profile = profile.trimmingCharacters(in: .whitespacesAndNewlines)
+        await syncPresentedScreens(profiles: [profile.isEmpty ? voiceCallProfile : profile], forgettingUnlisted: false)
+    }
+
+    /// Where the confirmations on screen come from: this dashboard, by id
+    /// (or URL), as its answers are kept.
+    var presentedScreensDashboard: String? {
+        guard let baseUrl = connection?.baseUrl else { return nil }
+        return activeDashboardID?.uuidString ?? baseUrl
+    }
+
+    private func syncPresentedScreens(profiles: [String], forgettingUnlisted: Bool, deadline: Date? = nil) async {
         guard notifierPlugin.reports(PresentedScreensSync.capability),
-              let scope = agentSettingsScope,
+              let dashboard = presentedScreensDashboard,
               let bridge = dashboardTicketBridge else { return }
-        let profile = activeProfile
+        // A profile the dashboard no longer lists keeps nothing on screen;
+        // a list not read yet removes nothing.
+        if forgettingUnlisted, !self.profiles.isEmpty {
+            presentedScreens.forget(profilesOtherThan: self.profiles)
+        }
+        // The first profile (the voice profile's) goes alone, so its
+        // confirmations come first on screen as they did; each other
+        // profile's exchange is its own scope, so the rest run side by side,
+        // a few at a time: N profiles cost about two round trips, not N, and
+        // a push's wake reaches them all before its deadline (issue 4579).
+        let started = { deadline.map { Date() < $0 } ?? true }
+        if let first = profiles.first, started() {
+            await exchangePresentedScreens(profile: first, dashboard: dashboard, bridge: bridge)
+        }
+        await withTaskGroup(of: Void.self) { group in
+            var running = 0
+            for profile in profiles.dropFirst() {
+                if running >= Self.presentedScreensAtOnce {
+                    await group.next()
+                    running -= 1
+                }
+                // Another dashboard since: the rest aren't its profiles.
+                guard started(), bridge === dashboardTicketBridge else { break }
+                group.addTask { @MainActor [weak self] in
+                    await self?.exchangePresentedScreens(profile: profile, dashboard: dashboard, bridge: bridge)
+                }
+                running += 1
+            }
+        }
+        guard bridge === dashboardTicketBridge else { return }
+        await openExpectedPresentedMaps()
+    }
+
+    /// How many profiles' exchanges run at once.
+    static let presentedScreensAtOnce = 4
+
+    private func exchangePresentedScreens(profile: String, dashboard: String, bridge: DashboardTicketBridge) async {
+        // Queued before a dashboard switch: it would clear the new one's cards.
+        guard bridge === dashboardTicketBridge else { return }
         await presentedScreens.sync(
-            scope: scope, profile: profile, installationID: agentSettings.installationID,
-            isCurrent: { [weak self] in bridge === self?.dashboardTicketBridge && profile == self?.activeProfile }
+            dashboard: dashboard, profile: profile, installationID: agentSettings.installationID,
+            // Asked as the answer lands: a call started on another
+            // profile meanwhile never gets this one's cards.
+            takesCards: { [weak self] in
+                guard let self else { return false }
+                // A call on another dashboard takes none of this one's.
+                return self.callDashboardOffScreen == nil && Self.profilesMatch(profile, self.voiceCallProfile)
+            },
+            // The same dashboard, still listing the profile: an answer
+            // landing after the profile went brings nothing back.
+            isCurrent: { [weak self] in
+                guard let self, bridge === self.dashboardTicketBridge else { return false }
+                return self.profiles.isEmpty || self.profiles.contains { Self.profilesMatch($0, profile) }
+            }
         ) { [weak self] path, body in
-            guard let self, bridge === self.dashboardTicketBridge, profile == self.activeProfile else {
+            guard let self, bridge === self.dashboardTicketBridge else {
                 throw DashboardTicketBridgeError.notReady
             }
             return try await bridge.requestJSON(path: path, method: "POST", body: body)
         }
-        await openExpectedPresentedMaps()
     }
 
     /// Whether a voice conversation is up that can show Hermes' cards.
@@ -104,12 +183,22 @@ extension AppState {
         )
     }
 
+    /// The profile the chat on screen runs on, which its conduit_present
+    /// and conduit_maps store their confirmations under: a Bot Chat's bot
+    /// (by every authority, the roster and the chat's durable reference
+    /// included), else the workspace's.
+    var presentedConfirmChatProfile: String {
+        activeBotChatProfile ?? activeProfile
+    }
+
     /// Hermes was seen asking to open Apple Maps (`conduit_maps` navigate)
     /// in the chat on screen: that Go confirmation opens Maps without a tap.
     func noteMapsNavigateExpected(_ promptID: String) {
-        mapsNavigateExpected = (promptID, Date().addingTimeInterval(120))
-        // Stored before the tool returned: fetch it now.
-        Task { [weak self] in await self?.syncPresentedScreens() }
+        // Stored before the tool returned: fetch it now, from the chat's
+        // profile (a Bot Chat's bot, not the workspace's).
+        let profile = presentedConfirmChatProfile
+        mapsNavigateExpected = (promptID, profile, Date().addingTimeInterval(120))
+        Task { [weak self] in await self?.syncPresentedScreens(profile: profile) }
     }
 
     /// The Go confirmation a `conduit_maps` result sent, read from the
@@ -128,17 +217,25 @@ extension AppState {
     private func openExpectedPresentedMaps() async {
         guard UIApplication.shared.applicationState == .active,
               let expected = mapsNavigateExpected, expected.until > Date(),
-              let prompt = presentedScreens.prompts.first(where: {
-                  $0.id == expected.promptID && $0.maps != nil && !$0.isExpired()
-              }),
+              let prompt = Self.expectedMapsPrompt(in: presentedScreens.prompts, id: expected.promptID,
+                                                   profile: expected.profile),
               // Only from the chat the user is looking at.
               let session = prompt.sessionID, session == activeSessionId else { return }
         mapsNavigateExpected = nil
         presentedScreens.answer(prompt, outcome: .confirmed, via: .auto)
         // Reported first, on its own round: Hermes hears the answer before
         // Maps opens. The expectation is spent, so that round opens nothing.
-        Task { [weak self] in await self?.syncPresentedScreens() }
+        Task { [weak self] in await self?.syncPresentedScreens(profile: prompt.profile) }
         await openPresentedMaps(prompt)
+    }
+
+    /// The Go confirmation expected from a chat: its own bot's, as another
+    /// bot's may share the id.
+    nonisolated static func expectedMapsPrompt(in prompts: [PresentedConfirm], id: String,
+                                               profile: String, at now: Date = Date()) -> PresentedConfirm? {
+        prompts.first {
+            $0.id == id && profilesMatch($0.profile, profile) && $0.maps != nil && !$0.isExpired(at: now)
+        }
     }
 
     /// Opens Apple Maps for a confirmed Go confirmation.
@@ -164,6 +261,26 @@ extension AppState {
         }
     }
 
+    /// The bot that asked for a confirmation, named on its panel when it
+    /// isn't the one on screen (issue 4547).
+    func presentedConfirmOtherBot(_ prompt: PresentedConfirm) -> String? {
+        guard !prompt.profile.isEmpty, !Self.profilesMatch(prompt.profile, activeProfile) else { return nil }
+        return profileDisplayName(prompt.profile)
+    }
+
+    /// Whether a call can answer the confirmation out loud: only one its own
+    /// bot asked for, as its model is told only about those.
+    func presentedConfirmAnswersAloud(_ prompt: PresentedConfirm) -> Bool {
+        callDashboardOffScreen == nil && (prompt.profile.isEmpty || Self.profilesMatch(prompt.profile, voiceCallProfile))
+    }
+
+    /// The confirmations a call may hear about and answer: its own bot's,
+    /// and none while it runs on another dashboard than the one on screen,
+    /// whose confirmations these are.
+    var presentedConfirmsForCall: [PresentedConfirm] {
+        callDashboardOffScreen == nil ? presentedScreens.prompts(from: voiceCallProfile) : []
+    }
+
     /// The user's answer; reported to the host right away.
     func answerPresentedConfirm(_ prompt: PresentedConfirm, outcome: PresentedConfirmOutcome,
                                 via source: PresentedConfirmAnswerSource, editText: String? = nil) async {
@@ -174,7 +291,7 @@ extension AppState {
     /// An answer already taken: the host hears it, and a confirmed one
     /// opens its Maps directions.
     func reportPresentedAnswer(_ prompt: PresentedConfirm, outcome: PresentedConfirmOutcome) async {
-        await syncPresentedScreens()
+        await syncPresentedScreens(profile: prompt.profile)
         if outcome == .confirmed { await openPresentedMaps(prompt) }
     }
 
@@ -182,7 +299,20 @@ extension AppState {
     /// opens with the preview in the composer to rework and send.
     func editPresentedConfirm(_ prompt: PresentedConfirm) async {
         presentedScreens.answer(prompt, outcome: .edit, via: .tap)
-        Task { await syncPresentedScreens() }
+        Task { await syncPresentedScreens(profile: prompt.profile) }
+        // Another bot's confirmation: its chat and composer are in its own
+        // profile, with or without a chat to open.
+        if !prompt.profile.isEmpty, !Self.profilesMatch(prompt.profile, activeProfile) {
+            // Another dashboard picked meanwhile keeps its own draft.
+            let dashboard = presentedScreensDashboard
+            await switchProfile(to: prompt.profile)
+            guard Self.profilesMatch(prompt.profile, activeProfile), presentedScreensDashboard == dashboard else {
+                if errorMessage == nil {
+                    errorMessage = AppLocalization.string("Couldn't open the chat to edit it. Hermes knows you want changes.", table: .chat)
+                }
+                return
+            }
+        }
         if let session = prompt.sessionID {
             dismissSidebarDrawer(opening: session != activeSessionId)
             guard await openSession(session) else {
@@ -230,37 +360,84 @@ extension AppState {
     }
 
     func callPresentVoiceTool(_ arguments: [String: Any]) async -> [String: String] {
-        await PresentVoiceTool.run(
-            arguments, sync: presentedScreens,
+        // A call on another dashboard: these confirmations aren't its host's.
+        if callDashboardOffScreen != nil {
+            return (arguments["action"] as? String ?? "list") == "list"
+                ? ["confirmations": "[]"] : ["error": PresentVoiceTool.noSuchConfirmation]
+        }
+        return await PresentVoiceTool.run(
+            arguments, sync: presentedScreens, profile: voiceCallProfile,
             lastUserTurn: { [weak self] in self?.liveCallLastUserTurn() ?? (nil, "") }
         ) { prompt, outcome in
             presentedScreens.answer(prompt, outcome: outcome, via: .voice)
             // Reported in the background: the call hears the outcome now.
             Task { [weak self] in
-                await self?.syncPresentedScreens()
+                await self?.syncPresentedScreens(profile: prompt.profile)
                 if outcome == .confirmed { await self?.openPresentedMaps(prompt) }
             }
         }
     }
 
+    /// The confirmation a GPT-Live call's spoken yes or no answers: the one
+    /// thing waiting on the user, the call's own bot's, and the panel on
+    /// screen (a Link's question only declines, as with the call's tool).
+    /// Nil when nothing or more than one thing waits, as Classic reads it,
+    /// since which one a bare yes meant would be a guess, or when another
+    /// bot's panel shows in front of it (issue 4605).
+    func presentedConfirmForCallSpeech() -> PresentedConfirm? {
+        let waiting = spokenApprovalsWaiting()
+        guard waiting.count == 1, let prompt = waiting.presented.first, !prompt.isExpired(),
+              presentedScreens.current?.isSame(as: prompt) == true else { return nil }
+        return prompt
+    }
+
+    /// GPT-Live's spoken answer, taken as a tap would be. True when taken;
+    /// false when it was answered (or went) meanwhile, and the tap stands;
+    /// nil when these words can't answer it: it's no longer the one on
+    /// screen, or the user's turn was already under way when it appeared
+    /// (the turn noted as it showed), so the words go on as usual.
+    /// `turnEntries` are the transcript entries the finished turn was
+    /// spoken in: a turn split by the model's words has several, and the
+    /// panel noted against any of them showed while it was under way. With
+    /// none (a turn that came whole), the call's latest user turn.
+    func answerPresentedConfirmBySpeech(_ prompt: PresentedConfirm, outcome: PresentedConfirmOutcome,
+                                        turnEntries: [UUID]) -> Bool? {
+        guard presentedConfirmsForCall.contains(where: { $0.isSame(as: prompt) && !$0.isExpired() }) else { return false }
+        guard presentedConfirmForCallSpeech()?.isSame(as: prompt) == true else { return nil }
+        if let shownAfter = presentedScreens.userTurnWhenShown[prompt.panelKey] {
+            let turn = turnEntries.isEmpty ? [liveCallLastUserTurn().id].compactMap { $0 } : turnEntries
+            if turn.contains(shownAfter) { return nil }
+        }
+        presentedScreens.answer(prompt, outcome: outcome, via: .voice)
+        // Reported (and Maps opened) in the background: the call hears now.
+        Task { [weak self] in await self?.reportPresentedAnswer(prompt, outcome: outcome) }
+        return true
+    }
+
     /// Tells the running call about each confirmation that arrives while it
     /// runs, so the user can answer it out loud.
     func watchPresentedConfirms(for mode: LiveVoiceModeName) -> AnyCancellable {
-        var known = Set(presentedScreens.prompts.map(\.id))
+        // By profile and id: two bots' confirmations may share an id.
+        var known = Set(presentedScreens.prompts.map(\.panelKey))
+        // Another bot's confirmation waits on its panel for a tap: the
+        // call's model never hears what it says.
         let turnAtStart = liveCallLastUserTurn().id
-        for id in known { presentedScreens.noteShown(id, userTurn: turnAtStart) }
+        for prompt in presentedScreens.prompts { presentedScreens.noteShown(prompt, userTurn: turnAtStart) }
         return presentedScreens.$prompts
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prompts in
                 guard let self else { return }
                 let supervisor = self.voiceBackgroundJobSupervisor
-                let fresh = prompts.filter { !known.contains($0.id) }
-                known = Set(prompts.map(\.id))
+                let fresh = prompts.filter { !known.contains($0.panelKey) }
+                known = Set(prompts.map(\.panelKey))
                 let turn = self.liveCallLastUserTurn().id
-                for prompt in fresh { self.presentedScreens.noteShown(prompt.id, userTurn: turn) }
-                guard !fresh.isEmpty, supervisor.hostToolsMode == mode,
+                for prompt in fresh { self.presentedScreens.noteShown(prompt, userTurn: turn) }
+                let callProfile = self.voiceCallProfile
+                let own = self.callDashboardOffScreen != nil ? []
+                    : fresh.filter { Self.profilesMatch($0.profile, callProfile) }
+                guard !own.isEmpty, supervisor.hostToolsMode == mode,
                       self.isQwenLiveActive || self.isGeminiLiveActive || self.isGPTLiveActive || self.isGrokLiveActive || self.isLocalLiveActive else { return }
-                for prompt in fresh { supervisor.notePhoneChange(PresentVoiceTool.note(for: prompt)) }
+                for prompt in own { supervisor.notePhoneChange(PresentVoiceTool.note(for: prompt, mode: mode)) }
             }
     }
 }

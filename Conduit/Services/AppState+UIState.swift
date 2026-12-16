@@ -81,6 +81,8 @@ extension AppState {
         guard showSidebar else { return }
         chatListClosedForOpen = opening ? activeSessionId : nil
         chatListClosedForOpenUntil = opening ? chatReadStateNow().addingTimeInterval(Self.chatListHoldSeconds) : nil
+        chatListHoldOwner = nil
+        if opening { chatListHoldID &+= 1 }
         showSidebar = false
     }
 
@@ -97,6 +99,8 @@ extension AppState {
         botChatOpenRequests &+= 1
         botChatMarkedComing = label.map { BotChatMarkedComing(bot: name, label: $0) }
         dismissSidebarDrawer(opening: true)
+        // The newest Bot Chat open owns the hold on the chat under the list.
+        if chatListClosedForOpen != nil { chatListHoldOwner = name }
     }
 
     func endOpeningBotChat(_ name: String) {
@@ -114,10 +118,34 @@ extension AppState {
         botChatMarks[name] = nil
         // What the chat shows from now on is seen, once nothing covers it:
         // a Bot Chat that didn't open leaves the chat the list closed over
-        // on screen again (issue 4390).
-        releaseChatListHold()
+        // on screen again (issue 4390), unless a newer open holds it.
+        releaseChatListHold(owner: name)
         noteActiveChatSeen(respectingMarks: true)
         updateChatOnScreen()
+    }
+
+    /// A far Bot Chat open's own hold on the chat under the list (Needs you
+    /// opening another combined dashboard's Bot Chat in place), even when
+    /// the list was already down and an earlier open still holds it: the
+    /// far open owns it from here, so an earlier Bot Chat open's end can't
+    /// hand it back, and the far open's own end can (issue 4530). Returns
+    /// the hold its end passes to `releaseFarOpenHold`.
+    func takeChatListHoldForFarOpen() -> Int {
+        if chatListClosedForOpen != nil {
+            chatListHoldID &+= 1
+            chatListHoldOwner = nil
+        }
+        return chatListHoldID
+    }
+
+    /// The far open that took `hold` settled. Nothing opened (no outcome,
+    /// or one that isn't `.opened`): the chat under the list shows again
+    /// now, not at the hold's bound (issue 4405), unless a newer open closed
+    /// the list since. A newer navigation that superseded it owns what
+    /// shows next, so `.superseded` leaves the hold.
+    func releaseFarOpenHold(after outcome: NotificationOpenOutcome?, hold: Int) {
+        guard outcome != .opened, outcome != .superseded else { return }
+        releaseChatListHold(hold: hold)
     }
 
     /// The open chat (or room) is hidden behind a bot a list of bots is

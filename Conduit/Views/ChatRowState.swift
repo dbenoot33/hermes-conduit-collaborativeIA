@@ -16,6 +16,9 @@ struct ChatRowState: Equatable {
     /// The open conversation's agent: a Bot Chat's bot, else the profile.
     var agentIdentity = ConversationAgentIdentity.workspace(name: "", photoURL: nil)
     var agentGlowTint: Color?
+    /// The profile whose pet the working line shows (BotPets): the open
+    /// chat's bot, or nil for a chat whose dashboard isn't the one on screen.
+    var petProfile: String?
     var isBusy = false
     var isBranchingChat = false
     var isOffline = false
@@ -45,6 +48,10 @@ struct ChatRowState: Equatable {
     /// The plugin takes card taps (/boards/taps): a report that lands
     /// after a card is drawn redraws its row, showing or hiding tap buttons.
     var cardTaps = false
+    /// The host keeps what each self-improvement review changed
+    /// (/review-changes): a report that lands after a review card is drawn
+    /// redraws it, so it opens.
+    var reviewChanges = false
     /// The open chat's messages that have a Pulse card, by Hermes' message
     /// id (PulseFeed.swift): they show a Pulse mark that opens it.
     var pulseCards: [Int: Int] = [:]
@@ -107,6 +114,7 @@ struct ChatRowState: Equatable {
         activeProfile = profile
         agentIdentity = appState.conversationAgentIdentity
         agentGlowTint = appState.profileGlowTint(appState.conversationIdentityProfile)
+        petProfile = appState.chatOnScreenIsInScope ? appState.conversationIdentityProfile : nil
         isBusy = appState.chatOnScreenIsBusy
         isBranchingChat = appState.isBranchingChat
         isOffline = appState.offlineChatPresentation != nil
@@ -123,6 +131,7 @@ struct ChatRowState: Equatable {
         cardsCanSend = !(isOffline || isBusy || !appState.isConnected || !appState.composerIsEnabled)
         followUpBoardRowID = cardsCanSend ? facts.followUpBoardRowID : nil
         cardTaps = appState.notifierPlugin.reports(RichCardActionContext.capability)
+        reviewChanges = appState.listsReviewChanges
         pulseCards = appState.pulseCards(forChat: appState.activeSessionId)
         // Not on a saved copy of another chat: the speeds are the live chat's.
         if appState.savedCopyScrollSessionKey == nil, let speeds = appState.replySpeedsOnScreen {

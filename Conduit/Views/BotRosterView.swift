@@ -614,6 +614,14 @@ struct BotRosterView: View {
             } else {
                 ForEach(items) { listRow($0, mixed: mixed, shown: shown) }
             }
+            // A lone bot keeps its open work under its row, what needs the
+            // user first, as the grid's large portrait does (issue 4478:
+            // its Needs you rows went with the switch to the list).
+            if let bot = loneBot(mixed: mixed, sections: sections) {
+                BotsHomeWorkSection(bot: bot, work: appState.botWork) { showOverview(bot) }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+            }
         }
         .padding(.top, 6)
         .modifier(BotsTalkingRoomsReader())
@@ -626,6 +634,24 @@ struct BotRosterView: View {
                 }
             }
         }
+    }
+
+    /// The one bot Bots Home shows large on the grid (BotsHomeLayout's
+    /// solo), whose work the list keeps under its row; nil otherwise.
+    private func loneBot(mixed: Bool, sections: [BotCategorySection<CombinedBotsHomeItem>]?) -> BotProfile? {
+        guard homeLayout(mixed: mixed, sections: sections) == .solo else { return nil }
+        return visibleBots.first
+    }
+
+    /// The grid's and the list's one layout decision, so a lone bot's home
+    /// and its row's work section never split again (issue 4478).
+    private func homeLayout(mixed: Bool, sections: [BotCategorySection<CombinedBotsHomeItem>]?) -> BotsHomeLayout {
+        BotsHomeLayout.of(
+            visibleBots: visibleBots.count,
+            accessibilitySize: typeSize.isAccessibilitySize,
+            containsOther: mixed,
+            hasCategories: sections != nil
+        )
     }
 
     /// The list while the search narrows: the matches in the one order with
@@ -906,11 +932,7 @@ struct BotRosterView: View {
         // Headings when any bot is in a category; the lone and paired
         // layouts give way to them, as to the other dashboards' bots.
         let sections = appState.botCategorySections(items)
-        switch BotsHomeLayout.of(
-            visibleBots: visibleBots.count,
-            accessibilitySize: typeSize.isAccessibilitySize,
-            othersShown: othersShown || sections != nil
-        ) {
+        switch homeLayout(mixed: othersShown, sections: sections) {
         case .solo:
             if let bot = visibleBots.first { soloHome(bot) }
         case .pair:
@@ -2934,6 +2956,15 @@ private struct BotsHomeItemRow<Menu: View>: View {
                     .offset(x: 3, y: 3)
             }
         }
+        .overlay(alignment: .topLeading) {
+            // The bot's pet (petdex), as on the grid's portraits, on the
+            // corner the row's Needs you badge leaves free; a far section's
+            // bot has none, its pets aren't read.
+            if farSection == nil {
+                BotPetMark(profile: bot.name, pose: PetPose(status), height: 20, moving: animates, besideFace: true)
+                    .offset(x: -5, y: -5)
+            }
+        }
     }
 }
 
@@ -3088,7 +3119,9 @@ private func botMonogramFace(bot: BotProfile, size: CGFloat, animates: Bool, app
         image: appState.botAvatarImage(for: bot),
         size: size,
         playback: animates ? appState.botAvatarPlayback(for: bot) : nil,
-        face: bot.faceLook
+        face: bot.faceLook,
+        petProfile: bot.name,
+        petMoves: animates
     )
     // Connecting fetches again: a kept row's fetch fails offline.
     .task(id: "\(bot.name)|\(bot.hasAvatar)|\(appState.botAvatarGeneration)|\(appState.isConnected)") {

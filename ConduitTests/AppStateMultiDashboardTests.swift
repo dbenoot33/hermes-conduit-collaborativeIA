@@ -2577,6 +2577,116 @@ extension AppStateMultiDashboardTests {
     /// its own runtime, with a chat under the same id on the dashboard on
     /// screen. Only the far chat goes: the screen's keeps its row, its YOLO
     /// override, its star, its place in the Archived list and its call.
+    /// Issue 4458: a link naming the far chat open in place by its stored
+    /// id is the chat on screen, so nothing hides while it opens; another
+    /// chat of that dashboard is still another chat.
+    func testALinkToTheFarChatOnScreenByItsStoredIdHidesNothing() throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
+        addTeardownBlock { @MainActor in farHeld.releaseAll() }
+        let kept = KeptDashboardRuntime(client: HermesClient(connection: connection, profile: "default"),
+                                        bridge: farHeld.bridge, connection: connection, keptAt: Date())
+        appState.keptDashboardRuntimes[vps.id] = kept
+        var farRow = macSession("far-runtime")
+        farRow.storedSessionId = "far-stored"
+        kept.runtime.sessions = [farRow, macSession("far-other")]
+        appState.sessions = [macSession("screen-chat")]
+        // The chat id first: setting it notes the chat on screen's dashboard
+        // (the one in scope, the Mac's), which would clear a far owner set before.
+        appState.activeSessionId = "far-runtime"
+        appState.farChat = FarChatOwner(dashboardID: vps.id, profile: "default")
+
+        let toStored = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-stored"]), generation: toStored, dashboardID: vps.id)
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat, "the far chat on screen, by its stored id")
+        appState.finishChatViewportTransition(generation: toStored)
+
+        let toOther = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-other"]), generation: toOther, dashboardID: vps.id)
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat, "another of its dashboard's chats")
+        appState.finishChatViewportTransition(generation: toOther)
+    }
+
+    /// GLM on #4652: the hang-up's stored-id lookup asks the call's own
+    /// client, then its dashboard's now by that dashboard's id (the
+    /// hang-up has handed the call's state back by then), and never the
+    /// screen's while another dashboard shows.
+    func testAHangUpsStoredIDLookupAsksTheCallsDashboardByItsID() throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
+        addTeardownBlock { @MainActor in farHeld.releaseAll() }
+        let kept = KeptDashboardRuntime(client: HermesClient(connection: connection, profile: "default"),
+                                        bridge: farHeld.bridge, connection: connection, keptAt: Date())
+        appState.keptDashboardRuntimes[vps.id] = kept
+        let reconnected = try XCTUnwrap(kept.runtime.client)
+        kept.runtime.isConnected = true
+        let started = HermesClient(connection: connection, profile: "default")
+
+        let clients = appState.storedChatIDClients(using: started, dashboardID: vps.id, screenIsTheCalls: false)
+        XCTAssertEqual(clients.count, 2)
+        XCTAssertTrue(clients[0] === started, "the call's own client first")
+        XCTAssertTrue(clients[1] === reconnected, "then its dashboard's now")
+        XCTAssertFalse(clients.contains { $0 === appState.client }, "never the screen's while another dashboard shows")
+
+        kept.runtime.isConnected = false
+        XCTAssertEqual(appState.storedChatIDClients(using: started, dashboardID: vps.id, screenIsTheCalls: false).count, 1,
+                       "a dropped connection isn't waited for")
+        XCTAssertTrue(appState.storedChatIDClients(using: nil, dashboardID: vps.id, screenIsTheCalls: false).isEmpty)
+    }
+
+    /// Issue 4534: two far chats sharing one runtime id. The screen holds
+    /// only that id, so opening the other by its stored id is another chat:
+    /// the chat being left hides while it opens. The shared id itself still
+    /// names the chat on screen.
+    func testAFarChatSharingTheRuntimeIdOnScreenIsAnotherChat() throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
+        addTeardownBlock { @MainActor in farHeld.releaseAll() }
+        let kept = KeptDashboardRuntime(client: HermesClient(connection: connection, profile: "default"),
+                                        bridge: farHeld.bridge, connection: connection, keptAt: Date())
+        appState.keptDashboardRuntimes[vps.id] = kept
+        var farRow = macSession("far-runtime")
+        farRow.storedSessionId = "far-stored"
+        var twin = macSession("far-runtime")
+        twin.storedSessionId = "far-twin"
+        kept.runtime.sessions = [farRow, twin]
+        appState.sessions = [macSession("screen-chat")]
+        appState.activeSessionId = "far-runtime"
+        appState.farChat = FarChatOwner(dashboardID: vps.id, profile: "default")
+
+        let toTwin = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-twin"]), generation: toTwin, dashboardID: vps.id)
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat, "the other chat on the shared runtime id")
+        appState.finishChatViewportTransition(generation: toTwin)
+
+        // A push and Needs you name both ids: the twin's stored id still makes it another chat (GLM on #4649).
+        let toTwinByBoth = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-runtime", "far-twin"]), generation: toTwinByBoth, dashboardID: vps.id)
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat, "the twin named by both its ids")
+        appState.finishChatViewportTransition(generation: toTwinByBoth)
+
+        // The chat on screen named by both its ids reads the same way: with
+        // twins on the runtime id they can't be told apart, so it's covered
+        // briefly rather than the twin left showing (the ruling's trade-off).
+        let toSelfByBoth = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-runtime", "far-stored"]), generation: toSelfByBoth, dashboardID: vps.id)
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat, "the stored id is one only some chats on the runtime id carry")
+        appState.finishChatViewportTransition(generation: toSelfByBoth)
+
+        let toShared = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["far-runtime"]), generation: toShared, dashboardID: vps.id)
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat, "the id on screen")
+        appState.finishChatViewportTransition(generation: toShared)
+
+        let once = AppState.farChatIDsOnScreen("far-runtime", rows: [farRow, farRow])
+        XCTAssertEqual(once.ids, ["far-runtime", "far-stored"], "one chat listed twice keeps its ids")
+        XCTAssertTrue(once.twins.isEmpty)
+        XCTAssertEqual(AppState.farChatIDsOnScreen("far-runtime", rows: [farRow, twin]).twins, ["far-stored", "far-twin"])
+    }
+
     func testAFarChatsDeleteLeavesTheScreensChatUnderItsIdAlone() async throws {
         let (appState, held, vps) = heldSwitchFixture()
         // No dashboard id on its bridge: one reads a WebKit store of its own first.
@@ -5574,6 +5684,56 @@ extension AppStateMultiDashboardTests {
 
         XCTAssertNil(runtime)
         XCTAssertLessThan(elapsed, .seconds(2), "cancelled watchFarRuntimeReaching must unwind promptly")
+    }
+
+    /// Issue 4339: `/restart` in another combined dashboard's chat, open in
+    /// place on its kept runtime, says to switch to that dashboard. The
+    /// Gateway sheet is the dashboard on screen's, so it stays shut, and
+    /// Hermes isn't asked.
+    func testRestartInAFarChatSaysToSwitchAndOpensNoGatewaySheet() async {
+        let mac = dashboard("Mac", "https://mac-\(UUID().uuidString.lowercased()).invalid")
+        let vps = dashboard("VPS", "https://vps-\(UUID().uuidString.lowercased()).invalid")
+        var registry = SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps])
+        registry.dashboards = registry.dashboards.map { var d = $0; d.combined = true; return d }
+        // Hermes isn't asked: no slash.exec goes out on any socket.
+        var slashExecs: [String] = []
+        var operations = ChatResumeLifecycleOperations()
+        operations.executeSlash = { _, _, command in
+            slashExecs.append(command)
+            return .object([:])
+        }
+        let appState = AppState(
+            defaults: defaults,
+            loadSavedConnection: false,
+            dashboardRegistry: registry,
+            clearSessionPresentationCache: {},
+            chatResumeLifecycleOperations: operations,
+            sessionPresentationCache: SessionPresentationCache(defaults: defaults),
+            profileAppearanceStore: makeAppearanceStore()
+        )
+
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "t")
+        let client = HermesClient(connection: connection, profile: "default", keepaliveInterval: nil, monitorsPath: false)
+        let held = HeldDashboardRequests(baseURL: vps.normalizedURL, dashboardID: vps.id)
+        addTeardownBlock { @MainActor in held.releaseAll() }
+        let kept = KeptDashboardRuntime(client: client, bridge: held.bridge, connection: connection, keptAt: Date())
+        appState.keptDashboardRuntimes[vps.id] = kept
+        appState.farChat = FarChatOwner(dashboardID: vps.id, profile: "default")
+        appState.act(onRuntime: kept.runtime) {
+            appState.isConnected = true
+            appState.activeSessionId = "far-chat-1"
+        }
+        guard case .far = appState.chatRuntimeRoute else { return XCTFail("The far chat acts on its kept runtime") }
+
+        let handled = await appState.submitComposer(text: "/restart")
+
+        XCTAssertTrue(handled)
+        XCTAssertFalse(appState.showGatewaySheet, "no Gateway sheet: the dashboard on screen's isn't this chat's")
+        let notice = AppLocalization.string("This chat is on another dashboard. Switch to it to restart its gateway.")
+        // The far chat is the chat on screen (one transcript), so the notice
+        // is its last line.
+        XCTAssertEqual(appState.messages.last?.content, notice, "said in the far chat, in place of a restart")
+        XCTAssertEqual(slashExecs, [], "no restart is asked of either host")
     }
 
     func testHandleKeptDashboardEventDispatchesSynchronouslyOnMainActor() {

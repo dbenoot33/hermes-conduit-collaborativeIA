@@ -1364,6 +1364,38 @@ extension GatewayRestartTests {
         XCTAssertEqual(reports.count, 1)
     }
 
+    func testAnotherProfilesUpdateStaysInTheDashboardOnAPluginThatTakesItThere() async {
+        // A ?profile= naming another profile runs in that profile's plugin host, which restarts
+        // nothing: the dashboard kept the old plugin (Attila, Hermes 1.0.4). A plugin that reports
+        // update-dashboard-profiles is asked with ?conduit_profile=, the polls too.
+        var status = NotifierPluginStatus()
+        status.state = .reported(version: "0.282.0", capabilities: Set(NotifierPluginStatus.usedCapabilities))
+        XCTAssertEqual(status.updateProfileParameter, "profile")
+        status.state = .reported(version: "0.282.0", capabilities: Set(NotifierPluginStatus.usedCapabilities
+            + [DashboardPath.updateDashboardProfilesCapability]))
+        XCTAssertEqual(status.updateProfileParameter, DashboardPath.conduitProfileParameter)
+
+        let host = PluginHost()
+        host.selfUpdateJobs = [
+            ["id": "j1", "step": "downloading"],
+            ["id": "j1", "step": "restarting_dashboard"],
+            ["id": "j1", "step": "done", "loaded_version": "0.63.0"],
+        ]
+        host.capabilities = [Self.capabilities(loaded: "0.63.0", disk: "0.63.0", boot: "new")]
+        var updater = host.updater()
+        updater.onHost = true
+        updater.profile = "coder"
+        updater.profileParameter = status.updateProfileParameter
+        let outcome = await updater.run { _ in }
+        XCTAssertEqual(outcome, .updated(version: "0.63.0"))
+        XCTAssertGreaterThan(host.selfUpdatePaths.count, 1)
+        XCTAssertTrue(host.selfUpdatePaths.allSatisfy { $0.contains("?conduit_profile=coder") && !$0.contains("?profile=") })
+        // The default profile is the dashboard's own: named by neither.
+        XCTAssertEqual(NotifierPluginUpdater.selfUpdateRequestPath(profile: "default", acceptScan: false,
+                                                                   parameter: DashboardPath.conduitProfileParameter),
+                       NotifierPluginUpdater.selfUpdatePath)
+    }
+
     func testARunThatGoesQuietEndsWithWhereTheHostStands() {
         // The download is the step that hung (Eric, 2026-11-21); the restarts have their own waits.
         XCTAssertEqual(NotifierPluginUpdater.stallLimit(for: .updating(.downloading)), 360)
@@ -1818,6 +1850,22 @@ extension GatewayRestartTests {
         let outcome = await updater.run { _ in }
         XCTAssertEqual(outcome, .updated(version: "0.63.0"))
         XCTAssertTrue(host.calls.contains("POST \(NotifierPluginUpdater.installPath)"))
+    }
+
+    /// Notifier issues 1379 and 1514: a plugin host or Hermes Desktop pulls
+    /// only, and Hermes' own update there can't be followed, so a failed pull
+    /// ends with the job's words instead of running Hermes' update from here.
+    func testAPullOnlyHostsFailedPullShowsTheJobsWords() async {
+        let host = PluginHost()
+        let detail = "Plugin 'conduit_push' was not found under /root/.hermes/profiles/gamer/plugins."
+        host.selfUpdateJobs = [["id": "j1", "step": "failed", "failed_step": "downloading", "pull_only": true,
+                                "detail": detail]]
+        var updater = host.updater()
+        updater.onHost = true
+        let outcome = await updater.run { _ in }
+        XCTAssertEqual(outcome, .failed(detail: detail))
+        XCTAssertFalse(host.calls.contains("POST \(NotifierPluginUpdater.updatePath)"))
+        XCTAssertFalse(host.calls.contains("POST \(NotifierPluginUpdater.installPath)"))
     }
 
     func testConduitStopsFollowingALongHostUpdateWithoutCallingItFailed() async {

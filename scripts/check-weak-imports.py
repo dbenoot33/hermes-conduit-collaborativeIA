@@ -368,6 +368,7 @@ class MacLibraries:
         self.parsed = {}      # install name -> (symbols, reexports)
         self.moved = {}       # install name -> symbols other libraries say moved from it
         self.exports = {}     # install name -> every symbol, re-exports followed
+        self.reached = {}     # install name -> the libraries its closure read
 
     @staticmethod
     def _read_file(path):
@@ -400,6 +401,8 @@ class MacLibraries:
             documents = parse_tbd(text)
             for name, library in documents.items():
                 if self.parsed.get(name) is None and name != install_name:
+                    if name in self.parsed:
+                        self._forget(name)  # it was cached as absent
                     self.parsed[name] = library
                 for moved_from, symbols in moved_symbols(library[0]).items():
                     known = self.moved.setdefault(moved_from, set())
@@ -421,6 +424,13 @@ class MacLibraries:
             self._load(f"/System/Library/Frameworks/{framework}.framework/{framework}")
         return None
 
+    def _forget(self, name):
+        """Drop the closures that read ``name`` while it was cached as
+        absent; the rest still hold."""
+        for key in [key for key, reached in self.reached.items() if name in reached]:
+            self.exports.pop(key, None)
+            del self.reached[key]
+
     def _library(self, install_name):
         """(symbols, re-exports) for the library: its tbd, or else the
         symbols other libraries read so far say moved from it; None if
@@ -440,16 +450,25 @@ class MacLibraries:
         leaves a library's moved names or another's symbols out."""
         if install_name in self.exports:
             return self.exports[install_name]
-        reached = []
-        pending = [install_name]
-        while pending:
-            name = pending.pop()
-            if name in reached:
-                continue
-            reached.append(name)
-            library = self._load(name)
-            if library is not None:
-                pending += library[1]
+        # Walked again until nothing new is reached: a tbd read late in one
+        # walk can register a library popped earlier, whose re-exports then
+        # need following.
+        reached = None
+        while True:
+            walked = []
+            pending = [install_name]
+            while pending:
+                name = pending.pop()
+                if name in walked:
+                    continue
+                walked.append(name)
+                library = self._load(name)
+                if library is not None:
+                    pending += library[1]
+            if walked == reached:
+                break
+            reached = walked
+        self.reached[install_name] = set(reached)
         if self._library(install_name) is None:
             self.exports[install_name] = None
             return None
@@ -492,10 +511,13 @@ def mac_launch_problems(binary, nm_output, otool_output, mac, limit=25):
         return []
     system = {}
     problems = []
-    for command, install_name in loads:
-        if not install_name.startswith("/"):
-            continue  # shipped in the app (@rpath)
+    loads = [(command, name) for command, name in loads if name.startswith("/")]  # not @rpath
+    for _, install_name in loads:
+        # Every load is read first: a later one can list the names a library
+        # with no tbd of its own exports (`$ld$previous$`).
         system[short_name(install_name)] = install_name
+        mac.symbols(install_name)
+    for command, install_name in loads:
         if mac.symbols(install_name) is None and command != "LC_LOAD_WEAK_DYLIB":
             problems.append(f"{binary}: links {install_name} strongly ({command}), and macOS has "
                             f"none for iPhone and iPad apps, so it must be weak (weak: true in project.yml)")

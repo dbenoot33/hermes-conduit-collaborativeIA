@@ -6,8 +6,9 @@
 //  connection. EventKit can't wake Conduit when the calendar changes, so a
 //  pass rides every moment Conduit runs anyway: connecting to the host,
 //  coming to the foreground, sending a message, the calendar changing while
-//  Conduit is open, a Focus turning on or off, a background refresh, and a
-//  push from the host saying Hermes asked for a change. Everything goes only
+//  Conduit is open, a Focus turning on or off, a background refresh, a
+//  push from the host saying Hermes asked for a change, and a location
+//  wake whose Focus read finds it changed. Everything goes only
 //  to the dashboard and profile sharing was turned on for, over that
 //  dashboard's own connection: never through the push relay.
 //
@@ -105,6 +106,25 @@ extension AppState {
         }
         Self.phoneSyncLog.info("Phone sync (\(reason.rawValue, privacy: .public)): \(String(describing: outcome), privacy: .private)")
         return outcome
+    }
+
+    /// Reads the Focus iOS has now and, when it isn't what the host last
+    /// took (an end the Focus filter missed while Conduit wasn't running, or
+    /// one a send before couldn't deliver), sends it at once, in background
+    /// time of its own. For wakes that run no pass of their own.
+    func sendFocusIfChanged() async {
+        let preferences = phoneSync.preferences
+        guard preferences.isOn, preferences.focus else { return }
+        let endBackground = BackgroundTaskHold.begin("conduit.phone.focus")
+        defer { endBackground() }
+        // Capped as the filter's own share is: a read that stalls doesn't
+        // hold the wake's background time to its end.
+        let read = FocusRead()
+        await HermesFocusFilter.bounded(timeout: HermesFocusFilter.shareTimeout) { [weak self] in
+            read.changed = await self?.phoneSync.refreshFocus() ?? false
+        }
+        guard read.changed || phoneSync.focusUnsent else { return }
+        await runPhoneSync(reason: .focusChanged)
     }
 
     /// Turns sharing on for the dashboard and profile in use, with these
@@ -320,14 +340,35 @@ extension AppState {
     func handlePhoneChangesPush(_ userInfo: [AnyHashable: Any]) async -> PhoneSyncEngine.Outcome? {
         guard Self.isPhoneChangesPush(userInfo) else { return nil }
         // The same wake carries confirmations Hermes asks to present,
-        // exchanged alongside the phone sync rather than ahead of it.
-        async let presented: Void = syncPresentedScreens()
+        // exchanged alongside the phone sync rather than ahead of it. A
+        // background wake has about 30 seconds to report: no profile's
+        // exchange starts past 15, and the wake waits for them until 25.
+        // One still running then (a slow host) carries on unwaited.
+        let woke = Date()
+        let presented = Task { await syncPresentedScreens(everyProfile: true, deadline: woke.addingTimeInterval(15)) }
         // Every wake sends the status, so the host's conduit_phone `fresh`
         // sees a new reading even when nothing changed (issue 888).
         phoneSync.sendStatusOnNextPass()
         let outcome = await runPhoneSync(reason: .push)
-        await presented
+        await Self.wait(for: presented, until: woke.addingTimeInterval(25))
         return outcome
+    }
+
+    /// Waits for `work` until `limit`, whichever comes first; past it the
+    /// work carries on, unwaited.
+    static func wait(for work: Task<Void, Never>, until limit: Date) async {
+        let gate = PushWaitGate()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            Task { @MainActor in
+                await work.value
+                gate.pass(continuation)
+            }
+            Task { @MainActor in
+                let seconds = max(0, limit.timeIntervalSinceNow)
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                gate.pass(continuation)
+            }
+        }
     }
 
     nonisolated static func isPhoneChangesPush(_ userInfo: [AnyHashable: Any]) -> Bool {
@@ -420,4 +461,22 @@ private final class PhoneRefreshRun: @unchecked Sendable {
         }
         task?.cancel()
     }
+}
+
+/// Lets the first of the work and the limit end a push's wait.
+@MainActor
+private final class PushWaitGate {
+    private var passed = false
+
+    func pass(_ continuation: CheckedContinuation<Void, Never>) {
+        guard !passed else { return }
+        passed = true
+        continuation.resume()
+    }
+}
+
+/// Whether a wake's capped Focus read kept something new.
+@MainActor
+private final class FocusRead {
+    var changed = false
 }

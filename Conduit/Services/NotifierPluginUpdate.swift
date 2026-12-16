@@ -300,6 +300,10 @@ struct NotifierPluginUpdater {
     /// The run's first step: a restart-only run downloads nothing.
     private var firstStep: NotifierPluginUpdateStep { restartOnly ? .restartingGateway(nil) : .downloading }
     var profile: String?
+    /// The query parameter that names `profile` on the host's update:
+    /// `conduit_profile` keeps another profile's update in the dashboard
+    /// (`NotifierPluginStatus.updateProfileParameter`).
+    var profileParameter = "profile"
     /// Each capabilities answer read after the update: the new plugin's
     /// report, so the screen doesn't wait for another status refresh.
     var report: (@MainActor ([String: Any]) -> Void)?
@@ -519,7 +523,7 @@ struct NotifierPluginUpdater {
     private func runOnHost(request: Request, progress: (NotifierPluginUpdateState) -> Void,
                            restartedForHermes: Bool = false) async -> NotifierPluginUpdateState? {
         progress(.updating(firstStep))
-        let path = Self.selfUpdateRequestPath(profile: profile, acceptScan: acceptScan)
+        let path = Self.selfUpdateRequestPath(profile: profile, acceptScan: acceptScan, parameter: profileParameter)
         var job: [String: Any]
         do {
             let started = try await request(path, "POST", nil)
@@ -596,7 +600,8 @@ struct NotifierPluginUpdater {
                         await runOnHost(request: request, progress: progress, restartedForHermes: true)
                     }
                 }
-                return await finishHostUpdate(outcome, pullFailed: pullFailed, request: request)
+                return await finishHostUpdate(outcome, pullFailed: pullFailed,
+                                              pullOnly: job["pull_only"] as? Bool == true, request: request)
             } else {
                 // A step this Conduit doesn't know (a newer plugin's).
                 if answered { progress(.updating(firstStep)) }
@@ -677,10 +682,13 @@ struct NotifierPluginUpdater {
 
     /// The host's last word, with the new plugin's report. A pull that
     /// failed because Hermes can't pull this plugin (not cloned by Hermes,
-    /// not installed) is nil: the steps from here handle those.
-    private func finishHostUpdate(_ outcome: NotifierPluginUpdateState?, pullFailed: Bool,
+    /// not installed) is nil: the steps from here handle those, except on a
+    /// host that pulls only (a plugin host, Hermes Desktop: `pull_only`),
+    /// where Hermes' own update can't be followed and the job's words stand
+    /// (notifier issues 1379, 1514).
+    private func finishHostUpdate(_ outcome: NotifierPluginUpdateState?, pullFailed: Bool, pullOnly: Bool = false,
                                   request: Request) async -> NotifierPluginUpdateState? {
-        if pullFailed, case .failed(let detail)? = outcome, let detail {
+        if pullFailed, !pullOnly, case .failed(let detail)? = outcome, let detail {
             let error = DashboardTicketBridgeError.http(status: 400, detail: detail)
             if Self.isNotInstalled(error) || Self.needsReinstall(error) { return nil }
         }
@@ -708,10 +716,11 @@ struct NotifierPluginUpdater {
         }
     }
 
-    /// The host's update route, for `profile`; `acceptScan` adds `force`,
-    /// which only Hermes' pull reads (a dangerous verdict it refuses even so).
-    static func selfUpdateRequestPath(profile: String?, acceptScan: Bool) -> String {
-        let path = profile.map { DashboardPath.withProfile(selfUpdatePath, profile: $0) } ?? selfUpdatePath
+    /// The host's update route, for `profile`, named by `parameter`;
+    /// `acceptScan` adds `force`, which only Hermes' pull reads (a dangerous
+    /// verdict it refuses even so).
+    static func selfUpdateRequestPath(profile: String?, acceptScan: Bool, parameter: String = "profile") -> String {
+        let path = profile.map { DashboardPath.withProfile(selfUpdatePath, profile: $0, parameter: parameter) } ?? selfUpdatePath
         guard acceptScan else { return path }
         return path + (path.contains("?") ? "&" : "?") + "force=true"
     }

@@ -257,21 +257,58 @@ extension AppState {
         guard let opening = chatScreenOpening, let transition = chatViewportTransition,
               transition.generation == opening.generation, !transition.hasReplacement else { return false }
         // Another combined dashboard's chat is another chat, whatever its
-        // id or its bot's name.
-        if let dashboardID = opening.dashboardID, let onScreen = chatOnScreenDashboardID,
-           dashboardID != onScreen { return true }
+        // id or its bot's name. One named while the screen's dashboard is
+        // unknown (an unsaved server's chat) counts as another chat too.
+        if let dashboardID = opening.dashboardID, dashboardID != chatOnScreenDashboardID { return true }
         switch opening.target {
         case .chat(let ids):
             guard let open = activeSessionId else { return true }
             var onScreen: Set<String> = [open]
+            // A far chat open in place is listed by its own dashboard, so a
+            // link naming it by another of its ids still finds it. A profile
+            // hand-off empties that list until the next read; a link in that
+            // window hides the chat until the open re-seeds it.
             for row in sessions + cronSessions where row.nestingIDs.contains(open) {
                 onScreen.formUnion(row.nestingIDs)
             }
-            return onScreen.isDisjoint(with: ids)
+            var twins: Set<String> = []
+            if let far = farChat, far.dashboardID != dashboardIDOnScreen {
+                let found = Self.farChatIDsOnScreen(open, rows: runtime(for: far.dashboardID)?.sessions ?? [])
+                onScreen.formUnion(found.ids)
+                twins = found.twins
+            }
+            // An opening that names one twin's own id (a push and Needs you
+            // name the shared runtime id and the stored id together) is
+            // another chat, whatever else it names (issue 4534).
+            return onScreen.isDisjoint(with: ids) || !twins.isDisjoint(with: ids)
         case .botChat(let bot):
             guard activeRoomSurface == nil, let open = chatBotChatProfile else { return true }
             return !profilesMatch(open, bot)
         }
+    }
+
+    /// The ids a far chat open in place goes by, from its own dashboard's
+    /// rows. Two far chats can share a runtime id (AppState+AppLinks.swift),
+    /// and the screen holds only that id, so where rows of more than one
+    /// chat (durableKey) carry it only the ids every one of those chats
+    /// carries count (`ids`), and the ids only some of them carry are
+    /// `twins`: an opening naming one of those, by its stored id alone or
+    /// with the shared runtime id, isn't known to be the chat already on
+    /// screen, so the chat being left hides under the opening status until
+    /// it lands (issue 4534). One chat listed twice keeps all its ids and
+    /// has no twins.
+    static func farChatIDsOnScreen(_ open: String, rows: [SessionSummary]) -> (ids: Set<String>, twins: Set<String>) {
+        var byChat: [String: Set<String>] = [:]
+        for row in rows where row.nestingIDs.contains(open) {
+            byChat[row.durableKey, default: []].formUnion(row.nestingIDs)
+        }
+        guard var carried = byChat.values.first else { return ([], []) }
+        var all = carried
+        for ids in byChat.values.dropFirst() {
+            carried.formIntersection(ids)
+            all.formUnion(ids)
+        }
+        return (carried, all.subtracting(carried))
     }
 
     /// The chat's screen was popped (Back, the edge swipe: V2Shell) while a

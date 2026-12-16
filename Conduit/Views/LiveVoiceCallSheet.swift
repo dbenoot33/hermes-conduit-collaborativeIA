@@ -259,7 +259,7 @@ struct LiveVoiceCallSheet: View {
                                 jobs: jobs,
                                 // The mode menu under the title names the engine.
                                 engine: modeSwitch == nil ? title : "",
-                                profile: appState.profileDisplayName(appState.voiceCallProfile),
+                                profile: appState.profileDisplayName(appState.liveCallHeaderProfile),
                                 onOpenChat: openAttachedChat
                             )
                         } else {
@@ -377,6 +377,8 @@ struct LiveVoiceCallSheet: View {
                 Spacer(minLength: 16)
             }
             VStack(spacing: 0) {
+                // The call's bot's pet, small over the bars, acting the call.
+                BotPetMark(profile: appState.liveCallHeaderProfile, pose: PetPose(call: phase), height: 40)
                 V2CallLevelBars(phase: phase)
                     .frame(height: dynamicTypeSize.isAccessibilitySize ? 64 : 96)
                     .padding(.horizontal, 28)

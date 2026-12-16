@@ -2568,6 +2568,48 @@ final class BotModeTests: XCTestCase {
         XCTAssertNil(harness.appState.errorMessage, "standing down is no failure")
     }
 
+    /// Issue 4458: another combined dashboard's chat is another chat, even
+    /// under the id on screen; an open that already replaced
+    /// the chat isn't stood down by Back; and the voice message refusal
+    /// names the chat on its way.
+    func testAnotherDashboardsChatOpeningHidesTheChatAndSaysWhyVoiceWaits() async {
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            openSessionWithProfile: { _, _, _, _ in
+                SessionResumeResult(sessionId: "chat-a", storedSessionId: nil, messages: [],
+                                    snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)]))
+            },
+            refreshContext: { _, _ in },
+            findBotChat: { _, _ in [] }
+        ))
+        harness.appState.client = HermesClient(
+            connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"),
+            profile: "default"
+        )
+        harness.appState.activeSessionId = "chat-a"
+
+        let sameChat = harness.appState.beginExplicitChatViewportTransition()
+        harness.appState.noteChatScreenOpening(.chat(["chat-a"]), generation: sameChat)
+        XCTAssertFalse(harness.appState.chatScreenAwaitsAnotherChat, "the chat on screen")
+        harness.appState.finishChatViewportTransition(generation: sameChat)
+
+        let elsewhere = harness.appState.beginExplicitChatViewportTransition()
+        harness.appState.noteChatScreenOpening(.chat(["chat-a"]), generation: elsewhere, dashboardID: UUID())
+        XCTAssertTrue(harness.appState.chatScreenAwaitsAnotherChat, "the same id on another combined dashboard")
+        XCTAssertEqual(
+            harness.appState.voiceMessageUnavailableReason,
+            AppLocalization.string("Voice messages send once the chat you opened is on screen.", table: .voice)
+        )
+
+        harness.appState.markChatViewportReplacement()
+        XCTAssertFalse(harness.appState.chatScreenAwaitsAnotherChat)
+        harness.appState.standDownChatOpenOnItsWay()
+        XCTAssertTrue(
+            harness.appState.chatViewportTransitionIsCurrent(generation: elsewhere),
+            "an open that replaced the chat lands under the list"
+        )
+        harness.appState.finishChatViewportTransition(generation: elsewhere)
+    }
+
     /// A tap made while Conduit is still connecting (a cold launch's first
     /// seconds) waits for the connection under the chat's cover and then
     /// opens, rather than fail at once and pop the pushed screen back to
@@ -3539,6 +3581,57 @@ final class BotModeTests: XCTestCase {
             "default",
             "an ordinary chat still reads the workspace's store"
         )
+    }
+
+    /// A call from a relaunched Bot Chat is the bot's (issue 4503): with only
+    /// the in-memory registry consulted, the call's chat named no profile,
+    /// so Local Live opened on the workspace (its voice), the screen named
+    /// the workspace and the call was saved as a workspace row of its own.
+    func testACallFromARelaunchedBotChatIsTheBots() async {
+        let harness = makeBotHarness(
+            configureDefaults: { defaults in
+                ChatResumeStore(defaults: defaults).setLastSession(
+                    .bot(botName: "atlas", label: "Scout", sessionID: "stored-1"),
+                    for: "default"
+                )
+            },
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                openSessionWithProfile: { _, id, _, _ in
+                    SessionResumeResult(
+                        sessionId: id,
+                        storedSessionId: id,
+                        messages: [],
+                        snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+                    )
+                },
+                refreshContext: { _, _ in }
+            )
+        )
+        XCTAssertEqual(harness.appState.activeSessionId, "stored-1")
+        harness.appState.clearBotChatRegistryForTesting()
+        XCTAssertNil(harness.appState.botConversationProfileForTesting("stored-1"), "control: the registry alone no longer knows the chat")
+
+        let thread = harness.appState.liveVoiceThreadForOpenChat()
+        XCTAssertEqual(thread?.profile, "atlas", "the call's chat is the bot's")
+        XCTAssertEqual(harness.appState.callSpeaker(for: thread), "atlas", "so the call speaks as the bot (the profile Local Live's socket names)")
+        XCTAssertEqual(
+            thread.flatMap { AppState.voiceCallChatProfile(for: $0, profile: "default") }, "atlas",
+            "and its save names the bot's profile, where the Bot Chat is kept, not the workspace"
+        )
+
+        // A call started there, through the real start.
+        harness.appState.voiceBackgroundJobSupervisor.attachLiveThread(thread)
+        harness.appState.beginVoiceCallRecordingForTesting(engine: .localLive, turns: [])
+        XCTAssertEqual(harness.appState.liveCallSpeaker, "atlas", "the start makes the bot the call's speaker")
+        XCTAssertEqual(harness.appState.liveCallHeaderProfile, "atlas", "the call screen names the bot")
+        // The bot couldn't start the mode: the call falls back to the
+        // workspace's voice but is still in the bot's chat.
+        harness.appState.liveCallSpeaker = nil
+        XCTAssertEqual(harness.appState.liveCallHeaderProfile, "atlas", "a start that fell back still names the bot")
+        harness.appState.finishVoiceCallRecording()
+        harness.appState.voiceBackgroundJobSupervisor.detachLiveThread()
+        XCTAssertEqual(harness.appState.liveCallHeaderProfile, "default", "with no Bot Chat call, the header names the call's profile")
+        XCTAssertEqual(harness.appState.classicCallHeaderProfile, "atlas", "Classic voice in the Bot Chat names the bot too")
     }
 
     /// A relaunched Bot Chat names its bot before the resume registers it

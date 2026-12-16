@@ -341,8 +341,27 @@ struct ChatView: View {
             // Under a laptop's crease, the card the turn waits on comes
             // first, under the crease, with Approve and Deny in reach
             // (mockup D); the docks and the composer keep to the bottom.
+            // Hidden with the transcript while another chat opens (issue
+            // 4354): its Approve would answer the chat being left. Kept in
+            // place, collapsed, so an answer half typed into it is still
+            // there when an open that stands down shows it again. Disabled
+            // and out of focus meanwhile, so Return in its field can't send
+            // an answer to the chat being left either.
             if cardInDeckID != nil {
+                let awaitsAnotherChat = appState.chatScreenAwaitsAnotherChat
                 foldDeckCard
+                    .frame(height: awaitsAnotherChat ? 0 : nil, alignment: .top)
+                    .clipped()
+                    .opacity(awaitsAnotherChat ? 0 : 1)
+                    .disabled(awaitsAnotherChat)
+                    .allowsHitTesting(!awaitsAnotherChat)
+                    .accessibilityHidden(awaitsAnotherChat)
+                    .onChange(of: awaitsAnotherChat) { _, hidden in
+                        guard hidden else { return }
+                        // Also drops a waiting field's focus wish, so it
+                        // doesn't take focus back on the coming chat.
+                        ReturnKeyTextView.putAwayFocus()
+                    }
             }
             // In a Bot Chat's deck, its running workstreams, a chip each
             // (mockup E1); not out of the deck, where the title's work
@@ -574,6 +593,9 @@ struct ChatView: View {
                 bottomBar
             }
         }
+        // The composer mic's lock and Pause, above the composer: drawn out
+        // here, where they take touches, rather than inside the edge bar.
+        .voiceMessageLockAccessoryHost(recorder: VoiceMessageRecorder.shared)
         // Outside the bar, on the chat's whole area, where the bar is
         // anchored: inside it the area shrinks as the deck grows, and the
         // deck found no room under the crease and took itself down.
@@ -2046,7 +2068,7 @@ struct UserMessageCopyButton: View {
     }
 
     static func copyText(for message: ChatMessage) -> String {
-        let text = ReplyQuoteEnvelope.parse(message.content)?.message ?? message.content
+        let text = QuotedMessage.ownWords(of: message.content)
         // A voice message copies what was said.
         return VoiceMessage.parse(text)?.transcript ?? text
     }
@@ -2217,7 +2239,7 @@ struct ContentRefusedMessageContent: View, Equatable {
     }
 
     var body: some View {
-        let words = ReplyQuoteEnvelope.parse(message.content)?.message ?? message.content
+        let words = QuotedMessage.ownWords(of: message.content)
         VStack(alignment: .leading, spacing: 8) {
             if words.contains(where: { !$0.isWhitespace }) {
                 MarkdownText(source: words)
@@ -2264,6 +2286,7 @@ struct SteerMessageContent: View, Equatable {
 
     var body: some View {
         let reply = ReplyQuoteEnvelope.parse(message.content)
+        let parts = QuotedPartsEnvelope.parse(message.content)
         // Markdown draws in UIKit text views, which give SwiftUI no text
         // baseline: top-align the icon in a box one body line tall.
         HStack(alignment: .top, spacing: 8) {
@@ -2272,7 +2295,12 @@ struct SteerMessageContent: View, Equatable {
                 .foregroundStyle(.conduitAura)
                 .frame(height: bodyLineHeight)
                 .accessibilityHidden(true)
-            if let reply {
+            if let parts {
+                VStack(alignment: .leading, spacing: 8) {
+                    QuotedPartsCards(parts: parts.parts, onAccentSurface: false, quotedIn: message.id)
+                    MarkdownText(source: parts.message)
+                }
+            } else if let reply {
                 VStack(alignment: .leading, spacing: 8) {
                     ReplyReferenceQuoteCard(quote: reply.quote, onAccentSurface: false, quotedIn: message.id)
                     MarkdownText(source: reply.message)
@@ -2293,7 +2321,7 @@ struct SteerMessageContent: View, Equatable {
         }
         .textSelection(.enabled)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(AppLocalization.string("Steered: \(reply?.message ?? message.content)", table: .chat))
+        .accessibilityLabel(AppLocalization.string("Steered: \(QuotedMessage.ownWords(of: message.content))", table: .chat))
     }
 }
 
@@ -2340,12 +2368,17 @@ struct UserMessageContent: View, Equatable {
     var body: some View {
         // A message that quoted a whole reply (#385) shows a compact
         // "Replying to" card instead of the full quote.
-        let reply = ReplyQuoteEnvelope.parse(message.content)
-        let text = reply?.message ?? message.content
+        // Several quotes, or one with a comment (desktop issue 1672), show
+        // a numbered card for each.
+        let parts = QuotedPartsEnvelope.parse(message.content)
+        let reply = parts == nil ? ReplyQuoteEnvelope.parse(message.content) : nil
+        let text = parts?.message ?? reply?.message ?? message.content
         // A voice message: the recording, then what was said.
         let voice = VoiceMessage.parse(text)
         VStack(alignment: .leading, spacing: 9) {
-            if let reply {
+            if let parts {
+                QuotedPartsCards(parts: parts.parts, quotedIn: message.id)
+            } else if let reply {
                 ReplyReferenceQuoteCard(quote: reply.quote, quotedIn: message.id)
             }
 
@@ -3656,8 +3689,19 @@ private struct ReviewSummaryCard: View {
     private var appState: AppState { rowActions.required }
     @Environment(\.chatRowDisclosure) private var disclosure
     @State private var expanded = false
+    /// What the review changed, as the host kept it (desktop issue 1757),
+    /// read when the card first opens; nil until then or when it kept none.
+    @State private var changes: [ReviewChange]?
+    @State private var askedForChanges = false
+    @State private var openedChange: ReviewChange?
+    @Environment(\.chatRowState) private var rowState
 
     private var details: [String] { activity.details?.filter { !$0.isEmpty } ?? [] }
+    /// A card opens when it has details, or when its host may keep what it
+    /// changed and the card's time can find it (issue 4536).
+    private var opens: Bool {
+        !details.isEmpty || (rowState.reviewChanges && ReviewChanges.cardTime(timestamp) != .unreadable)
+    }
     /// Hermes' fixed summaries in the app's language, at draw time
     /// (`appLanguage` re-renders this on a change).
     private var summary: String { MessageNormalizer.localizedReviewSummary(activity.summary) }
@@ -3665,9 +3709,10 @@ private struct ReviewSummaryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
-                guard !details.isEmpty else { return }
+                guard opens else { return }
                 disclosure?.willToggle(nil, to: !expanded)
                 withAnimation(ConduitMotion.response) { expanded.toggle() }
+                if expanded { readChanges() }
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .center, spacing: 10) {
@@ -3681,7 +3726,7 @@ private struct ReviewSummaryCard: View {
                                 .tracking(0.6)
                                 .foregroundStyle(.secondary)
                         }
-                        if !details.isEmpty {
+                        if opens {
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
                                 .scaledFont(.caption.weight(.semibold))
                                 .conduitFixedGlyph()
@@ -3699,8 +3744,8 @@ private struct ReviewSummaryCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(details.isEmpty)
-            .accessibilityLabel(details.isEmpty ? summary : (expanded ? AppLocalization.string("Collapse review details", table: .chat) : AppLocalization.string("Expand review details", table: .chat)))
+            .disabled(!opens)
+            .accessibilityLabel(!opens ? summary : (expanded ? AppLocalization.string("Collapse review details", table: .chat) : AppLocalization.string("Expand review details", table: .chat)))
 
             if expanded, !details.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
@@ -3714,6 +3759,12 @@ private struct ReviewSummaryCard: View {
                 }
                 .padding(.top, 2)
                 .transition(.rowFoldSwap)
+            }
+
+            if expanded, let changes, !changes.isEmpty {
+                ReviewChangesList(changes: changes) { openedChange = $0 }
+                    .padding(.top, 2)
+                    .transition(.rowFoldSwap)
             }
 
             if let fullSessionId = activity.fullSessionId, !fullSessionId.isEmpty {
@@ -3735,6 +3786,32 @@ private struct ReviewSummaryCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(Color.conduitAura.opacity(0.18), lineWidth: 1)
+        }
+        .sheet(item: $openedChange) { change in
+            ReviewChangeFileSheet(change: change, profile: appState.reviewChangesProfile)
+                .environmentObject(appState)
+        }
+        // The host's capabilities answered while the card was already open.
+        .onChange(of: rowState.reviewChanges) { _, keeps in
+            if keeps, expanded { readChanges() }
+        }
+    }
+
+    private func readChanges() {
+        guard let time = ReviewChanges.readsChanges(asked: askedForChanges, hostKeeps: rowState.reviewChanges,
+                                                    timestamp: timestamp) else { return }
+        let date: Date?
+        switch time {
+        case .unreadable: return
+        case .none: date = nil
+        case .at(let at): date = at
+        }
+        askedForChanges = true
+        Task { @MainActor in
+            let found = await appState.loadReviewChanges(summary: activity.summary, at: date)
+            withAnimation(ConduitMotion.response) { changes = found }
+            // Nothing kept: asked again the next time the card opens.
+            if found == nil { askedForChanges = false }
         }
     }
 }
@@ -4309,6 +4386,9 @@ private struct SettledToolCardContent: View, Equatable {
             let running = tool.status == .running
             let delivery = delivery(tool)
             let work = BotWorkCall.parse(toolName: tool.name, input: tool.input, output: tool.output)
+            // Run on this computer: the step ran (or was refused) on the
+            // user's computer, not the Hermes host.
+            let place = ChatStepPlace(input: tool.input, output: running ? nil : tool.output)
             VStack(alignment: .leading, spacing: 0) {
                 Button {
                     let opens = !expanded
@@ -4352,11 +4432,12 @@ private struct SettledToolCardContent: View, Equatable {
                                 ?? label.subjectLine
                                 ?? ChatStepSubject.line(from: tool.input)
                                 ?? ChatStepSubject.line(from: tool.output) {
-                                Text(subject)
-                                    .scaledFont(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
+                                ChatStepPlaceLine(place: place, subject: subject)
+                                    .transition(.rowFoldSwap)
+                            } else if let place {
+                                // Opened, the place still shows: the row's
+                                // words don't say where it ran.
+                                ChatStepPlaceLine(place: place, subject: nil)
                                     .transition(.rowFoldSwap)
                             }
                         }
@@ -4461,6 +4542,32 @@ private struct SettledToolCardContent: View, Equatable {
             }
             .chatStepCard(!grouped)
         }
+    }
+}
+
+/// A step's line under its words: where it ran, when that was the user's
+/// computer ("On your computer · ls ~/Downloads"), then what it was about.
+struct ChatStepPlaceLine: View {
+    /// Its row is equatable without the language: the mark redraws itself.
+    @ObservedObject var appLanguage = AppLanguageStore.shared
+    let place: ChatStepPlace?
+    let subject: String?
+
+    var body: some View {
+        text
+            .scaledFont(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+    }
+
+    private var text: Text {
+        guard let place else { return Text(verbatim: subject ?? "") }
+        let mark = Text(verbatim: place.title)
+            .foregroundColor(place == .notRunOnUserComputer ? Color.conduitAttention : Color.secondary)
+            .fontWeight(.semibold)
+        guard let subject else { return mark }
+        return mark + Text(verbatim: " · \(subject)")
     }
 }
 

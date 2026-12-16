@@ -454,13 +454,17 @@ struct FeedsClient {
 /// When a feed's settings close under the Inbox list (#4413, #4423): a
 /// feed tapped on the list is listed as they open, so they close once it
 /// isn't; New Feed's wait for the list to read the new feed first. Either
-/// closes once the list leaves the dashboard they opened on, so a new feed
-/// the list never read can't keep them over another dashboard's Inbox.
+/// closes once the list leaves the dashboard they opened on (its `leaves`
+/// count moved on, issue 4437), or reads another one, so a new feed the
+/// list never read can't keep them over another dashboard's Inbox, one
+/// with no feeds included.
 struct FeedSettingsListing: Equatable {
     /// What the settings see of the list.
     struct Seen: Equatable {
         var listed: Bool
         var dashboard: UUID?
+        /// The list's `leaves`: every dashboard leave counts one.
+        var leaves: Int = 0
     }
 
     /// The list has held the feed since the settings opened.
@@ -469,24 +473,19 @@ struct FeedSettingsListing: Equatable {
     /// the list hasn't read one yet (New Feed before the Inbox's first
     /// read); nil with none at all.
     let openedOn: UUID?
-    /// The list has read the dashboard they opened on since, so a reset
-    /// (its dashboard gone to nil) means the list left it.
-    private(set) var listReadOpened = false
+    /// The list's `leaves` when they opened.
+    let openedAtLeaves: Int
 
-    init(listedOnce: Bool, openedOn: UUID?) {
+    init(listedOnce: Bool, openedOn: UUID?, openedAtLeaves: Int = 0) {
         self.listedOnce = listedOnce
         self.openedOn = openedOn
+        self.openedAtLeaves = openedAtLeaves
     }
 
     /// Whether the settings close on what they see now.
     mutating func closes(_ seen: Seen) -> Bool {
-        if let openedOn {
-            if seen.dashboard == openedOn {
-                listReadOpened = true
-            } else if seen.dashboard != nil || listReadOpened {
-                return true
-            }
-        }
+        if seen.leaves != openedAtLeaves { return true }
+        if let openedOn, let dashboard = seen.dashboard, dashboard != openedOn { return true }
         if seen.listed {
             listedOnce = true
             return false
@@ -561,6 +560,106 @@ enum FeedReportsReread {
     enum Answer {
         case read(FeedSource, [FeedReportRow], next: String?)
         case failed(FeedSource)
+    }
+
+    /// What the last finished read, and each Load More since, left: a read
+    /// starting while another is on its way (the view's cursors empty
+    /// meanwhile) still keeps a failed store's next page from here.
+    struct Kept: Equatable {
+        private(set) var key: Key?
+        private(set) var cursors: [FeedSource: String] = [:]
+        /// Stores whose last Load More failed: a read again that keeps one's
+        /// next page offers Try Again for it again, since its last row may
+        /// already be on screen and won't ask for the page by itself.
+        private(set) var moreFailed: Set<FeedSource> = []
+
+        /// A read for `key` finished with `answers` over the rows `shown`.
+        /// `dropsKept`: a kept row (from a store whose read failed) the list
+        /// no longer shows, such as a feed muted since in All unread.
+        mutating func finish(_ key: Key, shown: [FeedReportRow], answers: [Answer],
+                             dropsKept: (FeedReportRow) -> Bool = { _ in false })
+            -> (rows: [FeedReportRow], cursors: [FeedSource: String], moreFailed: Bool) {
+            let same = self.key == key
+            self.key = key
+            let merged = FeedReportsReread.merge(shown: same ? shown : [], cursors: same ? cursors : [:], answers: answers)
+            var failed = Set<FeedSource>()
+            for case .failed(let source) in answers { failed.insert(source) }
+            let rows = merged.rows.filter { !(failed.contains($0.source) && dropsKept($0)) }
+            // A failed store whose kept rows all went keeps its next page:
+            // Load More reads it with the stores at the floor, so older
+            // reports of its other feeds come with it, and a page with none
+            // clears it (#4650's review, `storesToPage`).
+            let next = merged.cursors
+            cursors = next
+            moreFailed = same ? moreFailed.filter { failed.contains($0) && next[$0] != nil } : []
+            return (rows, next, !moreFailed.isEmpty)
+        }
+
+        /// Load More read `source`'s next page.
+        mutating func pageRead(_ source: FeedSource, next: String?) {
+            cursors[source] = next
+            moreFailed.remove(source)
+        }
+
+        /// Load More's page from `source` failed; its cursor stays.
+        mutating func pageFailed(_ source: FeedSource) {
+            moreFailed.insert(source)
+        }
+    }
+
+    /// What the list shows, newest first: a store with more pages hides
+    /// nothing older than its oldest report read, so another store's older
+    /// ones wait for that store's next page. `paged`: the stores with a next
+    /// page as the last finished read (and Load More since) left them, not
+    /// a read still on its way, so rows don't show and go again while one
+    /// is (issue 4522).
+    static func shown(_ loaded: [FeedReportRow], paged: some Collection<FeedSource>) -> [FeedReportRow] {
+        let floors = paged.compactMap { source in
+            loaded.lazy.filter { $0.source == source }.map(\.report.at).min()
+        }
+        guard let floor = floors.max() else { return loaded }
+        return loaded.filter { $0.report.at >= floor }
+    }
+
+    /// The stores Load More reads next: those whose oldest report read is
+    /// the list's floor (as `shown` takes it), and those with a next page
+    /// but no row shown, such as a failed store whose kept rows all went.
+    /// Those set no floor, so a page of theirs that comes back empty never
+    /// leaves the others unread with no row left to ask for more (#4657's
+    /// review); the desktop's `storesToPage` does the same.
+    static func storesToPage(_ loaded: [FeedReportRow], cursors: [FeedSource: String]) -> [FeedSource] {
+        let oldest = Dictionary(uniqueKeysWithValues: cursors.keys.map { source in
+            (source, loaded.lazy.filter { $0.source == source }.map(\.report.at).min())
+        })
+        let floor = oldest.values.compactMap { $0 }.max()
+        return cursors.keys.filter { source in
+            guard let at = oldest[source] ?? nil else { return true }
+            return at == floor
+        }
+    }
+
+    /// The page Mark All as Read was tapped on: its marks land on the rows
+    /// shown only while the page still shows that read's rows. The filters
+    /// and dashboard alone can match again after a round trip (A, then B,
+    /// then A) whose reads brought in other rows, so the read counts too
+    /// (issue 4522).
+    struct MarkedPage: Equatable {
+        let key: Key
+        let reading: Int
+    }
+
+    /// Successful Mark All as Read marks on the rows shown, so a failed read
+    /// right after, which keeps a store's rows, keeps them read: each store's
+    /// reports up to the newest it marked, the feed's alone on a feed's page.
+    static func applyingMarks(_ marks: [(source: FeedSource, upTo: Date)], feed: String?,
+                              to rows: [FeedReportRow]) -> [FeedReportRow] {
+        rows.map { row in
+            guard marks.contains(where: { $0.source == row.source && row.report.at <= $0.upTo }),
+                  feed.map({ $0 == row.report.feedID }) ?? true else { return row }
+            var marked = row
+            marked.report.read = true
+            return marked
+        }
     }
 
     static func merge(shown: [FeedReportRow], cursors: [FeedSource: String], answers: [Answer])
@@ -770,6 +869,16 @@ final class FeedsListModel: ObservableObject {
         guard owns(dashboard) else { return }
         edits[source, default: 0] += 1
         listeners[source] = listener
+    }
+
+    /// Dashboard leaves so far (`leave()`): a feed's settings opened before
+    /// one close at it, whether or not the next dashboard's list reads.
+    @Published private(set) var leaves = 0
+
+    /// The list leaves its dashboard (a switch, a sign-out).
+    func leave() {
+        reset()
+        leaves += 1
     }
 
     func reset() {

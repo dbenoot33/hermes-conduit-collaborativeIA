@@ -267,7 +267,7 @@ extension AppState {
             activateLocationSharing()
             LocationSharingController.shared.appBecameActive()
             Task { await runPhoneSync(reason: .foreground) }
-            Task { await syncPresentedScreens() }
+            Task { await syncPresentedScreens(everyProfile: true) }
             // An invite that came while Conduit was away, its push missed,
             // and a room that started meanwhile.
             Task { await refreshLinkedRoomsOnForeground() }
@@ -464,8 +464,11 @@ extension AppState {
             // signs in as before.
             dropKeptDashboardRuntimesAfterGrace()
             // A shared draft whose chat was still opening waits on disk for
-            // the next time Conduit is on screen.
+            // the next time Conduit is on screen, left cleanly: so does one
+            // still being copied or waiting for its composer, whatever iOS
+            // does with the suspended app (#4514's review).
             sharedDraftLaunch = nil
+            endThisRunsSharedDraftOpening()
             publishShareDraftSettings()
             widgetReloadDebouncer?.flushNow()
             widgetLaunchCoordinator.supersede()

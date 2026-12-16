@@ -336,6 +336,74 @@ enum ChatStepSubject {
     }
 }
 
+/// Where a step ran when Hermes ran it on the user's own computer (Run on
+/// this computer, Conduit for desktop): its arguments carry
+/// `device: "user"`. Hermes' terminal, file and computer_use tools all take
+/// it (hermes-agent tools/user_device).
+enum ChatStepPlace: Equatable {
+    case userComputer
+    /// Hermes asked and the step never ran there: the user declined it,
+    /// the computer refused it, Execution on this computer was turned off
+    /// for the bot, or no computer was connected.
+    case notRunOnUserComputer
+
+    /// Hermes' own words for a step that didn't run on the computer
+    /// (hermes-agent tools/user_device/dispatch.py). A step that ran and
+    /// failed (a read of a missing file) has an error too, without these
+    /// words, and keeps its plain mark. Desktop's NOT_RUN reads the same.
+    private static let notRunWords = [
+        "The user declined to let you ",
+        "The user's computer did not allow this action",
+        "The user's computer is not connected right now",
+        "The user turned off \"Execution on this computer\"",
+    ]
+
+    init?(input: String?, output: String?) {
+        guard Self.onUserComputer(input) else { return nil }
+        self = Self.refused(output) ? .notRunOnUserComputer : .userComputer
+    }
+
+    var title: String {
+        switch self {
+        case .userComputer: AppLocalization.string("On your computer", table: .chat)
+        case .notRunOnUserComputer: AppLocalization.string("Not run on your computer", table: .chat)
+        }
+    }
+
+    static func onUserComputer(_ input: String?) -> Bool {
+        guard let input else { return false }
+        if let object = jsonObject(input) { return object["device"] as? String == "user" }
+        // Only a JSON object too large to parse is read by its text below;
+        // one that didn't parse (or isn't JSON) ran nowhere we can name.
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("{"), trimmed.utf8.count > ChatStepSubject.parseLimit * 4 else { return false }
+        // Too large to parse on the main thread (a write_file or patch of a
+        // big file): find the key itself. One inside the file's text is
+        // escaped (`\"device\"`), so it isn't taken for the call's own.
+        // A batch's envelope (`"calls"`) has no device of its own, as when
+        // it's small enough to parse: a call inside it doesn't mark the row.
+        guard trimmed.range(of: #"(?<!\\)"calls"\s*:"#, options: .regularExpression) == nil else { return false }
+        return trimmed.range(of: #"(?<!\\)"device"\s*:\s*"user""#, options: .regularExpression) != nil
+    }
+
+    /// Its tools answer `{"success": false, "error": …}`; computer_use
+    /// answers `{"error": "<action> failed: …"}`, so the words are looked
+    /// for anywhere in the error.
+    static func refused(_ output: String?) -> Bool {
+        guard let object = jsonObject(output), object["success"] as? Bool != true,
+              let error = object["error"] as? String else { return false }
+        return notRunWords.contains { error.contains($0) }
+    }
+
+    private static func jsonObject(_ text: String?) -> [String: Any]? {
+        guard let text else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("{"), trimmed.utf8.count <= ChatStepSubject.parseLimit * 4,
+              let data = trimmed.data(using: .utf8) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+}
+
 /// A step's icon: its symbol in its color on a faint disc of it.
 struct ChatStepIcon: View {
     let symbol: String
@@ -388,9 +456,26 @@ struct ChatWorkingLine: View {
     @Environment(\.chatRowState) private var rowState
     @ObservedObject private var appLanguage = AppLanguageStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ObservedObject private var pets = BotPets.shared
+    @AppStorage(BotPets.shownKey) private var petsShown = true
+
+    /// The pet's pose: reviewing while Hermes thinks, else at work.
+    private var petPose: PetPose {
+        if repliesElsewhere { return .idle }
+        return PetPose.of(needsYou: false, running: true, thinking: isThinking && currentToolName == nil)
+    }
+
+    /// What the bot is saying through its pet (`conduit_pet_say`), while
+    /// its pet shows in this line.
+    private var petSaid: PetSaidLine? {
+        guard petsShown, !repliesElsewhere, let profile = rowState.petProfile, pets.pet(for: profile) != nil else { return nil }
+        return pets.said(for: profile)
+    }
 
     private var phrase: String {
         if repliesElsewhere { return AppLocalization.string("Replying on another device", table: .chat) }
+        // The bot's own line, beside its pet, in place of the step.
+        if let petSaid { return petSaid.text }
         if let currentToolTitle { return currentToolTitle }
         if let currentToolName {
             return ChatStepLabel(toolName: currentToolName, input: currentToolInput, catalog: rowState.toolCatalog).runningTitle
@@ -440,17 +525,34 @@ struct ChatWorkingLine: View {
                     .layoutPriority(1)
 
                 HStack(spacing: 6) {
-                    ConduitOrb(state: orbState)
+                    // The bot's pet (petdex), when it has one, in the orb's
+                    // place: running at work, reviewing while it thinks.
+                    if petsShown, let profile = rowState.petProfile, pets.pet(for: profile) != nil {
+                        BotPetMark(profile: profile, pose: petPose, height: 24, follows: false)
+                    } else {
+                        ConduitOrb(state: orbState)
+                    }
                     Text(phrase)
                         .scaledFont(.subheadline)
-                        .foregroundStyle(Color.blue)
-                        .lineLimit(lineLimit)
+                        // The bot's own words read as words, not a step.
+                        .foregroundStyle(petSaid.map { $0.tone == .error ? Color.red : $0.tone == .success ? Color.green : Color.primary } ?? Color.blue)
+                        .lineLimit(petSaid == nil ? lineLimit : largeText ? nil : 2)
                         .contentTransition(.opacity)
                         .animation(ConduitMotion.settle, value: phrase)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
+        // On the switch too, so turning pets on reads the pet and off stops.
+        .task(id: petsShown ? rowState.petProfile : nil) {
+            guard petsShown, let profile = rowState.petProfile else { return }
+            await pets.follow(profile)
+        }
+        // What the bot says through its pet, read while it has one here.
+        .task(id: petsShown && pets.pet(for: rowState.petProfile ?? "") != nil ? rowState.petProfile : nil) {
+            guard petsShown, let profile = rowState.petProfile, pets.pet(for: profile) != nil else { return }
+            await pets.followSaid(profile)
+        }
         .accessibilityLabel(AppLocalization.string("\(identity.name) is working", table: .chat))
         .accessibilityValue(phrase)
 

@@ -20,10 +20,13 @@ extension AppState {
     /// `turnGeneration`: the execution generation the event names, when
     /// the server numbers turns.
     /// `turnFailure`: error-card facts riding on a failed `message.complete`.
+    /// `admissionID`: the session authority's admission the event's turn
+    /// ran from, when it names one.
     func handleStreamEvent(
         _ event: StreamEvent,
         turnGeneration: Int? = nil,
-        turnFailure: TurnFailure? = nil
+        turnFailure: TurnFailure? = nil,
+        admissionID: String? = nil
     ) {
         // A step summary's answer is never a /btw reply, in any chat.
         if takeStepSummaryAnswer(event) { return }
@@ -31,7 +34,7 @@ extension AppState {
         if keepLeftChatSideAgentAnswer(event) { return }
         // Voice background jobs are not the active conversation, so they
         // observe every event before the active-session filter below.
-        voiceBackgroundJobSupervisor.observe(event, turnFailure: turnFailure)
+        voiceBackgroundJobSupervisor.observe(event, turnFailure: turnFailure, admissionID: admissionID)
         // A Local Live call's reply streams back to the speech server.
         if isLocalLiveActive { localLiveTurns.observe(event) }
         notePresentedCardEvent(event)
@@ -573,10 +576,12 @@ extension AppState {
     /// what the start asks of the screen.
     func applyToolStart(name: String, input: String?, eventToolID: String?, streamSessionId: String) {
         if actingOnChatOnScreen, name.lowercased() == "conduit_present" {
-            // The tool may wait for the answer: show it once stored.
+            // The tool may wait for the answer: show it once stored, from
+            // the chat's own profile (a Bot Chat's bot).
+            let profile = presentedConfirmChatProfile
             Task {
                 try? await Task.sleep(for: .seconds(1))
-                await syncPresentedScreens()
+                await syncPresentedScreens(profile: profile)
             }
         }
         if name.lowercased() == "clarify" { return }
@@ -647,7 +652,11 @@ extension AppState {
             // Hermes just read or asked to change Conduit's settings.
             if name.lowercased() == "conduit_settings" { Task { await syncAgentSettings() } }
             // A confirmation Hermes just asked for shows without waiting on the push.
-            if name.lowercased() == "conduit_present" { Task { await syncPresentedScreens() } }
+            // The chat's own profile: a Bot Chat's bot, else the workspace's.
+            if name.lowercased() == "conduit_present" {
+                let profile = presentedConfirmChatProfile
+                Task { await syncPresentedScreens(profile: profile) }
+            }
             // Hermes asked to open Apple Maps from the chat on screen.
             // Only a result seen for the first time: a replay after a
             // reconnect finds its card already complete. The newest card
@@ -889,7 +898,9 @@ extension AppState {
                     applyApprovalActivity(approval, authoritative: true)
                 }
             }
-            if let running = snapshot.running {
+            // Not running with a queue about to start is the moment between
+            // a send's admission and its turn's start: no turn ended.
+            if let running = snapshot.running, running || !queueIsStartingATurn(in: sessionID) {
                 setRunning(running)
             }
             // A new chat's agent is built right after its create and says so
