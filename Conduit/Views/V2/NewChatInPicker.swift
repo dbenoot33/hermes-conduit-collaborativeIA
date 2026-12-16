@@ -31,7 +31,7 @@ struct NewChatInPicker: View {
         NavigationStack {
             List {
                 if shown.isEmpty {
-                    Text(AppLocalization.string("No bots match"))
+                    Text(AppLocalization.string("No agents match"))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(shown, id: \.self) { profile in
@@ -48,7 +48,7 @@ struct NewChatInPicker: View {
                 }
             }
             // A sheet: no tabs float over it, so iOS's own place.
-            .searchable(text: $query, prompt: AppLocalization.string("Search bots"))
+            .searchable(text: $query, prompt: AppLocalization.string("Search agents"))
             .navigationTitle(AppLocalization.string("New chat in", table: .chat))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

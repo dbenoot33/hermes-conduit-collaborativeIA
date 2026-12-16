@@ -85,7 +85,7 @@ final class DemoVideoTests: XCTestCase {
         scene("mixed-bots-home") {
             settle(4)
             tapBot("Lucien")
-            XCTAssertTrue(waitForText("friendly, one line per change", timeout: 30), "Lucien's Bot Chat never opened")
+            XCTAssertTrue(waitForText("friendly, one line per change", timeout: 30), "Lucien's Agent Chat never opened")
             settle(4)
             goBack()
             settle(3)
@@ -152,7 +152,7 @@ final class DemoVideoTests: XCTestCase {
         scene("room-across") {
             settle(2)
             // Studio's Lucien held over Home's Mira past the merge dwell: a room.
-            let create = app.buttons["bots.newRoom.create"]
+            let create = app.buttons["agents.newRoom.create"]
             if drag(bot: "Lucien", onto: "Mira", overFace: true, hold: 1.5, until: { create.waitForExistence(timeout: 5) }) {
                 let name = app.textFields["bots.newRoom.name"]
                 if name.exists {
@@ -167,7 +167,7 @@ final class DemoVideoTests: XCTestCase {
             settle(2)
             openRoom("Launch plan")
             send("@Mira @Lucien plan the launch post for Friday")
-            XCTAssertTrue(waitForText("subreddit", timeout: 60), "The room's bots never answered")
+            XCTAssertTrue(waitForText("subreddit", timeout: 60), "The room's agents never answered")
             settle(6)
         }
 
@@ -231,7 +231,7 @@ final class DemoVideoTests: XCTestCase {
         }
         // The video is dated from its end (cut-scenes.sh): a last change on
         // screen, the mark, and the recorder stopped right then.
-        if !app.buttons["Bots"].firstMatch.exists { goBack() }
+        if !app.buttons["Agents"].firstMatch.exists { goBack() }
         openTab("Bots")
         print("SCENE stop all \(Date().timeIntervalSince1970)")
         direct("stop-recording", [:])
@@ -384,7 +384,7 @@ final class DemoVideoTests: XCTestCase {
     /// New Group Chat: a room named `name` with Conduit-chan, inviting Sam.
     /// It waits on Bots Home as a draft until Sam answers.
     private func inviteSam(to name: String) {
-        let add = app.buttons["bots.newGroupChat"]
+        let add = app.buttons["agents.newGroupChat"]
         guard add.waitForExistence(timeout: 10) else {
             XCTFail("No New Group Chat button on Bots Home")
             return
@@ -427,7 +427,7 @@ final class DemoVideoTests: XCTestCase {
     /// Hermes' bots afresh (a far bot starts a room on Bots Home only once
     /// it's read as ready), and says whether they were offered.
     private func readOwnBots() {
-        let add = app.buttons["bots.newGroupChat"]
+        let add = app.buttons["agents.newGroupChat"]
         guard add.waitForExistence(timeout: 10) else {
             print("DEMO no New Group Chat button on Bots Home")
             return
@@ -446,7 +446,7 @@ final class DemoVideoTests: XCTestCase {
 
     /// A bot's long-press menu (Edit Bot, Duplicate, Delete Bot, …) is up.
     private func botMenuIsOpen() -> Bool {
-        app.buttons["Delete Bot"].exists || app.buttons["Duplicate"].exists
+        app.buttons["Delete Agent"].exists || app.buttons["Duplicate"].exists
     }
 
     /// Closes the menu by a tap well clear of it, at the top of the screen.
@@ -648,7 +648,7 @@ final class DemoVideoTests: XCTestCase {
         welcome.tap()
         enterCredentials(for: text)
         dismissSystemAlerts()
-        _ = app.buttons["Bots"].waitForExistence(timeout: 60)
+        _ = app.buttons["Agents"].waitForExistence(timeout: 60)
         dismissFinishSetupCard()
         settle(3)
     }

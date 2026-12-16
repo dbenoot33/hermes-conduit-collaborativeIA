@@ -54,7 +54,7 @@ extension BotModeTests {
         // a clone, which may have it already, stays quiet.
         let fresh = BotPlugin.leftAsMadeWarning(startsFresh: true)
         XCTAssertEqual(fresh, AppLocalization.string(
-            "The Conduit plugin wasn't turned on for this bot. Edit the bot to turn it on.",
+            "The Conduit plugin wasn't turned on for this agent. Edit the agent to turn it on.",
             table: .bots
         ))
         XCTAssertNil(BotPlugin.leftAsMadeWarning(startsFresh: false))

@@ -126,7 +126,7 @@ struct ProfilePersonalitySection: View {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 }
-                Text(AppLocalization.string("Saved as the profile's SOUL.md, the same one Edit Bot shows.", table: .settings))
+                Text(AppLocalization.string("Saved as the profile's SOUL.md, the same one Edit Agent shows.", table: .settings))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -192,7 +192,7 @@ private struct ProfileSoulEditor: View {
             soul: Binding(get: { draft ?? loaded ?? kept ?? "" }, set: { draft = $0 }),
             // A save compares with Hermes' own, never the kept copy.
             isReadOnly: loaded == nil,
-            footer: AppLocalization.string("Saved as the profile's SOUL.md, the same one Edit Bot shows.", table: .settings),
+            footer: AppLocalization.string("Saved as the profile's SOUL.md, the same one Edit Agent shows.", table: .settings),
             error: error,
             isDisabled: isSaving
         )

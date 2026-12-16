@@ -9369,7 +9369,7 @@
         }
       }
     },
-    "Each report shows in the bot's Bot Chat as it is, with no reply. The bot sees it the next time you write." : {
+    "Each report shows in the agent's Agent Chat as it is, with no reply. The agent sees it the next time you write." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14157,7 +14157,7 @@
         }
       }
     },
-    "Let the bot act on it" : {
+    "Let the agent act on it" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20861,7 +20861,7 @@
         }
       }
     },
-    "The bot reads each report, acts on what needs it and answers in its Bot Chat. Each run costs a reply from its model." : {
+    "The agent reads each report, acts on what needs it and answers in its Agent Chat. Each run costs a reply from its model." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20949,7 +20949,7 @@
         }
       }
     },
-    "The job is saved, but not whether the bot acts on it: %@" : {
+    "The job is saved, but not whether the agent acts on it: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24985,7 +24985,7 @@
         }
       }
     },
-    "The monitor runs first, and the bot runs only when its output changes." : {
+    "The monitor runs first, and the agent runs only when its output changes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

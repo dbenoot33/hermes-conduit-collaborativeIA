@@ -335,7 +335,7 @@ struct HermesCallSettingsSection: View {
 
     /// This bot's own ringtone: none of its own, or any of the tones.
     private var ownRingtoneChoices: [(id: HermesRingtone?, title: String)] {
-        var choices: [(id: HermesRingtone?, title: String)] = [(id: nil, title: AppLocalization.string("Same as other bots", table: .voice))]
+        var choices: [(id: HermesRingtone?, title: String)] = [(id: nil, title: AppLocalization.string("Same as other agents", table: .voice))]
         for ringtone in HermesRingtone.allCases {
             choices.append((id: ringtone, title: ringtone.title))
         }
@@ -376,7 +376,7 @@ struct HermesCallSettingsSection: View {
             }
             .accessibilityIdentifier("hermesCalls.ringtoneOwn")
         }
-        Text(AppLocalization.string("Each bot can ring with its own tone. iOS shares only its default ringtone with apps, so the others are Conduit's own.", table: .voice))
+        Text(AppLocalization.string("Each agent can ring with its own tone. iOS shares only its default ringtone with apps, so the others are Conduit's own.", table: .voice))
             .scaledFont(.caption)
             .foregroundStyle(.secondary)
     }
@@ -414,7 +414,7 @@ struct HermesCallSettingsSection: View {
                 }
             ))
             .accessibilityIdentifier("hermesCalls.startsOnSpeaker")
-            Text(AppLocalization.string("A call you answer starts on the speaker instead of the earpiece, unless headphones or a car are connected. Calls you start in Conduit already use the speaker. For every bot, on this iPhone.", table: .voice))
+            Text(AppLocalization.string("A call you answer starts on the speaker instead of the earpiece, unless headphones or a car are connected. Calls you start in Conduit already use the speaker. For every agent, on this iPhone.", table: .voice))
                 .scaledFont(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -27,7 +27,7 @@ struct HandsFreeProfileSettingsSection: View {
                     Text("Profile").foregroundStyle(.secondary)
                 }
                 .accessibilityIdentifier("voice.handsFreeProfile")
-                Text(caption + " " + AppLocalization.string("The Watch lists your bots with this one first: tap another to call it.", table: .voice))
+                Text(caption + " " + AppLocalization.string("The Watch lists your agents with this one first: tap another to call it.", table: .voice))
                     .scaledFont(.caption)
                     .foregroundStyle(.secondary)
             }

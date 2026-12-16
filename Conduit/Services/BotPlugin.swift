@@ -74,7 +74,7 @@ enum BotPlugin {
     static func leftAsMadeWarning(startsFresh: Bool) -> String? {
         guard startsFresh else { return nil }
         return AppLocalization.string(
-            "The Conduit plugin wasn't turned on for this bot. Edit the bot to turn it on.",
+            "The Conduit plugin wasn't turned on for this agent. Edit the agent to turn it on.",
             table: .bots
         )
     }
@@ -113,7 +113,7 @@ extension AppState {
     /// Turns the plugin on for the bot. Nil once it's on; otherwise why not.
     func turnOnBotPlugin(profile: String) async -> String? {
         guard isConnected, let bridge = dashboardTicketBridge else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         do {
             // Hermes' enable writes the profile's config.yaml: queued with
@@ -128,7 +128,7 @@ extension AppState {
             }
             return BotPlugin.State(response: response)?.on == true
                 ? nil
-                : AppLocalization.string("Hermes still has the plugin off for this bot. Try again.", table: .bots)
+                : AppLocalization.string("Hermes still has the plugin off for this agent. Try again.", table: .bots)
         } catch {
             return UserFacingError.message(for: error)
         }
@@ -154,7 +154,7 @@ extension AppState {
             return nil
         case .askForUpdate:
             return AppLocalization.string(
-                "Conduit's features need the Conduit plugin turned on for this bot. Update the plugin, then turn it on in Edit Bot.",
+                "Conduit's features need the Conduit plugin turned on for this agent. Update the plugin, then turn it on in Edit Agent.",
                 table: .bots
             )
         case .turnOn:
@@ -171,7 +171,7 @@ extension AppState {
             guard isCurrent() else { return BotPlugin.leftAsMadeWarning(startsFresh: startsFresh) }
             guard let failure = await turnOnBotPlugin(profile: slug) else { return nil }
             return AppLocalization.string(
-                "The Conduit plugin wasn't turned on for this bot: \(failure) Edit the bot to try again.",
+                "The Conduit plugin wasn't turned on for this agent: \(failure) Edit the agent to try again.",
                 table: .bots
             )
         }

@@ -273,7 +273,7 @@ struct HelperModelSlot: Identifiable, Equatable {
                                  caption: { AppLocalization.string("Suggested replies and draft guesses in Conduit, when Predictive uses the fast model.", table: .bots) },
                                  symbol: "wand.and.stars"),
         workWatch: Words(title: { AppLocalization.string("Conduit work watch", table: .bots) },
-                         caption: { AppLocalization.string("Reads what a bot’s workstreams report while they work and tells its Bot Chat when one may affect another.", table: .bots) },
+                         caption: { AppLocalization.string("Reads what an agent’s workstreams report while they work and tells its Agent Chat when one may affect another.", table: .bots) },
                          symbol: "binoculars"),
     ]
 

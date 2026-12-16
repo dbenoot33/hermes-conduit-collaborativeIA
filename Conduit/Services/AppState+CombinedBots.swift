@@ -555,7 +555,7 @@ extension AppState {
                     self.botsListNotice = error
                     self.errorMessage = nil
                 } else {
-                    self.botsListNotice = AppLocalization.string("Could not open \(far.displayLabel)'s Bot Chat.")
+                    self.botsListNotice = AppLocalization.string("Could not open \(far.displayLabel)'s Agent Chat.")
                 }
             }
         }

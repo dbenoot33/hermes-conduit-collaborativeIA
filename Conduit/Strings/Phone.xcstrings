@@ -18227,7 +18227,7 @@
         }
       }
     },
-    "Conduit can't make phone calls here. Say \"Talk to Conduit\" to talk to a bot instead." : {
+    "Conduit can't make phone calls here. Say \"Talk to Conduit\" to talk to an agent instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -839,8 +839,8 @@ enum BotPortraitRoom: Equatable {
     var hint: String? {
         switch self {
         case .off: return nil
-        case .member: return AppLocalization.string("Takes this bot out of the new room.", table: .bots)
-        case .notMember: return AppLocalization.string("Adds this bot to the new room.", table: .bots)
+        case .member: return AppLocalization.string("Takes this agent out of the new room.", table: .bots)
+        case .notMember: return AppLocalization.string("Adds this agent to the new room.", table: .bots)
         }
     }
 
@@ -858,13 +858,13 @@ struct BotsHomeGesturesTip: Tip {
     /// Bots Home shows two or more bots, so there's something to arrange.
     @Parameter static var hasBotsToArrange: Bool = false
 
-    var title: Text { Text(AppLocalization.string("Arrange your bots", table: .bots)) }
+    var title: Text { Text(AppLocalization.string("Arrange your agents", table: .bots)) }
 
     var message: Text? {
         // A Mac has no touch and hold: its menu is a right-click.
         Text(ProcessInfo.processInfo.isiOSAppOnMac
-             ? AppLocalization.string("Right-click a bot for its menu. Drag it to move it, or hold it over another bot to start a room.", table: .bots)
-             : AppLocalization.string("Touch and hold a bot for its menu. Drag it to move it, or hold it over another bot to start a room.", table: .bots))
+             ? AppLocalization.string("Right-click an agent for its menu. Drag it to move it, or hold it over another agent to start a room.", table: .bots)
+             : AppLocalization.string("Touch and hold an agent for its menu. Drag it to move it, or hold it over another agent to start a room.", table: .bots))
     }
 
     var image: Image? { Image(systemName: "hand.draw") }
@@ -1541,7 +1541,7 @@ struct BotPortraitCell<MenuContent: View>: View {
     }
 
     private var portraitHint: String {
-        room.hint ?? AppLocalization.string("Opens this bot's chat.", table: .bots)
+        room.hint ?? AppLocalization.string("Opens this agent's chat.", table: .bots)
     }
 
     private func beginTargeting() {
@@ -2263,7 +2263,7 @@ struct BotOverviewSheet: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(AppLocalization.string("Edit Bot"))
+                .accessibilityLabel(AppLocalization.string("Edit Agent"))
             }
             Button {
                 Haptics.light()
@@ -2315,7 +2315,7 @@ struct BotReorderSheet: View {
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle(AppLocalization.string("Reorder Bots", table: .bots))
+            .navigationTitle(AppLocalization.string("Reorder Agents", table: .bots))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -21,7 +21,7 @@ struct BotHoldsList: View {
 
     var body: some View {
         List {
-            Text(AppLocalization.string("What \(botName) told the bot directory it has, keeps or can get, so your other bots know to ask it. Only titles, short descriptions and where things are, never their contents.", table: .bots))
+            Text(AppLocalization.string("What \(botName) told the agent directory it has, keeps or can get, so your other agents know to ask it. Only titles, short descriptions and where things are, never their contents.", table: .bots))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -42,7 +42,7 @@ struct BotHoldsList: View {
             }
             if let holds {
                 if holds.entries.isEmpty {
-                    Text(AppLocalization.string("Nothing registered yet. \(botName) adds what it holds when another bot may need it.", table: .bots))
+                    Text(AppLocalization.string("Nothing registered yet. \(botName) adds what it holds when another agent may need it.", table: .bots))
                         .scaledFont(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -80,7 +80,7 @@ struct BotHoldsList: View {
                 Task { await remove(hold) }
             }
         } message: { hold in
-            Text(AppLocalization.string("Your other bots stop finding “\(hold.title)”. \(botName) keeps whatever it is; it can register it again.", table: .bots))
+            Text(AppLocalization.string("Your other agents stop finding “\(hold.title)”. \(botName) keeps whatever it is; it can register it again.", table: .bots))
         }
         .sheet(item: $picking) { hold in
             BotDirectoryBotsPicker(
@@ -180,7 +180,7 @@ struct BotHoldsList: View {
                 choice(BotDirectoryLevel.private.title, on: hold.own.level == .private)
             }
             Button { picking = hold } label: {
-                choice(AppLocalization.string("Selected bots…", table: .bots), on: hold.own.level == .selected)
+                choice(AppLocalization.string("Selected agents…", table: .bots), on: hold.own.level == .selected)
             }
             Button {
                 Task { await setVisibility(hold, BotDirectoryVisibility(level: .myBots)) }
@@ -190,7 +190,7 @@ struct BotHoldsList: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: hold.level == .private ? "lock" : "person.2")
-                Text(AppLocalization.string("Found by: \(Self.foundBy(hold, bots: bots))", table: .bots))
+                Text(AppLocalization.string("Found by: \(Self.foundBy(hold, agents: agents))", table: .bots))
                 Image(systemName: "chevron.up.chevron.down")
                     .imageScale(.small)
             }
@@ -235,7 +235,7 @@ struct BotHoldsList: View {
         } catch is CancellationError {
         } catch {
             guard changes == started else { return }
-            failure = AppLocalization.string("Couldn't read the bot directory.", table: .bots)
+            failure = AppLocalization.string("Couldn't read the agent directory.", table: .bots)
         }
     }
 
@@ -302,7 +302,7 @@ struct BotDirectoryBotsPicker: View {
                         .accessibilityAddTraits(picked.contains(bot.profile) ? .isSelected : [])
                     }
                 } footer: {
-                    Text(AppLocalization.string("These bots can find it in the directory. Finding it doesn't give them what it is: they still have to ask.", table: .bots))
+                    Text(AppLocalization.string("These agents can find it in the directory. Finding it doesn't give them what it is: they still have to ask.", table: .bots))
                 }
             }
             .navigationTitle(title)
@@ -356,13 +356,13 @@ struct BotDirectorySettingsPage: View {
                         .scaledFont(.caption)
                         .foregroundStyle(.orange)
                 }
-                Text(AppLocalization.string("Your bots register what they have, keep or can get, so the others know whom to ask. The directory holds titles, short descriptions and where things are, never their contents, and finding an entry gives a bot nothing: it still has to ask the bot that has it. A bot can make one of its entries more private; only you can open one up, here or in a bot's Holds.", table: .bots))
+                Text(AppLocalization.string("Your agents register what they have, keep or can get, so the others know whom to ask. The directory holds titles, short descriptions and where things are, never their contents, and finding an entry gives an agent nothing: it still has to ask the agent that has it. An agent can make one of its entries more private; only you can open one up, here or in an agent's Holds.", table: .bots))
                     .scaledFont(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .navigationTitle(AppLocalization.string("Bot directory"))
+        .navigationTitle(AppLocalization.string("Agent directory"))
         .task { await load() }
         .sheet(item: $picking) { category in
             BotDirectoryBotsPicker(title: BotDirectoryCategories.title(category.category),
@@ -419,7 +419,7 @@ struct BotDirectorySettingsPage: View {
             failure = nil
         } catch is CancellationError {
         } catch {
-            failure = AppLocalization.string("Couldn't read the bot directory.", table: .bots)
+            failure = AppLocalization.string("Couldn't read the agent directory.", table: .bots)
         }
     }
 

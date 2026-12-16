@@ -15,7 +15,7 @@ enum WatchVoiceStartFailure {
     /// screen being down.
     static func dashboardUnreachable(_ name: String?) -> String {
         let name = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !name.isEmpty else { return AppLocalization.string("Conduit on your iPhone couldn't reach that bot's dashboard. Open Conduit and try again.", table: .watchCarPlay) }
+        guard !name.isEmpty else { return AppLocalization.string("Conduit on your iPhone couldn't reach that agent's dashboard. Open Conduit and try again.", table: .watchCarPlay) }
         return String(format: AppLocalization.string("Conduit on your iPhone couldn't reach %@. Open Conduit and try again.", table: .watchCarPlay), name)
     }
     static var ended: String { AppLocalization.string("The call ended before it connected.", table: .watchCarPlay) }

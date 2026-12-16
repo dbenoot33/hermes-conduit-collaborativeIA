@@ -1432,7 +1432,7 @@ private struct SettingsHome: View {
         }
         // Where the plugin keeps the bot directory (BotDirectory.swift).
         if appState.settingsListsPluginPage(appState.supportsBotDirectory, capability: BotDirectoryClient.capability) {
-            people.append(SettingsHomeRow(.open(.botDirectory), icon: "person.2.badge.key", title: AppLocalization.string("Bot directory"), detail: AppLocalization.string("Who can find what your bots have", table: .settings), identifier: "settings.bot-directory"))
+            people.append(SettingsHomeRow(.open(.botDirectory), icon: "person.2.badge.key", title: AppLocalization.string("Agent directory"), detail: AppLocalization.string("Who can find what your agents have", table: .settings), identifier: "settings.agent-directory"))
         }
         var groups = [
             SettingsHomeGroup(id: "talk", title: AppLocalization.string("Talk to Hermes", table: .settings), symbol: "waveform", tint: .conduitAccent, rows: talk),
@@ -1731,7 +1731,7 @@ private struct ProfileSettingsDetail: View {
                      ? AppLocalization.string("This only changes how the default profile is named in Conduit. Hermes itself still uses the default profile.", table: .settings)
                      : namedOnDevice
                         ? AppLocalization.string("This only changes how the profile is named in Conduit.", table: .settings)
-                        : AppLocalization.string("Chats and settings stay with the profile. Bots and Hermes Desktop show the new name too.", table: .settings))
+                        : AppLocalization.string("Chats and settings stay with the profile. Agents and Hermes Desktop show the new name too.", table: .settings))
                     .scaledFont(.footnote).foregroundStyle(.secondary)
                 if let saveError {
                     Text(saveError).scaledFont(.footnote).foregroundStyle(.red)
@@ -2168,7 +2168,7 @@ private struct CronReportSettings: View {
             symbol: "clock.arrow.circlepath",
             tint: .conduitAura
         ) {
-            Text(AppLocalization.string("A report a scheduled job shows in a Bot Chat is folded to its first lines until you open it. Turn this on to show every report in full; Show less still folds one.", table: .settings))
+            Text(AppLocalization.string("A report a scheduled job shows in a Agent Chat is folded to its first lines until you open it. Turn this on to show every report in full; Show less still folds one.", table: .settings))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
             Toggle(AppLocalization.string("Open reports in full", table: .settings), isOn: $opensInFull)
@@ -4035,7 +4035,7 @@ private struct AppearanceSettingsDetail: View {
                 AccentColorPicker(selection: $accentChoice)
             }
             ConduitSettingsSection(title: AppLocalization.string("Avatar shape", table: .settings), symbol: "app", tint: .conduitAccent) {
-                Text(AppLocalization.string("Choose the shape of bot and profile pictures and group chat icons. People’s own pictures stay round.", table: .settings))
+                Text(AppLocalization.string("Choose the shape of agent and profile pictures and group chat icons. People’s own pictures stay round.", table: .settings))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
                 Picker(AppLocalization.string("Avatar shape", table: .settings), selection: Binding(
@@ -4254,7 +4254,7 @@ private struct AppearanceSettingsDetail: View {
             // chat on its own (#1164). The chat's top bar switches it too.
             if isPad, usesV2 {
                 ConduitSettingsSection(title: AppLocalization.string("Layout", table: .settings), symbol: "sidebar.left", tint: .conduitAura) {
-                    Text("Choose whether Chats and Bots keep their list beside the open chat when the window is wide enough. The sidebar button at the top of a chat switches it too.")
+                    Text("Choose whether Chats and Agents keep their list beside the open chat when the window is wide enough. The sidebar button at the top of a chat switches it too.")
                         .scaledFont(.footnote)
                         .foregroundStyle(.secondary)
                     Picker("Chat list", selection: Binding(get: { chatListBeside }, set: {

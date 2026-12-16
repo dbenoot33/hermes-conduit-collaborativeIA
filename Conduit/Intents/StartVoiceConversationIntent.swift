@@ -164,7 +164,7 @@ struct ConduitVoiceShortcuts: AppShortcutsProvider {
                 "Call \(\.$profile) on \(.applicationName)",
                 "Call a bot in \(.applicationName)"
             ],
-            shortTitle: "Call a Bot",
+            shortTitle: "Call a Agent",
             systemImageName: "phone.fill"
         )
         // Siri asks what to send, and speaks Hermes's answer.

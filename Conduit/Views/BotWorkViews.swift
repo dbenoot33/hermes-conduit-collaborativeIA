@@ -86,7 +86,7 @@ enum BotWorkLook {
         // Resolved before it finished: "Resolved", not where it was left.
         if item.isResolvedUnfinished { return item.statusText }
         if item.isClosed {
-            return item.resolvedBy == "bot" ? AppLocalization.string("\(item.statusText) · resolved by \(botName)", table: .bots)
+            return item.resolvedBy == "agent" ? AppLocalization.string("\(item.statusText) · resolved by \(botName)", table: .bots)
                 : AppLocalization.string("\(item.statusText) · resolved by you", table: .bots)
         }
         if !item.screenAsk.isEmpty {
@@ -189,7 +189,7 @@ struct BotWorkTitleLine: View {
                 // bar has one line's room; the panel it opens scales fully.
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityLabel(text)
-                .accessibilityHint(AppLocalization.string("Shows this bot's work", table: .bots))
+                .accessibilityHint(AppLocalization.string("Shows this agent's work", table: .bots))
                 .accessibilityIdentifier("botWork.titleLine")
             }
         }
@@ -626,7 +626,7 @@ struct BotWorkPanel: View {
                 } else if snapshot.resolvedCount == 0 {
                     // Off, it never will have any: Edit Bot > Work's own words for it.
                     Text(snapshot.isOn ? AppLocalization.string("No work yet")
-                         : AppLocalization.string("\(botName) does everything in its Bot Chat itself. Work that’s already running carries on.", table: .bots))
+                         : AppLocalization.string("\(botName) does everything in its Agent Chat itself. Work that’s already running carries on.", table: .bots))
                         .scaledFont(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -746,7 +746,7 @@ struct BotWorkPanel: View {
                 // Nothing kept and the read got nothing: said, with a way
                 // to ask again, rather than a spinner that never ends.
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(AppLocalization.string("Couldn't reach this bot's work. Try again in a moment."))
+                    Text(AppLocalization.string("Couldn't reach this agent's work. Try again in a moment."))
                         .scaledFont(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -845,7 +845,7 @@ struct BotWorkPanel: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if list?.failed == true {
-                Text("Couldn't reach this bot's work. Try again in a moment.")
+                Text("Couldn't reach this agent's work. Try again in a moment.")
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
@@ -1361,9 +1361,9 @@ private struct BotWorkRow: View {
     private var screenBox: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label {
-                Text(item.screen == "controlling" ? AppLocalization.string("Using the bot's screen now", table: .bots)
-                     : item.screen == "waiting" ? AppLocalization.string("Waiting for the bot's screen", table: .bots)
-                     : AppLocalization.string("Needs you on the bot's screen", table: .bots))
+                Text(item.screen == "controlling" ? AppLocalization.string("Using the agent's screen now", table: .bots)
+                     : item.screen == "waiting" ? AppLocalization.string("Waiting for the agent's screen", table: .bots)
+                     : AppLocalization.string("Needs you on the agent's screen", table: .bots))
                     .scaledFont(.footnote.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
@@ -1964,8 +1964,8 @@ struct WorkstreamBriefCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(brief.isFollowUp
-                         ? AppLocalization.string("\(brief.bot) passes on", table: .bots)
-                         : AppLocalization.string("Brief from \(brief.bot)", table: .bots))
+                         ? AppLocalization.string("\(brief.agent) passes on", table: .bots)
+                         : AppLocalization.string("Brief from \(brief.agent)", table: .bots))
                         .scaledFont(.caption.weight(.bold))
                         .textCase(.uppercase)
                         .foregroundStyle(Color.conduitAccent)

@@ -290,8 +290,8 @@ struct BotsHomeRoomHintCard: View {
 
     private var text: String {
         switch layout {
-        case .grid: return AppLocalization.string("Hold one bot over another to start a room.", table: .bots)
-        case .list: return AppLocalization.string("Touch and hold a bot and choose Start a Room with… to start a room.", table: .bots)
+        case .grid: return AppLocalization.string("Hold one agent over another to start a room.", table: .bots)
+        case .list: return AppLocalization.string("Touch and hold an agent and choose Start a Room with… to start a room.", table: .bots)
         }
     }
 

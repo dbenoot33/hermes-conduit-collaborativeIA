@@ -83,7 +83,7 @@
         }
       }
     },
-    "A room can bring bots from one of your other Hermes beside at least one of your bots here, and then invites no one else. They join by themselves." : {
+    "A room can bring agents from one of your other Hermes beside at least one of your agents here, and then invites no one else. They join by themselves." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -575,7 +575,7 @@
         }
       }
     },
-    "The room ends, and this Hermes deletes its bots' sessions for it. Your other Hermes keeps its bots' sessions. This cannot be undone." : {
+    "The room ends, and this Hermes deletes its agents' sessions for it. Your other Hermes keeps its agents' sessions. This cannot be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -657,7 +657,7 @@
         }
       }
     },
-    "The room ends. This Hermes is set to keep its bots' sessions for it, and your other Hermes keeps its bots' sessions. This cannot be undone." : {
+    "The room ends. This Hermes is set to keep its agents' sessions for it, and your other Hermes keeps its agents' sessions. This cannot be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3543,7 +3543,7 @@
         }
       }
     },
-    "Only the bots you pick answer. With none picked, every bot can answer." : {
+    "Only the agents you pick answer. With none picked, every agent can answer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7233,7 +7233,7 @@
         }
       }
     },
-    "Picks this bot in the To row" : {
+    "Picks this agent in the To row" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7561,7 +7561,7 @@
         }
       }
     },
-    "Your bots stop taking part, and your other Hermes is told. Your copy of the room and their chats for it stay until you delete it." : {
+    "Your agents stop taking part, and your other Hermes is told. Your copy of the room and their chats for it stay until you delete it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18795,7 +18795,7 @@
         }
       }
     },
-    "A room holds up to 6 agents: your bots, and at least one for each person." : {
+    "A room holds up to 6 agents: your agents, and at least one for each person." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20517,7 +20517,7 @@
         }
       }
     },
-    "Your bots" : {
+    "Your agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21255,88 +21255,6 @@
         }
       }
     },
-    "Choose which of your bots join, or decline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle, welche deiner Bots beitreten, oder lehne ab."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige qué bots tuyos se unen, o rechaza."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez lesquels de vos bots rejoignent, ou refusez."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pilih bot Anda yang bergabung, atau tolak."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli quali dei tuoi bot entrano, o rifiuta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "参加させるボットを選ぶか、辞退してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참여할 봇을 고르거나 거절하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz, które z Twoich botów dołączą, albo odmów."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha quais dos seus bots entram, ou recuse."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выберите, какие ваши боты присоединятся, или откажитесь."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangi botlarınızın katılacağını seçin ya da reddedin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择让你的哪些机器人加入，或者拒绝。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇讓你的哪些機器人加入，或者拒絕。"
-          }
-        }
-      }
-    },
     "Could not decline: %@" : {
       "localizations" : {
         "de" : {
@@ -21665,7 +21583,7 @@
         }
       }
     },
-    "Each bot starts with its choices from your last room with the same people, else its defaults." : {
+    "Each agent starts with its choices from your last room with the same people, else its defaults." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22731,7 +22649,7 @@
         }
       }
     },
-    "None of your bots can join this room." : {
+    "None of your agents can join this room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22813,7 +22731,7 @@
         }
       }
     },
-    "Places for your bots: %lld" : {
+    "Places for your agents: %lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24781,7 +24699,7 @@
         }
       }
     },
-    "This room has no places left for your bots." : {
+    "This room has no places left for your agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24863,7 +24781,7 @@
         }
       }
     },
-    "Some of the bots you picked can't join this room any more." : {
+    "Some of the agents you picked can't join this room any more." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31365,7 +31283,7 @@
         }
       }
     },
-    "The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their bots show for you the same way." : {
+    "The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their agents show for you the same way." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32689,7 +32607,7 @@
         }
       }
     },
-    "Also here without their bots: %@" : {
+    "Also here without their agents: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32771,7 +32689,7 @@
         }
       }
     },
-    "Joins without your bots, to read the room and post in it." : {
+    "Joins without your agents, to read the room and post in it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32935,7 +32853,7 @@
         }
       }
     },
-    "You joined without your bots: you read this room and post in it yourself." : {
+    "You joined without your agents: you read this room and post in it yourself." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33591,7 +33509,7 @@
         }
       }
     },
-    "Joined without their bots" : {
+    "Joined without their agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34411,7 +34329,7 @@
         }
       }
     },
-    "Every Hermes here is yours, so each bot works as it does at home, with its own tools and memory." : {
+    "Every Hermes here is yours, so each agent works as it does at home, with its own tools and memory." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34575,7 +34493,7 @@
         }
       }
     },
-    "Rooms don’t run slash commands, so this goes to the bots as written." : {
+    "Rooms don’t run slash commands, so this goes to the agents as written." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

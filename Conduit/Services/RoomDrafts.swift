@@ -181,7 +181,7 @@ enum GroupCreateLimits {
 
     /// Under your other Hermes' bots in New Group Chat.
     static var farText: String {
-        AppLocalization.string("A room can bring bots from one of your other Hermes beside at least one of your bots here, and then invites no one else. They join by themselves.", table: .rooms)
+        AppLocalization.string("A room can bring agents from one of your other Hermes beside at least one of your agents here, and then invites no one else. They join by themselves.", table: .rooms)
     }
 
     /// One bot is enough when there's someone to invite, or a bot of your
@@ -238,7 +238,7 @@ enum RoomDraftText {
     static func status(of person: RoomDraft.Person) -> String? {
         switch person.status {
         case "joined" where person.justMe:
-            return AppLocalization.string("Joined without their bots", table: .rooms)
+            return AppLocalization.string("Joined without their agents", table: .rooms)
         case "joined":
             return AppLocalization.string("Joined with \(names(person.agents))", table: .rooms)
         case "left":
@@ -558,7 +558,7 @@ extension AppState {
         let far = Dictionary(grouping: farBots, by: \.linkID).mapValues(\.count)
         guard GroupCreateLimits.canCreate(bots: bots.count, far: far, people: links.count) else {
             errorMessage = far.isEmpty
-                ? AppLocalization.string("A room holds up to 6 agents: your bots, and at least one for each person.", table: .rooms)
+                ? AppLocalization.string("A room holds up to 6 agents: your agents, and at least one for each person.", table: .rooms)
                 : GroupCreateLimits.farText
             return .refused
         }
@@ -566,7 +566,7 @@ extension AppState {
         errorMessage = nil
         guard let agents = RoomDraftAgent.agents(for: bots) else {
             errorMessage = AppLocalization.string(
-                "Two of these bots would claim the same @handle. Rename one bot's title, then try again."
+                "Two of these agents would claim the same @handle. Rename one agent's title, then try again."
             )
             return .refused
         }

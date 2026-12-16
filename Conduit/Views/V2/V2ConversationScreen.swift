@@ -308,7 +308,7 @@ struct V2ConversationScreen: View {
             folderMoveFailure: $folderMoveFailure,
             pendingFolderMoveFailure: $pendingFolderMoveFailure
         ))
-        .alert(AppLocalization.string("Edit Bot"), isPresented: Binding(
+        .alert(AppLocalization.string("Edit Agent"), isPresented: Binding(
             get: { editBotWarning != nil }, set: { if !$0 { editBotWarning = nil } }
         )) {
             Button(AppLocalization.string("OK"), role: .cancel) { editBotWarning = nil }
@@ -1338,7 +1338,7 @@ private struct V2ConversationMenu: View {
                 .disabled(appState.activeChatArtifactSessionIDs.isEmpty)
                 if let bot = chatBot {
                     Button { onEditBot(bot) } label: {
-                        Label(AppLocalization.string("Edit Bot"), systemImage: "pencil")
+                        Label(AppLocalization.string("Edit Agent"), systemImage: "pencil")
                     }
                     // As the Bots list's Edit Bot: Hermes answers its reads and saves.
                     .disabled(appState.botModePhase != .available || !appState.isConnected)
@@ -1367,7 +1367,7 @@ private struct V2ConversationMenu: View {
                                                      chatSessionIDs: appState.activeSessionId.map { appState.chatOwnSessionIDs(for: $0) } ?? []))
                         }
                     } label: {
-                        Label(AppLocalization.string("Bot's Screen", table: .chat), systemImage: "display")
+                        Label(AppLocalization.string("Agent's Screen", table: .chat), systemImage: "display")
                     }
                     .disabled(!appState.chatIsConnected)
                 }

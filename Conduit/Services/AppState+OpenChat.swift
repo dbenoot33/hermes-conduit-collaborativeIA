@@ -170,7 +170,7 @@ extension AppState {
     /// A Bot Chat that can't open while Hermes isn't connected says this;
     /// Bots Home takes it down once the connection is back.
     static var connectToChatWithBotsMessage: String {
-        AppLocalization.string("Connect to Hermes to chat with bots.")
+        AppLocalization.string("Connect to Hermes to chat with agents.")
     }
 
     /// The key a Bot Chat's open flight is kept under: its bot's name, and
@@ -314,7 +314,7 @@ extension AppState {
                 botsListNotice = error
                 errorMessage = nil
             } else {
-                botsListNotice = AppLocalization.string("Could not open \(bot.displayLabel)'s Bot Chat.")
+                botsListNotice = AppLocalization.string("Could not open \(agent.displayLabel)'s Agent Chat.")
             }
         }
         endOpeningBotChat(bot.name)
@@ -461,7 +461,7 @@ extension AppState {
            // an error from before it doesn't.
            errorMessage == nil || errorMessageWrites == writes {
             showChatOpenFailure(AppLocalization.string(
-                "Could not open \(bot.displayLabel)'s Bot Chat."
+                "Could not open \(agent.displayLabel)'s Agent Chat."
             ), sessionIDs: [resumeID, registryID])
         }
         return outcome == .opened
@@ -691,20 +691,20 @@ extension AppState {
             // True of the gateway whoever owns the screen.
             botModePhase = .gatewayUnsupported
             guard chatViewportTransitionIsCurrent(transition) else { return false }
-            errorMessage = AppLocalization.string("Update Hermes to use Bot Mode.")
+            errorMessage = AppLocalization.string("Update Hermes to use Agent Mode.")
         } else if !Task.isCancelled, chatViewportTransitionIsCurrent(transition) {
             switch stage {
             case .lookup:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not check \(bot.displayLabel)'s Bot Chat — not starting a new chat."
+                    "Could not check \(agent.displayLabel)'s Agent Chat — not starting a new chat."
                 ))
             case .create:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not create \(bot.displayLabel)'s Bot Chat."
+                    "Could not create \(agent.displayLabel)'s Agent Chat."
                 ))
             case .title:
                 showChatOpenFailure(AppLocalization.string(
-                    "Could not title \(bot.displayLabel)'s Bot Chat — not starting a new chat."
+                    "Could not title \(agent.displayLabel)'s Agent Chat — not starting a new chat."
                 ))
             }
         }
@@ -714,7 +714,7 @@ extension AppState {
     private func refuseBotChatConfirmation(_ bot: BotProfile, transition: UInt64?) {
         guard chatViewportTransitionIsCurrent(transition) else { return }
         showChatOpenFailure(AppLocalization.string(
-            "Could not confirm \(bot.displayLabel)'s Bot Chat — not starting a new chat."
+            "Could not confirm \(agent.displayLabel)'s Agent Chat — not starting a new chat."
         ))
     }
 

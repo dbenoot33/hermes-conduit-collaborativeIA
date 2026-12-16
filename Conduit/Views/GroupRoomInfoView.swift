@@ -195,14 +195,14 @@ struct GroupRoomInfoSheet: View {
             }
             // People in it with none of their agents ("Just me").
             if !appState.activeRoomJustMe.isEmpty {
-                Text(AppLocalization.string("Also here without their bots: \(appState.activeRoomJustMe.formatted(.list(type: .and).locale(AppLocalization.formattingLocale)))", table: .rooms))
+                Text(AppLocalization.string("Also here without their agents: \(appState.activeRoomJustMe.formatted(.list(type: .and).locale(AppLocalization.formattingLocale)))", table: .rooms))
                     .settingsCaption()
             }
             if offersChoices {
                 Text(AppLocalization.string("Tap one of your agents to choose what it may do and share here. Other people choose for theirs.", table: .rooms))
                     .settingsCaption()
             } else if appState.activeRoomOwnHermes == true {
-                Text(AppLocalization.string("Every Hermes here is yours, so each bot works as it does at home, with its own tools and memory.", table: .rooms))
+                Text(AppLocalization.string("Every Hermes here is yours, so each agent works as it does at home, with its own tools and memory.", table: .rooms))
                     .settingsCaption()
             }
         }

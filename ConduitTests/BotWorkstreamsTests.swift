@@ -671,7 +671,7 @@ extension BotModeTests {
         let done = await appState.actOnWorkstream(item, profile: "furina", action: .stop)
         XCTAssertFalse(done)
         XCTAssertEqual(appState.botWork.refusal("furina"),
-                       AppLocalization.string("Couldn't reach this bot's work. Try again in a moment."))
+                       AppLocalization.string("Couldn't reach this agent's work. Try again in a moment."))
         XCTAssertFalse(appState.botWork.isActing("W1", profile: "furina"))
     }
 

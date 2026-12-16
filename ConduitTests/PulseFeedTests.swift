@@ -708,7 +708,7 @@ final class PulseFeedTests: XCTestCase {
         for _ in 0..<200 where state.botModePhase != .loading { await Task.yield() }
         XCTAssertEqual(state.botModePhase, .loading)
         XCTAssertEqual(state.pulseNewChatRefusal(for: date),
-                       AppLocalization.string("atlas's Bot Chat is still loading. Try again in a moment."))
+                       AppLocalization.string("atlas's Agent Chat is still loading. Try again in a moment."))
         gate.release()
         await reading.value
         XCTAssertNil(state.pulseDoItBotUnconfirmed)
@@ -730,10 +730,10 @@ final class PulseFeedTests: XCTestCase {
         XCTAssertNil(state.pulseDoItBot(for: date, in: .bot("kai")))
         // A long press's pick that's gone since says so, never a new chat.
         XCTAssertEqual(state.pulseNewChatRefusal(for: date, in: .bot("kai")),
-                       AppLocalization.string("Could not open kai's Bot Chat."))
+                       AppLocalization.string("Could not open kai's Agent Chat."))
         // Offline, the Bot Chat's own words say so.
         state.isConnected = false
-        XCTAssertEqual(state.pulseNewChatRefusal(for: date), AppLocalization.string("Connect to Hermes to chat with bots."))
+        XCTAssertEqual(state.pulseNewChatRefusal(for: date), AppLocalization.string("Connect to Hermes to chat with agents."))
         XCTAssertEqual(state.pulseNewChatRefusal(for: date, in: .newChat),
                        AppLocalization.string("Couldn't start a new chat. Check your connection and try again."))
         state.isConnected = true
@@ -1256,7 +1256,7 @@ final class PulseFeedTests: XCTestCase {
         XCTAssertEqual(state.pulseDoItBot(for: dentist)?.name, "atlas")
         let atlas = try XCTUnwrap(state.pulseDoItBot(for: dentist))
         XCTAssertEqual(state.pulseDoItLikeLastTime(dentist),
-                       AppLocalization.string("Do it goes to \(atlas.displayLabel)'s Bot Chat, like last time", table: .pulse))
+                       AppLocalization.string("Do it goes to \(atlas.displayLabel)'s Agent Chat, like last time", table: .pulse))
         // Settings > Pulse's bot is another: the learned one still comes first.
         state.setPulseDoItBot("kai")
         XCTAssertEqual(state.pulseDoItBot(for: dentist)?.name, "atlas")

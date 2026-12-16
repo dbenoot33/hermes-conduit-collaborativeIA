@@ -31,7 +31,7 @@ struct BotSkillsView: View {
         SettingsDetailContainer {
             ConduitSettingsSection(title: AppLocalization.string("Skills"), symbol: "book", tint: .conduitAccent) {
                 if skillsSkipped {
-                    Text(AppLocalization.string("Skip Bundled Skills is on, so this bot starts with no skills.", table: .bots))
+                    Text(AppLocalization.string("Skip Bundled Skills is on, so this agent starts with no skills.", table: .bots))
                         .foregroundStyle(.secondary)
                 } else if capabilities.skills.isEmpty {
                     Text(AppLocalization.string("No skills installed."))
@@ -174,7 +174,7 @@ struct BotToolsView: View {
                     // (BotCapabilities.configureParams).
                     Text(capabilities.toolsetsPinned == true
                         ? AppLocalization.string("At least one tool stays on.", table: .bots)
-                        : AppLocalization.string("With every tool on, the bot follows Hermes' default tools. At least one tool stays on.", table: .bots))
+                        : AppLocalization.string("With every tool on, the agent follows Hermes' default tools. At least one tool stays on.", table: .bots))
                         .settingsCaption()
                 }
             }
@@ -266,7 +266,7 @@ struct BotMcpServersView: View {
                 }
                 Group {
                     if mcpProfile == nil {
-                        Text(AppLocalization.string("Add MCP servers in Edit Bot, once the bot is made.", table: .bots))
+                        Text(AppLocalization.string("Add MCP servers in Edit Agent, once the agent is made.", table: .bots))
                     } else if mcpSetup == nil && mcpSetupRead {
                         Text(AppLocalization.string("Add new MCP servers from Hermes on your computer.", table: .bots))
                     } else if mcpSetup != nil && !mcpSetupKept && appState.currentDashboardRuntimeOwner() == nil {
@@ -294,7 +294,7 @@ struct BotMcpServersView: View {
                     ForEach(offeredServers(mcpSetup)) { entry in
                         catalogRow(entry)
                     }
-                    Text(AppLocalization.string("Adding a server writes it to this bot's profile right away. Its keys and sign-ins stay on Hermes.", table: .bots))
+                    Text(AppLocalization.string("Adding a server writes it to this agent's profile right away. Its keys and sign-ins stay on Hermes.", table: .bots))
                         .settingsCaption()
                 }
             }
@@ -639,7 +639,7 @@ struct BotMcpKeysSheet: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     }
-                    Text(AppLocalization.string("Hermes stores these in the bot's profile and checks that \(entry.name) connects. Leave one empty to set it on Hermes instead.", table: .bots))
+                    Text(AppLocalization.string("Hermes stores these in the agent's profile and checks that \(entry.name) connects. Leave one empty to set it on Hermes instead.", table: .bots))
                         .settingsCaption()
                 }
             }

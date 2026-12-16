@@ -1953,8 +1953,8 @@ struct TeammateMessageNote: View {
             .accessibilityHint(Text(
                 inbound.body.isEmpty ? ""
                     : expanded
-                    ? AppLocalization.string("Hides what the bot said.", table: .chat)
-                    : AppLocalization.string("Shows what the bot said.", table: .chat)
+                    ? AppLocalization.string("Hides what the agent said.", table: .chat)
+                    : AppLocalization.string("Shows what the agent said.", table: .chat)
             ))
             .accessibilityValue(Text(
                 inbound.body.isEmpty ? ""

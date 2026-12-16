@@ -332,7 +332,7 @@ extension AppState {
             }
             return nil
         } catch is CancellationError {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         } catch {
             return UserFacingError.message(for: error)
         }

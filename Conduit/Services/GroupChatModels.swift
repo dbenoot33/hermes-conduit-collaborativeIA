@@ -2031,9 +2031,9 @@ enum GroupRoomDisband {
         if withPeers, ownHermes {
             return chatsKept
                 ? AppLocalization.string(
-                    "The room ends. This Hermes is set to keep its bots' sessions for it, and your other Hermes keeps its bots' sessions. This cannot be undone.", table: .rooms)
+                    "The room ends. This Hermes is set to keep its agents' sessions for it, and your other Hermes keeps its agents' sessions. This cannot be undone.", table: .rooms)
                 : AppLocalization.string(
-                    "The room ends, and this Hermes deletes its bots' sessions for it. Your other Hermes keeps its bots' sessions. This cannot be undone.", table: .rooms)
+                    "The room ends, and this Hermes deletes its agents' sessions for it. Your other Hermes keeps its agents' sessions. This cannot be undone.", table: .rooms)
         }
         switch (withPeers, chatsKept) {
         case (true, false):

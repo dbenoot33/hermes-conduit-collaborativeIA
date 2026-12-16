@@ -124,14 +124,14 @@ struct BotPetsSettingsSection: View {
 
     var body: some View {
         ConduitSettingsSection(title: AppLocalization.string("Pets", table: .bots), symbol: "pawprint", tint: .orange) {
-            Text("Hermes’ pets (petdex) show beside each bot while it works: in a chat’s working line and on Bots Home. Each bot keeps its own pet on its Hermes; the switch is for this device only.")
+            Text("Hermes’ pets (petdex) show beside each agent while it works: in a chat’s working line and on Agents Home. Each agent keeps its own pet on its Hermes; the switch is for this device only.")
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
             Toggle("Show Pets", isOn: $shown)
                 .tint(.conduitAccent)
             Toggle(isOn: $pictures) {
-                Text("Use Pets as Bots’ Pictures")
-                Text("A bot with a pet shows it in place of its picture, moving on Bots Home.")
+                Text("Use Pets as Agents’ Pictures")
+                Text("An agent with a pet shows it in place of its picture, moving on Agents Home.")
             }
             .tint(.conduitAccent)
             .disabled(!shown)
@@ -166,7 +166,7 @@ struct BotPetPicker: View {
                     Text(AppLocalization.string("No pet", table: .bots))
                         .foregroundStyle(.secondary)
                 } else if pets.isSettled(profile) {
-                    Text(AppLocalization.string("Couldn’t read this bot’s pet. It’s read again shortly.", table: .bots))
+                    Text(AppLocalization.string("Couldn’t read this agent’s pet. It’s read again shortly.", table: .bots))
                         .scaledFont(.footnote)
                         .foregroundStyle(.secondary)
                 } else {

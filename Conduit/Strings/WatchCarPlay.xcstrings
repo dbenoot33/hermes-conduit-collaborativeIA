@@ -4101,7 +4101,7 @@
         }
       }
     },
-    "Conduit on your iPhone couldn't reach that bot's dashboard. Open Conduit and try again." : {
+    "Conduit on your iPhone couldn't reach that agent's dashboard. Open Conduit and try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

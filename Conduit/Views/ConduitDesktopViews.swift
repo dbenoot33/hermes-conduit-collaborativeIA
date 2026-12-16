@@ -27,7 +27,7 @@ struct ConduitDesktopSettingsDetail: View {
     var body: some View {
         SettingsDetailContainer {
             ConduitSettingsSection(title: ConduitDesktopText.title, symbol: "desktopcomputer", tint: .conduitAccent) {
-                Text(AppLocalization.string("The same chats, bots and calls on your Windows PC, Mac or Linux computer, with a coding workspace.", table: .settings))
+                Text(AppLocalization.string("The same chats, agents and calls on your Windows PC, Mac or Linux computer, with a coding workspace.", table: .settings))
                     .scaledFont(.footnote).foregroundStyle(.secondary)
                 if let clients {
                     Label(
@@ -103,7 +103,7 @@ struct ConduitDesktopCard: View {
                 .accessibilityLabel(AppLocalization.string("Dismiss"))
                 .accessibilityIdentifier("chats.conduit-desktop.dismiss")
             }
-            Text(AppLocalization.string("The same chats and bots on Windows, Mac or Linux. Once it's installed, pair it from Settings in a few seconds.", table: .settings))
+            Text(AppLocalization.string("The same chats and agents on Windows, Mac or Linux. Once it's installed, pair it from Settings in a few seconds.", table: .settings))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -5443,7 +5443,7 @@
         }
       }
     },
-    "%@'s Bot Chat is still loading. Try again in a moment." : {
+    "%@'s Agent Chat is still loading. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25047,7 +25047,7 @@
         }
       }
     },
-    "Do it goes to %@'s Bot Chat, like last time" : {
+    "Do it goes to %@'s Agent Chat, like last time" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25293,7 +25293,7 @@
         }
       }
     },
-    "Opens %@'s Bot Chat with this reminder ready to send" : {
+    "Opens %@'s Agent Chat with this reminder ready to send" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25375,7 +25375,7 @@
         }
       }
     },
-    "Opens %@'s Bot Chat with these words to edit before sending" : {
+    "Opens %@'s Agent Chat with these words to edit before sending" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -1768,7 +1768,7 @@ struct ComposerBar: View {
                         }
                     }
                 } label: {
-                    Label(AppLocalization.string("Mention a Bot", table: .chat), systemImage: "at")
+                    Label(AppLocalization.string("Mention a Agent", table: .chat), systemImage: "at")
                 }
             }
         } label: {

@@ -37,7 +37,7 @@ struct RoomInviteRosterRow: View {
         .accessibilityLabel(Text(verbatim: invite.name))
         .accessibilityValue(Text(verbatim: line))
         .accessibilityHint(Text(invite.status == "waiting"
-            ? AppLocalization.string("Choose which of your bots join, or decline.", table: .rooms)
+            ? AppLocalization.string("Choose which of your agents join, or decline.")
             : AppLocalization.string("Shows where the invite stands.", table: .rooms)))
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             if RoomInviteRows.canRemove(invite) {
@@ -141,11 +141,11 @@ struct RoomInviteSheet: View {
                     answerSection(invite)
                 } else {
                     if invite.justMe {
-                        Text(AppLocalization.string("You joined without your bots: you read this room and post in it yourself.", table: .rooms))
+                        Text(AppLocalization.string("You joined without your agents: you read this room and post in it yourself.", table: .rooms))
                             .settingsCaption()
                     }
                     if !invite.joined.isEmpty {
-                        ConduitSettingsSection(title: AppLocalization.string("Your bots", table: .rooms), symbol: "person.2", tint: .conduitAccent) {
+                        ConduitSettingsSection(title: AppLocalization.string("Your agents", table: .rooms), symbol: "person.2", tint: .conduitAccent) {
                             ForEach(invite.joined, id: \.profile) { agent in
                                 Text(verbatim: agent.displayName)
                                     .frame(minHeight: 32, alignment: .leading)
@@ -197,17 +197,17 @@ struct RoomInviteSheet: View {
         let bots = bots(for: invite)
         let pickedCount = bots.filter { picked.contains($0.name) }.count
         let placeCount = min(invite.places, RoomInviteLimits.maxAgents)
-        ConduitSettingsSection(title: AppLocalization.string("Your bots", table: .rooms), symbol: "person.2", tint: .conduitAccent) {
+        ConduitSettingsSection(title: AppLocalization.string("Your agents", table: .rooms), symbol: "person.2", tint: .conduitAccent) {
             if placeCount == 0, !readingBots {
                 // Why every bot below is disabled, or none is listed.
-                Text(AppLocalization.string("This room has no places left for your bots.", table: .rooms))
+                Text(AppLocalization.string("This room has no places left for your agents.", table: .rooms))
                     .settingsCaption()
             } else if bots.isEmpty {
                 if readingBots {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else {
-                    Text(AppLocalization.string("None of your bots can join this room.", table: .rooms))
+                    Text(AppLocalization.string("None of your agents can join this room.", table: .rooms))
                         .settingsCaption()
                 }
             }
@@ -218,9 +218,9 @@ struct RoomInviteSheet: View {
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(AppLocalization.string("Places for your bots: \(placeCount)", table: .rooms))
+                Text(AppLocalization.string("Places for your agents: \(placeCount)", table: .rooms))
                 Text(AppLocalization.string(
-                    "Each bot starts with its choices from your last room with the same people, else its defaults.", table: .rooms
+                    "Each agent starts with its choices from your last room with the same people, else its defaults.", table: .rooms
                 ))
             }
             .settingsCaption()
@@ -272,7 +272,7 @@ struct RoomInviteSheet: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(AppLocalization.string("\(bot.displayLabel)'s choices", table: .rooms))
+                    Text(AppLocalization.string("\(agent.displayLabel)'s choices", table: .rooms))
                         .scaledFont(.subheadline)
                         .foregroundStyle(.primary)
                     Text(verbatim: RoomInviteChoicesView.summary(binding.wrappedValue))
@@ -324,7 +324,7 @@ struct RoomInviteSheet: View {
                 }
                 .buttonStyle(.settings)
                 .disabled(busy || pickedCount > 0)
-                .accessibilityHint(Text(AppLocalization.string("Joins without your bots, to read the room and post in it.", table: .rooms)))
+                .accessibilityHint(Text(AppLocalization.string("Joins without your agents, to read the room and post in it.", table: .rooms)))
             }
             Button(role: .destructive) {
                 confirmingDecline = true
@@ -348,12 +348,12 @@ struct RoomInviteSheet: View {
         let unlisted = RoomInviteLimits.unlisted(picked: picked, profiles: invite.profiles)
         guard unlisted.isEmpty else {
             picked.subtract(unlisted)
-            actionError = AppLocalization.string("Some of the bots you picked can't join this room any more.", table: .rooms)
+            actionError = AppLocalization.string("Some of the agents you picked can't join this room any more.", table: .rooms)
             return
         }
         let bots = bots(for: invite).filter { picked.contains($0.name) }
         guard let agents = RoomInviteAgent.agents(for: bots, choices: invite.choices.merging(edited) { _, card in card }) else {
-            actionError = AppLocalization.string("Two of these bots would claim the same @handle. Rename one bot's title, then try again.")
+            actionError = AppLocalization.string("Two of these agents would claim the same @handle. Rename one agent's title, then try again.")
             return
         }
         answer(invite, agents: agents)

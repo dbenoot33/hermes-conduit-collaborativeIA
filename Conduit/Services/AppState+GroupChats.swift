@@ -2244,7 +2244,7 @@ extension AppState {
             return false
         }
         guard bots.count >= 2, bots.count <= GroupRoomLimits.maxMembers else {
-            errorMessage = AppLocalization.string("Pick 2 to 6 bots for a group chat.")
+            errorMessage = AppLocalization.string("Pick 2 to 6 agents for a group chat.")
             return false
         }
         guard !trimmedName.isEmpty else { return false }
@@ -2253,7 +2253,7 @@ extension AppState {
         errorMessage = nil
         guard let handles = BotMentions.roomHandles(for: bots) else {
             errorMessage = AppLocalization.string(
-                "Two of these bots would claim the same @handle. Rename one bot's title, then try again."
+                "Two of these agents would claim the same @handle. Rename one agent's title, then try again."
             )
             return false
         }

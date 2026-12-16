@@ -553,7 +553,7 @@ struct RoomPersonPictureSection: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(AppLocalization.string("Your picture", table: .rooms))
                         .scaledFont(.subheadline.weight(.semibold))
-                    Text(AppLocalization.string("The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their bots show for you the same way.", table: .rooms))
+                    Text(AppLocalization.string("The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their agents show for you the same way.", table: .rooms))
                         .scaledFont(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

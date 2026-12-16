@@ -95,7 +95,7 @@ struct V2BotsView: View {
                     if BotSearch.offered(bots: botCount), !showsSearch {
                         searchButton
                     }
-                    V2AddButton(title: AppLocalization.string("New Bot", table: .bots)) {
+                    V2AddButton(title: AppLocalization.string("New Agent", table: .bots)) {
                         createRequest = true
                     }
                     .disabled(!canCreate)
@@ -150,8 +150,8 @@ struct V2BotsView: View {
                 .conduitGlassControl(cornerRadius: 22, interactive: false)
         }
         .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(Text(AppLocalization.string("Search bots")))
-        .macTooltip(AppLocalization.string("Search bots"))
+        .accessibilityLabel(Text(AppLocalization.string("Search agents")))
+        .macTooltip(AppLocalization.string("Search agents"))
     }
 
     private func openSearch() {
@@ -168,7 +168,7 @@ struct V2BotsView: View {
                     .scaledFont(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                TextField(AppLocalization.string("Search bots"), text: $botQuery)
+                TextField(AppLocalization.string("Search agents"), text: $botQuery)
                     .textFieldStyle(.plain)
                     .scaledFont(.subheadline)
                     .submitLabel(.search)

@@ -41249,7 +41249,7 @@
         }
       }
     },
-    "Hermes has the Conduit plugin turned off for the “%@” profile. Turn it on in that bot's Edit Bot, or on the Hermes host add conduit_push to plugins.enabled in that profile's config.yaml (and take it out of plugins.disabled), then restart Hermes." : {
+    "Hermes has the Conduit plugin turned off for the “%@” profile. Turn it on in that agent's Edit Agent, or on the Hermes host add conduit_push to plugins.enabled in that profile's config.yaml (and take it out of plugins.disabled), then restart Hermes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -79,8 +79,8 @@ struct GatewayWork: Equatable {
             switch unit.kind {
             case "chat":
                 let bot = unit.bot ?? "Hermes"
-                name = unit.title.map { AppLocalization.string("\(bot): \($0)") }
-                    ?? AppLocalization.string("\(bot): a chat", table: .bots)
+                name = unit.title.map { AppLocalization.string("\(agent): \($0)") }
+                    ?? AppLocalization.string("\(agent): a chat", table: .bots)
             case "cron":
                 name = AppLocalization.string("Scheduled job \(unit.title ?? unit.jobID ?? "?")", table: .bots)
             default:

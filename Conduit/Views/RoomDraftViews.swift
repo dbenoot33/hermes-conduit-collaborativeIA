@@ -119,7 +119,7 @@ struct RoomDraftSheet: View {
                     }
                 }
                 if !draft.agents.isEmpty {
-                    ConduitSettingsSection(title: AppLocalization.string("Your bots", table: .rooms), symbol: "person.crop.square", tint: .conduitAccent) {
+                    ConduitSettingsSection(title: AppLocalization.string("Your agents", table: .rooms), symbol: "person.crop.square", tint: .conduitAccent) {
                         ForEach(Array(draft.agents.enumerated()), id: \.offset) { _, agent in
                             Text(verbatim: agent)
                                 .frame(minHeight: 32, alignment: .leading)

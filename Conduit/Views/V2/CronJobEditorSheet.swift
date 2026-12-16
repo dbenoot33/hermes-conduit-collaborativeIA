@@ -35,7 +35,7 @@ struct CronJobEditorSheet: View {
     @State private var seeded = false
     @State private var isSaving = false
     @State private var error: String?
-    /// "Let the bot act on it" for a job delivered to a Bot Chat; off, its
+    /// "Let the agent act on it" for a job delivered to a Bot Chat; off, its
     /// report just shows there (cron_bot_chat).
     @State private var botActs = false
     @State private var originalBotActs = false
@@ -284,7 +284,7 @@ struct CronJobEditorSheet: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("cron.editor.monitor-script")
-                Text(AppLocalization.string("The monitor runs first, and the bot runs only when its output changes.", table: .tasks))
+                Text(AppLocalization.string("The monitor runs first, and the agent runs only when its output changes.", table: .tasks))
                     .settingsCaption()
             case .url:
                 TextField(
@@ -298,7 +298,7 @@ struct CronJobEditorSheet: View {
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
                     .accessibilityIdentifier("cron.editor.monitor-url")
-                Text(AppLocalization.string("The monitor runs first, and the bot runs only when its output changes.", table: .tasks))
+                Text(AppLocalization.string("The monitor runs first, and the agent runs only when its output changes.", table: .tasks))
                     .settingsCaption()
             }
         }
@@ -386,12 +386,12 @@ struct CronJobEditorSheet: View {
                 // A new job just shows by default, so only "act" is sent for
                 // it, which needs the id Hermes gave it.
                 if offersBotChoice, editedJob == nil, botActs, jobID == nil {
-                    failures.append(AppLocalization.string("The job is saved, but not whether the bot acts on it: \(HermesError.invalidResponse.localizedDescription)", table: .tasks))
+                    failures.append(AppLocalization.string("The job is saved, but not whether the agent acts on it: \(HermesError.invalidResponse.localizedDescription)", table: .tasks))
                 } else if offersBotChoice, let jobID, editedJob == nil ? botActs : botChoiceChanged {
                     do {
                         try await appState.setCronJobLetsBotAct(botActs, jobID: jobID, profile: profile)
                     } catch {
-                        failures.append(AppLocalization.string("The job is saved, but not whether the bot acts on it: \(UserFacingError.message(for: error))", table: .tasks))
+                        failures.append(AppLocalization.string("The job is saved, but not whether the agent acts on it: \(UserFacingError.message(for: error))", table: .tasks))
                     }
                 }
                 Haptics.mutationCompleted(failures.isEmpty)
@@ -873,13 +873,13 @@ struct CronBotChoiceSection: View {
         ConduitSettingsSection(title: AppLocalization.string("When it runs", table: .tasks), symbol: "person.crop.circle.badge.checkmark", tint: .purple) {
             Picker(AppLocalization.string("When it runs", table: .tasks), selection: $botActs) {
                 Text(AppLocalization.string("Just show it", table: .tasks)).tag(false)
-                Text(AppLocalization.string("Let the bot act on it", table: .tasks)).tag(true)
+                Text(AppLocalization.string("Let the agent act on it", table: .tasks)).tag(true)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             Text(botActs
-                 ? AppLocalization.string("The bot reads each report, acts on what needs it and answers in its Bot Chat. Each run costs a reply from its model.", table: .tasks)
-                 : AppLocalization.string("Each report shows in the bot's Bot Chat as it is, with no reply. The bot sees it the next time you write.", table: .tasks))
+                 ? AppLocalization.string("The agent reads each report, acts on what needs it and answers in its Agent Chat. Each run costs a reply from its model.", table: .tasks)
+                 : AppLocalization.string("Each report shows in the agent's Agent Chat as it is, with no reply. The agent sees it the next time you write.", table: .tasks))
                 .settingsCaption()
         }
     }
@@ -905,7 +905,7 @@ private struct CronBlueprintForm: View {
     @State private var values: [String: String] = [:]
     @State private var isSaving = false
     @State private var error: String?
-    /// "Let the bot act on it", for a blueprint delivered to a Bot Chat.
+    /// "Let the agent act on it", for a blueprint delivered to a Bot Chat.
     @State private var botActs = false
 
     /// A Bot Chat delivery offers "When it runs", as the editor does.
@@ -1056,7 +1056,7 @@ private struct CronBlueprintForm: View {
                         // The job is made, so the form closes (a second
                         // Create would make it twice); the banner says what wasn't.
                         Haptics.mutationCompleted(false)
-                        appState.errorMessage = AppLocalization.string("The job is saved, but not whether the bot acts on it: \(UserFacingError.message(for: error))", table: .tasks)
+                        appState.errorMessage = AppLocalization.string("The job is saved, but not whether the agent acts on it: \(UserFacingError.message(for: error))", table: .tasks)
                         onCreated(job)
                         return
                     }

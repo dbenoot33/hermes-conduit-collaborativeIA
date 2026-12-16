@@ -2226,7 +2226,7 @@
         }
       }
     },
-    "Call a bot in ${applicationName}" : {
+    "Call an agent in ${applicationName}" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2315,7 +2315,7 @@
         }
       }
     },
-    "Call a Bot" : {
+    "Call a Agent" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

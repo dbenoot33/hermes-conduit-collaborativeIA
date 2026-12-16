@@ -326,9 +326,9 @@ struct PulseSettingsPage: View {
             // quiet one (0.228.0, issue 3827), those cards go here too.
             Group {
                 if appState.pulseDoItGoesPastChats {
-                    Text("Where Do it opens for a card from no chat, such as one from your calendar, and for one from a messaging app's chat or a chat quiet for three days: a new chat, or a bot's Bot Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card, its own chat included.")
+                    Text("Where Do it opens for a card from no chat, such as one from your calendar, and for one from a messaging app's chat or a chat quiet for three days: a new chat, or an agent's Agent Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card, its own chat included.")
                 } else {
-                    Text("Where Do it opens for a card that came from no chat, such as one from your calendar: a new chat, or a bot's Bot Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card.")
+                    Text("Where Do it opens for a card that came from no chat, such as one from your calendar: a new chat, or an agent's Agent Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card.")
                 }
             }
                 .scaledFont(.caption)

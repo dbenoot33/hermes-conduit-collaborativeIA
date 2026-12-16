@@ -123,7 +123,7 @@ struct AvatarShapeTip: Tip {
     var title: Text { Text(AppLocalization.string("Pick a shape for avatars", table: .settings)) }
 
     var message: Text? {
-        Text(AppLocalization.string("Bot and profile pictures and group chat icons can be squircles or circles. Tap one to try it.", table: .settings))
+        Text(AppLocalization.string("Agent and profile pictures and group chat icons can be squircles or circles. Tap one to try it.", table: .settings))
     }
 
     /// The person has picked a shape, or gone to Appearance.

@@ -225,9 +225,9 @@ extension AppState {
         case .failed(let message):
             return message
         case .gatewayUnsupported:
-            return AppLocalization.string("Update Hermes to use Bot Mode.")
+            return AppLocalization.string("Update Hermes to use Agent Mode.")
         case .idle, .loading:
-            return AppLocalization.string("Could not load bots.")
+            return AppLocalization.string("Could not load agents.")
         }
     }
 

@@ -15425,7 +15425,7 @@
         }
       }
     },
-    "Hides what the bot said." : {
+    "Hides what the agent said." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16984,7 +16984,7 @@
         }
       }
     },
-    "Leave empty to use the bot's name and description." : {
+    "Leave empty to use the agent's name and description." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17892,7 +17892,7 @@
         }
       }
     },
-    "Mention a Bot" : {
+    "Mention a Agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29993,7 +29993,7 @@
         }
       }
     },
-    "Shows what the bot said." : {
+    "Shows what the agent said." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32781,7 +32781,7 @@
         }
       }
     },
-    "This bot is answering a message from another bot. Conduit sends yours when it finishes." : {
+    "This agent is answering a message from another agent. Conduit sends yours when it finishes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32863,7 +32863,7 @@
         }
       }
     },
-    "This bot is answering a message from another bot. Take the chat over, and Conduit sends yours when it finishes." : {
+    "This agent is answering a message from another agent. Take the chat over, and Conduit sends yours when it finishes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32945,7 +32945,7 @@
         }
       }
     },
-    "This bot is still answering a message from another bot. Try again when it finishes." : {
+    "This agent is still answering a message from another agent. Try again when it finishes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -41465,7 +41465,7 @@
         }
       }
     },
-    "Bot's Screen" : {
+    "Agent's Screen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51744,7 +51744,7 @@
         }
       }
     },
-    "Stops the bot controlling your computer. Its next action asks you again." : {
+    "Stops the agent controlling your computer. Its next action asks you again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54654,7 +54654,7 @@
         }
       }
     },
-    "Opens this workstream's chat in place of the Bot Chat, with its cards and the full composer." : {
+    "Opens this workstream's chat in place of the Agent Chat, with its cards and the full composer." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

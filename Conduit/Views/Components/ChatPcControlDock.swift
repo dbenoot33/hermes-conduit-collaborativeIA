@@ -128,7 +128,7 @@ struct ChatPcControlDock: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressableButtonStyle())
-            .accessibilityHint(Text(AppLocalization.string("Stops the bot controlling your computer. Its next action asks you again.", table: .chat)))
+            .accessibilityHint(Text(AppLocalization.string("Stops the agent controlling your computer. Its next action asks you again.", table: .chat)))
         }
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)

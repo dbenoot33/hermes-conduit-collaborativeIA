@@ -104,7 +104,7 @@ final class AppStateChatResumeTests: XCTestCase {
             loadSavedConnection: false,
             clearSessionPresentationCache: {}
         )
-        let failure = AppLocalization.string("Could not open \("Furina")'s Bot Chat.")
+        let failure = AppLocalization.string("Could not open \("Furina")'s Agent Chat.")
         let tap = ConduitNotificationTarget(profile: "furina", sessionId: "push-id", type: "approval.request")
 
         // Held for the route's end, with the ids the failed open named.

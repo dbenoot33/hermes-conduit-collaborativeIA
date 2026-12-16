@@ -1647,7 +1647,7 @@
         }
       }
     },
-    "Shown until the bot has a picture. Its color is the bot's color in Conduit." : {
+    "Shown until the agent has a picture. Its color is the agent's color in Conduit." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1975,7 +1975,7 @@
         }
       }
     },
-    "Arrange your bots" : {
+    "Arrange your agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2239,7 +2239,7 @@
         }
       }
     },
-    "Hold one bot over another to start a room." : {
+    "Hold one agent over another to start a room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2415,7 +2415,7 @@
         }
       }
     },
-    "Right-click a bot for its menu. Drag it to move it, or hold it over another bot to start a room." : {
+    "Right-click an agent for its menu. Drag it to move it, or hold it over another agent to start a room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4713,7 +4713,7 @@
         }
       }
     },
-    "A fresh profile starts with Hermes' bundled skills and default tools. Edit the bot afterwards to change them." : {
+    "A fresh profile starts with Hermes' bundled skills and default tools. Edit the agent afterwards to change them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4795,7 +4795,7 @@
         }
       }
     },
-    "A fresh profile starts with Hermes' default tools. Edit the bot afterwards to change them." : {
+    "A fresh profile starts with Hermes' default tools. Edit the agent afterwards to change them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4959,7 +4959,7 @@
         }
       }
     },
-    "A room holds up to 6 bots." : {
+    "A room holds up to 6 agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5293,7 +5293,7 @@
         }
       }
     },
-    "Adding a server writes it to this bot's profile right away. Its keys and sign-ins stay on Hermes." : {
+    "Adding a server writes it to this agent's profile right away. Its keys and sign-ins stay on Hermes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5375,7 +5375,7 @@
         }
       }
     },
-    "Adds this bot to the new room." : {
+    "Adds this agent to the new room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5463,7 +5463,7 @@
         }
       }
     },
-    "All bots" : {
+    "All agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6805,7 +6805,7 @@
         }
       }
     },
-    "Bots you create with Hermes appear here." : {
+    "Agents you create with Hermes appear here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7731,7 +7731,7 @@
         }
       }
     },
-    "Could not load this bot's personality." : {
+    "Could not load this agent's personality." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8387,7 +8387,7 @@
         }
       }
     },
-    "Delete Bot" : {
+    "Delete Agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8803,7 +8803,7 @@
         }
       }
     },
-    "Drag or tap bots to add them." : {
+    "Drag or tap agents to add them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10981,7 +10981,7 @@
         }
       }
     },
-    "Hermes stores these in the bot's profile and checks that %@ connects. Leave one empty to set it on Hermes instead." : {
+    "Hermes stores these in the agent's profile and checks that %@ connects. Leave one empty to set it on Hermes instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11501,7 +11501,7 @@
         }
       }
     },
-    "Hidden bots: %@" : {
+    "Hidden agents: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12817,7 +12817,7 @@
         }
       }
     },
-    "Loading bots…" : {
+    "Loading agents…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13889,7 +13889,7 @@
         }
       }
     },
-    "New Bot" : {
+    "New Agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14141,7 +14141,7 @@
         }
       }
     },
-    "No Bots Yet" : {
+    "No Agents Yet" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15131,7 +15131,7 @@
         }
       }
     },
-    "Opens this bot's chat." : {
+    "Opens this agent's chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16127,7 +16127,7 @@
         }
       }
     },
-    "Reorder Bots" : {
+    "Reorder Agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17059,7 +17059,7 @@
         }
       }
     },
-    "Same as Bot Chat" : {
+    "Same as Agent Chat" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17229,7 +17229,7 @@
         }
       }
     },
-    "Saved as the bot's SOUL.md." : {
+    "Saved as the agent's SOUL.md." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18307,7 +18307,7 @@
         }
       }
     },
-    "Shows this bot's work" : {
+    "Shows this agent's work" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19215,7 +19215,7 @@
         }
       }
     },
-    "Skip Bundled Skills is on, so this bot starts with no skills." : {
+    "Skip Bundled Skills is on, so this agent starts with no skills." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19971,7 +19971,7 @@
         }
       }
     },
-    "Touch and hold a bot for its menu. Drag it to move it, or hold it over another bot to start a room." : {
+    "Touch and hold an agent for its menu. Drag it to move it, or hold it over another agent to start a room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20147,7 +20147,7 @@
         }
       }
     },
-    "Takes this bot out of the new room." : {
+    "Takes this agent out of the new room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20569,7 +20569,7 @@
         }
       }
     },
-    "The bot gets its own Hermes profile, chat, memory and skills." : {
+    "The agent gets its own Hermes profile, chat, memory and skills." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21149,7 +21149,7 @@
         }
       }
     },
-    "This permanently removes the bot's profile, chats, memory and skills from the gateway." : {
+    "This permanently removes the agent's profile, chats, memory and skills from the gateway." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21887,7 +21887,7 @@
         }
       }
     },
-    "Update the gateway, then come back to chat with your bots." : {
+    "Update the gateway, then come back to chat with your agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22801,7 +22801,7 @@
         }
       }
     },
-    "What this bot is for" : {
+    "What this agent is for" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22965,7 +22965,7 @@
         }
       }
     },
-    "With every tool on, the bot follows Hermes' default tools. At least one tool stays on." : {
+    "With every tool on, the agent follows Hermes' default tools. At least one tool stays on." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26199,7 +26199,7 @@
         }
       }
     },
-    "%@ starts a chat of its own for longer tasks, works on them in the background, and tells you in its Bot Chat when they’re done." : {
+    "%@ starts a chat of its own for longer tasks, works on them in the background, and tells you in its Agent Chat when they’re done." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26287,7 +26287,7 @@
         }
       }
     },
-    "%@ does everything in its Bot Chat itself. Work that’s already running carries on." : {
+    "%@ does everything in its Agent Chat itself. Work that’s already running carries on." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27343,7 +27343,7 @@
         }
       }
     },
-    "Workstreams ask for approval as this bot’s chats do in Hermes." : {
+    "Workstreams ask for approval as this agent’s chats do in Hermes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27431,7 +27431,7 @@
         }
       }
     },
-    "Approvals are off for this bot in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone." : {
+    "Approvals are off for this agent in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27695,7 +27695,7 @@
         }
       }
     },
-    "How %@ hands tasks to workstreams and keeps track of them in its Bot Chat." : {
+    "How %@ hands tasks to workstreams and keeps track of them in its Agent Chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27783,7 +27783,7 @@
         }
       }
     },
-    "Approvals are off for this bot in Hermes, so its chats and workstreams run without asking." : {
+    "Approvals are off for this agent in Hermes, so its chats and workstreams run without asking." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28475,7 +28475,7 @@
         }
       }
     },
-    "A GIF, a short video or a picture brought to life moves on Bots Home and in Hermes Desktop." : {
+    "A GIF, a short video or a picture brought to life moves on Agents Home and in Hermes Desktop." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28821,7 +28821,7 @@
         }
       }
     },
-    "A bot's screen needs Hermes on a Linux host and a recent Hermes." : {
+    "An agent's screen needs Hermes on a Linux host and a recent Hermes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30317,7 +30317,7 @@
         }
       }
     },
-    "Needs you on the bot's screen" : {
+    "Needs you on the agent's screen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31901,7 +31901,7 @@
         }
       }
     },
-    "The bot's open windows close. It starts again the next time it's needed." : {
+    "The agent's open windows close. It starts again the next time it's needed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31989,7 +31989,7 @@
         }
       }
     },
-    "The bot's sandbox needs the desktop image" : {
+    "The agent's sandbox needs the desktop image" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32781,7 +32781,7 @@
         }
       }
     },
-    "Using the bot's screen now" : {
+    "Using the agent's screen now" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32869,7 +32869,7 @@
         }
       }
     },
-    "Waiting for the bot's screen" : {
+    "Waiting for the agent's screen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33133,7 +33133,7 @@
         }
       }
     },
-    "the Bot Chat" : {
+    "the Agent Chat" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33391,7 +33391,7 @@
         }
       }
     },
-    "Empty, the room is named after its bots." : {
+    "Empty, the room is named after its agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -46347,7 +46347,7 @@
         }
       }
     },
-    "%@ answers and does quick things in its Bot Chat. Anything that takes longer runs in the background, and you’re told there when it’s done." : {
+    "%@ answers and does quick things in its Agent Chat. Anything that takes longer runs in the background, and you’re told there when it’s done." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -46435,7 +46435,7 @@
         }
       }
     },
-    "%@ does everything in its Bot Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works." : {
+    "%@ does everything in its Agent Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -46523,7 +46523,7 @@
         }
       }
     },
-    "Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Bot Chat is always free to talk." : {
+    "Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Agent Chat is always free to talk." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -48811,7 +48811,7 @@
         }
       }
     },
-    "%@ does up to %@ steps of a task in its Bot Chat. A task that needs more carries on in the background." : {
+    "%@ does up to %@ steps of a task in its Agent Chat. A task that needs more carries on in the background." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -49163,7 +49163,7 @@
         }
       }
     },
-    "Reads what a bot’s workstreams report while they work and tells its Bot Chat when one may affect another." : {
+    "Reads what an agent’s workstreams report while they work and tells its Agent Chat when one may affect another." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50529,7 +50529,7 @@
         }
       }
     },
-    "Add MCP servers in Edit Bot, once the bot is made." : {
+    "Add MCP servers in Edit Agent, once the agent is made." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51039,7 +51039,7 @@
         }
       }
     },
-    "Conduit's features need the Conduit plugin turned on for this bot. Update the plugin, then turn it on in Edit Bot." : {
+    "Conduit's features need the Conduit plugin turned on for this agent. Update the plugin, then turn it on in Edit Agent." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51121,7 +51121,7 @@
         }
       }
     },
-    "Hermes still has the plugin off for this bot. Try again." : {
+    "Hermes still has the plugin off for this agent. Try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51285,7 +51285,7 @@
         }
       }
     },
-    "The Conduit plugin wasn't turned on for this bot. Edit the bot to turn it on." : {
+    "The Conduit plugin wasn't turned on for this agent. Edit the agent to turn it on." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -51367,7 +51367,7 @@
         }
       }
     },
-    "The Conduit plugin wasn't turned on for this bot: %@ Edit the bot to try again." : {
+    "The Conduit plugin wasn't turned on for this agent: %@ Edit the agent to try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -52493,7 +52493,7 @@
         }
       }
     },
-    "Bots Home shows the bot under this heading." : {
+    "Agents Home shows the agent under this heading." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -52575,7 +52575,7 @@
         }
       }
     },
-    "Its bots move to Other, and its group chats back to Group Chats." : {
+    "Its agents move to Other, and its group chats back to Group Chats." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -52985,7 +52985,7 @@
         }
       }
     },
-    "All your bots on this Hermes." : {
+    "All your agents on this Hermes." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -53395,7 +53395,7 @@
         }
       }
     },
-    "Couldn't read the bot directory." : {
+    "Couldn't read the agent directory." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54625,7 +54625,7 @@
         }
       }
     },
-    "My bots" : {
+    "My agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54789,7 +54789,7 @@
         }
       }
     },
-    "Nothing registered yet. %@ adds what it holds when another bot may need it." : {
+    "Nothing registered yet. %@ adds what it holds when another agent may need it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54871,7 +54871,7 @@
         }
       }
     },
-    "Only the bot that registered it, and you." : {
+    "Only the agent that registered it, and you." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55035,7 +55035,7 @@
         }
       }
     },
-    "Selected bots" : {
+    "Selected agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55117,7 +55117,7 @@
         }
       }
     },
-    "Selected bots…" : {
+    "Selected agents…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55281,7 +55281,7 @@
         }
       }
     },
-    "The bots you pick." : {
+    "The agents you pick." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55363,7 +55363,7 @@
         }
       }
     },
-    "These bots can find it in the directory. Finding it doesn't give them what it is: they still have to ask." : {
+    "These agents can find it in the directory. Finding it doesn't give them what it is: they still have to ask." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55445,7 +55445,7 @@
         }
       }
     },
-    "What %@ told the bot directory it has, keeps or can get, so your other bots know to ask it. Only titles, short descriptions and where things are, never their contents." : {
+    "What %@ told the agent directory it has, keeps or can get, so your other agents know to ask it. Only titles, short descriptions and where things are, never their contents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55609,7 +55609,7 @@
         }
       }
     },
-    "Your bots register what they have, keep or can get, so the others know whom to ask. The directory holds titles, short descriptions and where things are, never their contents, and finding an entry gives a bot nothing: it still has to ask the bot that has it. A bot can make one of its entries more private; only you can open one up, here or in a bot's Holds." : {
+    "Your agents register what they have, keep or can get, so the others know whom to ask. The directory holds titles, short descriptions and where things are, never their contents, and finding an entry gives an agent nothing: it still has to ask the agent that has it. An agent can make one of its entries more private; only you can open one up, here or in an agent's Holds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55691,7 +55691,7 @@
         }
       }
     },
-    "Your other bots stop finding “%@”. %@ keeps whatever it is; it can register it again." : {
+    "Your other agents stop finding “%@”. %@ keeps whatever it is; it can register it again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -56101,7 +56101,7 @@
         }
       }
     },
-    "Touch and hold a bot and choose Start a Room with… to start a room." : {
+    "Touch and hold an agent and choose Start a Room with… to start a room." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -57289,7 +57289,7 @@
         }
       }
     },
-    "Shown beside the bot while it works, here and in Conduit for desktop. Saved on its Hermes at once." : {
+    "Shown beside the agent while it works, here and in Conduit for desktop. Saved on its Hermes at once." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -57617,7 +57617,7 @@
         }
       }
     },
-    "Couldn’t read this bot’s pet. It’s read again shortly." : {
+    "Couldn’t read this agent’s pet. It’s read again shortly." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

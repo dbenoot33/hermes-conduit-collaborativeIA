@@ -206,7 +206,7 @@ private struct V2BesideChatPaneHeader: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(AppLocalization.string("Open Chat"))
-                .accessibilityHint(AppLocalization.string("Opens this workstream's chat in place of the Bot Chat, with its cards and the full composer.", table: .chat))
+                .accessibilityHint(AppLocalization.string("Opens this workstream's chat in place of the Agent Chat, with its cards and the full composer.", table: .chat))
                 .accessibilityIdentifier("workBeside.open")
             } else if let windowKey {
                 Button {

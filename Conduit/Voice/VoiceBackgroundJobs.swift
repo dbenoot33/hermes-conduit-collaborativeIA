@@ -1888,7 +1888,7 @@ final class VoiceBackgroundJobSupervisor: ObservableObject, VoiceBackgroundJobHa
             if target == nil || target == callsBot { callsOwnModel = true }
         case .unknown(let spokenProfile):
             // A named target that isn't a known profile is never guessed at.
-            return AppLocalization.string("I don't know a profile or bot called \(spokenProfile), so I didn't start the job.")
+            return AppLocalization.string("I don't know a profile or agent called \(spokenProfile), so I didn't start the job.")
         }
         let job = VoiceBackgroundJob(
             id: UUID(),

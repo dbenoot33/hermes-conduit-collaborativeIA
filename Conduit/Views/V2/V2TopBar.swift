@@ -340,7 +340,7 @@ struct V2ProfileStrip: View {
                 BotEditorSheet(mode: mode) { _, warning, _ in pendingEditBotWarning = warning }
                     .environmentObject(appState)
             }
-            .alert(AppLocalization.string("Edit Bot"), isPresented: Binding(
+            .alert(AppLocalization.string("Edit Agent"), isPresented: Binding(
                 get: { editBotWarning != nil }, set: { if !$0 { editBotWarning = nil } }
             )) {
                 Button(AppLocalization.string("OK"), role: .cancel) { editBotWarning = nil }

@@ -164,7 +164,7 @@ struct BotScreenUse: Equatable {
         if entry.isChat(in: openChat) { return AppLocalization.string("this chat", table: .bots) }
         switch entry.kind {
         case "workstream" where !entry.ref.isEmpty: return entry.ref
-        case "bot_chat": return AppLocalization.string("the Bot Chat", table: .bots)
+        case "bot_chat": return AppLocalization.string("the Agent Chat", table: .bots)
         default: return entry.title.isEmpty ? AppLocalization.string("another chat", table: .bots) : entry.title
         }
     }

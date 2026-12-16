@@ -4043,7 +4043,7 @@
         }
       }
     },
-    "Notifications name the chat, project, scheduled job or workstream they come from, and the bot, and show what Hermes said. An approval shows its command, so you can approve it from the notification." : {
+    "Notifications name the chat, project, scheduled job or workstream they come from, and the agent, and show what Hermes said. An approval shows its command, so you can approve it from the notification." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4125,7 +4125,7 @@
         }
       }
     },
-    "Notifications name the chat, project, scheduled job or workstream they come from, and the bot, without what Hermes said." : {
+    "Notifications name the chat, project, scheduled job or workstream they come from, and the agent, without what Hermes said." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

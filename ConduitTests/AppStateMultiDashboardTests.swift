@@ -5028,10 +5028,10 @@ extension AppStateMultiDashboardTests {
 
         connectRoster(next, to: mac)
         let refused = await next.setBotPinned(atlas, pinned: true)
-        XCTAssertEqual(refused, AppLocalization.string("Connect to Hermes to manage bots."), "A kept bot has no ui_meta to send back")
+        XCTAssertEqual(refused, AppLocalization.string("Connect to Hermes to manage agents."), "A kept agent has no ui_meta to send back")
         answer = { throw RpcError(code: 5000, message: "state.db is locked") }
         await next.refreshBotRoster()
-        XCTAssertEqual(next.botModePhase, .failed(message: AppLocalization.string("Could not refresh bots.")))
+        XCTAssertEqual(next.botModePhase, .failed(message: AppLocalization.string("Could not refresh agents.")))
         XCTAssertEqual(next.shownBotRoster.map(\.name), ["atlas", "default"], "A read that fails keeps them up")
 
         answer = { BotRosterSnapshot(bots: [self.rosterBot("atlas", title: "Atlas Prime")], supportsBotProtocol: true) }

@@ -100,7 +100,7 @@ struct PresentedConfirmPanel: View {
     private var asker: String {
         let bot = otherBot?.isEmpty == false ? otherBot : nil
         guard let source = sourceAsker else {
-            if let bot { return AppLocalization.string("\(bot) asks") }
+            if let bot { return AppLocalization.string("\(agent) asks") }
             return AppLocalization.string("Hermes asks", table: .chat)
         }
         if let bot { return "\(bot) · \(source)" }

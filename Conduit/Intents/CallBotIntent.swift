@@ -21,8 +21,8 @@ import AppIntents
 import Foundation
 
 struct CallBotIntent: AppIntent {
-    static let title: LocalizedStringResource = "Call a Bot"
-    static let description = IntentDescription("Call a bot like a phone call, even from the lock screen.")
+    static let title: LocalizedStringResource = "Call a Agent"
+    static let description = IntentDescription("Call an agent like a phone call, even from the lock screen.")
 
     /// iOS 18–25 declaration; see `StartVoiceConversationIntent`. Must stay
     /// a boolean literal for the App Intents metadata processor.
@@ -37,7 +37,7 @@ struct CallBotIntent: AppIntent {
     }
 
     /// The dashboard in use's bots: the call connects to it.
-    @Parameter(title: "Profile", requestValueDialog: "Which bot should Conduit call?", optionsProvider: ConduitLocalProfileOptions())
+    @Parameter(title: "Profile", requestValueDialog: "Which agent should Conduit call?", optionsProvider: ConduitLocalProfileOptions())
     var profile: ConduitProfileEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -87,7 +87,7 @@ struct CallBotIntent: AppIntent {
 extension ShortcutSendError {
     /// CallKit isn't offered here (a storefront that doesn't allow it).
     static var callsUnavailable: ShortcutSendError {
-        ShortcutSendError(message: AppLocalization.string("Conduit can't make phone calls here. Say \"Talk to Conduit\" to talk to a bot instead.", table: .phone))
+        ShortcutSendError(message: AppLocalization.string("Conduit can't make phone calls here. Say \"Talk to Conduit\" to talk to an agent instead.", table: .phone))
     }
 
     static var callAlreadyOn: ShortcutSendError {

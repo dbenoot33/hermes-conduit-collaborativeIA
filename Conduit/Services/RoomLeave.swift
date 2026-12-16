@@ -56,7 +56,7 @@ enum RoomLeaveText {
 
     static var leaveOwnMessage: String {
         AppLocalization.string(
-            "Your bots stop taking part, and your other Hermes is told. Your copy of the room and their chats for it stay until you delete it.", table: .rooms)
+            "Your agents stop taking part, and your other Hermes is told. Your copy of the room and their chats for it stay until you delete it.", table: .rooms)
     }
 
     /// Another person's agent, in a room you host.

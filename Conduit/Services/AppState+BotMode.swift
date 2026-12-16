@@ -134,10 +134,10 @@ extension AppState {
         let exact = botOwnership.botProfileMatch(for: profile)?.isExact ?? true
         errorMessage = exact
             ? AppLocalization.string(
-                "This decision belongs to a Bot Chat. Open Bots to answer it."
+                "This decision belongs to a Agent Chat. Open Agents to answer it."
             )
             : AppLocalization.string(
-                "Could not tell this notification's workspace apart from a Bot Chat. Open Bots or the workspace list to continue."
+                "Could not tell this notification's workspace apart from a Agent Chat. Open Agents or the workspace list to continue."
             )
     }
 
@@ -597,7 +597,7 @@ extension AppState {
             // Bots on screen, Hermes' or the kept ones, stay without a word.
             if shownBotRoster.isEmpty, botModePhase != .gatewayUnsupported {
                 botModePhase = .failed(
-                    message: AppLocalization.string("Connect to Hermes to see your bots.")
+                    message: AppLocalization.string("Connect to Hermes to see your agents.")
                 )
             }
             return
@@ -660,13 +660,13 @@ extension AppState {
                 botModePhase = .gatewayUnsupported
             } else if shownBotRoster.isEmpty {
                 botModePhase = .failed(
-                    message: AppLocalization.string("Could not load bots.")
+                    message: AppLocalization.string("Could not load agents.")
                 )
             } else {
                 // An established roster, or the kept one, stays on screen;
                 // the failure renders as a non-blocking notice above it.
                 botModePhase = .failed(
-                    message: AppLocalization.string("Could not refresh bots.")
+                    message: AppLocalization.string("Could not refresh agents.")
                 )
             }
             if case .failed = botModePhase {
@@ -1066,7 +1066,7 @@ extension AppState {
     /// tools, disconnect.
     func testAddedBotMcpServer(profile: String, name: String) async -> BotMcpInstallOutcome {
         guard let client, isConnected else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         let epoch = botRosterEpoch
         do {
@@ -1094,7 +1094,7 @@ extension AppState {
         keys: [String: String]
     ) async -> BotMcpInstallOutcome {
         guard let client, isConnected else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         // Every step is checked against the Hermes it started on: after a
         // switch, keys and tests must not go to the other one.
@@ -1145,7 +1145,7 @@ extension AppState {
         open: @MainActor (URL) -> Void
     ) async -> BotMcpSignInOutcome {
         guard let client, isConnected else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         let epoch = botRosterEpoch
         let owner = currentDashboardRuntimeOwner()
@@ -1336,11 +1336,11 @@ extension AppState {
     /// so their failures come back as a warning, not a failure.
     func createBot(_ draft: BotEditorDraft) async -> BotSaveResult {
         guard let client, isConnected else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         let identity = newBotSlug(for: draft.name)
         guard identity.isValid else {
-            return .failed(AppLocalization.string("Give the bot a name with at least one letter or number."))
+            return .failed(AppLocalization.string("Give the agent a name with at least one letter or number."))
         }
         guard !identity.isTaken else {
             return .failed(AppLocalization.string("A profile named \(identity.slug) already exists."))
@@ -1366,14 +1366,14 @@ extension AppState {
             let created = try await client.createBotProfile(params: createParams)
             modelPinned = BotCreateRequest.modelPinned(createParams, result: created)
         } catch {
-            return .failed(AppLocalization.string("Could not create the bot: \(UserFacingError.message(for: error))"))
+            return .failed(AppLocalization.string("Could not create the agent: \(UserFacingError.message(for: error))"))
         }
         let startsFresh = draft.cloneFrom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         guard botOpenFenceIsCurrent(epoch: epoch, client: client) else {
             // The server changed mid-save: the bot exists, its look,
             // picture and staged tool choices were never written.
             var warning = AppLocalization.string(
-                "The bot was created, but its picture or look was not saved. Edit the bot to try again."
+                "The agent was created, but its picture or look was not saved. Edit the agent to try again."
             )
             if let edited = draft.capabilities, let baseline = draft.capabilitiesBaseline,
                !BotCapabilities.configureParams(original: baseline, edited: edited).isEmpty {
@@ -1464,7 +1464,7 @@ extension AppState {
         var warnings: [String] = []
         if !lookSaved || !photoSaved {
             warnings.append(AppLocalization.string(
-                "The bot was created, but its picture or look was not saved. Edit the bot to try again."
+                "The agent was created, but its picture or look was not saved. Edit the agent to try again."
             ))
         }
         if !modelPinned {
@@ -1479,7 +1479,7 @@ extension AppState {
         if let pluginWarning { warnings.append(pluginWarning) }
         if needsModel {
             warnings.append(AppLocalization.string(
-                "No model is ready for this bot yet, so it skipped its introduction. Edit the bot and pick a model."
+                "No model is ready for this agent yet, so it skipped its introduction. Edit the agent and pick a model."
             ))
         }
         return .saved(warning: warnings.isEmpty ? nil : warnings.joined(separator: " "), needsModel: needsModel)
@@ -1509,7 +1509,7 @@ extension AppState {
         refreshesRoster: Bool = true
     ) async -> BotSaveResult {
         guard let client, isConnected else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         let owner = currentDashboardRuntimeOwner()
         do {
@@ -1545,7 +1545,7 @@ extension AppState {
         loadedDetails: BotProfileDetails?
     ) async -> BotSaveResult {
         guard let client, isConnected, !bot.isKeptCopy else {
-            return .failed(AppLocalization.string("Connect to Hermes to manage bots."))
+            return .failed(AppLocalization.string("Connect to Hermes to manage agents."))
         }
         let epoch = botRosterEpoch
         var problems: [String] = []
@@ -1662,7 +1662,7 @@ extension AppState {
                 }
             } catch {
                 guard uploaded else {
-                    return .failed(AppLocalization.string("Could not save the bot: \(UserFacingError.message(for: error))"))
+                    return .failed(AppLocalization.string("Could not save the agent: \(UserFacingError.message(for: error))"))
                 }
                 // The picture already landed; only the other fields failed.
                 problems += metaNotSaved()
@@ -1713,7 +1713,7 @@ extension AppState {
         if BotCategories.editPatch(current: bot.category, to: draft.category, among: botRoster) != nil {
             let tag = BotCategories.clean(draft.category).map { BotCategories.tag(named: $0, among: botRoster) }
             if !(await writeBotCategory(bot.name, tag: tag, client: client)) {
-                problems.append(AppLocalization.string("Could not update \(bot.displayLabel)."))
+                problems.append(AppLocalization.string("Could not update \(agent.displayLabel)."))
             }
         }
         // Skills, tools and MCP: only the sections the user changed, and
@@ -1789,7 +1789,7 @@ extension AppState {
     /// Pins or unpins a bot (ui_meta `pinned`, shared with Desktop).
     func setBotPinned(_ bot: BotProfile, pinned: Bool) async -> String? {
         guard let client, isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let epoch = botRosterEpoch
         let patch: [String: Any?] = ["pinned": pinned]
@@ -1805,10 +1805,10 @@ extension AppState {
             }
             await refreshBotRosterAfterWrite()
             return outcome == .failed || outcome == .conflict
-                ? AppLocalization.string("Could not update \(bot.displayLabel).")
+                ? AppLocalization.string("Could not update \(agent.displayLabel).")
                 : nil
         } catch {
-            return AppLocalization.string("Could not update \(bot.displayLabel).")
+            return AppLocalization.string("Could not update \(agent.displayLabel).")
         }
     }
 
@@ -1818,7 +1818,7 @@ extension AppState {
     /// lists visible bots only.
     func setBotHidden(_ bot: BotProfile, hidden: Bool) async -> String? {
         guard let client, isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let epoch = botRosterEpoch
         let patch: [String: Any?] = ["hidden": hidden]
@@ -1834,10 +1834,10 @@ extension AppState {
             }
             await refreshBotRosterAfterWrite()
             return outcome == .failed || outcome == .conflict
-                ? AppLocalization.string("Could not update \(bot.displayLabel).")
+                ? AppLocalization.string("Could not update \(agent.displayLabel).")
                 : nil
         } catch {
-            return AppLocalization.string("Could not update \(bot.displayLabel).")
+            return AppLocalization.string("Could not update \(agent.displayLabel).")
         }
     }
 
@@ -1848,7 +1848,7 @@ extension AppState {
     /// with another client reads again once. Nil when it's gone.
     func removeDesktopGroupChat(_ group: DesktopGroupChat) async -> String? {
         guard let client, isConnected else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let failure = AppLocalization.string("Could not remove \(group.name).")
         // The list may hold another Hermes' groups once the write returns.
@@ -1886,16 +1886,16 @@ extension AppState {
     /// to show: what was made, or why not.
     func duplicateBot(_ bot: BotProfile) async -> String {
         guard let client, isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         guard let name = BotDuplicate.name(for: bot.name, taken: botRoster.map(\.name) + profiles) else {
-            return AppLocalization.string("No free name for the copy of \(bot.displayLabel).")
+            return AppLocalization.string("No free name for the copy of \(agent.displayLabel).")
         }
         let epoch = botRosterEpoch
         do {
             _ = try await client.createBotProfile(params: BotDuplicate.createParams(name: name, source: bot))
         } catch {
-            return AppLocalization.string("Could not duplicate the bot: \(UserFacingError.message(for: error))")
+            return AppLocalization.string("Could not duplicate the agent: \(UserFacingError.message(for: error))")
         }
         var lookSaved = false
         var metaSaved = false
@@ -1920,11 +1920,11 @@ extension AppState {
         await refreshBotRosterAfterWrite()
         await loadProfiles()
         if lookSaved {
-            return AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel).")
+            return AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel).")
         }
         return metaSaved
-            ? AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel), but its picture was not copied.")
-            : AppLocalization.string("Made \(name), a full copy of \(bot.displayLabel), but its look was not copied.")
+            ? AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel), but its picture was not copied.")
+            : AppLocalization.string("Made \(name), a full copy of \(agent.displayLabel), but its look was not copied.")
     }
 
     /// Whether Conduit lets this bot be deleted: never the gateway's primary
@@ -1941,7 +1941,7 @@ extension AppState {
             return AppLocalization.string("This profile can't be deleted from here.")
         }
         guard let bridge = dashboardTicketBridge, isConnected else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         var allowed = CharacterSet.alphanumerics
         allowed.insert(charactersIn: "-_.~")
@@ -1965,7 +1965,7 @@ extension AppState {
             // goes below, and the screen's state is left alone (the bridge
             // check after that stops there).
         } catch {
-            return AppLocalization.string("Could not delete \(bot.displayLabel): \(UserFacingError.message(for: error))")
+            return AppLocalization.string("Could not delete \(agent.displayLabel): \(UserFacingError.message(for: error))")
         }
         // Its pinned replies keep reply text: they go from the dashboard it
         // was deleted on, even if the screen moved to another one meanwhile.

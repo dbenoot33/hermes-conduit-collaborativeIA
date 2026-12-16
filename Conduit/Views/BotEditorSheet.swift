@@ -112,7 +112,7 @@ struct BotEditorSheet: View {
                 nameSection
                 ConduitSettingsSection(title: AppLocalization.string("Description"), symbol: "text.alignleft", tint: .blue) {
                     TextField(
-                        AppLocalization.string("What this bot is for", table: .bots),
+                        AppLocalization.string("What this agent is for", table: .bots),
                         text: $draft.description,
                         axis: .vertical
                     )
@@ -128,7 +128,7 @@ struct BotEditorSheet: View {
                 pluginSection
                 advancedSection
             }
-            .navigationTitle(isCreating ? AppLocalization.string("New Bot", table: .bots) : AppLocalization.string("Edit Bot"))
+            .navigationTitle(isCreating ? AppLocalization.string("New Agent", table: .bots) : AppLocalization.string("Edit Agent"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(AppLocalization.string("Cancel")) { dismiss() }
@@ -387,7 +387,7 @@ struct BotEditorSheet: View {
             // A picked GIF or video lands in the draft once it's made, so
             // nothing else may change the picture meanwhile.
             .disabled(isPreparingAnimation)
-            Text(AppLocalization.string("A GIF, a short video or a picture brought to life moves on Bots Home and in Hermes Desktop.", table: .bots))
+            Text(AppLocalization.string("A GIF, a short video or a picture brought to life moves on Agents Home and in Hermes Desktop.", table: .bots))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -527,7 +527,7 @@ struct BotEditorSheet: View {
                     faceButton(index, name: faceName(StarterFaces.set[index]))
                 }
             }
-            Text(AppLocalization.string("Shown until the bot has a picture. Its color is the bot's color in Conduit.", table: .bots))
+            Text(AppLocalization.string("Shown until the agent has a picture. Its color is the agent's color in Conduit.", table: .bots))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -540,7 +540,7 @@ struct BotEditorSheet: View {
         if let bot = editedBot {
             ConduitSettingsSection(title: AppLocalization.string("Pet", table: .bots), symbol: "pawprint", tint: .orange) {
                 BotPetPicker(profile: bot.name)
-                Text(AppLocalization.string("Shown beside the bot while it works, here and in Conduit for desktop. Saved on its Hermes at once.", table: .bots))
+                Text(AppLocalization.string("Shown beside the agent while it works, here and in Conduit for desktop. Saved on its Hermes at once.", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -617,7 +617,7 @@ struct BotEditorSheet: View {
             ) {
                 Text(AppLocalization.string("Category")).foregroundStyle(.secondary)
             }
-            Text(AppLocalization.string("Bots Home shows the bot under this heading.", table: .bots))
+            Text(AppLocalization.string("Agents Home shows the agent under this heading.", table: .bots))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -630,7 +630,7 @@ struct BotEditorSheet: View {
                 TextField(bot.displayName.isEmpty ? bot.name : bot.displayName, text: $draft.name)
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.words)
-                Text(AppLocalization.string("Profile ID: \(bot.name)", table: .bots))
+                Text(AppLocalization.string("Profile ID: \(agent.name)", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -651,7 +651,7 @@ struct BotEditorSheet: View {
     private var createNameFooter: some View {
         let identity = appState.newBotSlug(for: draft.name, on: createDashboardID)
         if draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Text(AppLocalization.string("The bot gets its own Hermes profile, chat, memory and skills.", table: .bots))
+            Text(AppLocalization.string("The agent gets its own Hermes profile, chat, memory and skills.", table: .bots))
         } else if !identity.isValid {
             Text(AppLocalization.string("Use at least one letter or number.", table: .bots))
                 .foregroundStyle(.red)
@@ -687,12 +687,12 @@ struct BotEditorSheet: View {
                 }
                 .buttonStyle(.plain)
                 if showsKeptDetails, detailsState == .failed {
-                    Text(AppLocalization.string("Could not load this bot's personality.", table: .bots))
+                    Text(AppLocalization.string("Could not load this agent's personality.", table: .bots))
                         .foregroundStyle(.secondary)
                     detailsRetry
                 }
             } else if detailsState == .failed {
-                Text(AppLocalization.string("Could not load this bot's personality.", table: .bots))
+                Text(AppLocalization.string("Could not load this agent's personality.", table: .bots))
                     .foregroundStyle(.secondary)
                 detailsRetry
             } else {
@@ -718,7 +718,7 @@ struct BotEditorSheet: View {
     private var personalityFooter: String {
         isCreating
             ? AppLocalization.string("Optional. Leave empty to start from a short identity built from the name and description.", table: .bots)
-            : AppLocalization.string("Saved as the bot's SOUL.md.", table: .bots)
+            : AppLocalization.string("Saved as the agent's SOUL.md.", table: .bots)
     }
 
     /// The row's opening lines of the SOUL, or what an empty one means.
@@ -745,7 +745,7 @@ struct BotEditorSheet: View {
                     SettingsLinkRow(title: AppLocalization.string("Work (workstreams)", table: .bots))
                 }
                 .buttonStyle(.plain)
-                Text(AppLocalization.string("How \(bot.displayLabel) hands tasks to workstreams and keeps track of them in its Bot Chat.", table: .bots))
+                Text(AppLocalization.string("How \(agent.displayLabel) hands tasks to workstreams and keeps track of them in its Agent Chat.", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -759,7 +759,7 @@ struct BotEditorSheet: View {
     private var pluginSection: some View {
         if let bot = editedBot, let state = pluginState, state.offersTurnOn {
             SettingsCard {
-                Text(AppLocalization.string("The Conduit plugin is off for \(bot.displayLabel), so its notifications, group rooms, Folder and cards don't work.", table: .bots))
+                Text(AppLocalization.string("The Conduit plugin is off for \(agent.displayLabel), so its notifications, group rooms, Folder and cards don't work.", table: .bots))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
                 if let pluginError {
@@ -906,8 +906,8 @@ struct BotEditorSheet: View {
             // Nothing to diff against before the profile exists: a fresh
             // one starts with Hermes' own defaults.
             Text(draft.noSkills
-                ? AppLocalization.string("A fresh profile starts with Hermes' default tools. Edit the bot afterwards to change them.", table: .bots)
-                : AppLocalization.string("A fresh profile starts with Hermes' bundled skills and default tools. Edit the bot afterwards to change them.", table: .bots))
+                ? AppLocalization.string("A fresh profile starts with Hermes' default tools. Edit the agent afterwards to change them.", table: .bots)
+                : AppLocalization.string("A fresh profile starts with Hermes' bundled skills and default tools. Edit the agent afterwards to change them.", table: .bots))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
         } else if draft.capabilities != nil || shownKeptCapabilities != nil {
@@ -1184,7 +1184,7 @@ struct BotEditorSheet: View {
                     guard appState.activeDashboardID == target, appState.isConnected else {
                         isSaving = false
                         Haptics.warning()
-                        error = AppLocalization.string("Connect to Hermes to manage bots.")
+                        error = AppLocalization.string("Connect to Hermes to manage agents.")
                         return
                     }
                 }

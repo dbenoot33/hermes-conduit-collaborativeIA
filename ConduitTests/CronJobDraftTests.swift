@@ -415,7 +415,7 @@ extension CronScheduleTextTests {
         XCTAssertEqual(CronDeliveryTarget.title(deliver: "local"), saveOnly)
         XCTAssertEqual(CronDeliveryTarget.title(deliver: nil), saveOnly)
         XCTAssertEqual(CronDeliveryTarget.title(deliver: " "), saveOnly)
-        XCTAssertEqual(CronDeliveryTarget.title(deliver: "inbox, bot-chat:nahida"), AppLocalization.string("Inbox") + ", bot-chat:nahida")
+        XCTAssertEqual(CronDeliveryTarget.title(deliver: "inbox, agent-chat:nahida"), AppLocalization.string("Inbox") + ", agent-chat:nahida")
         XCTAssertEqual(CronDeliveryTarget.title(deliver: "telegram"), "telegram")
         XCTAssertEqual(CronDeliveryTarget.title(id: "inbox"), AppLocalization.string("Inbox"))
     }

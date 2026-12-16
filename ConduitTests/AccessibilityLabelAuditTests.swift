@@ -92,7 +92,7 @@ final class AccessibilityLabelAuditTests: XCTestCase {
             }
             .buttonStyle(PressableButtonStyle())
             .disabled(!canCreate)
-            .accessibilityLabel(AppLocalization.string("New Bot"))
+            .accessibilityLabel(AppLocalization.string("New Agent"))
         """
         XCTAssertEqual(Self.unnamedIconButtons(in: source, path: "A.swift"), [])
     }

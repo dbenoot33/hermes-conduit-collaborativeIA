@@ -34,7 +34,7 @@ struct ProfilePickerSheet: View {
 
     private var photosFootnote: String {
         appState.profilePhotosLiveOnHermes
-            ? AppLocalization.string("Sessions and settings follow the active profile. Photos are saved to Hermes, so bots and Hermes Desktop show them too.", table: .settings)
+            ? AppLocalization.string("Sessions and settings follow the active profile. Photos are saved to Hermes, so agents and Hermes Desktop show them too.", table: .settings)
             : AppLocalization.string("Sessions and settings follow the active profile. Photos stay only on this device.", table: .settings)
     }
 
@@ -281,7 +281,7 @@ private struct ProfilePickerRow: View {
         } message: {
             Text(BotManagement.isDefaultProfile(profile) || !appState.profilePhotosLiveOnHermes
                  ? AppLocalization.string("This only changes how the profile is named in Conduit.", table: .settings)
-                 : AppLocalization.string("Chats and settings stay with the profile. Bots and Hermes Desktop show the new name too.", table: .settings))
+                 : AppLocalization.string("Chats and settings stay with the profile. Agents and Hermes Desktop show the new name too.", table: .settings))
         }
     }
 

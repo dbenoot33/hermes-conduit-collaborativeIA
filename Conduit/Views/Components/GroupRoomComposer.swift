@@ -459,7 +459,7 @@ struct GroupRoomComposer: View {
     }
 
     private var slashNote: String {
-        AppLocalization.string("Rooms don’t run slash commands, so this goes to the bots as written.", table: .rooms)
+        AppLocalization.string("Rooms don’t run slash commands, so this goes to the agents as written.", table: .rooms)
     }
 
     private var showsExpand: Bool {
@@ -870,7 +870,7 @@ struct GroupRoomComposer: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(AppLocalization.string("To", table: .rooms))
-        .accessibilityHint(AppLocalization.string("Only the bots you pick answer. With none picked, every bot can answer.", table: .rooms))
+        .accessibilityHint(AppLocalization.string("Only the agents you pick answer. With none picked, every agent can answer.", table: .rooms))
     }
 
     private func recipientChip(_ member: GroupMember) -> some View {

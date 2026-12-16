@@ -6277,7 +6277,7 @@
         }
       }
     },
-    "Chats and settings stay with the profile. Bots and Hermes Desktop show the new name too." : {
+    "Chats and settings stay with the profile. Agents and Hermes Desktop show the new name too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26385,7 +26385,7 @@
         }
       }
     },
-    "Sessions and settings follow the active profile. Photos are saved to Hermes, so bots and Hermes Desktop show them too." : {
+    "Sessions and settings follow the active profile. Photos are saved to Hermes, so agents and Hermes Desktop show them too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40297,7 +40297,7 @@
         }
       }
     },
-    "Saved as the profile's SOUL.md, the same one Edit Bot shows." : {
+    "Saved as the profile's SOUL.md, the same one Edit Agent shows." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43103,7 +43103,7 @@
         }
       }
     },
-    "The same chats, bots and calls on your Windows PC, Mac or Linux computer, with a coding workspace." : {
+    "The same chats, agents and calls on your Windows PC, Mac or Linux computer, with a coding workspace." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43513,7 +43513,7 @@
         }
       }
     },
-    "The same chats and bots on Windows, Mac or Linux. Once it's installed, pair it from Settings in a few seconds." : {
+    "The same chats and agents on Windows, Mac or Linux. Once it's installed, pair it from Settings in a few seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -45275,7 +45275,7 @@
         }
       }
     },
-    "A report a scheduled job shows in a Bot Chat is folded to its first lines until you open it. Turn this on to show every report in full; Show less still folds one." : {
+    "A report a scheduled job shows in a Agent Chat is folded to its first lines until you open it. Turn this on to show every report in full; Show less still folds one." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -45357,7 +45357,7 @@
         }
       }
     },
-    "Who can find what your bots have" : {
+    "Who can find what your agents have" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -47577,7 +47577,7 @@
         }
       }
     },
-    "Choose the shape of bot and profile pictures and group chat icons. People’s own pictures stay round." : {
+    "Choose the shape of agent and profile pictures and group chat icons. People’s own pictures stay round." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -47929,7 +47929,7 @@
         }
       }
     },
-    "Bot and profile pictures and group chat icons can be squircles or circles. Tap one to try it." : {
+    "Agent and profile pictures and group chat icons can be squircles or circles. Tap one to try it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

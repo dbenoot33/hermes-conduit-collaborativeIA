@@ -656,8 +656,8 @@ enum NotificationDetail: CaseIterable {
     var caption: String {
         switch self {
         case .generic: return AppLocalization.string("Notifications say only what happened, like “Response ready”.", table: .notifications)
-        case .chatNames: return AppLocalization.string("Notifications name the chat, project, scheduled job or workstream they come from, and the bot, without what Hermes said.", table: .notifications)
-        case .previews: return AppLocalization.string("Notifications name the chat, project, scheduled job or workstream they come from, and the bot, and show what Hermes said. An approval shows its command, so you can approve it from the notification.", table: .notifications)
+        case .chatNames: return AppLocalization.string("Notifications name the chat, project, scheduled job or workstream they come from, and the agent, without what Hermes said.", table: .notifications)
+        case .previews: return AppLocalization.string("Notifications name the chat, project, scheduled job or workstream they come from, and the agent, and show what Hermes said. An approval shows its command, so you can approve it from the notification.", table: .notifications)
         }
     }
 }

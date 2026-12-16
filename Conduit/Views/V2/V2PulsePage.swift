@@ -2194,11 +2194,11 @@ struct V2PulsePage: View {
         .accessibilityHint(Text(ask != nil
             ? (opensOwn
                 ? AppLocalization.string("Opens the chat with these words to edit before sending", table: .pulse)
-                : bot.map { AppLocalization.string("Opens \($0.displayLabel)'s Bot Chat with these words to edit before sending", table: .pulse) }
+                : bot.map { AppLocalization.string("Opens \($0.displayLabel)'s Agent Chat with these words to edit before sending", table: .pulse) }
                     ?? AppLocalization.string("Opens a new chat with these words to edit before sending", table: .pulse))
             : (opensOwn
                 ? AppLocalization.string("Opens the chat with this reminder ready to send", table: .pulse)
-                : bot.map { AppLocalization.string("Opens \($0.displayLabel)'s Bot Chat with this reminder ready to send", table: .pulse) }
+                : bot.map { AppLocalization.string("Opens \($0.displayLabel)'s Agent Chat with this reminder ready to send", table: .pulse) }
                     ?? AppLocalization.string("Opens a new chat with this reminder ready to send", table: .pulse))))
         .disabled(actingCard != nil || isBusy(card))
         .accessibilityIdentifier("pulse.card.do-it")
@@ -2216,7 +2216,7 @@ struct V2PulsePage: View {
         let bot = appState.readingPulseRuntime { appState.pulseDoItBot(for: card, in: picked) }
         let failure = appState.readingPulseRuntime({ appState.pulseDoItOpensOwnChat(card, in: picked) })
             ? AppLocalization.string("Couldn't open that chat. Try again.")
-            : bot.map { AppLocalization.string("Could not open \($0.displayLabel)'s Bot Chat.") }
+            : bot.map { AppLocalization.string("Could not open \($0.displayLabel)'s Agent Chat.") }
                 ?? AppLocalization.string("Couldn't start a new chat. Check your connection and try again.")
         let dashboard = appState.pulseDashboardID
         let client = self.client

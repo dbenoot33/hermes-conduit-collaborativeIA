@@ -86,8 +86,8 @@ struct BotWorkSettingsView: View {
             Toggle(AppLocalization.string("Coordinate Work", table: .bots), isOn: binding(\.isOnSetting))
                 .tint(.conduitAccent)
             caption(settings.isOn
-                ? AppLocalization.string("\(botName) starts a chat of its own for longer tasks, works on them in the background, and tells you in its Bot Chat when they’re done.", table: .bots)
-                : AppLocalization.string("\(botName) does everything in its Bot Chat itself. Work that’s already running carries on.", table: .bots))
+                ? AppLocalization.string("\(botName) starts a chat of its own for longer tasks, works on them in the background, and tells you in its Agent Chat when they’re done.", table: .bots)
+                : AppLocalization.string("\(botName) does everything in its Agent Chat itself. Work that’s already running carries on.", table: .bots))
             if settings.isOn {
                 ConduitMenuPicker(
                     value: settings.policy,
@@ -106,7 +106,7 @@ struct BotWorkSettingsView: View {
                     ) {
                         Text(AppLocalization.string("Steps in One Turn", table: .bots)).foregroundStyle(.secondary)
                     }
-                    caption(AppLocalization.string("\(botName) does up to \(String(steps)) steps of a task in its Bot Chat. A task that needs more carries on in the background.", table: .bots))
+                    caption(AppLocalization.string("\(botName) does up to \(String(steps)) steps of a task in its Agent Chat. A task that needs more carries on in the background.", table: .bots))
                 }
                 Stepper(value: binding(\.maxRunning), in: 1...settings.maxRunningLimit) {
                     LabeledContent(AppLocalization.string("Running at Once", table: .bots)) {
@@ -154,7 +154,7 @@ struct BotWorkSettingsView: View {
                     // it, beside the model it runs with.
                     BotModelPicker(
                         provider: providerBinding, model: modelBinding, allowsInherit: true,
-                        inheritTitle: AppLocalization.string("Same as Bot Chat", table: .bots),
+                        inheritTitle: AppLocalization.string("Same as Agent Chat", table: .bots),
                         // Shown from the start, so the first pick keeps the
                         // page open for its reasoning; on Same as Bot Chat a
                         // level runs the Bot Chat's model at it.
@@ -169,7 +169,7 @@ struct BotWorkSettingsView: View {
                     let lines = ModelChooserLinkRow.lines(
                         pick: settings.workstreamModel.flatMap { $0.followsBotChat ? nil : ModelChooserPick(provider: $0.provider, model: $0.model) },
                         providers: appState.keptModelProviders(),
-                        defaultTitle: AppLocalization.string("Same as Bot Chat", table: .bots),
+                        defaultTitle: AppLocalization.string("Same as Agent Chat", table: .bots),
                         reasoning: effortBinding.wrappedValue.flatMap { $0.isEmpty ? nil : ReasoningEffortLevel.displayTitle(for: $0) }
                     )
                     ModelChooserLinkRow(title: AppLocalization.string("Model"), value: lines.value, detail: lines.detail)
@@ -231,11 +231,11 @@ struct BotWorkSettingsView: View {
     static func policyCaption(_ policy: BotWorkSettings.Policy, botName: String) -> String {
         switch policy {
         case .open:
-            return AppLocalization.string("\(botName) does everything in its Bot Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works.", table: .bots)
+            return AppLocalization.string("\(botName) does everything in its Agent Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works.", table: .bots)
         case .strict:
-            return AppLocalization.string("Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Bot Chat is always free to talk.", table: .bots)
+            return AppLocalization.string("Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Agent Chat is always free to talk.", table: .bots)
         case .lookups, .off:
-            return AppLocalization.string("\(botName) answers and does quick things in its Bot Chat. Anything that takes longer runs in the background, and you’re told there when it’s done.", table: .bots)
+            return AppLocalization.string("\(botName) answers and does quick things in its Agent Chat. Anything that takes longer runs in the background, and you’re told there when it’s done.", table: .bots)
         }
     }
 
@@ -255,11 +255,11 @@ struct BotWorkSettingsView: View {
     static func approvalsCaption(_ settings: BotWorkSettings, botName: String) -> String {
         switch settings.approvals {
         case .chats where settings.chatApprovals == "off":
-            return AppLocalization.string("Approvals are off for this bot in Hermes, so its chats and workstreams run without asking.", table: .bots)
+            return AppLocalization.string("Approvals are off for this agent in Hermes, so its chats and workstreams run without asking.", table: .bots)
         case .chats:
-            return AppLocalization.string("Workstreams ask for approval as this bot’s chats do in Hermes.", table: .bots)
+            return AppLocalization.string("Workstreams ask for approval as this agent’s chats do in Hermes.", table: .bots)
         case .ask where settings.chatApprovals == "off":
-            return AppLocalization.string("Approvals are off for this bot in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone.", table: .bots)
+            return AppLocalization.string("Approvals are off for this agent in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone.", table: .bots)
         case .ask:
             return AppLocalization.string("Before a step that can’t be undone, workstreams wait for your own go-ahead, never \(botName)’s alone.", table: .bots)
         case .off:

@@ -193,7 +193,7 @@ struct BotRosterView: View {
         .sheet(isPresented: $showingCategoryManager) {
             ManageCategoriesSheet(
                 names: appState.shownBotCategoryNames(),
-                deleteMessage: AppLocalization.string("Its bots move to Other, and its group chats back to Group Chats.", table: .bots),
+                deleteMessage: AppLocalization.string("Its agents move to Other, and its group chats back to Group Chats.", table: .bots),
                 onRename: { old, to in
                     guard let clean = BotCategories.clean(to) else { return nil }
                     let notice = await appState.renameBotCategory(old, to: clean, items: categoryItems)
@@ -375,7 +375,7 @@ struct BotRosterView: View {
             titleVisibility: .visible,
             presenting: pendingDelete
         ) { bot in
-            Button(AppLocalization.string("Delete Bot", table: .bots), role: .destructive) {
+            Button(AppLocalization.string("Delete Agent", table: .bots), role: .destructive) {
                 Task {
                     let error = await appState.deleteBot(bot)
                     if error == nil { Haptics.success() } else { Haptics.warning() }
@@ -384,7 +384,7 @@ struct BotRosterView: View {
             }
             Button(AppLocalization.string("Cancel"), role: .cancel) {}
         } message: { _ in
-            Text(AppLocalization.string("This permanently removes the bot's profile, chats, memory and skills from the gateway.", table: .bots))
+            Text(AppLocalization.string("This permanently removes the agent's profile, chats, memory and skills from the gateway.", table: .bots))
         }
         .alert(
             categoryPrompt?.title ?? "",
@@ -416,7 +416,7 @@ struct BotRosterView: View {
             }
             Button(AppLocalization.string("Cancel"), role: .cancel) {}
         } message: { _ in
-            Text(AppLocalization.string("Its bots move to Other, and its group chats back to Group Chats.", table: .bots))
+            Text(AppLocalization.string("Its agents move to Other, and its group chats back to Group Chats.", table: .bots))
         }
         .task(id: rosterRefreshKey) {
             // Not during a pop's slide (`V2ShownUpdates.settled`).
@@ -444,7 +444,7 @@ struct BotRosterView: View {
 
     private var deleteDialogTitle: String {
         guard let bot = pendingDelete else { return "" }
-        return AppLocalization.string("Delete \(bot.displayLabel)?")
+        return AppLocalization.string("Delete \(agent.displayLabel)?")
     }
 
     /// A dismissible notice for the last management action that needs
@@ -606,7 +606,7 @@ struct BotRosterView: View {
                     categorizedRows(restSections, mixed: mixed, shown: shown)
                 } else {
                     let restIDs = band.rest.map(\.id)
-                    listLabel(AppLocalization.string("All bots", table: .bots))
+                    listLabel(AppLocalization.string("All agents", table: .bots))
                     ForEach(band.rest) { listRow($0, mixed: mixed, shown: shown, among: restIDs) }
                 }
             } else if let sections {
@@ -663,7 +663,7 @@ struct BotRosterView: View {
         let found = items.filter { BotSearch.matches($0.bot, query: botQuery) }
         let foundHidden = hiddenBots.filter { BotSearch.matches($0, query: botQuery) }
         if found.isEmpty && foundHidden.isEmpty {
-            Text(AppLocalization.string("No bots match"))
+            Text(AppLocalization.string("No agents match"))
                 .scaledFont(.subheadline)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -810,7 +810,7 @@ struct BotRosterView: View {
         let found = items.filter { BotSearch.matches($0.bot, query: botQuery) }
         let foundHidden = hiddenBots.filter { BotSearch.matches($0, query: botQuery) }
         if found.isEmpty && foundHidden.isEmpty {
-            Text(AppLocalization.string("No bots match"))
+            Text(AppLocalization.string("No agents match"))
                 .scaledFont(.subheadline)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -900,7 +900,7 @@ struct BotRosterView: View {
         }
         .buttonStyle(.plain)
         .rosterListRow(divider: false)
-        .accessibilityLabel(Text(AppLocalization.string("Hidden bots: \(String(hiddenBots.count))", table: .bots)))
+        .accessibilityLabel(Text(AppLocalization.string("Hidden agents: \(String(hiddenBots.count))", table: .bots)))
         .accessibilityValue(Text(
             showsHiddenBots ? AppLocalization.string("Expanded") : AppLocalization.string("Collapsed")
         ))
@@ -970,7 +970,7 @@ struct BotRosterView: View {
                     categorizedGrid(restSections, mixed: mixed, shown: shown, step: BotsHomePinnedBand.restStep)
                         .padding(.top, 12)
                 } else {
-                    BotsHomeBandLabel(text: AppLocalization.string("All bots", table: .bots))
+                    BotsHomeBandLabel(text: AppLocalization.string("All agents", table: .bots))
                         .padding(.top, 20)
                         .padding(.horizontal, 8)
                     if mixed {
@@ -1463,7 +1463,7 @@ struct BotRosterView: View {
         }
         guard newRoom.add(names) else {
             Haptics.warning()
-            managementNotice = AppLocalization.string("A room holds up to 6 bots.", table: .bots)
+            managementNotice = AppLocalization.string("A room holds up to 6 agents.", table: .bots)
             return
         }
         flyIntoNewRoom(joining)
@@ -1779,7 +1779,7 @@ struct BotRosterView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(creatingNewRoom)
-                        .accessibilityLabel(Text(AppLocalization.string("Take \(bot.displayLabel) out", table: .bots)))
+                        .accessibilityLabel(Text(AppLocalization.string("Take \(agent.displayLabel) out", table: .bots)))
                     }
                     // Another combined dashboard's, with its picture as
                     // saved on this phone.
@@ -1801,7 +1801,7 @@ struct BotRosterView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(creatingNewRoom)
-                        .accessibilityLabel(Text(AppLocalization.string("Take \(farBot.bot.displayLabel) out", table: .bots)))
+                        .accessibilityLabel(Text(AppLocalization.string("Take \(farBot.agent.displayLabel) out", table: .bots)))
                     }
                 }
                 Spacer(minLength: 0)
@@ -1837,7 +1837,7 @@ struct BotRosterView: View {
                 .padding(.vertical, 7)
                 .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .accessibilityLabel(Text(AppLocalization.string("Group name")))
-                .accessibilityHint(Text(AppLocalization.string("Empty, the room is named after its bots.", table: .bots)))
+                .accessibilityHint(Text(AppLocalization.string("Empty, the room is named after its agents.", table: .bots)))
                 .accessibilityIdentifier("bots.newRoom.name")
                 if let error = newRoomError {
                     Text(verbatim: error)
@@ -1845,7 +1845,7 @@ struct BotRosterView: View {
                         .foregroundStyle(.red)
                         .lineLimit(3)
                 } else if bots.count < 2 {
-                    Text(AppLocalization.string("Drag or tap bots to add them.", table: .bots))
+                    Text(AppLocalization.string("Drag or tap agents to add them.", table: .bots))
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -1871,7 +1871,7 @@ struct BotRosterView: View {
                 Task { managementNotice = await appState.setBotHidden(bot, hidden: !bot.isHiddenByMeta) }
             },
             duplicate: {
-                managementNotice = AppLocalization.string("Duplicating \(bot.displayLabel)…", table: .bots)
+                managementNotice = AppLocalization.string("Duplicating \(agent.displayLabel)…", table: .bots)
                 Task { managementNotice = await appState.duplicateBot(bot) }
             },
             newChat: {
@@ -2054,7 +2054,7 @@ struct BotRosterView: View {
 
     /// This Hermes has no Bot Mode: said by the empty page, and over the
     /// other combined dashboards' bots when they take its place.
-    private static var updateHermesForBotMode: String { AppLocalization.string("Update Hermes to use Bot Mode.") }
+    private static var updateHermesForBotMode: String { AppLocalization.string("Update Hermes to use Agent Mode.") }
 
     private func botModeFailure(_ message: String, retries: Bool = false) -> some View {
         BotModeNoticeRow(
@@ -2485,11 +2485,11 @@ struct BotRosterView: View {
             Haptics.light()
             editorMode = .create
         } label: {
-            createCard(title: AppLocalization.string("New Bot", table: .bots))
+            createCard(title: AppLocalization.string("New Agent", table: .bots))
         }
         .buttonStyle(.plain)
         .rosterListRow(divider: false)
-        .accessibilityLabel(Text(AppLocalization.string("New Bot", table: .bots)))
+        .accessibilityLabel(Text(AppLocalization.string("New Agent", table: .bots)))
     }
 
     private var newGroupCard: some View {
@@ -2509,7 +2509,7 @@ struct BotRosterView: View {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .loading:
-            ProgressView(AppLocalization.string("Loading bots…", table: .bots))
+            ProgressView(AppLocalization.string("Loading agents…", table: .bots))
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .gatewayUnsupported:
             ContentUnavailableView {
@@ -2518,7 +2518,7 @@ struct BotRosterView: View {
                     systemImage: "arrow.triangle.2.circlepath.trianglebadge.exclamationmark"
                 )
             } description: {
-                Text(AppLocalization.string("Update the gateway, then come back to chat with your bots.", table: .bots))
+                Text(AppLocalization.string("Update the gateway, then come back to chat with your agents.", table: .bots))
             } actions: {
                 Button(AppLocalization.string("Retry")) {
                     Task { await appState.refreshBotRoster() }
@@ -2528,7 +2528,7 @@ struct BotRosterView: View {
             if appState.shownBotRoster.isEmpty {
                 ContentUnavailableView {
                     Label(
-                        AppLocalization.string("Could not load bots."),
+                        AppLocalization.string("Could not load agents."),
                         systemImage: "exclamationmark.triangle"
                     )
                 } description: {
@@ -2544,7 +2544,7 @@ struct BotRosterView: View {
                 // it may be transient (or a bot was un-hidden server-side).
                 ContentUnavailableView {
                     Label(
-                        AppLocalization.string("Could not refresh bots."),
+                        AppLocalization.string("Could not refresh agents."),
                         systemImage: "exclamationmark.triangle"
                     )
                 } description: {
@@ -2558,14 +2558,14 @@ struct BotRosterView: View {
         case .available:
             ContentUnavailableView {
                 Label(
-                    AppLocalization.string("No Bots Yet", table: .bots),
+                    AppLocalization.string("No Agents Yet", table: .bots),
                     systemImage: "person.2"
                 )
             } description: {
-                Text(AppLocalization.string("Bots you create with Hermes appear here.", table: .bots))
+                Text(AppLocalization.string("Agents you create with Hermes appear here.", table: .bots))
             } actions: {
                 if canManageBots {
-                    Button(AppLocalization.string("New Bot", table: .bots)) {
+                    Button(AppLocalization.string("New Agent", table: .bots)) {
                         Haptics.light()
                         editorMode = .create
                     }
@@ -2725,7 +2725,7 @@ private struct BotRosterRow: View {
         .overlay(alignment: .bottom) { V2RowDivider(leadingInset: 48) }
         .accessibilityLabel(Text(bot.displayLabel))
         .accessibilityValue(Text(accessibilityValue))
-        .accessibilityHint(Text(AppLocalization.string("Opens this bot's chat.", table: .bots)))
+        .accessibilityHint(Text(AppLocalization.string("Opens this agent's chat.", table: .bots)))
         .v2SelectedTrait(selection)
         // Its Bot Chat's newest message, read again as the chat moves (issue 3717).
         .task(id: bot.canonicalSession) { await appState.refreshBotChatLatestPreview(bot) }
@@ -2739,12 +2739,12 @@ private struct BotRosterRow: View {
                     // Not a destructive role: that removes the row before the
                     // confirmation is answered, and on a Mac it can blank the list (#1364).
                     Button(action: actions.delete) {
-                        Label(AppLocalization.string("Delete Bot", table: .bots), systemImage: "trash")
+                        Label(AppLocalization.string("Delete Agent", table: .bots), systemImage: "trash")
                     }
                     .tint(.red)
                 }
                 Button(action: actions.edit) {
-                    Label(AppLocalization.string("Edit Bot"), systemImage: "pencil")
+                    Label(AppLocalization.string("Edit Agent"), systemImage: "pencil")
                 }
                 .tint(.conduitAccent)
             }
@@ -2871,7 +2871,7 @@ private struct BotsHomeItemRow<Menu: View>: View {
             selection: selection,
             accessibilityExtra: farSection?.badge.name,
             hint: farSection.map { CombinedDashboardBotPortrait.openHint(appState, dashboardID: $0.dashboardID) }
-                ?? AppLocalization.string("Opens this bot's chat.", table: .bots),
+                ?? AppLocalization.string("Opens this agent's chat.", table: .bots),
             onTap: {
                 Haptics.light()
                 onTap()
@@ -3013,7 +3013,7 @@ private struct BotRosterMenu: View {
         }
         if let reorder = actions.reorder {
             Button(action: reorder) {
-                Label(AppLocalization.string("Reorder Bots", table: .bots), systemImage: "arrow.up.arrow.down")
+                Label(AppLocalization.string("Reorder Agents", table: .bots), systemImage: "arrow.up.arrow.down")
             }
         }
         if canManage {
@@ -3033,7 +3033,7 @@ private struct BotRosterMenu: View {
             if let categoryMenu { categoryMenu }
             Divider()
             Button(action: actions.edit) {
-                Label(AppLocalization.string("Edit Bot"), systemImage: "pencil")
+                Label(AppLocalization.string("Edit Agent"), systemImage: "pencil")
             }
             Button(action: actions.duplicate) {
                 Label(AppLocalization.string("Duplicate"), systemImage: "plus.square.on.square")
@@ -3041,7 +3041,7 @@ private struct BotRosterMenu: View {
             if canDelete {
                 Divider()
                 Button(role: .destructive, action: actions.delete) {
-                    Label(AppLocalization.string("Delete Bot", table: .bots), systemImage: "trash")
+                    Label(AppLocalization.string("Delete Agent", table: .bots), systemImage: "trash")
                 }
             }
         }

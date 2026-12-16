@@ -624,10 +624,10 @@ extension HermesVoiceGatewayTimeoutTests {
     @MainActor
     func testABotLinkOnlySaysTheChatIsGoneWhenTheRosterWasRead() async throws {
         XCTAssertEqual(AppState.missingLinkedBotMessage(for: .available), AppLocalization.string("That chat is no longer available."))
-        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .failed(message: "Could not refresh bots.")), "Could not refresh bots.")
-        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .gatewayUnsupported), AppLocalization.string("Update Hermes to use Bot Mode."))
-        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .loading), AppLocalization.string("Could not load bots."))
-        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .idle), AppLocalization.string("Could not load bots."))
+        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .failed(message: "Could not refresh agents.")), "Could not refresh agents.")
+        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .gatewayUnsupported), AppLocalization.string("Update Hermes to use Agent Mode."))
+        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .loading), AppLocalization.string("Could not load agents."))
+        XCTAssertEqual(AppState.missingLinkedBotMessage(for: .idle), AppLocalization.string("Could not load agents."))
 
         // Offline, the link asks for a connection instead.
         let defaults = makeScratchDefaults("VoiceBotLinkOffline")
@@ -637,7 +637,7 @@ extension HermesVoiceGatewayTimeoutTests {
         for _ in 0..<100 where appState.errorMessage == nil {
             await Task.yield()
         }
-        XCTAssertEqual(appState.errorMessage, AppLocalization.string("Connect to Hermes to chat with bots."))
+        XCTAssertEqual(appState.errorMessage, AppLocalization.string("Connect to Hermes to chat with agents."))
     }
 
     func testResumeTurnsDropJobLinks() {

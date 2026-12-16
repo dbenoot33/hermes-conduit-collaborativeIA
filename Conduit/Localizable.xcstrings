@@ -19161,7 +19161,7 @@
         }
       }
     },
-    "Bot chats never reset, so this one is compacted instead: Hermes carries on from a summary with fresh context, and keeps its memory and skills. For a separate chat, start one in Chats." : {
+    "Agent chats never reset, so this one is compacted instead: Hermes carries on from a summary with fresh context, and keeps its memory and skills. For a separate chat, start one in Chats." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26199,7 +26199,7 @@
         }
       }
     },
-    "Choose whether Chats and Bots keep their list beside the open chat when the window is wide enough. The sidebar button at the top of a chat switches it too." : {
+    "Choose whether Chats and Agents keep their list beside the open chat when the window is wide enough. The sidebar button at the top of a chat switches it too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32824,7 +32824,7 @@
         }
       }
     },
-    "Connect to Hermes to chat with bots." : {
+    "Connect to Hermes to chat with agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33234,7 +33234,7 @@
         }
       }
     },
-    "Connect to Hermes to manage bots." : {
+    "Connect to Hermes to manage agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33486,7 +33486,7 @@
         }
       }
     },
-    "Connect to Hermes to see your bots." : {
+    "Connect to Hermes to see your agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37214,7 +37214,7 @@
         }
       }
     },
-    "Could not check %@'s Bot Chat — not starting a new chat." : {
+    "Could not check %@'s Agent Chat — not starting a new chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37296,7 +37296,7 @@
         }
       }
     },
-    "Could not confirm %@'s Bot Chat — not starting a new chat." : {
+    "Could not confirm %@'s Agent Chat — not starting a new chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37542,7 +37542,7 @@
         }
       }
     },
-    "Could not create %@'s Bot Chat." : {
+    "Could not create %@'s Agent Chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37624,7 +37624,7 @@
         }
       }
     },
-    "Could not create the bot: %@" : {
+    "Could not create the agent: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38198,7 +38198,7 @@
         }
       }
     },
-    "Could not duplicate the bot: %@" : {
+    "Could not duplicate the agent: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38690,7 +38690,7 @@
         }
       }
     },
-    "Could not load bots." : {
+    "Could not load agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39428,7 +39428,7 @@
         }
       }
     },
-    "Could not open %@'s Bot Chat." : {
+    "Could not open %@'s Agent Chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40002,7 +40002,7 @@
         }
       }
     },
-    "Could not refresh bots." : {
+    "Could not refresh agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -41150,7 +41150,7 @@
         }
       }
     },
-    "Could not save the bot: %@" : {
+    "Could not save the agent: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -41642,7 +41642,7 @@
         }
       }
     },
-    "Could not tell this notification's workspace apart from a Bot Chat. Open Bots or the workspace list to continue." : {
+    "Could not tell this notification's workspace apart from a Agent Chat. Open Agents or the workspace list to continue." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -41724,7 +41724,7 @@
         }
       }
     },
-    "Could not title %@'s Bot Chat — not starting a new chat." : {
+    "Could not title %@'s Agent Chat — not starting a new chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -43774,7 +43774,7 @@
         }
       }
     },
-    "Couldn't reach this bot's work. Try again in a moment." : {
+    "Couldn't reach this agent's work. Try again in a moment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -53422,7 +53422,7 @@
         }
       }
     },
-    "Edit Bot" : {
+    "Edit Agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -62121,7 +62121,7 @@
         }
       }
     },
-    "Give the bot a name with at least one letter or number." : {
+    "Give the agent a name with at least one letter or number." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -75002,7 +75002,7 @@
         }
       }
     },
-    "I don't know a profile or bot called %@, so I didn't start the job." : {
+    "I don't know a profile or agent called %@, so I didn't start the job." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -95177,7 +95177,7 @@
         }
       }
     },
-    "No answer from this bot's work. Its chat shows whether it went in." : {
+    "No answer from this agent's work. Its chat shows whether it went in." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -96659,7 +96659,7 @@
         }
       }
     },
-    "No model is ready for this bot yet, so it skipped its introduction. Edit the bot and pick a model." : {
+    "No model is ready for this agent yet, so it skipped its introduction. Edit the agent and pick a model." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -109615,7 +109615,7 @@
         }
       }
     },
-    "Pick 2 to 6 bots for a group chat." : {
+    "Pick 2 to 6 agents for a group chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -118599,7 +118599,7 @@
         }
       }
     },
-    "Reads each reply in the open chat as it arrives, whether you typed or dictated the message, and each new message from the bots of the group room you have open. Stop it from the player or the speaker button. A reading starts only while Conduit is on screen, then carries on with the phone locked." : {
+    "Reads each reply in the open chat as it arrives, whether you typed or dictated the message, and each new message from the agents of the group room you have open. Stop it from the player or the speaker button. A reading starts only while Conduit is on screen, then carries on with the phone locked." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -154136,7 +154136,7 @@
         }
       }
     },
-    "The bot was created, but its picture or look was not saved. Edit the bot to try again." : {
+    "The agent was created, but its picture or look was not saved. Edit the agent to try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -161662,7 +161662,7 @@
         }
       }
     },
-    "This bot chat never resets. Remove the attachments to compact it instead." : {
+    "This agent chat never resets. Remove the attachments to compact it instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -162570,7 +162570,7 @@
         }
       }
     },
-    "This decision belongs to a Bot Chat. Open Bots to answer it." : {
+    "This decision belongs to a Agent Chat. Open Agents to answer it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -169716,7 +169716,7 @@
         }
       }
     },
-    "Two of these bots would claim the same @handle. Rename one bot's title, then try again." : {
+    "Two of these agents would claim the same @handle. Rename one agent's title, then try again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -172510,7 +172510,7 @@
         }
       }
     },
-    "Update Hermes to use Bot Mode." : {
+    "Update Hermes to use Agent Mode." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -181734,7 +181734,7 @@
         }
       }
     },
-    "Where Do it opens for a card that came from no chat, such as one from your calendar: a new chat, or a bot's Bot Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card." : {
+    "Where Do it opens for a card that came from no chat, such as one from your calendar: a new chat, or an agent's Agent Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -186866,7 +186866,7 @@
         }
       }
     },
-    "Your iPhone and iPad share Conduit's preferences through the Conduit plugin on your Hermes host: appearance, chat and voice settings, the order of your pinned chats, bots and group chats, CarPlay, and your other saved dashboards (their addresses only)." : {
+    "Your iPhone and iPad share Conduit's preferences through the Conduit plugin on your Hermes host: appearance, chat and voice settings, the order of your pinned chats, agents and group chats, CarPlay, and your other saved dashboards (their addresses only)." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -202318,7 +202318,7 @@
         }
       }
     },
-    "Call a Bot" : {
+    "Call a Agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -202400,7 +202400,7 @@
         }
       }
     },
-    "Call a bot like a phone call, even from the lock screen." : {
+    "Call an agent like a phone call, even from the lock screen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -202482,7 +202482,7 @@
         }
       }
     },
-    "Which bot should Conduit call?" : {
+    "Which agent should Conduit call?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -202892,7 +202892,7 @@
         }
       }
     },
-    "Search bots" : {
+    "Search agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -202974,7 +202974,7 @@
         }
       }
     },
-    "No bots match" : {
+    "No agents match" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -203308,7 +203308,7 @@
         }
       }
     },
-    "Bot directory" : {
+    "Agent directory" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -203801,7 +203801,7 @@
         }
       }
     },
-    "Your bots, each one tap from its Bot Chat." : {
+    "Your agents, each one tap from its Agent Chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -203889,7 +203889,7 @@
         }
       }
     },
-    "Open Conduit to see your bots." : {
+    "Open Conduit to see your agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -204651,7 +204651,7 @@
         }
       }
     },
-    "Where Do it opens for a card from no chat, such as one from your calendar, and for one from a messaging app's chat or a chat quiet for three days: a new chat, or a bot's Bot Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card, its own chat included." : {
+    "Where Do it opens for a card from no chat, such as one from your calendar, and for one from a messaging app's chat or a chat quiet for three days: a new chat, or an agent's Agent Chat. The widget's Do it goes there too. Long-press Do it to pick another for one card, its own chat included." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -209489,7 +209489,7 @@
         }
       }
     },
-    "Scheduled jobs that deliver to Inbox appear here so you can catch up without cluttering Bot Chat." : {
+    "Scheduled jobs that deliver to Inbox appear here so you can catch up without cluttering Agent Chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -224530,7 +224530,7 @@
         }
       }
     },
-    "Films you open in Conduit Studio on your computer, and the ones your bots make on your Hermes host, show up here." : {
+    "Films you open in Conduit Studio on your computer, and the ones your agents make on your Hermes host, show up here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -224700,7 +224700,7 @@
         }
       }
     },
-    "Hermes’ pets (petdex) show beside each bot while it works: in a chat’s working line and on Bots Home. Each bot keeps its own pet on its Hermes; the switch is for this device only." : {
+    "Hermes’ pets (petdex) show beside each agent while it works: in a chat’s working line and on Agents Home. Each agent keeps its own pet on its Hermes; the switch is for this device only." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -224946,7 +224946,7 @@
         }
       }
     },
-    "Use Pets as Bots’ Pictures" : {
+    "Use Pets as Agents’ Pictures" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -225028,7 +225028,7 @@
         }
       }
     },
-    "A bot with a pet shows it in place of its picture, moving on Bots Home." : {
+    "An agent with a pet shows it in place of its picture, moving on Agents Home." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

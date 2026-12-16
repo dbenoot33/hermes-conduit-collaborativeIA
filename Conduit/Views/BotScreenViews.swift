@@ -159,7 +159,7 @@ private struct BotScreenContent: View {
                 Task { await model.stop() }
             }
         } message: {
-            Text(AppLocalization.string("The bot's open windows close. It starts again the next time it's needed.", table: .bots))
+            Text(AppLocalization.string("The agent's open windows close. It starts again the next time it's needed.", table: .bots))
         }
     }
 
@@ -172,7 +172,7 @@ private struct BotScreenContent: View {
             ContentUnavailableView(
                 AppLocalization.string("No screen on this host", table: .bots),
                 systemImage: "display.trianglebadge.exclamationmark",
-                description: Text(AppLocalization.string("A bot's screen needs Hermes on a Linux host and a recent Hermes.", table: .bots))
+                description: Text(AppLocalization.string("An agent's screen needs Hermes on a Linux host and a recent Hermes.", table: .bots))
             )
         case .failed(let reason):
             ContentUnavailableView {
@@ -326,7 +326,7 @@ private struct BotScreenContent: View {
 
     private func imageSwitch(_ image: BotScreenStatus.ImageSwitch) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(AppLocalization.string("The bot's sandbox needs the desktop image", table: .bots), systemImage: "shippingbox")
+            Label(AppLocalization.string("The agent's sandbox needs the desktop image", table: .bots), systemImage: "shippingbox")
                 .scaledFont(.headline)
             Text(AppLocalization.string("Its sandbox runs \(image.current). The screen needs \(image.target). Switching keeps its files; packages installed inside it come back on use.", table: .bots))
                 .scaledFont(.subheadline)

@@ -424,7 +424,7 @@ extension HermesVoiceConfigurationServiceTests {
         // Edit Bot > Work shows the work watch's slot by this name too, in
         // the app's language rather than the plugin's English label.
         XCTAssertEqual(slots[6].title, AppLocalization.string("Conduit work watch", table: .bots))
-        XCTAssertEqual(slots[6].caption, AppLocalization.string("Reads what a bot’s workstreams report while they work and tells its Bot Chat when one may affect another.", table: .bots))
+        XCTAssertEqual(slots[6].caption, AppLocalization.string("Reads what an agent’s workstreams report while they work and tells its Agent Chat when one may affect another.", table: .bots))
         XCTAssertEqual(slots[6].value, "fast/watch")
     }
 

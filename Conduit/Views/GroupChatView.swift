@@ -1323,7 +1323,7 @@ struct GroupRoomStatusStrip: View {
             GroupMemberMentionButton(handle: handle, name: name) { label }
                 .accessibilityLabel(Text(GroupRoomStatusPill.spokenName(name, isLead: isLead)))
                 .accessibilityValue(Text(status?.spoken ?? ""))
-                .accessibilityHint(Text(AppLocalization.string("Picks this bot in the To row", table: .rooms)))
+                .accessibilityHint(Text(AppLocalization.string("Picks this agent in the To row", table: .rooms)))
         }
     }
 }
@@ -2365,7 +2365,7 @@ struct GroupCreateSheet: View {
                         .submitLabel(.done)
                 }
                 ConduitSettingsSection(
-                    title: pickedPeople.isEmpty ? AppLocalization.string("Members (2–6)", table: .rooms) : AppLocalization.string("Your bots", table: .rooms),
+                    title: pickedPeople.isEmpty ? AppLocalization.string("Members (2–6)", table: .rooms) : AppLocalization.string("Your agents", table: .rooms),
                     symbol: "person.3", tint: .blue
                 ) {
                     ForEach(visibleBots) { bot in
@@ -2392,7 +2392,7 @@ struct GroupCreateSheet: View {
                             "Each person gets an invite on their Hermes. The room starts once they've all answered, or when you start it.", table: .rooms
                         ))
                         .settingsCaption()
-                        Text(AppLocalization.string("A room holds up to 6 agents: your bots, and at least one for each person.", table: .rooms))
+                        Text(AppLocalization.string("A room holds up to 6 agents: your agents, and at least one for each person.", table: .rooms))
                             .settingsCaption()
                         // Linking is set up here too, where rooms with people
                         // are made (Eric, 2026-11-08), not only in Settings.
@@ -2539,8 +2539,8 @@ struct GroupCreateSheet: View {
                         .scaledFont(.body)
                         .foregroundStyle(.primary)
                     Text(bot.ready
-                         ? AppLocalization.string("On \(bot.linkName)", table: .rooms)
-                         : AppLocalization.string("On \(bot.linkName) · turn on rooms for it there first", table: .rooms))
+                         ? AppLocalization.string("On \(agent.linkName)", table: .rooms)
+                         : AppLocalization.string("On \(agent.linkName) · turn on rooms for it there first", table: .rooms))
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -1743,12 +1743,12 @@ extension AppState {
         if picked == nil, pulseDoItLearned(for: card) == nil, let name = pulseDoItBotUnconfirmed {
             // A read still in flight will answer: worth a retry (issue 2215).
             if botModePhase == .loading {
-                return AppLocalization.string("\(name)'s Bot Chat is still loading. Try again in a moment.", table: .pulse)
+                return AppLocalization.string("\(name)'s Agent Chat is still loading. Try again in a moment.", table: .pulse)
             }
-            return AppLocalization.string("Could not open \(name)'s Bot Chat.")
+            return AppLocalization.string("Could not open \(name)'s Agent Chat.")
         }
         if case .bot(let name) = picked {
-            return AppLocalization.string("Could not open \(name)'s Bot Chat.")
+            return AppLocalization.string("Could not open \(name)'s Agent Chat.")
         }
         // Any call, a call kept across the switch too: New Chat can't start
         // one while a call runs, so the switch would land on no chat.
@@ -1854,7 +1854,7 @@ extension AppState {
         case .bot(let name):
             guard usual.bot?.name != name,
                   let bot = pulseDoItBotChoices.first(where: { $0.name == name }) else { return nil }
-            return AppLocalization.string("Do it goes to \(bot.displayLabel)'s Bot Chat, like last time", table: .pulse)
+            return AppLocalization.string("Do it goes to \(agent.displayLabel)'s Agent Chat, like last time", table: .pulse)
         case .newChat:
             guard usual.opensOwn || usual.bot != nil else { return nil }
             return AppLocalization.string("Do it opens a new chat, like last time", table: .pulse)

@@ -42,7 +42,7 @@ struct GeneratePictureSheet: View {
                     .lineLimit(1...4)
                     Text(forGroup
                         ? AppLocalization.string("Leave empty to use the group's name and members.", table: .chat)
-                        : AppLocalization.string("Leave empty to use the bot's name and description.", table: .chat))
+                        : AppLocalization.string("Leave empty to use the agent's name and description.", table: .chat))
                         .settingsCaption()
                     Button(action: generate) {
                         HStack(spacing: 8) {

@@ -4208,7 +4208,7 @@ final class BotModeTests: XCTestCase {
         XCTAssertEqual(harness.appState.activeProfile, "default")
         XCTAssertEqual(
             harness.appState.errorMessage,
-            "Could not tell this notification's workspace apart from a Bot Chat. Open Bots or the workspace list to continue."
+            "Could not tell this notification's workspace apart from a Agent Chat. Open Agents or the workspace list to continue."
         )
 
         // A call from the same chat still opens by the chat's ids, as before.
@@ -4364,7 +4364,7 @@ final class BotModeTests: XCTestCase {
         XCTAssertEqual(harness.appState.activeProfile, "default")
         XCTAssertEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it."
+            "This decision belongs to a Agent Chat. Open Agents to answer it."
         )
     }
 
@@ -4408,7 +4408,7 @@ final class BotModeTests: XCTestCase {
         XCTAssertNotEqual(harness.appState.activeSessionId, "stored-default", "no bot's chat is opened")
         XCTAssertEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it."
+            "This decision belongs to a Agent Chat. Open Agents to answer it."
         )
     }
 
@@ -4646,7 +4646,7 @@ final class BotModeTests: XCTestCase {
         )
         XCTAssertNotEqual(
             ordinaryTarget.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it.",
+            "This decision belongs to a Agent Chat. Open Agents to answer it.",
             "an ordinary workspace is not refused as Bot Mode"
         )
         XCTAssertNotEqual(
@@ -4941,7 +4941,7 @@ final class BotModeTests: XCTestCase {
 
         XCTAssertNotEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it.",
+            "This decision belongs to a Agent Chat. Open Agents to answer it.",
             "an ordinary workspace is never refused as Bot Mode"
         )
         XCTAssertNotEqual(
@@ -5003,7 +5003,7 @@ final class BotModeTests: XCTestCase {
         XCTAssertTrue(routed, "a workspace conversation opens even though its profile is on the roster")
         XCTAssertNotEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it."
+            "This decision belongs to a Agent Chat. Open Agents to answer it."
         )
         XCTAssertEqual(resumedIDs, ["ordinary-1"])
         XCTAssertEqual(harness.appState.activeSessionId, "ordinary-1")
@@ -5049,7 +5049,7 @@ final class BotModeTests: XCTestCase {
 
         XCTAssertNotEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it.",
+            "This decision belongs to a Agent Chat. Open Agents to answer it.",
             "an ordinary conversation of a rostered profile is not a Bot Chat"
         )
         XCTAssertNotEqual(
@@ -5310,7 +5310,7 @@ final class BotModeTests: XCTestCase {
         )
         XCTAssertEqual(
             harness.appState.errorMessage,
-            "Could not tell this notification's workspace apart from a Bot Chat. Open Bots or the workspace list to continue."
+            "Could not tell this notification's workspace apart from a Agent Chat. Open Agents or the workspace list to continue."
         )
     }
 
@@ -5514,7 +5514,7 @@ final class BotModeTests: XCTestCase {
         XCTAssertFalse(routed)
         XCTAssertNotEqual(
             harness.appState.errorMessage,
-            "This decision belongs to a Bot Chat. Open Bots to answer it.",
+            "This decision belongs to a Agent Chat. Open Agents to answer it.",
             "a superseded attempt must not publish its refusal over the newer navigation"
         )
         XCTAssertNotEqual(

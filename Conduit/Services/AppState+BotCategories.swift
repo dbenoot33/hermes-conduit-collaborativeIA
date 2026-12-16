@@ -102,7 +102,7 @@ extension AppState {
     func fileBot(_ item: CombinedBotsHomeItem, under name: String?, refreshes: Bool = true) async -> String? {
         let name = BotCategories.clean(name)
         guard item.bot.category?.name != name else { return nil }
-        let failure = AppLocalization.string("Could not update \(item.bot.displayLabel).")
+        let failure = AppLocalization.string("Could not update \(item.agent.displayLabel).")
         func tag(among bots: [BotProfile]) -> BotCategoryTag? {
             guard let name else { return nil }
             if let current = item.bot.category, BotCategories.same(current.name, name) {
@@ -116,14 +116,14 @@ extension AppState {
                 return await botCategoryWriterForTesting(bot.name, tag(among: botRoster)) ? nil : failure
             }
             guard let client, isConnected, !bot.isKeptCopy else {
-                return AppLocalization.string("Connect to Hermes to manage bots.")
+                return AppLocalization.string("Connect to Hermes to manage agents.")
             }
             let saved = await writeBotCategory(bot.name, tag: tag(among: botRoster), client: client)
             if refreshes { await refreshBotRosterAfterWrite() }
             return saved ? nil : failure
         case .other(let bot, let section):
             guard let runtime = keptDashboardRuntimes[section.dashboardID] else {
-                return AppLocalization.string("Connect to Hermes to manage bots.")
+                return AppLocalization.string("Connect to Hermes to manage agents.")
             }
             let saved = await writeBotCategory(bot.name, tag: tag(among: section.bots), client: runtime.client)
             if refreshes { await readOtherCombinedDashboardsBots(force: true) }

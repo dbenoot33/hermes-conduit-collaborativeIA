@@ -43987,7 +43987,7 @@
         }
       }
     },
-    "Call a bot" : {
+    "Call an agent" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -44069,7 +44069,7 @@
         }
       }
     },
-    "Lists your bots to call one" : {
+    "Lists your agents to call one" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -47033,7 +47033,7 @@
         }
       }
     },
-    "Same as other bots" : {
+    "Same as other agents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -47689,7 +47689,7 @@
         }
       }
     },
-    "Each bot can ring with its own tone. iOS shares only its default ringtone with apps, so the others are Conduit's own." : {
+    "Each agent can ring with its own tone. iOS shares only its default ringtone with apps, so the others are Conduit's own." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -48837,7 +48837,7 @@
         }
       }
     },
-    "The Watch lists your bots with this one first: tap another to call it." : {
+    "The Watch lists your agents with this one first: tap another to call it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -49001,7 +49001,7 @@
         }
       }
     },
-    "A call you answer starts on the speaker instead of the earpiece, unless headphones or a car are connected. Calls you start in Conduit already use the speaker. For every bot, on this iPhone." : {
+    "A call you answer starts on the speaker instead of the earpiece, unless headphones or a car are connected. Calls you start in Conduit already use the speaker. For every agent, on this iPhone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

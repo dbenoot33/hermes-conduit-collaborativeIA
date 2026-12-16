@@ -51,8 +51,8 @@ extension HermesClientTests {
         XCTAssertEqual(state("cli").stillReplyingMessage, "A Hermes terminal is still replying in this chat. Try again when it finishes.")
         XCTAssertEqual(state(nil).stillReplyingMessage, "Another Hermes window is still replying in this chat. Try again when it finishes.")
         XCTAssertEqual(state("desktop").openElsewhereMessage, "This chat is open in Hermes Desktop. Take it over to send from here.")
-        XCTAssertEqual(state("bot").takingOverMessage, "This bot is answering a message from another bot. Conduit sends yours when it finishes.")
-        XCTAssertEqual(state("bot").stillReplyingMessage, "This bot is still answering a message from another bot. Try again when it finishes.")
+        XCTAssertEqual(state("bot").takingOverMessage, "This agent is answering a message from another agent. Conduit sends yours when it finishes.")
+        XCTAssertEqual(state("bot").stillReplyingMessage, "This agent is still answering a message from another agent. Try again when it finishes.")
         XCTAssertEqual(state("tui").takingOverMessage, "Taking this chat over from a Hermes terminal. If it's replying, Conduit waits for the reply to finish.")
     }
 

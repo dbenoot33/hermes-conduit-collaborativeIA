@@ -575,10 +575,10 @@ extension AppState {
     /// plugin's own words.
     nonisolated static func workstreamActRefusal(_ error: Error) -> String {
         if workstreamActMayHaveLanded(error) {
-            return AppLocalization.string("No answer from this bot's work. Its chat shows whether it went in.")
+            return AppLocalization.string("No answer from this agent's work. Its chat shows whether it went in.")
         }
         if case DashboardTicketBridgeError.http(_, let detail) = error, !detail.isEmpty { return detail }
-        return AppLocalization.string("Couldn't reach this bot's work. Try again in a moment.")
+        return AppLocalization.string("Couldn't reach this agent's work. Try again in a moment.")
     }
 
     nonisolated static func workstreamActMayHaveLanded(_ error: Error) -> Bool {
@@ -676,7 +676,7 @@ extension AppState {
             if case DashboardTicketBridgeError.http(_, let detail) = error, !detail.isEmpty {
                 botWork.setRefusal(detail, profile: profile, ref: question.id)
             } else {
-                botWork.setRefusal(AppLocalization.string("Couldn't reach this bot's work. Try again in a moment."),
+                botWork.setRefusal(AppLocalization.string("Couldn't reach this agent's work. Try again in a moment."),
                                    profile: profile, ref: question.id)
             }
         }
@@ -719,13 +719,13 @@ extension AppState {
                 // Gone only when Hermes says so; a failed send leaves it to try again.
                 let text = status == .expired
                     ? AppLocalization.string("\(item.ref) isn't waiting on that any more.", table: .bots)
-                    : AppLocalization.string("Couldn't reach this bot's work. Try again in a moment.")
+                    : AppLocalization.string("Couldn't reach this agent's work. Try again in a moment.")
                 workStore.setRefusal(text, profile: profile, ref: item.ref)
             } else if status == .pending || status == .submitting {
                 // The chat's card didn't take it (its send was held back):
                 // the tap says so instead of looking dead.
                 Haptics.warning()
-                workStore.setRefusal(AppLocalization.string("Couldn't reach this bot's work. Try again in a moment."),
+                workStore.setRefusal(AppLocalization.string("Couldn't reach this agent's work. Try again in a moment."),
                                      profile: profile, ref: item.ref)
             }
             // Otherwise (the chat changed meanwhile) the refresh below says where it is.

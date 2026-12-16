@@ -265,7 +265,7 @@ struct V2VoiceButtonContent: View, Equatable {
         switch context {
         case .home: return AppLocalization.string("New voice call")
         case .bots:
-            return callableBots.isEmpty ? AppLocalization.string("New voice call") : AppLocalization.string("Call a bot", table: .voice)
+            return callableBots.isEmpty ? AppLocalization.string("New voice call") : AppLocalization.string("Call an agent", table: .voice)
         case .project(let project):
             return V2VoiceButton.folder(of: project) == nil
                 ? AppLocalization.string("New voice call")
@@ -277,7 +277,7 @@ struct V2VoiceButtonContent: View, Equatable {
 
     private var hint: String? {
         if !canAct { return inputs.unavailableReason }
-        if showsBotMenu { return AppLocalization.string("Lists your bots to call one", table: .voice) }
+        if showsBotMenu { return AppLocalization.string("Lists your agents to call one", table: .voice) }
         return showsRecentMenu ? AppLocalization.string("Touch and hold for recent conversations", table: .voice) : nil
     }
 
@@ -482,7 +482,7 @@ struct V2VoiceButtonContent: View, Equatable {
         guard let bot = V2VoiceButton.bot(choice, in: appState.shownBotRoster) else {
             // Removed or renamed while the menu was open. Bots Home shows
             // its own notice, not a chat's error.
-            appState.botsListNotice = AppLocalization.string("Could not open \(choice.label)'s Bot Chat.")
+            appState.botsListNotice = AppLocalization.string("Could not open \(choice.label)'s Agent Chat.")
             return
         }
         Haptics.medium()

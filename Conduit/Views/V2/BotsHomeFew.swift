@@ -181,7 +181,7 @@ struct BotLastReply: View {
             .settingsCard(cornerRadius: 18)
         }
         .buttonStyle(PressableButtonStyle())
-        .accessibilityHint(Text(AppLocalization.string("Opens this bot's chat.", table: .bots)))
+        .accessibilityHint(Text(AppLocalization.string("Opens this agent's chat.", table: .bots)))
     }
 
     private func caption(_ reply: String) -> some View {
@@ -192,7 +192,7 @@ struct BotLastReply: View {
             captionText(reply)
         }
         .buttonStyle(PressableButtonStyle())
-        .accessibilityHint(Text(AppLocalization.string("Opens this bot's chat.", table: .bots)))
+        .accessibilityHint(Text(AppLocalization.string("Opens this agent's chat.", table: .bots)))
     }
 
     private func captionText(_ reply: String) -> some View {
@@ -268,7 +268,7 @@ struct BotsHomeAskField: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 4) {
-            TextField(AppLocalization.string("Message \(bot.displayLabel)…"), text: $text, axis: .vertical)
+            TextField(AppLocalization.string("Message \(agent.displayLabel)…"), text: $text, axis: .vertical)
                 .scaledFont(.callout)
                 .lineLimit(1...5)
                 .focused($focused)
@@ -368,7 +368,7 @@ struct BotsHomeWorkSection: View {
                             row(item)
                         }
                         .buttonStyle(PressableButtonStyle())
-                        .accessibilityHint(Text(AppLocalization.string("Shows this bot's work", table: .bots)))
+                        .accessibilityHint(Text(AppLocalization.string("Shows this agent's work", table: .bots)))
                     }
                 }
                 .settingsCard(cornerRadius: 18)

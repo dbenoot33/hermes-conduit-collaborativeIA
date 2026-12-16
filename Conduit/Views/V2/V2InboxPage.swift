@@ -213,7 +213,7 @@ struct V2InboxPage: View {
                         .foregroundStyle(.secondary)
                     Text(AppLocalization.string("Inbox is empty"))
                         .scaledFont(.headline)
-                    Text(AppLocalization.string("Scheduled jobs that deliver to Inbox appear here so you can catch up without cluttering Bot Chat."))
+                    Text(AppLocalization.string("Scheduled jobs that deliver to Inbox appear here so you can catch up without cluttering Agent Chat."))
                         .scaledFont(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
