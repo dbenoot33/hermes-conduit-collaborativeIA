@@ -32,7 +32,7 @@ BARE_SEARCH = {
     # The pet gallery (Settings, Appearance and Edit Bot) is a sheet.
     "Conduit/Views/BotPetViews.swift": ["Search pets"],
     # New chat in, past its menu, is a sheet.
-    "Conduit/Views/V2/NewChatInPicker.swift": ["Search bots"],
+    "Conduit/Views/V2/NewChatInPicker.swift": ["Search agents"],
 }
 
 # The pages that can show with the tabs up and search.
