@@ -2539,8 +2539,8 @@ struct GroupCreateSheet: View {
                         .scaledFont(.body)
                         .foregroundStyle(.primary)
                     Text(bot.ready
-                         ? AppLocalization.string("On \(agent.linkName)", table: .rooms)
-                         : AppLocalization.string("On \(agent.linkName) · turn on rooms for it there first", table: .rooms))
+                         ? AppLocalization.string("On \(bot.linkName)", table: .rooms)
+                         : AppLocalization.string("On \(bot.linkName) · turn on rooms for it there first", table: .rooms))
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
                 }
