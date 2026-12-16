@@ -2087,14 +2087,14 @@ struct BotRosterView: View {
                 }
             }
             if !appState.shownBotRoster.isEmpty {
-                Section(AppLocalization.string("Bots")) {
+                Section(AppLocalization.string("Agents")) {
                     botRows
                     if canManageBots {
                         newBotButton
                     }
                 }
             } else if canManageBots {
-                Section(AppLocalization.string("Bots")) {
+                Section(AppLocalization.string("Agents")) {
                     newBotButton
                 }
             }

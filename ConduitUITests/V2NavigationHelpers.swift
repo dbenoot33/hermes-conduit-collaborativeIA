@@ -30,7 +30,7 @@ extension XCUIApplication {
         if element.waitForExistence(timeout: 5), element.isHittable { return }
         let candidates = [
             navigationBars.buttons["Sessions"],
-            navigationBars.buttons["Bots"],
+            navigationBars.buttons["Agents"],
             navigationBars.buttons["BackButton"],
             navigationBars.buttons["Back"]
         ]
