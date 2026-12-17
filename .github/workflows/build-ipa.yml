@@ -14,6 +14,14 @@ name: Build IPA (unsigned)
 
 on:
   workflow_dispatch:
+  # Déclenché par la CI verte (push avec [ipa] dans le message) : les runs
+  # workflow_dispatch mouraient à 15:00 pile en file (8/8 le 17/12, aucun
+  # coupable dans le fichier), alors que les jobs mac des runs push/schedule
+  # ont attendu 56 min intacts ce jour-là — on épouse la voie prouvée.
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
 
 # La .ipa part en ASSET DE RELEASE (pas en artefact Actions) : David la
 # télécharge depuis l'onglet Releases, le tag dit d'où elle vient.
@@ -22,7 +30,16 @@ permissions:
 
 jobs:
   ipa:
+    # N'évolue que quand la CI du commit porteur de [ipa] a réussi ; un push
+    # ordinaire ne paie pas 80 min de mac. head_commit = le push qui a
+    # déclenché la CI à l'origine de ce workflow_run.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       contains(github.event.workflow_run.head_commit.message, '[ipa]'))
     runs-on: xcode-27
+    # Garde explicite : au-delà, on préfère un échec lisible à un fantôme.
+    timeout-minutes: 180
     steps:
       - name: Run actions/checkout@v7
         uses: actions/checkout@v7
