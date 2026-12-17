@@ -31007,79 +31007,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ist bereit, wenn du es bist."
+            "value" : "CollaborativeIA ist bereit, wenn du es bist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit está listo cuando tú lo estés."
+            "value" : "CollaborativeIA está listo cuando tú lo estés."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit est prêt quand vous l'êtes."
+            "value" : "CollaborativeIA est prêt quand vous l'êtes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit siap kapan pun Anda siap."
+            "value" : "CollaborativeIA siap kapan pun Anda siap."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit è pronto quando vuoi tu."
+            "value" : "CollaborativeIA è pronto quando vuoi tu."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitはいつでもご利用いただけます。"
+            "value" : "CollaborativeIAはいつでもご利用いただけます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit은 언제든 준비되어 있어요."
+            "value" : "CollaborativeIA은 언제든 준비되어 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit czeka, aż zaczniesz."
+            "value" : "CollaborativeIA czeka, aż zaczniesz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit está pronto quando você estiver."
+            "value" : "O CollaborativeIA está pronto quando você estiver."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit готов, когда будете готовы вы."
+            "value" : "CollaborativeIA готов, когда будете готовы вы."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit, siz hazır olduğunuzda hazır."
+            "value" : "CollaborativeIA, siz hazır olduğunuzda hazır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 随时待命。"
+            "value" : "CollaborativeIA 随时待命。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 隨時為你待命。"
+            "value" : "CollaborativeIA 隨時為你待命。"
           }
         }
       }
