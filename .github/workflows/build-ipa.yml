@@ -34,16 +34,17 @@ jobs:
         run: xcodegen generate
 
       - name: Build the app for a device, unsigned
-        # 4800 s : garde montante — le run 49181211299 a été tué pile à
-        # 3000 s (exit 142 = SIGALRM, aucune erreur de compilation dans le
-        # log : swift-frontend encore actif à la coupure). Une build froide
-        # de ce projet dépasse donc 50 min ; on laisse 80 min de marge
-        # (timeout par défaut du job = 6 h).
+        # 7200 s : garde montante — 3000 s (run 49181211299) puis 4800 s
+        # (run 50067148874, 17/12) ont été tués pile à l'alarme (exit 142 =
+        # SIGALRM, aucune erreur de compilation dans le log : xcodebuild encore
+        # actif à la coupure). Le build de ce matin avait fini en ~75 min ;
+        # runner chargé = on laisse 120 min de marge (timeout par défaut du
+        # job = 6 h).
         # Pas de `set -e` : il tuerait le script AVANT rc=$? et avalerait le
         # message xcodebuild (c'est ce qui a rendu le run 49170141965 muet).
         run: |
           set -uo pipefail
-          perl -e 'alarm shift; exec @ARGV' 4800 xcodebuild build \
+          perl -e 'alarm shift; exec @ARGV' 7200 xcodebuild build \
             -project Conduit.xcodeproj -scheme Conduit \
             -configuration Release \
             -destination 'generic/platform=iOS' \
