@@ -190,7 +190,7 @@ struct BotHoldsList: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: hold.level == .private ? "lock" : "person.2")
-                Text(AppLocalization.string("Found by: \(Self.foundBy(hold, agents: agents))", table: .bots))
+                Text(AppLocalization.string("Found by: \(Self.foundBy(hold, bots: bots))", table: .bots))
                 Image(systemName: "chevron.up.chevron.down")
                     .imageScale(.small)
             }
