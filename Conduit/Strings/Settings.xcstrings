@@ -2182,31 +2182,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für %@ gibt es ein neueres Conduit-Plugin. Conduit kann es für dich aktualisieren."
+            "value" : "Für %@ gibt es ein neueres CollaborativeIA-Plugin. CollaborativeIA kann es für dich aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hay un plugin de Conduit más reciente para %@. Conduit puede actualizarlo por ti."
+            "value" : "Hay un plugin de CollaborativeIA más reciente para %@. CollaborativeIA puede actualizarlo por ti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un plugin Conduit plus récent est disponible pour %@. Conduit peut le mettre à jour pour vous."
+            "value" : "Un plugin CollaborativeIA plus récent est disponible pour %@. CollaborativeIA peut le mettre à jour pour vous."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit yang lebih baru tersedia untuk %@. Conduit dapat memperbaruinya untuk Anda."
+            "value" : "Plugin CollaborativeIA yang lebih baru tersedia untuk %@. CollaborativeIA dapat memperbaruinya untuk Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È disponibile un plugin Conduit più recente per %@. Conduit può aggiornarlo per te."
+            "value" : "È disponibile un plugin CollaborativeIA più recente per %@. CollaborativeIA può aggiornarlo per te."
           }
         },
         "ja" : {
@@ -2218,43 +2218,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@용 새 Conduit 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
+            "value" : "%@용 새 CollaborativeIA 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla %@ jest dostępna nowsza wtyczka Conduit. Conduit może ją zaktualizować za Ciebie."
+            "value" : "Dla %@ jest dostępna nowsza wtyczka CollaborativeIA. CollaborativeIA może ją zaktualizować za Ciebie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Há um plugin do Conduit mais recente para %@. O Conduit pode atualizá-lo para você."
+            "value" : "Há um plugin do CollaborativeIA mais recente para %@. O CollaborativeIA pode atualizá-lo para você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для %@ доступен более новый плагин Conduit. Conduit может обновить его за вас."
+            "value" : "Для %@ доступен более новый плагин CollaborativeIA. CollaborativeIA может обновить его за вас."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için daha yeni bir Conduit eklentisi var. Conduit bunu sizin için güncelleyebilir."
+            "value" : "%@ için daha yeni bir CollaborativeIA eklentisi var. CollaborativeIA bunu sizin için güncelleyebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 有更新的 Conduit 插件可用。Conduit 可以为你更新。"
+            "value" : "%@ 有更新的 CollaborativeIA 插件可用。CollaborativeIA 可以为你更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 有較新的 Conduit 外掛程式可用。Conduit 可以為你更新。"
+            "value" : "%@ 有較新的 CollaborativeIA 外掛程式可用。CollaborativeIA 可以為你更新。"
           }
         }
       }
@@ -2264,31 +2264,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für deinen Hermes-Host gibt es ein neueres Conduit-Plugin. Conduit kann es für dich aktualisieren."
+            "value" : "Für deinen Hermes-Host gibt es ein neueres CollaborativeIA-Plugin. CollaborativeIA kann es für dich aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hay un plugin de Conduit más reciente para tu host de Hermes. Conduit puede actualizarlo por ti."
+            "value" : "Hay un plugin de CollaborativeIA más reciente para tu host de Hermes. CollaborativeIA puede actualizarlo por ti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un plugin Conduit plus récent est disponible pour votre hôte Hermes. Conduit peut le mettre à jour pour vous."
+            "value" : "Un plugin CollaborativeIA plus récent est disponible pour votre hôte Hermes. CollaborativeIA peut le mettre à jour pour vous."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit yang lebih baru tersedia untuk host Hermes Anda. Conduit dapat memperbaruinya untuk Anda."
+            "value" : "Plugin CollaborativeIA yang lebih baru tersedia untuk host Hermes Anda. CollaborativeIA dapat memperbaruinya untuk Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È disponibile un plugin Conduit più recente per il tuo host Hermes. Conduit può aggiornarlo per te."
+            "value" : "È disponibile un plugin CollaborativeIA più recente per il tuo host Hermes. CollaborativeIA può aggiornarlo per te."
           }
         },
         "ja" : {
@@ -2300,43 +2300,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트용 새 Conduit 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
+            "value" : "Hermes 호스트용 새 CollaborativeIA 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla Twojego hosta Hermes jest dostępna nowsza wtyczka Conduit. Conduit może ją zaktualizować za Ciebie."
+            "value" : "Dla Twojego hosta Hermes jest dostępna nowsza wtyczka CollaborativeIA. CollaborativeIA może ją zaktualizować za Ciebie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Há um plugin do Conduit mais recente para o seu host do Hermes. O Conduit pode atualizá-lo para você."
+            "value" : "Há um plugin do CollaborativeIA mais recente para o seu host do Hermes. O CollaborativeIA pode atualizá-lo para você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для вашего хоста Hermes доступен более новый плагин Conduit. Conduit может обновить его за вас."
+            "value" : "Для вашего хоста Hermes доступен более новый плагин CollaborativeIA. CollaborativeIA может обновить его за вас."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ana makineniz için daha yeni bir Conduit eklentisi var. Conduit bunu sizin için güncelleyebilir."
+            "value" : "Hermes ana makineniz için daha yeni bir CollaborativeIA eklentisi var. CollaborativeIA bunu sizin için güncelleyebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主机有更新的 Conduit 插件可用。Conduit 可以为你更新。"
+            "value" : "你的 Hermes 主机有更新的 CollaborativeIA 插件可用。CollaborativeIA 可以为你更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主機有較新的 Conduit 外掛程式可用。Conduit 可以為你更新。"
+            "value" : "你的 Hermes 主機有較新的 CollaborativeIA 外掛程式可用。CollaborativeIA 可以為你更新。"
           }
         }
       }
@@ -4314,37 +4314,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein anderer Anbieter liest diesen Schlüssel auch, daher lässt Conduit ihn in den Einstellungen dieses Profils."
+            "value" : "Ein anderer Anbieter liest diesen Schlüssel auch, daher lässt CollaborativeIA ihn in den Einstellungen dieses Profils."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otro proveedor también lee esta clave, así que Conduit la deja en los ajustes de este perfil."
+            "value" : "Otro proveedor también lee esta clave, así que CollaborativeIA la deja en los ajustes de este perfil."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un autre fournisseur lit aussi cette clé, Conduit la laisse donc dans les réglages de ce profil."
+            "value" : "Un autre fournisseur lit aussi cette clé, CollaborativeIA la laisse donc dans les réglages de ce profil."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Penyedia lain juga membaca kunci ini, jadi Conduit membiarkannya di pengaturan profil ini."
+            "value" : "Penyedia lain juga membaca kunci ini, jadi CollaborativeIA membiarkannya di pengaturan profil ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anche un altro provider legge questa chiave, quindi Conduit la lascia nelle impostazioni di questo profilo."
+            "value" : "Anche un altro provider legge questa chiave, quindi CollaborativeIA la lascia nelle impostazioni di questo profilo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別のプロバイダもこのキーを読むため、Conduit はこのプロファイルの設定に残します。"
+            "value" : "別のプロバイダもこのキーを読むため、CollaborativeIA はこのプロファイルの設定に残します。"
           }
         },
         "ko" : {
@@ -4356,37 +4356,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inny dostawca też odczytuje ten klucz, więc Conduit zostawia go w ustawieniach tego profilu."
+            "value" : "Inny dostawca też odczytuje ten klucz, więc CollaborativeIA zostawia go w ustawieniach tego profilu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outro provedor também lê esta chave, então o Conduit a mantém nas configurações deste perfil."
+            "value" : "Outro provedor também lê esta chave, então o CollaborativeIA a mantém nas configurações deste perfil."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот ключ читает и другой провайдер, поэтому Conduit оставляет его в настройках этого профиля."
+            "value" : "Этот ключ читает и другой провайдер, поэтому CollaborativeIA оставляет его в настройках этого профиля."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu anahtarı başka bir sağlayıcı da okuyor, bu yüzden Conduit onu bu profilin ayarlarında bırakır."
+            "value" : "Bu anahtarı başka bir sağlayıcı da okuyor, bu yüzden CollaborativeIA onu bu profilin ayarlarında bırakır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一个提供方也读取此密钥，因此 Conduit 会将其保留在此配置文件的设置中。"
+            "value" : "另一个提供方也读取此密钥，因此 CollaborativeIA 会将其保留在此配置文件的设置中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一個提供者也會讀取此金鑰，因此 Conduit 會將其保留在此設定檔的設定中。"
+            "value" : "另一個提供者也會讀取此金鑰，因此 CollaborativeIA 會將其保留在此設定檔的設定中。"
           }
         }
       }
@@ -6616,31 +6616,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle, ob Conduit Hermes folgt oder Wartungsupdates immer bzw. nie anzeigt."
+            "value" : "Wähle, ob CollaborativeIA Hermes folgt oder Wartungsupdates immer bzw. nie anzeigt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige si Conduit sigue a Hermes, muestra siempre o no muestra nunca las actualizaciones de mantenimiento."
+            "value" : "Elige si CollaborativeIA sigue a Hermes, muestra siempre o no muestra nunca las actualizaciones de mantenimiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez si Conduit suit Hermes, affiche toujours ou n'affiche jamais les mises à jour de maintenance."
+            "value" : "Choisissez si CollaborativeIA suit Hermes, affiche toujours ou n'affiche jamais les mises à jour de maintenance."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih apakah Conduit mengikuti Hermes, selalu menampilkan, atau tidak pernah menampilkan pembaruan pemeliharaan."
+            "value" : "Pilih apakah CollaborativeIA mengikuti Hermes, selalu menampilkan, atau tidak pernah menampilkan pembaruan pemeliharaan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli se Conduit segue Hermes, mostra sempre o non mostra mai gli aggiornamenti di manutenzione."
+            "value" : "Scegli se CollaborativeIA segue Hermes, mostra sempre o non mostra mai gli aggiornamenti di manutenzione."
           }
         },
         "ja" : {
@@ -6658,37 +6658,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz, czy Conduit ma postępować tak jak Hermes, zawsze pokazywać, czy nigdy nie pokazywać komunikatów konserwacyjnych."
+            "value" : "Wybierz, czy CollaborativeIA ma postępować tak jak Hermes, zawsze pokazywać, czy nigdy nie pokazywać komunikatów konserwacyjnych."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha se o Conduit segue o Hermes, sempre mostra ou nunca mostra as atualizações de manutenção."
+            "value" : "Escolha se o CollaborativeIA segue o Hermes, sempre mostra ou nunca mostra as atualizações de manutenção."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите, показывает ли Conduit служебные обновления так, как задано в Hermes, всегда или никогда."
+            "value" : "Выберите, показывает ли CollaborativeIA служебные обновления так, как задано в Hermes, всегда или никогда."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit'in bakım güncellemelerini Hermes'e göre mi göstereceğini, her zaman mı göstereceğini yoksa hiç mi göstermeyeceğini seçin."
+            "value" : "CollaborativeIA'in bakım güncellemelerini Hermes'e göre mi göstereceğini, her zaman mı göstereceğini yoksa hiç mi göstermeyeceğini seçin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择 Conduit 跟随 Hermes、始终显示还是从不显示维护动态。"
+            "value" : "选择 CollaborativeIA 跟随 Hermes、始终显示还是从不显示维护动态。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇 Conduit 要跟隨 Hermes、一律顯示，還是永不顯示維護更新。"
+            "value" : "選擇 CollaborativeIA 要跟隨 Hermes、一律顯示，還是永不顯示維護更新。"
           }
         }
       }
@@ -7682,37 +7682,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit zeigt Schlüssel nie an, du müsstest ihn also erneut einfügen, um ihn zu verwenden."
+            "value" : "CollaborativeIA zeigt Schlüssel nie an, du müsstest ihn also erneut einfügen, um ihn zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nunca muestra una clave, así que tendrías que pegarla de nuevo para usarla."
+            "value" : "CollaborativeIA nunca muestra una clave, así que tendrías que pegarla de nuevo para usarla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n'affiche jamais une clé : il faudrait la coller à nouveau pour l'utiliser."
+            "value" : "CollaborativeIA n'affiche jamais une clé : il faudrait la coller à nouveau pour l'utiliser."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak pernah menampilkan kunci, jadi kamu perlu menempelkannya lagi untuk memakainya."
+            "value" : "CollaborativeIA tidak pernah menampilkan kunci, jadi kamu perlu menempelkannya lagi untuk memakainya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non mostra mai una chiave, quindi dovresti incollarla di nuovo per usarla."
+            "value" : "CollaborativeIA non mostra mai una chiave, quindi dovresti incollarla di nuovo per usarla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit はキーを表示しないため、使うにはもう一度貼り付ける必要があります。"
+            "value" : "CollaborativeIA はキーを表示しないため、使うにはもう一度貼り付ける必要があります。"
           }
         },
         "ko" : {
@@ -7724,37 +7724,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nigdy nie pokazuje klucza, więc aby go użyć, trzeba będzie wkleić go ponownie."
+            "value" : "CollaborativeIA nigdy nie pokazuje klucza, więc aby go użyć, trzeba będzie wkleić go ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit nunca mostra uma chave, então você teria que colá-la de novo para usá-la."
+            "value" : "O CollaborativeIA nunca mostra uma chave, então você teria que colá-la de novo para usá-la."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit никогда не показывает ключ, поэтому чтобы снова им пользоваться, его придётся вставить заново."
+            "value" : "CollaborativeIA никогда не показывает ключ, поэтому чтобы снова им пользоваться, его придётся вставить заново."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bir anahtarı asla göstermez, bu yüzden kullanmak için onu yeniden yapıştırman gerekir."
+            "value" : "CollaborativeIA bir anahtarı asla göstermez, bu yüzden kullanmak için onu yeniden yapıştırman gerekir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 从不显示密钥，因此要再次使用需重新粘贴。"
+            "value" : "CollaborativeIA 从不显示密钥，因此要再次使用需重新粘贴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 從不顯示金鑰，因此要再次使用需重新貼上。"
+            "value" : "CollaborativeIA 從不顯示金鑰，因此要再次使用需重新貼上。"
           }
         }
       }
@@ -7764,31 +7764,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit öffnet die Sitzungsliste. Wird verwendet, wenn du sie schließt, ohne eine andere Unterhaltung zu wählen."
+            "value" : "CollaborativeIA öffnet die Sitzungsliste. Wird verwendet, wenn du sie schließt, ohne eine andere Unterhaltung zu wählen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit se abre en la lista de sesiones. Se usa si la cierras sin elegir otra conversación."
+            "value" : "CollaborativeIA se abre en la lista de sesiones. Se usa si la cierras sin elegir otra conversación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit s'ouvre sur la liste des sessions. Utilisé si vous la fermez sans choisir une autre conversation."
+            "value" : "CollaborativeIA s'ouvre sur la liste des sessions. Utilisé si vous la fermez sans choisir une autre conversation."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit terbuka di daftar sesi. Digunakan jika Anda menutupnya tanpa memilih percakapan lain."
+            "value" : "CollaborativeIA terbuka di daftar sesi. Digunakan jika Anda menutupnya tanpa memilih percakapan lain."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit si apre sull'elenco delle sessioni. Si usa se lo chiudi senza scegliere un'altra conversazione."
+            "value" : "CollaborativeIA si apre sull'elenco delle sessioni. Si usa se lo chiudi senza scegliere un'altra conversazione."
           }
         },
         "ja" : {
@@ -7806,37 +7806,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit otwiera się na liście sesji. Używane, jeśli zamkniesz listę bez wybrania innej rozmowy."
+            "value" : "CollaborativeIA otwiera się na liście sesji. Używane, jeśli zamkniesz listę bez wybrania innej rozmowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit abre na lista de sessões. Usado se você fechá-la sem escolher outra conversa."
+            "value" : "O CollaborativeIA abre na lista de sessões. Usado se você fechá-la sem escolher outra conversa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit открывается на списке сеансов. Используется, если вы закроете его, не выбрав другой разговор."
+            "value" : "CollaborativeIA открывается на списке сеансов. Используется, если вы закроете его, не выбрав другой разговор."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit oturum listesiyle açılır. Listeyi başka bir konuşma seçmeden kapatırsanız bu ayar kullanılır."
+            "value" : "CollaborativeIA oturum listesiyle açılır. Listeyi başka bir konuşma seçmeden kapatırsanız bu ayar kullanılır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 将打开会话列表。在未选择其他对话的情况下关闭列表时使用。"
+            "value" : "CollaborativeIA 将打开会话列表。在未选择其他对话的情况下关闭列表时使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 會打開工作階段列表。若你沒有選擇其他對話就關閉列表，則使用此設定。"
+            "value" : "CollaborativeIA 會打開工作階段列表。若你沒有選擇其他對話就關閉列表，則使用此設定。"
           }
         }
       }
@@ -7846,31 +7846,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit öffnet deine Unterhaltung."
+            "value" : "CollaborativeIA öffnet deine Unterhaltung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit se abre en tu conversación."
+            "value" : "CollaborativeIA se abre en tu conversación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit s'ouvre sur votre conversation."
+            "value" : "CollaborativeIA s'ouvre sur votre conversation."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit terbuka di percakapan Anda."
+            "value" : "CollaborativeIA terbuka di percakapan Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit si apre sulla tua conversazione."
+            "value" : "CollaborativeIA si apre sulla tua conversazione."
           }
         },
         "ja" : {
@@ -7888,37 +7888,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit otwiera się na Twojej rozmowie."
+            "value" : "CollaborativeIA otwiera się na Twojej rozmowie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit abre na sua conversa."
+            "value" : "O CollaborativeIA abre na sua conversa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit открывается на вашем разговоре."
+            "value" : "CollaborativeIA открывается на вашем разговоре."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konuşmanızla açılır."
+            "value" : "CollaborativeIA konuşmanızla açılır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 将打开你的对话。"
+            "value" : "CollaborativeIA 将打开你的对话。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 會打開你的對話。"
+            "value" : "CollaborativeIA 會打開你的對話。"
           }
         }
       }
@@ -11700,31 +11700,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ende-zu-Ende-verschlüsselt, aber der Schlüssel hätte längst erneuert werden sollen. Öffne das Dashboard dieses Hosts in Conduit, damit es einen neuen übergeben kann."
+            "value" : "Ende-zu-Ende-verschlüsselt, aber der Schlüssel hätte längst erneuert werden sollen. Öffne das Dashboard dieses Hosts in CollaborativeIA, damit es einen neuen übergeben kann."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cifrado de extremo a extremo, pero la clave debería haberse renovado. Abre el panel de este host en Conduit para que pueda entregar una nueva."
+            "value" : "Cifrado de extremo a extremo, pero la clave debería haberse renovado. Abre el panel de este host en CollaborativeIA para que pueda entregar una nueva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiffré de bout en bout, mais la clé aurait dû être renouvelée. Ouvrez le tableau de bord de cet hôte dans Conduit pour qu’il puisse en remettre une nouvelle."
+            "value" : "Chiffré de bout en bout, mais la clé aurait dû être renouvelée. Ouvrez le tableau de bord de cet hôte dans CollaborativeIA pour qu’il puisse en remettre une nouvelle."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terenkripsi end-to-end, tetapi kuncinya sudah lewat waktu untuk diperbarui. Buka dasbor host ini di Conduit agar host bisa menerima kunci baru."
+            "value" : "Terenkripsi end-to-end, tetapi kuncinya sudah lewat waktu untuk diperbarui. Buka dasbor host ini di CollaborativeIA agar host bisa menerima kunci baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crittografia end-to-end, ma la chiave andava rinnovata da tempo. Apri la dashboard di questo host in Conduit perché possa consegnarne una nuova."
+            "value" : "Crittografia end-to-end, ma la chiave andava rinnovata da tempo. Apri la dashboard di questo host in CollaborativeIA perché possa consegnarne una nuova."
           }
         },
         "ja" : {
@@ -11742,37 +11742,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szyfrowanie end-to-end, ale klucz powinien był już zostać odnowiony. Otwórz panel tego hosta w Conduit, aby mógł przekazać nowy."
+            "value" : "Szyfrowanie end-to-end, ale klucz powinien był już zostać odnowiony. Otwórz panel tego hosta w CollaborativeIA, aby mógł przekazać nowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criptografado de ponta a ponta, mas a chave já deveria ter sido renovada. Abra o painel deste host no Conduit para que ele possa entregar uma nova."
+            "value" : "Criptografado de ponta a ponta, mas a chave já deveria ter sido renovada. Abra o painel deste host no CollaborativeIA para que ele possa entregar uma nova."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сквозное шифрование, но ключ давно пора обновить. Откройте панель этого хоста в Conduit, чтобы он мог передать новый."
+            "value" : "Сквозное шифрование, но ключ давно пора обновить. Откройте панель этого хоста в CollaborativeIA, чтобы он мог передать новый."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uçtan uca şifreli, ancak anahtarın yenilenme zamanı çoktan geçti. Yeni bir anahtar verebilmesi için bu ana bilgisayarın panosunu Conduit’te açın."
+            "value" : "Uçtan uca şifreli, ancak anahtarın yenilenme zamanı çoktan geçti. Yeni bir anahtar verebilmesi için bu ana bilgisayarın panosunu CollaborativeIA’te açın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已端到端加密，但密钥早已过了轮换期限。请在 Conduit 中打开此主机的仪表板，以便它交出新密钥。"
+            "value" : "已端到端加密，但密钥早已过了轮换期限。请在 CollaborativeIA 中打开此主机的仪表板，以便它交出新密钥。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已端對端加密，但金鑰早已超過輪換期限。請在 Conduit 中開啟此主機的儀表板，讓它交出新金鑰。"
+            "value" : "已端對端加密，但金鑰早已超過輪換期限。請在 CollaborativeIA 中開啟此主機的儀表板，讓它交出新金鑰。"
           }
         }
       }
@@ -11864,31 +11864,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ende-zu-Ende-Verschlüsselung ist auf diesem iPhone eingerichtet. Conduit prüft sie mit dem Host beim nächsten Verbinden mit diesem Dashboard."
+            "value" : "Die Ende-zu-Ende-Verschlüsselung ist auf diesem iPhone eingerichtet. CollaborativeIA prüft sie mit dem Host beim nächsten Verbinden mit diesem Dashboard."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El cifrado de extremo a extremo está configurado en este iPhone. Conduit lo comprueba con el host la próxima vez que se conecte a este panel."
+            "value" : "El cifrado de extremo a extremo está configurado en este iPhone. CollaborativeIA lo comprueba con el host la próxima vez que se conecte a este panel."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le chiffrement de bout en bout est configuré sur cet iPhone. Conduit le vérifie avec l’hôte à sa prochaine connexion à ce tableau de bord."
+            "value" : "Le chiffrement de bout en bout est configuré sur cet iPhone. CollaborativeIA le vérifie avec l’hôte à sa prochaine connexion à ce tableau de bord."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enkripsi end-to-end sudah disiapkan di iPhone ini. Conduit memeriksanya dengan host saat berikutnya terhubung ke dasbor ini."
+            "value" : "Enkripsi end-to-end sudah disiapkan di iPhone ini. CollaborativeIA memeriksanya dengan host saat berikutnya terhubung ke dasbor ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La crittografia end-to-end è configurata su questo iPhone. Conduit la verifica con l’host alla prossima connessione a questa dashboard."
+            "value" : "La crittografia end-to-end è configurata su questo iPhone. CollaborativeIA la verifica con l’host alla prossima connessione a questa dashboard."
           }
         },
         "ja" : {
@@ -11906,37 +11906,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szyfrowanie end-to-end jest skonfigurowane na tym iPhonie. Conduit sprawdzi je z hostem przy następnym połączeniu z tym panelem."
+            "value" : "Szyfrowanie end-to-end jest skonfigurowane na tym iPhonie. CollaborativeIA sprawdzi je z hostem przy następnym połączeniu z tym panelem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A criptografia de ponta a ponta está configurada neste iPhone. O Conduit a confere com o host na próxima vez que se conectar a este painel."
+            "value" : "A criptografia de ponta a ponta está configurada neste iPhone. O CollaborativeIA a confere com o host na próxima vez que se conectar a este painel."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сквозное шифрование настроено на этом iPhone. Conduit проверит его с хостом при следующем подключении к этой панели."
+            "value" : "Сквозное шифрование настроено на этом iPhone. CollaborativeIA проверит его с хостом при следующем подключении к этой панели."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uçtan uca şifreleme bu iPhone’da kuruldu. Conduit bunu bu panoya bir sonraki bağlanışında ana bilgisayarla doğrular."
+            "value" : "Uçtan uca şifreleme bu iPhone’da kuruldu. CollaborativeIA bunu bu panoya bir sonraki bağlanışında ana bilgisayarla doğrular."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这台 iPhone 上已设置端到端加密。Conduit 下次连接此仪表板时会与主机核对。"
+            "value" : "这台 iPhone 上已设置端到端加密。CollaborativeIA 下次连接此仪表板时会与主机核对。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這支 iPhone 已設定端對端加密。Conduit 下次連線到此儀表板時會與主機核對。"
+            "value" : "這支 iPhone 已設定端對端加密。CollaborativeIA 下次連線到此儀表板時會與主機核對。"
           }
         }
       }
@@ -14084,25 +14084,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes dio una respuesta que Conduit no esperaba. Actualiza Hermes e inténtalo de nuevo."
+            "value" : "Hermes dio una respuesta que CollaborativeIA no esperaba. Actualiza Hermes e inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes a donné une réponse inattendue pour Conduit. Mettez Hermes à jour et réessayez."
+            "value" : "Hermes a donné une réponse inattendue pour CollaborativeIA. Mettez Hermes à jour et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes memberi jawaban yang tidak diduga Conduit. Perbarui Hermes lalu coba lagi."
+            "value" : "Hermes memberi jawaban yang tidak diduga CollaborativeIA. Perbarui Hermes lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ha dato una risposta che Conduit non si aspettava. Aggiorna Hermes e riprova."
+            "value" : "Hermes ha dato una risposta che CollaborativeIA non si aspettava. Aggiorna Hermes e riprova."
           }
         },
         "ja" : {
@@ -14126,31 +14126,31 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes deu uma resposta que o Conduit não esperava. Atualize o Hermes e tente de novo."
+            "value" : "O Hermes deu uma resposta que o CollaborativeIA não esperava. Atualize o Hermes e tente de novo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ответил не так, как ожидал Conduit. Обновите Hermes и попробуйте снова."
+            "value" : "Hermes ответил не так, как ожидал CollaborativeIA. Обновите Hermes и попробуйте снова."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes, Conduit'in beklemediği bir yanıt verdi. Hermes'i güncelleyip tekrar deneyin."
+            "value" : "Hermes, CollaborativeIA'in beklemediği bir yanıt verdi. Hermes'i güncelleyip tekrar deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 返回了 Conduit 意料之外的应答。请更新 Hermes 后重试。"
+            "value" : "Hermes 返回了 CollaborativeIA 意料之外的应答。请更新 Hermes 后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 傳回了 Conduit 意料之外的回應。請更新 Hermes 後再試一次。"
+            "value" : "Hermes 傳回了 CollaborativeIA 意料之外的回應。請更新 Hermes 後再試一次。"
           }
         }
       }
@@ -15472,31 +15472,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin installieren oder aktualisieren"
+            "value" : "CollaborativeIA-Plugin installieren oder aktualisieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instalar o actualizar el plugin de Conduit"
+            "value" : "Instalar o actualizar el plugin de CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installer ou mettre à jour le plugin Conduit"
+            "value" : "Installer ou mettre à jour le plugin CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instal atau perbarui plugin Conduit"
+            "value" : "Instal atau perbarui plugin CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installa o aggiorna il plugin Conduit"
+            "value" : "Installa o aggiorna il plugin CollaborativeIA"
           }
         },
         "ja" : {
@@ -15508,43 +15508,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인 설치 또는 업데이트"
+            "value" : "CollaborativeIA 플러그인 설치 또는 업데이트"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zainstaluj lub zaktualizuj wtyczkę Conduit"
+            "value" : "Zainstaluj lub zaktualizuj wtyczkę CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instalar ou atualizar o plugin do Conduit"
+            "value" : "Instalar ou atualizar o plugin do CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установить или обновить плагин Conduit"
+            "value" : "Установить или обновить плагин CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisini yükleyin veya güncelleyin"
+            "value" : "CollaborativeIA eklentisini yükleyin veya güncelleyin"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装或更新 Conduit 插件"
+            "value" : "安装或更新 CollaborativeIA 插件"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安裝或更新 Conduit 外掛程式"
+            "value" : "安裝或更新 CollaborativeIA 外掛程式"
           }
         }
       }
@@ -18260,31 +18260,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erfordert ein neueres Conduit-Plug-in auf deinem Hermes-Host (%@ oder neuer)."
+            "value" : "Erfordert ein neueres CollaborativeIA-Plug-in auf deinem Hermes-Host (%@ oder neuer)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Necesita un plugin de Conduit más reciente en tu host de Hermes (%@ o posterior)."
+            "value" : "Necesita un plugin de CollaborativeIA más reciente en tu host de Hermes (%@ o posterior)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nécessite un module Conduit plus récent sur votre hôte Hermes (%@ ou ultérieur)."
+            "value" : "Nécessite un module CollaborativeIA plus récent sur votre hôte Hermes (%@ ou ultérieur)."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memerlukan plugin Conduit yang lebih baru di host Hermes Anda (%@ atau lebih baru)."
+            "value" : "Memerlukan plugin CollaborativeIA yang lebih baru di host Hermes Anda (%@ atau lebih baru)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richiede un plugin Conduit più recente sul tuo host Hermes (%@ o successivo)."
+            "value" : "Richiede un plugin CollaborativeIA più recente sul tuo host Hermes (%@ o successivo)."
           }
         },
         "ja" : {
@@ -18296,43 +18296,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트에 최신 Conduit 플러그인(%@ 이상)이 필요합니다."
+            "value" : "Hermes 호스트에 최신 CollaborativeIA 플러그인(%@ 이상)이 필요합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wymaga nowszej wtyczki Conduit na hoście Hermes (%@ lub nowszej)."
+            "value" : "Wymaga nowszej wtyczki CollaborativeIA na hoście Hermes (%@ lub nowszej)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Requer um plugin do Conduit mais recente no seu host do Hermes (%@ ou posterior)."
+            "value" : "Requer um plugin do CollaborativeIA mais recente no seu host do Hermes (%@ ou posterior)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужен более новый плагин Conduit на хосте Hermes (%@ или новее)."
+            "value" : "Нужен более новый плагин CollaborativeIA на хосте Hermes (%@ или новее)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ana makinenizde daha yeni bir Conduit eklentisi gerekir (%@ veya üstü)."
+            "value" : "Hermes ana makinenizde daha yeni bir CollaborativeIA eklentisi gerekir (%@ veya üstü)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要在 Hermes 主机上安装较新的 Conduit 插件（%@ 或更高版本）。"
+            "value" : "需要在 Hermes 主机上安装较新的 CollaborativeIA 插件（%@ 或更高版本）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要在 Hermes 主機上安裝較新的 Conduit 外掛（%@ 或更新版本）。"
+            "value" : "需要在 Hermes 主機上安裝較新的 CollaborativeIA 外掛（%@ 或更新版本）。"
           }
         }
       }
@@ -18670,37 +18670,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nicht Ende-zu-Ende-verschlüsselt, daher kann das Relay diese Mitteilungen lesen. Conduit aktiviert die Verschlüsselung automatisch, sobald Mitteilungen aktiviert sind und der Notifier dieses Hosts sie unterstützt."
+            "value" : "Noch nicht Ende-zu-Ende-verschlüsselt, daher kann das Relay diese Mitteilungen lesen. CollaborativeIA aktiviert die Verschlüsselung automatisch, sobald Mitteilungen aktiviert sind und der Notifier dieses Hosts sie unterstützt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún sin cifrado de extremo a extremo, así que el relay puede leer estas notificaciones. Conduit activa el cifrado por sí solo cuando las notificaciones están activadas y el notificador de este host lo admite."
+            "value" : "Aún sin cifrado de extremo a extremo, así que el relay puede leer estas notificaciones. CollaborativeIA activa el cifrado por sí solo cuando las notificaciones están activadas y el notificador de este host lo admite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore chiffré de bout en bout : le relais peut donc lire ces notifications. Conduit active le chiffrement de lui-même dès que les notifications sont activées et que le plugin de notification de cet hôte le prend en charge."
+            "value" : "Pas encore chiffré de bout en bout : le relais peut donc lire ces notifications. CollaborativeIA active le chiffrement de lui-même dès que les notifications sont activées et que le plugin de notification de cet hôte le prend en charge."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum terenkripsi end-to-end, jadi relai dapat membaca pemberitahuan ini. Conduit menyalakan enkripsi dengan sendirinya setelah pemberitahuan aktif dan notifier host ini mendukungnya."
+            "value" : "Belum terenkripsi end-to-end, jadi relai dapat membaca pemberitahuan ini. CollaborativeIA menyalakan enkripsi dengan sendirinya setelah pemberitahuan aktif dan notifier host ini mendukungnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non ancora crittografate end-to-end, quindi il relay può leggere queste notifiche. Conduit attiva la crittografia da solo quando le notifiche sono attive e il plugin di notifica di questo host la supporta."
+            "value" : "Non ancora crittografate end-to-end, quindi il relay può leggere queste notifiche. CollaborativeIA attiva la crittografia da solo quando le notifiche sono attive e il plugin di notifica di questo host la supporta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだエンドツーエンド暗号化されていないため、リレーがこれらの通知を読み取れます。通知がオンで、このホストの通知プラグインが対応していれば、Conduit が自動で暗号化をオンにします。"
+            "value" : "まだエンドツーエンド暗号化されていないため、リレーがこれらの通知を読み取れます。通知がオンで、このホストの通知プラグインが対応していれば、CollaborativeIA が自動で暗号化をオンにします。"
           }
         },
         "ko" : {
@@ -18712,37 +18712,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeszcze bez szyfrowania end-to-end, więc przekaźnik może odczytać te powiadomienia. Conduit sam włączy szyfrowanie, gdy powiadomienia będą włączone, a wtyczka powiadomień tego hosta będzie je obsługiwać."
+            "value" : "Jeszcze bez szyfrowania end-to-end, więc przekaźnik może odczytać te powiadomienia. CollaborativeIA sam włączy szyfrowanie, gdy powiadomienia będą włączone, a wtyczka powiadomień tego hosta będzie je obsługiwać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda sem criptografia de ponta a ponta, então a retransmissão pode ler estas notificações. O Conduit ativa a criptografia sozinho quando as notificações estão ativadas e o notificador deste host oferece suporte a ela."
+            "value" : "Ainda sem criptografia de ponta a ponta, então a retransmissão pode ler estas notificações. O CollaborativeIA ativa a criptografia sozinho quando as notificações estão ativadas e o notificador deste host oferece suporte a ela."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сквозное шифрование пока не включено, поэтому ретранслятор может читать эти уведомления. Conduit сам включит шифрование, как только уведомления будут включены и плагин уведомлений этого хоста его поддержит."
+            "value" : "Сквозное шифрование пока не включено, поэтому ретранслятор может читать эти уведомления. CollaborativeIA сам включит шифрование, как только уведомления будут включены и плагин уведомлений этого хоста его поддержит."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz uçtan uca şifreli değil; bu nedenle aktarıcı bu bildirimleri okuyabilir. Bildirimler açıldığında ve bu ana makinenin bildirim eklentisi desteklediğinde Conduit şifrelemeyi kendiliğinden açar."
+            "value" : "Henüz uçtan uca şifreli değil; bu nedenle aktarıcı bu bildirimleri okuyabilir. Bildirimler açıldığında ve bu ana makinenin bildirim eklentisi desteklediğinde CollaborativeIA şifrelemeyi kendiliğinden açar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚未端到端加密，因此中继可以读取这些通知。只要通知已开启且此主机的通知插件支持，Conduit 会自动开启加密。"
+            "value" : "尚未端到端加密，因此中继可以读取这些通知。只要通知已开启且此主机的通知插件支持，CollaborativeIA 会自动开启加密。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚未端對端加密，因此中繼可以讀取這些通知。開啟通知且此主機的通知外掛程式支援時，Conduit 會自動開啟加密。"
+            "value" : "尚未端對端加密，因此中繼可以讀取這些通知。開啟通知且此主機的通知外掛程式支援時，CollaborativeIA 會自動開啟加密。"
           }
         }
       }
@@ -19244,31 +19244,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen für Conduit sind in den iPhone-Einstellungen aus."
+            "value" : "Mitteilungen für CollaborativeIA sind in den iPhone-Einstellungen aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones de Conduit están desactivadas en los Ajustes del iPhone."
+            "value" : "Las notificaciones de CollaborativeIA están desactivadas en los Ajustes del iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications de Conduit sont désactivées dans les Réglages de l'iPhone."
+            "value" : "Les notifications de CollaborativeIA sont désactivées dans les Réglages de l'iPhone."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemberitahuan untuk Conduit nonaktif di Pengaturan iPhone."
+            "value" : "Pemberitahuan untuk CollaborativeIA nonaktif di Pengaturan iPhone."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche di Conduit sono disattivate nelle Impostazioni dell'iPhone."
+            "value" : "Le notifiche di CollaborativeIA sono disattivate nelle Impostazioni dell'iPhone."
           }
         },
         "ja" : {
@@ -19280,43 +19280,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 설정에서 Conduit 알림이 꺼져 있어요."
+            "value" : "iPhone 설정에서 CollaborativeIA 알림이 꺼져 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia Conduit są wyłączone w Ustawieniach iPhone'a."
+            "value" : "Powiadomienia CollaborativeIA są wyłączone w Ustawieniach iPhone'a."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações do Conduit estão desativadas nos Ajustes do iPhone."
+            "value" : "As notificações do CollaborativeIA estão desativadas nos Ajustes do iPhone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления Conduit выключены в настройках iPhone."
+            "value" : "Уведомления CollaborativeIA выключены в настройках iPhone."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bildirimleri iPhone Ayarları'nda kapalı."
+            "value" : "CollaborativeIA bildirimleri iPhone Ayarları'nda kapalı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在 iPhone 设置中关闭。"
+            "value" : "CollaborativeIA 的通知已在 iPhone 设置中关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在 iPhone 設定中關閉。"
+            "value" : "CollaborativeIA 的通知已在 iPhone 設定中關閉。"
           }
         }
       }
@@ -19326,31 +19326,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen für Conduit sind in den iPad-Einstellungen aus."
+            "value" : "Mitteilungen für CollaborativeIA sind in den iPad-Einstellungen aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones de Conduit están desactivadas en los Ajustes del iPad."
+            "value" : "Las notificaciones de CollaborativeIA están desactivadas en los Ajustes del iPad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications de Conduit sont désactivées dans les Réglages de l'iPad."
+            "value" : "Les notifications de CollaborativeIA sont désactivées dans les Réglages de l'iPad."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemberitahuan untuk Conduit nonaktif di Pengaturan iPad."
+            "value" : "Pemberitahuan untuk CollaborativeIA nonaktif di Pengaturan iPad."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche di Conduit sono disattivate nelle Impostazioni dell'iPad."
+            "value" : "Le notifiche di CollaborativeIA sono disattivate nelle Impostazioni dell'iPad."
           }
         },
         "ja" : {
@@ -19362,43 +19362,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPad 설정에서 Conduit 알림이 꺼져 있어요."
+            "value" : "iPad 설정에서 CollaborativeIA 알림이 꺼져 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia Conduit są wyłączone w Ustawieniach iPada."
+            "value" : "Powiadomienia CollaborativeIA są wyłączone w Ustawieniach iPada."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações do Conduit estão desativadas nos Ajustes do iPad."
+            "value" : "As notificações do CollaborativeIA estão desativadas nos Ajustes do iPad."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления Conduit выключены в настройках iPad."
+            "value" : "Уведомления CollaborativeIA выключены в настройках iPad."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bildirimleri iPad Ayarları'nda kapalı."
+            "value" : "CollaborativeIA bildirimleri iPad Ayarları'nda kapalı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在 iPad 设置中关闭。"
+            "value" : "CollaborativeIA 的通知已在 iPad 设置中关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在 iPad 設定中關閉。"
+            "value" : "CollaborativeIA 的通知已在 iPad 設定中關閉。"
           }
         }
       }
@@ -19408,31 +19408,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen für Conduit sind in den Systemeinstellungen → Mitteilungen aus."
+            "value" : "Mitteilungen für CollaborativeIA sind in den Systemeinstellungen → Mitteilungen aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones de Conduit están desactivadas en Ajustes del Sistema → Notificaciones."
+            "value" : "Las notificaciones de CollaborativeIA están desactivadas en Ajustes del Sistema → Notificaciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications de Conduit sont désactivées dans Réglages Système → Notifications."
+            "value" : "Les notifications de CollaborativeIA sont désactivées dans Réglages Système → Notifications."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemberitahuan untuk Conduit nonaktif di Pengaturan Sistem → Pemberitahuan."
+            "value" : "Pemberitahuan untuk CollaborativeIA nonaktif di Pengaturan Sistem → Pemberitahuan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche di Conduit sono disattivate in Impostazioni di Sistema → Notifiche."
+            "value" : "Le notifiche di CollaborativeIA sono disattivate in Impostazioni di Sistema → Notifiche."
           }
         },
         "ja" : {
@@ -19444,43 +19444,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시스템 설정 → 알림에서 Conduit 알림이 꺼져 있어요."
+            "value" : "시스템 설정 → 알림에서 CollaborativeIA 알림이 꺼져 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia Conduit są wyłączone w Ustawieniach systemowych → Powiadomienia."
+            "value" : "Powiadomienia CollaborativeIA są wyłączone w Ustawieniach systemowych → Powiadomienia."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações do Conduit estão desativadas em Ajustes do Sistema → Notificações."
+            "value" : "As notificações do CollaborativeIA estão desativadas em Ajustes do Sistema → Notificações."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления Conduit выключены в Системных настройках → Уведомления."
+            "value" : "Уведомления CollaborativeIA выключены в Системных настройках → Уведомления."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bildirimleri Sistem Ayarları → Bildirimler'de kapalı."
+            "value" : "CollaborativeIA bildirimleri Sistem Ayarları → Bildirimler'de kapalı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在“系统设置”→“通知”中关闭。"
+            "value" : "CollaborativeIA 的通知已在“系统设置”→“通知”中关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知已在「系統設定」→「通知」中關閉。"
+            "value" : "CollaborativeIA 的通知已在「系統設定」→「通知」中關閉。"
           }
         }
       }
@@ -20310,31 +20310,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin öffnen"
+            "value" : "CollaborativeIA-Plugin öffnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir plugin de Conduit"
+            "value" : "Abrir plugin de CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir le plugin Conduit"
+            "value" : "Ouvrir le plugin CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka plugin Conduit"
+            "value" : "Buka plugin CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri plugin Conduit"
+            "value" : "Apri plugin CollaborativeIA"
           }
         },
         "ja" : {
@@ -20346,43 +20346,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인 열기"
+            "value" : "CollaborativeIA 플러그인 열기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz wtyczkę Conduit"
+            "value" : "Otwórz wtyczkę CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir plugin do Conduit"
+            "value" : "Abrir plugin do CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть плагин Conduit"
+            "value" : "Открыть плагин CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisini aç"
+            "value" : "CollaborativeIA eklentisini aç"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Conduit 插件"
+            "value" : "打开 CollaborativeIA 插件"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 Conduit 外掛程式"
+            "value" : "打開 CollaborativeIA 外掛程式"
           }
         }
       }
@@ -20884,31 +20884,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wurde gekoppelt, bevor Conduit mehrere Dashboards unterstützte, daher lassen sich seine Mitteilungen nicht öffnen. Kopple es erneut über das Dashboard, zu dem es gehört."
+            "value" : "Wurde gekoppelt, bevor CollaborativeIA mehrere Dashboards unterstützte, daher lassen sich seine Mitteilungen nicht öffnen. Kopple es erneut über das Dashboard, zu dem es gehört."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se vinculó antes de que Conduit admitiera varios paneles, así que sus notificaciones no se pueden abrir. Vuelve a vincularlo desde el panel al que pertenece."
+            "value" : "Se vinculó antes de que CollaborativeIA admitiera varios paneles, así que sus notificaciones no se pueden abrir. Vuelve a vincularlo desde el panel al que pertenece."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumelé avant que Conduit ne prenne en charge plusieurs tableaux de bord : ses notifications ne peuvent donc pas être ouvertes. Jumelez-le à nouveau depuis le tableau de bord auquel il appartient."
+            "value" : "Jumelé avant que CollaborativeIA ne prenne en charge plusieurs tableaux de bord : ses notifications ne peuvent donc pas être ouvertes. Jumelez-le à nouveau depuis le tableau de bord auquel il appartient."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dipasangkan sebelum Conduit mendukung beberapa dasbor, sehingga pemberitahuannya tidak dapat dibuka. Pasangkan lagi dari dasbor asalnya."
+            "value" : "Dipasangkan sebelum CollaborativeIA mendukung beberapa dasbor, sehingga pemberitahuannya tidak dapat dibuka. Pasangkan lagi dari dasbor asalnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbinato prima che Conduit supportasse più dashboard, quindi le sue notifiche non si possono aprire. Abbinalo di nuovo dalla dashboard a cui appartiene."
+            "value" : "Abbinato prima che CollaborativeIA supportasse più dashboard, quindi le sue notifiche non si possono aprire. Abbinalo di nuovo dalla dashboard a cui appartiene."
           }
         },
         "ja" : {
@@ -20926,37 +20926,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sparowano, zanim Conduit obsługiwał wiele paneli, więc powiadomień z tego parowania nie można otworzyć. Sparuj ponownie z panelu, do którego należy."
+            "value" : "Sparowano, zanim CollaborativeIA obsługiwał wiele paneli, więc powiadomień z tego parowania nie można otworzyć. Sparuj ponownie z panelu, do którego należy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emparelhado antes de o Conduit aceitar vários painéis, então as notificações dele não podem ser abertas. Emparelhe de novo a partir do painel ao qual ele pertence."
+            "value" : "Emparelhado antes de o CollaborativeIA aceitar vários painéis, então as notificações dele não podem ser abertas. Emparelhe de novo a partir do painel ao qual ele pertence."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сопряжение создано до того, как Conduit стал поддерживать несколько дашбордов, поэтому его уведомления нельзя открыть. Выполните сопряжение заново с того дашборда, к которому оно относится."
+            "value" : "Сопряжение создано до того, как CollaborativeIA стал поддерживать несколько дашбордов, поэтому его уведомления нельзя открыть. Выполните сопряжение заново с того дашборда, к которому оно относится."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit birden çok paneli desteklemeden önce eşlendiği için bildirimleri açılamıyor. Ait olduğu panelden yeniden eşleyin."
+            "value" : "CollaborativeIA birden çok paneli desteklemeden önce eşlendiği için bildirimleri açılamıyor. Ait olduğu panelden yeniden eşleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此配对早于 Conduit 支持多个仪表板，因此无法打开它的通知。请从它所属的仪表板重新配对。"
+            "value" : "此配对早于 CollaborativeIA 支持多个仪表板，因此无法打开它的通知。请从它所属的仪表板重新配对。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此配對建立於 Conduit 支援多個儀表板之前，因此無法打開它的通知。請從其所屬的儀表板重新配對。"
+            "value" : "此配對建立於 CollaborativeIA 支援多個儀表板之前，因此無法打開它的通知。請從其所屬的儀表板重新配對。"
           }
         }
       }
@@ -30010,31 +30010,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin auf %@ wurde aktualisiert. Hermes muss neu starten, um es zu verwenden."
+            "value" : "Das CollaborativeIA-Plugin auf %@ wurde aktualisiert. Hermes muss neu starten, um es zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit en %@ se actualizó y Hermes necesita reiniciarse para usarlo."
+            "value" : "El plugin de CollaborativeIA en %@ se actualizó y Hermes necesita reiniciarse para usarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit sur %@ a été mis à jour, et Hermes doit redémarrer pour l’utiliser."
+            "value" : "Le plugin CollaborativeIA sur %@ a été mis à jour, et Hermes doit redémarrer pour l’utiliser."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit di %@ telah diperbarui, dan Hermes perlu dimulai ulang untuk menggunakannya."
+            "value" : "Plugin CollaborativeIA di %@ telah diperbarui, dan Hermes perlu dimulai ulang untuk menggunakannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit su %@ è stato aggiornato e Hermes deve riavviarsi per usarlo."
+            "value" : "Il plugin CollaborativeIA su %@ è stato aggiornato e Hermes deve riavviarsi per usarlo."
           }
         },
         "ja" : {
@@ -30046,43 +30046,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 Conduit 플러그인이 업데이트되었으며, 사용하려면 Hermes를 다시 시작해야 합니다."
+            "value" : "%@의 CollaborativeIA 플러그인이 업데이트되었으며, 사용하려면 Hermes를 다시 시작해야 합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit na %@ została zaktualizowana, a Hermes musi się ponownie uruchomić, aby jej używać."
+            "value" : "Wtyczka CollaborativeIA na %@ została zaktualizowana, a Hermes musi się ponownie uruchomić, aby jej używać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit em %@ foi atualizado, e o Hermes precisa reiniciar para usá-lo."
+            "value" : "O plugin do CollaborativeIA em %@ foi atualizado, e o Hermes precisa reiniciar para usá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit на %@ обновлён, и Hermes нужно перезапустить, чтобы его использовать."
+            "value" : "Плагин CollaborativeIA на %@ обновлён, и Hermes нужно перезапустить, чтобы его использовать."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ üzerindeki Conduit eklentisi güncellendi; kullanmak için Hermes’in yeniden başlaması gerekiyor."
+            "value" : "%@ üzerindeki CollaborativeIA eklentisi güncellendi; kullanmak için Hermes’in yeniden başlaması gerekiyor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上的 Conduit 插件已更新，Hermes 需要重启才能使用它。"
+            "value" : "%@ 上的 CollaborativeIA 插件已更新，Hermes 需要重启才能使用它。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上的 Conduit 外掛程式已更新，Hermes 需要重新啟動才能使用。"
+            "value" : "%@ 上的 CollaborativeIA 外掛程式已更新，Hermes 需要重新啟動才能使用。"
           }
         }
       }
@@ -30092,31 +30092,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin auf deinem Hermes-Host wurde aktualisiert. Hermes muss neu starten, um es zu verwenden."
+            "value" : "Das CollaborativeIA-Plugin auf deinem Hermes-Host wurde aktualisiert. Hermes muss neu starten, um es zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit en tu host de Hermes se actualizó y Hermes necesita reiniciarse para usarlo."
+            "value" : "El plugin de CollaborativeIA en tu host de Hermes se actualizó y Hermes necesita reiniciarse para usarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit sur votre hôte Hermes a été mis à jour, et Hermes doit redémarrer pour l’utiliser."
+            "value" : "Le plugin CollaborativeIA sur votre hôte Hermes a été mis à jour, et Hermes doit redémarrer pour l’utiliser."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit di host Hermes Anda telah diperbarui, dan Hermes perlu dimulai ulang untuk menggunakannya."
+            "value" : "Plugin CollaborativeIA di host Hermes Anda telah diperbarui, dan Hermes perlu dimulai ulang untuk menggunakannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit sul tuo host Hermes è stato aggiornato e Hermes deve riavviarsi per usarlo."
+            "value" : "Il plugin CollaborativeIA sul tuo host Hermes è stato aggiornato e Hermes deve riavviarsi per usarlo."
           }
         },
         "ja" : {
@@ -30128,43 +30128,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트의 Conduit 플러그인이 업데이트되었으며, 사용하려면 Hermes를 다시 시작해야 합니다."
+            "value" : "Hermes 호스트의 CollaborativeIA 플러그인이 업데이트되었으며, 사용하려면 Hermes를 다시 시작해야 합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit na Twoim hoście Hermes została zaktualizowana, a Hermes musi się ponownie uruchomić, aby jej używać."
+            "value" : "Wtyczka CollaborativeIA na Twoim hoście Hermes została zaktualizowana, a Hermes musi się ponownie uruchomić, aby jej używać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit no seu host do Hermes foi atualizado, e o Hermes precisa reiniciar para usá-lo."
+            "value" : "O plugin do CollaborativeIA no seu host do Hermes foi atualizado, e o Hermes precisa reiniciar para usá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit на вашем хосте Hermes обновлён, и Hermes нужно перезапустить, чтобы его использовать."
+            "value" : "Плагин CollaborativeIA на вашем хосте Hermes обновлён, и Hermes нужно перезапустить, чтобы его использовать."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ana makinenizdeki Conduit eklentisi güncellendi; kullanmak için Hermes’in yeniden başlaması gerekiyor."
+            "value" : "Hermes ana makinenizdeki CollaborativeIA eklentisi güncellendi; kullanmak için Hermes’in yeniden başlaması gerekiyor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主机上的 Conduit 插件已更新，Hermes 需要重启才能使用它。"
+            "value" : "你的 Hermes 主机上的 CollaborativeIA 插件已更新，Hermes 需要重启才能使用它。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主機上的 Conduit 外掛程式已更新，Hermes 需要重新啟動才能使用。"
+            "value" : "你的 Hermes 主機上的 CollaborativeIA 外掛程式已更新，Hermes 需要重新啟動才能使用。"
           }
         }
       }
@@ -31322,31 +31322,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Host hat einen neuen Verschlüsselungsschlüssel, den Conduit auf diesem iPhone nicht speichern konnte, daher zeigen seine Mitteilungen nur allgemeinen Text. Conduit fragt beim nächsten Verbinden mit diesem Dashboard erneut danach."
+            "value" : "Dieser Host hat einen neuen Verschlüsselungsschlüssel, den CollaborativeIA auf diesem iPhone nicht speichern konnte, daher zeigen seine Mitteilungen nur allgemeinen Text. CollaborativeIA fragt beim nächsten Verbinden mit diesem Dashboard erneut danach."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este host tiene una clave de cifrado nueva que Conduit no pudo guardar en este iPhone, así que sus notificaciones solo muestran texto genérico. Conduit la vuelve a pedir la próxima vez que se conecte a este panel."
+            "value" : "Este host tiene una clave de cifrado nueva que CollaborativeIA no pudo guardar en este iPhone, así que sus notificaciones solo muestran texto genérico. CollaborativeIA la vuelve a pedir la próxima vez que se conecte a este panel."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet hôte a une nouvelle clé de chiffrement que Conduit n’a pas pu enregistrer sur cet iPhone : ses notifications n’affichent donc qu’un texte générique. Conduit la redemande à sa prochaine connexion à ce tableau de bord."
+            "value" : "Cet hôte a une nouvelle clé de chiffrement que CollaborativeIA n’a pas pu enregistrer sur cet iPhone : ses notifications n’affichent donc qu’un texte générique. CollaborativeIA la redemande à sa prochaine connexion à ce tableau de bord."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Host ini punya kunci enkripsi baru yang tidak bisa disimpan Conduit di iPhone ini, jadi notifikasinya hanya menampilkan teks umum. Conduit memintanya lagi saat berikutnya terhubung ke dasbor ini."
+            "value" : "Host ini punya kunci enkripsi baru yang tidak bisa disimpan CollaborativeIA di iPhone ini, jadi notifikasinya hanya menampilkan teks umum. CollaborativeIA memintanya lagi saat berikutnya terhubung ke dasbor ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo host ha una nuova chiave di crittografia che Conduit non è riuscito a salvare su questo iPhone, quindi le sue notifiche mostrano solo testo generico. Conduit la richiede di nuovo alla prossima connessione a questa dashboard."
+            "value" : "Questo host ha una nuova chiave di crittografia che CollaborativeIA non è riuscito a salvare su questo iPhone, quindi le sue notifiche mostrano solo testo generico. CollaborativeIA la richiede di nuovo alla prossima connessione a questa dashboard."
           }
         },
         "ja" : {
@@ -31364,37 +31364,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten host ma nowy klucz szyfrowania, którego Conduit nie mógł zapisać na tym iPhonie, więc jego powiadomienia pokazują tylko ogólny tekst. Conduit poprosi o niego ponownie przy następnym połączeniu z tym panelem."
+            "value" : "Ten host ma nowy klucz szyfrowania, którego CollaborativeIA nie mógł zapisać na tym iPhonie, więc jego powiadomienia pokazują tylko ogólny tekst. CollaborativeIA poprosi o niego ponownie przy następnym połączeniu z tym panelem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este host tem uma nova chave de criptografia que o Conduit não conseguiu salvar neste iPhone, então as notificações dele mostram só texto genérico. O Conduit a pede de novo na próxima vez que se conectar a este painel."
+            "value" : "Este host tem uma nova chave de criptografia que o CollaborativeIA não conseguiu salvar neste iPhone, então as notificações dele mostram só texto genérico. O CollaborativeIA a pede de novo na próxima vez que se conectar a este painel."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У этого хоста новый ключ шифрования, который Conduit не смог сохранить на этом iPhone, поэтому его уведомления показывают только общий текст. Conduit запросит его снова при следующем подключении к этой панели."
+            "value" : "У этого хоста новый ключ шифрования, который CollaborativeIA не смог сохранить на этом iPhone, поэтому его уведомления показывают только общий текст. CollaborativeIA запросит его снова при следующем подключении к этой панели."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ana bilgisayarın, Conduit'in bu iPhone'a kaydedemediği yeni bir şifreleme anahtarı var, bu yüzden bildirimleri yalnızca genel metin gösteriyor. Conduit bu panoya bir sonraki bağlanışında anahtarı yeniden ister."
+            "value" : "Bu ana bilgisayarın, CollaborativeIA'in bu iPhone'a kaydedemediği yeni bir şifreleme anahtarı var, bu yüzden bildirimleri yalnızca genel metin gösteriyor. CollaborativeIA bu panoya bir sonraki bağlanışında anahtarı yeniden ister."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主机有一个新的加密密钥，但 Conduit 无法将其保存到这台 iPhone 上，因此它的通知只显示通用文本。Conduit 下次连接此仪表板时会再次请求。"
+            "value" : "此主机有一个新的加密密钥，但 CollaborativeIA 无法将其保存到这台 iPhone 上，因此它的通知只显示通用文本。CollaborativeIA 下次连接此仪表板时会再次请求。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主機有一把新的加密金鑰，但 Conduit 無法將它儲存到這支 iPhone 上，因此它的通知只顯示一般文字。Conduit 下次連線到此儀表板時會再次要求。"
+            "value" : "此主機有一把新的加密金鑰，但 CollaborativeIA 無法將它儲存到這支 iPhone 上，因此它的通知只顯示一般文字。CollaborativeIA 下次連線到此儀表板時會再次要求。"
           }
         }
       }
@@ -31404,31 +31404,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Verschlüsselungsschlüssel dieses Hosts passt nicht zu dem dieses iPhones, daher zeigen seine Mitteilungen nur allgemeinen Text. Conduit richtet beim nächsten Verbinden mit diesem Dashboard einen neuen Schlüssel ein."
+            "value" : "Der Verschlüsselungsschlüssel dieses Hosts passt nicht zu dem dieses iPhones, daher zeigen seine Mitteilungen nur allgemeinen Text. CollaborativeIA richtet beim nächsten Verbinden mit diesem Dashboard einen neuen Schlüssel ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clave de cifrado de este host no coincide con la de este iPhone, así que sus notificaciones solo muestran texto genérico. Conduit crea una clave nueva la próxima vez que se conecte a este panel."
+            "value" : "La clave de cifrado de este host no coincide con la de este iPhone, así que sus notificaciones solo muestran texto genérico. CollaborativeIA crea una clave nueva la próxima vez que se conecte a este panel."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clé de chiffrement de cet hôte ne correspond pas à celle de cet iPhone : ses notifications n’affichent donc qu’un texte générique. Conduit crée une nouvelle clé à sa prochaine connexion à ce tableau de bord."
+            "value" : "La clé de chiffrement de cet hôte ne correspond pas à celle de cet iPhone : ses notifications n’affichent donc qu’un texte générique. CollaborativeIA crée une nouvelle clé à sa prochaine connexion à ce tableau de bord."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunci enkripsi host ini tidak cocok dengan kunci iPhone ini, jadi notifikasinya hanya menampilkan teks umum. Conduit menyiapkan kunci baru saat berikutnya terhubung ke dasbor ini."
+            "value" : "Kunci enkripsi host ini tidak cocok dengan kunci iPhone ini, jadi notifikasinya hanya menampilkan teks umum. CollaborativeIA menyiapkan kunci baru saat berikutnya terhubung ke dasbor ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La chiave di crittografia di questo host non corrisponde a quella di questo iPhone, quindi le sue notifiche mostrano solo testo generico. Conduit imposta una nuova chiave alla prossima connessione a questa dashboard."
+            "value" : "La chiave di crittografia di questo host non corrisponde a quella di questo iPhone, quindi le sue notifiche mostrano solo testo generico. CollaborativeIA imposta una nuova chiave alla prossima connessione a questa dashboard."
           }
         },
         "ja" : {
@@ -31446,37 +31446,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klucz szyfrowania tego hosta nie pasuje do klucza tego iPhone’a, więc jego powiadomienia pokazują tylko ogólny tekst. Conduit ustawi nowy klucz przy następnym połączeniu z tym panelem."
+            "value" : "Klucz szyfrowania tego hosta nie pasuje do klucza tego iPhone’a, więc jego powiadomienia pokazują tylko ogólny tekst. CollaborativeIA ustawi nowy klucz przy następnym połączeniu z tym panelem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A chave de criptografia deste host não corresponde à deste iPhone, então as notificações dele mostram só texto genérico. O Conduit configura uma nova chave na próxima vez que se conectar a este painel."
+            "value" : "A chave de criptografia deste host não corresponde à deste iPhone, então as notificações dele mostram só texto genérico. O CollaborativeIA configura uma nova chave na próxima vez que se conectar a este painel."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ключ шифрования этого хоста не совпадает с ключом этого iPhone, поэтому его уведомления показывают только общий текст. Conduit создаст новый ключ при следующем подключении к этой панели."
+            "value" : "Ключ шифрования этого хоста не совпадает с ключом этого iPhone, поэтому его уведомления показывают только общий текст. CollaborativeIA создаст новый ключ при следующем подключении к этой панели."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ana bilgisayarın şifreleme anahtarı bu iPhone’unkiyle eşleşmiyor, bu yüzden bildirimleri yalnızca genel metin gösteriyor. Conduit bu panoya bir sonraki bağlanışında yeni bir anahtar kurar."
+            "value" : "Bu ana bilgisayarın şifreleme anahtarı bu iPhone’unkiyle eşleşmiyor, bu yüzden bildirimleri yalnızca genel metin gösteriyor. CollaborativeIA bu panoya bir sonraki bağlanışında yeni bir anahtar kurar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主机的加密密钥与这台 iPhone 的不一致，因此它的通知只显示通用文本。Conduit 下次连接此仪表板时会设置新密钥。"
+            "value" : "此主机的加密密钥与这台 iPhone 的不一致，因此它的通知只显示通用文本。CollaborativeIA 下次连接此仪表板时会设置新密钥。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主機的加密金鑰與這支 iPhone 的不一致，因此它的通知只顯示一般文字。Conduit 下次連線到此儀表板時會設定新金鑰。"
+            "value" : "此主機的加密金鑰與這支 iPhone 的不一致，因此它的通知只顯示一般文字。CollaborativeIA 下次連線到此儀表板時會設定新金鑰。"
           }
         }
       }
@@ -31650,31 +31650,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies ändert nur, wie das Standardprofil in Conduit heißt. Hermes selbst verwendet weiterhin das Standardprofil."
+            "value" : "Dies ändert nur, wie das Standardprofil in CollaborativeIA heißt. Hermes selbst verwendet weiterhin das Standardprofil."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto solo cambia cómo se llama el perfil predeterminado en Conduit. Hermes sigue usando el perfil predeterminado."
+            "value" : "Esto solo cambia cómo se llama el perfil predeterminado en CollaborativeIA. Hermes sigue usando el perfil predeterminado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela modifie uniquement le nom du profil par défaut dans Conduit. Hermes continue d'utiliser le profil par défaut."
+            "value" : "Cela modifie uniquement le nom du profil par défaut dans CollaborativeIA. Hermes continue d'utiliser le profil par défaut."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ini hanya mengubah nama profil default di Conduit. Hermes sendiri tetap menggunakan profil default."
+            "value" : "Ini hanya mengubah nama profil default di CollaborativeIA. Hermes sendiri tetap menggunakan profil default."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia solo il nome del profilo predefinito in Conduit. Hermes continua a usare il profilo predefinito."
+            "value" : "Cambia solo il nome del profilo predefinito in CollaborativeIA. Hermes continua a usare il profilo predefinito."
           }
         },
         "ja" : {
@@ -31692,37 +31692,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmienia to tylko nazwę profilu domyślnego w Conduit. Sam Hermes nadal używa profilu domyślnego."
+            "value" : "Zmienia to tylko nazwę profilu domyślnego w CollaborativeIA. Sam Hermes nadal używa profilu domyślnego."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso só muda o nome do perfil padrão no Conduit. O próprio Hermes continua usando o perfil padrão."
+            "value" : "Isso só muda o nome do perfil padrão no CollaborativeIA. O próprio Hermes continua usando o perfil padrão."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Меняется только название профиля по умолчанию в Conduit. Сам Hermes по-прежнему использует профиль по умолчанию."
+            "value" : "Меняется только название профиля по умолчанию в CollaborativeIA. Сам Hermes по-прежнему использует профиль по умолчанию."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu yalnızca varsayılan profilin Conduit'te nasıl adlandırıldığını değiştirir. Hermes'in kendisi varsayılan profili kullanmaya devam eder."
+            "value" : "Bu yalnızca varsayılan profilin CollaborativeIA'te nasıl adlandırıldığını değiştirir. Hermes'in kendisi varsayılan profili kullanmaya devam eder."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这只更改 Conduit 中默认配置档案的命名方式。Hermes 本身仍使用默认配置档案。"
+            "value" : "这只更改 CollaborativeIA 中默认配置档案的命名方式。Hermes 本身仍使用默认配置档案。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這只會更改預設設定檔在 Conduit 中的名稱。Hermes 本身仍使用預設設定檔。"
+            "value" : "這只會更改預設設定檔在 CollaborativeIA 中的名稱。Hermes 本身仍使用預設設定檔。"
           }
         }
       }
@@ -31732,43 +31732,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ändert nur, wie das Profil in Conduit heißt."
+            "value" : "Das ändert nur, wie das Profil in CollaborativeIA heißt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This only changes how the profile is named in Conduit."
+            "value" : "This only changes how the profile is named in CollaborativeIA."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto solo cambia el nombre del perfil en Conduit."
+            "value" : "Esto solo cambia el nombre del perfil en CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela change seulement le nom du profil dans Conduit."
+            "value" : "Cela change seulement le nom du profil dans CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ini hanya mengubah nama profil di Conduit."
+            "value" : "Ini hanya mengubah nama profil di CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambia solo il nome del profilo in Conduit."
+            "value" : "Cambia solo il nome del profilo in CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit でのプロファイルの名前だけが変わります。"
+            "value" : "CollaborativeIA でのプロファイルの名前だけが変わります。"
           }
         },
         "ko" : {
@@ -31780,37 +31780,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmienia to tylko nazwę profilu w Conduit."
+            "value" : "Zmienia to tylko nazwę profilu w CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso só muda o nome do perfil no Conduit."
+            "value" : "Isso só muda o nome do perfil no CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Меняется только название профиля в Conduit."
+            "value" : "Меняется только название профиля в CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu yalnızca profilin Conduit'teki adını değiştirir."
+            "value" : "Bu yalnızca profilin CollaborativeIA'teki adını değiştirir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这只会更改配置文件在 Conduit 中的名称。"
+            "value" : "这只会更改配置文件在 CollaborativeIA 中的名称。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這只會更改設定檔在 Conduit 中的名稱。"
+            "value" : "這只會更改設定檔在 CollaborativeIA 中的名稱。"
           }
         }
       }
@@ -32558,37 +32558,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle in den iOS-Einstellungen > Mitteilungen > Conduit „Vorschauen zeigen“ auf „Wenn entsperrt“."
+            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle in den iOS-Einstellungen > Mitteilungen > CollaborativeIA „Vorschauen zeigen“ auf „Wenn entsperrt“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que no aparezcan en la pantalla bloqueada, en Ajustes de iOS > Notificaciones > Conduit pon Mostrar previsualizaciones en Si está desbloqueado."
+            "value" : "Para que no aparezcan en la pantalla bloqueada, en Ajustes de iOS > Notificaciones > CollaborativeIA pon Mostrar previsualizaciones en Si está desbloqueado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les garder hors de l’écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages iOS > Notifications > Conduit."
+            "value" : "Pour les garder hors de l’écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages iOS > Notifications > CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan iOS > Pemberitahuan > Conduit."
+            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan iOS > Pemberitahuan > CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di iOS > Notifiche > Conduit."
+            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di iOS > Notifiche > CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に表示しないには、iOS の設定 > 通知 > Conduit で「プレビューを表示」を「ロックされていないときのみ」にしてください。"
+            "value" : "ロック画面に表示しないには、iOS の設定 > 通知 > CollaborativeIA で「プレビューを表示」を「ロックされていないときのみ」にしてください。"
           }
         },
         "ko" : {
@@ -32600,37 +32600,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby nie pokazywały się na ekranie blokady, w Ustawieniach iOS > Powiadomienia > Conduit ustaw Pokazuj podglądy na Gdy odblokowany."
+            "value" : "Aby nie pokazywały się na ekranie blokady, w Ustawieniach iOS > Powiadomienia > CollaborativeIA ustaw Pokazuj podglądy na Gdy odblokowany."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para não aparecerem na Tela Bloqueada, em Ajustes do iOS > Notificações > Conduit defina Mostrar Pré-visualizações como Quando Desbloqueado."
+            "value" : "Para não aparecerem na Tela Bloqueada, em Ajustes do iOS > Notificações > CollaborativeIA defina Mostrar Pré-visualizações como Quando Desbloqueado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы они не появлялись на экране блокировки, в Настройках iOS > Уведомления > Conduit выберите для «Показ миниатюр» вариант «Без блокировки»."
+            "value" : "Чтобы они не появлялись на экране блокировки, в Настройках iOS > Уведомления > CollaborativeIA выберите для «Показ миниатюр» вариант «Без блокировки»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilitli Ekran'da görünmemeleri için iOS Ayarlar > Bildirimler > Conduit'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarla."
+            "value" : "Kilitli Ekran'da görünmemeleri için iOS Ayarlar > Bildirimler > CollaborativeIA'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarla."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如不想在锁定屏幕上显示，请在 iOS“设置”>“通知”>“Conduit”中将“显示预览”设为“解锁时”。"
+            "value" : "如不想在锁定屏幕上显示，请在 iOS“设置”>“通知”>“CollaborativeIA”中将“显示预览”设为“解锁时”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如不想在鎖定畫面上顯示，請在 iOS「設定」>「通知」>「Conduit」中將「顯示預覽」設為「解鎖時」。"
+            "value" : "如不想在鎖定畫面上顯示，請在 iOS「設定」>「通知」>「CollaborativeIA」中將「顯示預覽」設為「解鎖時」。"
           }
         }
       }
@@ -32640,37 +32640,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle in den iPad-Einstellungen > Mitteilungen > Conduit „Vorschauen zeigen“ auf „Wenn entsperrt“."
+            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle in den iPad-Einstellungen > Mitteilungen > CollaborativeIA „Vorschauen zeigen“ auf „Wenn entsperrt“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que no aparezcan en la pantalla bloqueada, en Ajustes del iPad > Notificaciones > Conduit pon Mostrar previsualizaciones en Si está desbloqueado."
+            "value" : "Para que no aparezcan en la pantalla bloqueada, en Ajustes del iPad > Notificaciones > CollaborativeIA pon Mostrar previsualizaciones en Si está desbloqueado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les garder hors de l’écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages de l’iPad > Notifications > Conduit."
+            "value" : "Pour les garder hors de l’écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages de l’iPad > Notifications > CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan iPad > Pemberitahuan > Conduit."
+            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan iPad > Pemberitahuan > CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di iPad > Notifiche > Conduit."
+            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di iPad > Notifiche > CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に表示しないには、iPadの設定 > 通知 > Conduit で「プレビューを表示」を「ロックされていないときのみ」にしてください。"
+            "value" : "ロック画面に表示しないには、iPadの設定 > 通知 > CollaborativeIA で「プレビューを表示」を「ロックされていないときのみ」にしてください。"
           }
         },
         "ko" : {
@@ -32682,37 +32682,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby nie pokazywały się na ekranie blokady, w Ustawieniach iPada > Powiadomienia > Conduit ustaw Pokazuj podglądy na Gdy odblokowany."
+            "value" : "Aby nie pokazywały się na ekranie blokady, w Ustawieniach iPada > Powiadomienia > CollaborativeIA ustaw Pokazuj podglądy na Gdy odblokowany."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para não aparecerem na Tela Bloqueada, em Ajustes do iPad > Notificações > Conduit defina Mostrar Pré-visualizações como Quando Desbloqueado."
+            "value" : "Para não aparecerem na Tela Bloqueada, em Ajustes do iPad > Notificações > CollaborativeIA defina Mostrar Pré-visualizações como Quando Desbloqueado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы они не появлялись на экране блокировки, в Настройках iPad > Уведомления > Conduit выберите для «Показ миниатюр» вариант «Без блокировки»."
+            "value" : "Чтобы они не появлялись на экране блокировки, в Настройках iPad > Уведомления > CollaborativeIA выберите для «Показ миниатюр» вариант «Без блокировки»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilitli Ekran'da görünmemeleri için iPad Ayarlar > Bildirimler > Conduit'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarla."
+            "value" : "Kilitli Ekran'da görünmemeleri için iPad Ayarlar > Bildirimler > CollaborativeIA'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarla."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如不想在锁定屏幕上显示，请在 iPad“设置”>“通知”>“Conduit”中将“显示预览”设为“解锁时”。"
+            "value" : "如不想在锁定屏幕上显示，请在 iPad“设置”>“通知”>“CollaborativeIA”中将“显示预览”设为“解锁时”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如不想在鎖定畫面上顯示，請在 iPad「設定」>「通知」>「Conduit」中將「顯示預覽」設為「解鎖時」。"
+            "value" : "如不想在鎖定畫面上顯示，請在 iPad「設定」>「通知」>「CollaborativeIA」中將「顯示預覽」設為「解鎖時」。"
           }
         }
       }
@@ -32722,31 +32722,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle Vorschauen zeigen in den Systemeinstellungen → Mitteilungen → Conduit auf Wenn entsperrt."
+            "value" : "Damit sie nicht auf dem Sperrbildschirm erscheinen, stelle Vorschauen zeigen in den Systemeinstellungen → Mitteilungen → CollaborativeIA auf Wenn entsperrt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que no aparezcan en la pantalla bloqueada, ajusta Mostrar previsualizaciones a Al desbloquear en Ajustes del Sistema → Notificaciones → Conduit."
+            "value" : "Para que no aparezcan en la pantalla bloqueada, ajusta Mostrar previsualizaciones a Al desbloquear en Ajustes del Sistema → Notificaciones → CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour qu'elles n'apparaissent pas sur l'écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages Système → Notifications → Conduit."
+            "value" : "Pour qu'elles n'apparaissent pas sur l'écran verrouillé, réglez Afficher les aperçus sur Si déverrouillé dans Réglages Système → Notifications → CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan Sistem → Pemberitahuan → Conduit."
+            "value" : "Agar tidak tampil di Layar Terkunci, atur Tampilkan Pratinjau ke Saat Tidak Dikunci di Pengaturan Sistem → Pemberitahuan → CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di Sistema → Notifiche → Conduit."
+            "value" : "Per non mostrarle sulla schermata di blocco, imposta Mostra anteprime su Se sbloccato in Impostazioni di Sistema → Notifiche → CollaborativeIA."
           }
         },
         "ja" : {
@@ -32764,37 +32764,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby nie pojawiały się na ekranie blokady, ustaw Pokazuj podglądy na Gdy odblokowany w Ustawieniach systemowych → Powiadomienia → Conduit."
+            "value" : "Aby nie pojawiały się na ekranie blokady, ustaw Pokazuj podglądy na Gdy odblokowany w Ustawieniach systemowych → Powiadomienia → CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que não apareçam na Tela Bloqueada, defina Mostrar Pré-visualizações como Quando Desbloqueado em Ajustes do Sistema → Notificações → Conduit."
+            "value" : "Para que não apareçam na Tela Bloqueada, defina Mostrar Pré-visualizações como Quando Desbloqueado em Ajustes do Sistema → Notificações → CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы они не показывались на экране блокировки, установите «Показ миниатюр» на «Без блокировки» в Системных настройках → Уведомления → Conduit."
+            "value" : "Чтобы они не показывались на экране блокировки, установите «Показ миниатюр» на «Без блокировки» в Системных настройках → Уведомления → CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilitli Ekran'da görünmemeleri için Sistem Ayarları → Bildirimler → Conduit'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarlayın."
+            "value" : "Kilitli Ekran'da görünmemeleri için Sistem Ayarları → Bildirimler → CollaborativeIA'te Önizlemeleri Göster'i Kilit Açıkken olarak ayarlayın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若不想在锁定屏幕上显示，请在“系统设置”→“通知”→“Conduit”中将“显示预览”设为“解锁时”。"
+            "value" : "若不想在锁定屏幕上显示，请在“系统设置”→“通知”→“CollaborativeIA”中将“显示预览”设为“解锁时”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "若不想在鎖定畫面上顯示，請在「系統設定」→「通知」→「Conduit」中將「顯示預覽」設為「解鎖時」。"
+            "value" : "若不想在鎖定畫面上顯示，請在「系統設定」→「通知」→「CollaborativeIA」中將「顯示預覽」設為「解鎖時」。"
           }
         }
       }
@@ -34034,31 +34034,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege mit den Pfeilen die Reihenfolge fest, in der Profile überall in Conduit erscheinen."
+            "value" : "Lege mit den Pfeilen die Reihenfolge fest, in der Profile überall in CollaborativeIA erscheinen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa las flechas para elegir el orden en que aparecen los perfiles en Conduit."
+            "value" : "Usa las flechas para elegir el orden en que aparecen los perfiles en CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilisez les flèches pour choisir l'ordre d'affichage des profils dans Conduit."
+            "value" : "Utilisez les flèches pour choisir l'ordre d'affichage des profils dans CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gunakan panah untuk memilih urutan profil yang ditampilkan di seluruh Conduit."
+            "value" : "Gunakan panah untuk memilih urutan profil yang ditampilkan di seluruh CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa le frecce per scegliere l'ordine in cui i profili appaiono in Conduit."
+            "value" : "Usa le frecce per scegliere l'ordine in cui i profili appaiono in CollaborativeIA."
           }
         },
         "ja" : {
@@ -34070,43 +34070,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화살표를 사용해 Conduit 전체에서 프로필이 표시되는 순서를 정하세요."
+            "value" : "화살표를 사용해 CollaborativeIA 전체에서 프로필이 표시되는 순서를 정하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za pomocą strzałek wybierz kolejność, w jakiej profile są wyświetlane w całym Conduit."
+            "value" : "Za pomocą strzałek wybierz kolejność, w jakiej profile są wyświetlane w całym CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use as setas para escolher a ordem em que os perfis aparecem no Conduit."
+            "value" : "Use as setas para escolher a ordem em que os perfis aparecem no CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "С помощью стрелок выберите порядок, в котором профили отображаются в Conduit."
+            "value" : "С помощью стрелок выберите порядок, в котором профили отображаются в CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profillerin Conduit genelinde görünme sırasını seçmek için okları kullanın."
+            "value" : "Profillerin CollaborativeIA genelinde görünme sırasını seçmek için okları kullanın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用箭头调整各档案在 Conduit 中的显示顺序。"
+            "value" : "使用箭头调整各档案在 CollaborativeIA 中的显示顺序。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用箭頭選擇設定檔在 Conduit 中的顯示順序。"
+            "value" : "使用箭頭選擇設定檔在 CollaborativeIA 中的顯示順序。"
           }
         }
       }
@@ -35346,31 +35346,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei Rückkehr zu Conduit"
+            "value" : "Bei Rückkehr zu CollaborativeIA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al volver a Conduit"
+            "value" : "Al volver a CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au retour dans Conduit"
+            "value" : "Au retour dans CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat kembali ke Conduit"
+            "value" : "Saat kembali ke CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al ritorno in Conduit"
+            "value" : "Al ritorno in CollaborativeIA"
           }
         },
         "ja" : {
@@ -35388,37 +35388,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po powrocie do Conduit"
+            "value" : "Po powrocie do CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ao voltar ao Conduit"
+            "value" : "Ao voltar ao CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При возврате в Conduit"
+            "value" : "При возврате в CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit'e dönüldüğünde"
+            "value" : "CollaborativeIA'e dönüldüğünde"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "返回 Conduit 时"
+            "value" : "返回 CollaborativeIA 时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "返回 Conduit 時"
+            "value" : "返回 CollaborativeIA 時"
           }
         }
       }
@@ -36904,79 +36904,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schnelles Modell auf deinem Host: %@. Aktualisiere das Conduit-Plugin, um es hier zu ändern."
+            "value" : "Schnelles Modell auf deinem Host: %@. Aktualisiere das CollaborativeIA-Plugin, um es hier zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelo rápido en tu host: %@. Actualiza el plugin de Conduit para cambiarlo aquí."
+            "value" : "Modelo rápido en tu host: %@. Actualiza el plugin de CollaborativeIA para cambiarlo aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèle rapide sur ton hôte : %@. Mets à jour le plugin Conduit pour le changer ici."
+            "value" : "Modèle rapide sur ton hôte : %@. Mets à jour le plugin CollaborativeIA pour le changer ici."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Model cepat di host kamu: %@. Perbarui plugin Conduit untuk mengubahnya di sini."
+            "value" : "Model cepat di host kamu: %@. Perbarui plugin CollaborativeIA untuk mengubahnya di sini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modello veloce sul tuo host: %@. Aggiorna il plugin Conduit per cambiarlo qui."
+            "value" : "Modello veloce sul tuo host: %@. Aggiorna il plugin CollaborativeIA per cambiarlo qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホストの高速モデル: %@。ここで変更するには Conduit プラグインを更新してください。"
+            "value" : "ホストの高速モデル: %@。ここで変更するには CollaborativeIA プラグインを更新してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "호스트의 빠른 모델: %@. 여기서 바꾸려면 Conduit 플러그인을 업데이트하세요."
+            "value" : "호스트의 빠른 모델: %@. 여기서 바꾸려면 CollaborativeIA 플러그인을 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szybki model na Twoim hoście: %@. Zaktualizuj wtyczkę Conduit, aby zmienić go tutaj."
+            "value" : "Szybki model na Twoim hoście: %@. Zaktualizuj wtyczkę CollaborativeIA, aby zmienić go tutaj."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelo rápido no seu host: %@. Atualize o plugin do Conduit para alterá-lo aqui."
+            "value" : "Modelo rápido no seu host: %@. Atualize o plugin do CollaborativeIA para alterá-lo aqui."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрая модель на вашем хосте: %@. Обновите плагин Conduit, чтобы изменить её здесь."
+            "value" : "Быстрая модель на вашем хосте: %@. Обновите плагин CollaborativeIA, чтобы изменить её здесь."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sunucundaki hızlı model: %@. Burada değiştirmek için Conduit eklentisini güncelle."
+            "value" : "Sunucundaki hızlı model: %@. Burada değiştirmek için CollaborativeIA eklentisini güncelle."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主机上的快速模型：%@。更新 Conduit 插件后可在这里更改。"
+            "value" : "主机上的快速模型：%@。更新 CollaborativeIA 插件后可在这里更改。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主機上的快速模型：%@。更新 Conduit 外掛後可在這裡更改。"
+            "value" : "主機上的快速模型：%@。更新 CollaborativeIA 外掛後可在這裡更改。"
           }
         }
       }
@@ -36986,79 +36986,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf deinem Host ist kein schnelles Modell eingestellt, daher antwortet das Modell des Chats. Aktualisiere das Conduit-Plugin, um hier eines zu wählen."
+            "value" : "Auf deinem Host ist kein schnelles Modell eingestellt, daher antwortet das Modell des Chats. Aktualisiere das CollaborativeIA-Plugin, um hier eines zu wählen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu host no tiene un modelo rápido configurado, así que responde el modelo del chat. Actualiza el plugin de Conduit para elegir uno aquí."
+            "value" : "Tu host no tiene un modelo rápido configurado, así que responde el modelo del chat. Actualiza el plugin de CollaborativeIA para elegir uno aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton hôte n'a pas de modèle rapide, c'est donc le modèle du chat qui répond. Mets à jour le plugin Conduit pour en choisir un ici."
+            "value" : "Ton hôte n'a pas de modèle rapide, c'est donc le modèle du chat qui répond. Mets à jour le plugin CollaborativeIA pour en choisir un ici."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Host kamu belum punya model cepat, jadi model chat yang menjawab. Perbarui plugin Conduit untuk memilihnya di sini."
+            "value" : "Host kamu belum punya model cepat, jadi model chat yang menjawab. Perbarui plugin CollaborativeIA untuk memilihnya di sini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo host non ha un modello veloce impostato, quindi risponde il modello della chat. Aggiorna il plugin Conduit per sceglierne uno qui."
+            "value" : "Il tuo host non ha un modello veloce impostato, quindi risponde il modello della chat. Aggiorna il plugin CollaborativeIA per sceglierne uno qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホストに高速モデルが設定されていないため、チャットのモデルが応答します。ここで選ぶには Conduit プラグインを更新してください。"
+            "value" : "ホストに高速モデルが設定されていないため、チャットのモデルが応答します。ここで選ぶには CollaborativeIA プラグインを更新してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "호스트에 빠른 모델이 설정되어 있지 않아 채팅 모델이 답합니다. 여기서 고르려면 Conduit 플러그인을 업데이트하세요."
+            "value" : "호스트에 빠른 모델이 설정되어 있지 않아 채팅 모델이 답합니다. 여기서 고르려면 CollaborativeIA 플러그인을 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój host nie ma ustawionego szybkiego modelu, więc odpowiada model czatu. Zaktualizuj wtyczkę Conduit, aby wybrać go tutaj."
+            "value" : "Twój host nie ma ustawionego szybkiego modelu, więc odpowiada model czatu. Zaktualizuj wtyczkę CollaborativeIA, aby wybrać go tutaj."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu host não tem um modelo rápido definido, então o modelo do chat responde. Atualize o plugin do Conduit para escolher um aqui."
+            "value" : "Seu host não tem um modelo rápido definido, então o modelo do chat responde. Atualize o plugin do CollaborativeIA para escolher um aqui."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На вашем хосте не задана быстрая модель, поэтому отвечает модель чата. Обновите плагин Conduit, чтобы выбрать её здесь."
+            "value" : "На вашем хосте не задана быстрая модель, поэтому отвечает модель чата. Обновите плагин CollaborativeIA, чтобы выбрать её здесь."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sunucunda hızlı model ayarlı değil, bu yüzden sohbetin modeli yanıt veriyor. Burada seçmek için Conduit eklentisini güncelle."
+            "value" : "Sunucunda hızlı model ayarlı değil, bu yüzden sohbetin modeli yanıt veriyor. Burada seçmek için CollaborativeIA eklentisini güncelle."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的主机没有设置快速模型，所以由聊天自己的模型回答。更新 Conduit 插件后可在这里选择。"
+            "value" : "你的主机没有设置快速模型，所以由聊天自己的模型回答。更新 CollaborativeIA 插件后可在这里选择。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的主機沒有設定快速模型，所以由聊天自己的模型回答。更新 Conduit 外掛後可在這裡選擇。"
+            "value" : "你的主機沒有設定快速模型，所以由聊天自己的模型回答。更新 CollaborativeIA 外掛後可在這裡選擇。"
           }
         }
       }
@@ -41380,31 +41380,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ziehe die Tabs in die gewünschte Reihenfolge und schalte die aus, die du nicht nutzt. Conduit öffnet sich mit dem ersten Tab. Sitzungen, Orte und Einstellungen bleiben immer in der Leiste. Sie fasst bis zu fünf Tabs."
+            "value" : "Ziehe die Tabs in die gewünschte Reihenfolge und schalte die aus, die du nicht nutzt. CollaborativeIA öffnet sich mit dem ersten Tab. Sitzungen, Orte und Einstellungen bleiben immer in der Leiste. Sie fasst bis zu fünf Tabs."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra las pestañas al orden que quieras y desactiva las que no uses. Conduit se abre en la primera pestaña. Sesiones, Lugares y Ajustes siempre permanecen en la barra. La barra admite hasta cinco pestañas."
+            "value" : "Arrastra las pestañas al orden que quieras y desactiva las que no uses. CollaborativeIA se abre en la primera pestaña. Sesiones, Lugares y Ajustes siempre permanecen en la barra. La barra admite hasta cinco pestañas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser les onglets dans l’ordre voulu et désactivez ceux que vous n’utilisez pas. Conduit s’ouvre sur le premier onglet. Sessions, Lieux et Réglages restent toujours dans la barre. La barre contient jusqu’à cinq onglets."
+            "value" : "Faites glisser les onglets dans l’ordre voulu et désactivez ceux que vous n’utilisez pas. CollaborativeIA s’ouvre sur le premier onglet. Sessions, Lieux et Réglages restent toujours dans la barre. La barre contient jusqu’à cinq onglets."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seret tab ke urutan yang diinginkan dan matikan yang tidak dipakai. Conduit terbuka di tab pertama. Sesi, Tempat, dan Pengaturan selalu ada di bilah. Bilah memuat hingga lima tab."
+            "value" : "Seret tab ke urutan yang diinginkan dan matikan yang tidak dipakai. CollaborativeIA terbuka di tab pertama. Sesi, Tempat, dan Pengaturan selalu ada di bilah. Bilah memuat hingga lima tab."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina le schede nell’ordine che preferisci e disattiva quelle che non usi. Conduit si apre sulla prima scheda. Sessioni, Luoghi e Impostazioni restano sempre nella barra. La barra contiene fino a cinque schede."
+            "value" : "Trascina le schede nell’ordine che preferisci e disattiva quelle che non usi. CollaborativeIA si apre sulla prima scheda. Sessioni, Luoghi e Impostazioni restano sempre nella barra. La barra contiene fino a cinque schede."
           }
         },
         "ja" : {
@@ -41422,37 +41422,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeciągnij karty w wybranej kolejności i wyłącz te, których nie używasz. Conduit otwiera się na pierwszej karcie. Sesje, Miejsca i Ustawienia zawsze zostają na pasku. Pasek mieści do pięciu kart."
+            "value" : "Przeciągnij karty w wybranej kolejności i wyłącz te, których nie używasz. CollaborativeIA otwiera się na pierwszej karcie. Sesje, Miejsca i Ustawienia zawsze zostają na pasku. Pasek mieści do pięciu kart."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste as abas para a ordem que quiser e desative as que você não usa. O Conduit abre na primeira aba. Sessões, Lugares e Ajustes sempre ficam na barra. A barra comporta até cinco abas."
+            "value" : "Arraste as abas para a ordem que quiser e desative as que você não usa. O CollaborativeIA abre na primeira aba. Sessões, Lugares e Ajustes sempre ficam na barra. A barra comporta até cinco abas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перетащите вкладки в нужном порядке и отключите те, которыми не пользуетесь. Conduit открывается на первой вкладке. «Сеансы», «Места» и «Настройки» всегда остаются на панели. На панели помещается до пяти вкладок."
+            "value" : "Перетащите вкладки в нужном порядке и отключите те, которыми не пользуетесь. CollaborativeIA открывается на первой вкладке. «Сеансы», «Места» и «Настройки» всегда остаются на панели. На панели помещается до пяти вкладок."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sekmeleri istediğiniz sıraya sürükleyin ve kullanmadıklarınızı kapatın. Conduit ilk sekmede açılır. Oturumlar, Yerler ve Ayarlar her zaman çubukta kalır. Çubukta en fazla beş sekme yer alır."
+            "value" : "Sekmeleri istediğiniz sıraya sürükleyin ve kullanmadıklarınızı kapatın. CollaborativeIA ilk sekmede açılır. Oturumlar, Yerler ve Ayarlar her zaman çubukta kalır. Çubukta en fazla beş sekme yer alır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将标签页拖动到你想要的顺序，并关闭不用的标签页。Conduit 会在第一个标签页打开。“会话”“地点”和“设置”始终保留在标签栏中。标签栏最多显示五个标签页。"
+            "value" : "将标签页拖动到你想要的顺序，并关闭不用的标签页。CollaborativeIA 会在第一个标签页打开。“会话”“地点”和“设置”始终保留在标签栏中。标签栏最多显示五个标签页。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將分頁拖移到你想要的順序，並關閉不用的分頁。Conduit 會在第一個分頁打開。「工作階段」「地點」和「設定」一律保留在分頁列中。分頁列最多顯示五個分頁。"
+            "value" : "將分頁拖移到你想要的順序，並關閉不用的分頁。CollaborativeIA 會在第一個分頁打開。「工作階段」「地點」和「設定」一律保留在分頁列中。分頁列最多顯示五個分頁。"
           }
         }
       }
@@ -41544,31 +41544,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin auf %@ wurde aktualisiert. Nur das Dashboard muss neu starten, um es zu verwenden."
+            "value" : "Das CollaborativeIA-Plugin auf %@ wurde aktualisiert. Nur das Dashboard muss neu starten, um es zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit en %@ se actualizó y solo su panel necesita reiniciarse para usarlo."
+            "value" : "El plugin de CollaborativeIA en %@ se actualizó y solo su panel necesita reiniciarse para usarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit sur %@ a été mis à jour, et seul son tableau de bord doit redémarrer pour l’utiliser."
+            "value" : "Le plugin CollaborativeIA sur %@ a été mis à jour, et seul son tableau de bord doit redémarrer pour l’utiliser."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit di %@ telah diperbarui, dan hanya dasbornya yang perlu dimulai ulang untuk menggunakannya."
+            "value" : "Plugin CollaborativeIA di %@ telah diperbarui, dan hanya dasbornya yang perlu dimulai ulang untuk menggunakannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit su %@ è stato aggiornato e solo la sua dashboard deve riavviarsi per usarlo."
+            "value" : "Il plugin CollaborativeIA su %@ è stato aggiornato e solo la sua dashboard deve riavviarsi per usarlo."
           }
         },
         "ja" : {
@@ -41580,43 +41580,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 Conduit 플러그인이 업데이트되었으며, 사용하려면 대시보드만 다시 시작하면 됩니다."
+            "value" : "%@의 CollaborativeIA 플러그인이 업데이트되었으며, 사용하려면 대시보드만 다시 시작하면 됩니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit na %@ została zaktualizowana i tylko jej panel musi się ponownie uruchomić, aby jej używać."
+            "value" : "Wtyczka CollaborativeIA na %@ została zaktualizowana i tylko jej panel musi się ponownie uruchomić, aby jej używać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit em %@ foi atualizado, e só o painel precisa reiniciar para usá-lo."
+            "value" : "O plugin do CollaborativeIA em %@ foi atualizado, e só o painel precisa reiniciar para usá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit на %@ обновлён, и перезапустить нужно только панель, чтобы его использовать."
+            "value" : "Плагин CollaborativeIA на %@ обновлён, и перезапустить нужно только панель, чтобы его использовать."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ üzerindeki Conduit eklentisi güncellendi; kullanmak için yalnızca panelin yeniden başlaması gerekiyor."
+            "value" : "%@ üzerindeki CollaborativeIA eklentisi güncellendi; kullanmak için yalnızca panelin yeniden başlaması gerekiyor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上的 Conduit 插件已更新，只需重启它的仪表板即可使用。"
+            "value" : "%@ 上的 CollaborativeIA 插件已更新，只需重启它的仪表板即可使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上的 Conduit 外掛程式已更新，只需重新啟動它的儀表板即可使用。"
+            "value" : "%@ 上的 CollaborativeIA 外掛程式已更新，只需重新啟動它的儀表板即可使用。"
           }
         }
       }
@@ -41626,31 +41626,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin auf deinem Hermes-Host wurde aktualisiert. Nur das Hermes-Dashboard muss neu starten, um es zu verwenden."
+            "value" : "Das CollaborativeIA-Plugin auf deinem Hermes-Host wurde aktualisiert. Nur das Hermes-Dashboard muss neu starten, um es zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit en tu host de Hermes se actualizó y solo el panel de Hermes necesita reiniciarse para usarlo."
+            "value" : "El plugin de CollaborativeIA en tu host de Hermes se actualizó y solo el panel de Hermes necesita reiniciarse para usarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit sur votre hôte Hermes a été mis à jour, et seul le tableau de bord Hermes doit redémarrer pour l’utiliser."
+            "value" : "Le plugin CollaborativeIA sur votre hôte Hermes a été mis à jour, et seul le tableau de bord Hermes doit redémarrer pour l’utiliser."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit di host Hermes Anda telah diperbarui, dan hanya dasbor Hermes yang perlu dimulai ulang untuk menggunakannya."
+            "value" : "Plugin CollaborativeIA di host Hermes Anda telah diperbarui, dan hanya dasbor Hermes yang perlu dimulai ulang untuk menggunakannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit sul tuo host Hermes è stato aggiornato e solo la dashboard di Hermes deve riavviarsi per usarlo."
+            "value" : "Il plugin CollaborativeIA sul tuo host Hermes è stato aggiornato e solo la dashboard di Hermes deve riavviarsi per usarlo."
           }
         },
         "ja" : {
@@ -41662,43 +41662,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트의 Conduit 플러그인이 업데이트되었으며, 사용하려면 Hermes 대시보드만 다시 시작하면 됩니다."
+            "value" : "Hermes 호스트의 CollaborativeIA 플러그인이 업데이트되었으며, 사용하려면 Hermes 대시보드만 다시 시작하면 됩니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit na Twoim hoście Hermes została zaktualizowana i tylko panel Hermes musi się ponownie uruchomić, aby jej używać."
+            "value" : "Wtyczka CollaborativeIA na Twoim hoście Hermes została zaktualizowana i tylko panel Hermes musi się ponownie uruchomić, aby jej używać."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit no seu host do Hermes foi atualizado, e só o painel do Hermes precisa reiniciar para usá-lo."
+            "value" : "O plugin do CollaborativeIA no seu host do Hermes foi atualizado, e só o painel do Hermes precisa reiniciar para usá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit на вашем хосте Hermes обновлён, и перезапустить нужно только панель Hermes, чтобы его использовать."
+            "value" : "Плагин CollaborativeIA на вашем хосте Hermes обновлён, и перезапустить нужно только панель Hermes, чтобы его использовать."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ana makinenizdeki Conduit eklentisi güncellendi; kullanmak için yalnızca Hermes panelinin yeniden başlaması gerekiyor."
+            "value" : "Hermes ana makinenizdeki CollaborativeIA eklentisi güncellendi; kullanmak için yalnızca Hermes panelinin yeniden başlaması gerekiyor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主机上的 Conduit 插件已更新，只需重启 Hermes 仪表板即可使用。"
+            "value" : "你的 Hermes 主机上的 CollaborativeIA 插件已更新，只需重启 Hermes 仪表板即可使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主機上的 Conduit 外掛程式已更新，只需重新啟動 Hermes 儀表板即可使用。"
+            "value" : "你的 Hermes 主機上的 CollaborativeIA 外掛程式已更新，只需重新啟動 Hermes 儀表板即可使用。"
           }
         }
       }
@@ -42118,31 +42118,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit koppelt jedes Profil dieses Dashboards von selbst mit diesem Gerät, zusätzlich zu deinen anderen Geräten. Jedes erhält die Mitteilungen, und Anrufe klingeln auf dem unten markierten."
+            "value" : "CollaborativeIA koppelt jedes Profil dieses Dashboards von selbst mit diesem Gerät, zusätzlich zu deinen anderen Geräten. Jedes erhält die Mitteilungen, und Anrufe klingeln auf dem unten markierten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit vincula por sí solo cada perfil de este panel con este dispositivo, además de tus otros dispositivos. Cada uno recibe las notificaciones, y las llamadas suenan en el marcado abajo."
+            "value" : "CollaborativeIA vincula por sí solo cada perfil de este panel con este dispositivo, además de tus otros dispositivos. Cada uno recibe las notificaciones, y las llamadas suenan en el marcado abajo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit jumelle de lui-même chaque profil de ce tableau de bord avec cet appareil, en plus de vos autres appareils. Chacun reçoit les notifications, et les appels sonnent sur celui indiqué ci-dessous."
+            "value" : "CollaborativeIA jumelle de lui-même chaque profil de ce tableau de bord avec cet appareil, en plus de vos autres appareils. Chacun reçoit les notifications, et les appels sonnent sur celui indiqué ci-dessous."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit memasangkan setiap profil di dasbor ini dengan perangkat ini secara otomatis, selain perangkat Anda yang lain. Masing-masing menerima notifikasi, dan panggilan berdering di perangkat yang ditandai di bawah."
+            "value" : "CollaborativeIA memasangkan setiap profil di dasbor ini dengan perangkat ini secara otomatis, selain perangkat Anda yang lain. Masing-masing menerima notifikasi, dan panggilan berdering di perangkat yang ditandai di bawah."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit abbina da solo ogni profilo di questa dashboard a questo dispositivo, oltre ai tuoi altri dispositivi. Ognuno riceve le notifiche, e le chiamate squillano su quello indicato qui sotto."
+            "value" : "CollaborativeIA abbina da solo ogni profilo di questa dashboard a questo dispositivo, oltre ai tuoi altri dispositivi. Ognuno riceve le notifiche, e le chiamate squillano su quello indicato qui sotto."
           }
         },
         "ja" : {
@@ -42160,37 +42160,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sam paruje każdy profil z tego pulpitu z tym urządzeniem, obok twoich innych urządzeń. Każde z nich dostaje powiadomienia, a połączenia dzwonią na tym oznaczonym poniżej."
+            "value" : "CollaborativeIA sam paruje każdy profil z tego pulpitu z tym urządzeniem, obok twoich innych urządzeń. Każde z nich dostaje powiadomienia, a połączenia dzwonią na tym oznaczonym poniżej."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit emparelha sozinho cada perfil deste painel com este dispositivo, além dos seus outros dispositivos. Cada um recebe as notificações, e as chamadas tocam no marcado abaixo."
+            "value" : "O CollaborativeIA emparelha sozinho cada perfil deste painel com este dispositivo, além dos seus outros dispositivos. Cada um recebe as notificações, e as chamadas tocam no marcado abaixo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit сам сопрягает каждый профиль этой панели с этим устройством в дополнение к вашим другим устройствам. Уведомления приходят на каждое, а звонки — на отмеченное ниже."
+            "value" : "CollaborativeIA сам сопрягает каждый профиль этой панели с этим устройством в дополнение к вашим другим устройствам. Уведомления приходят на каждое, а звонки — на отмеченное ниже."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bu paneldeki her profili, diğer aygıtlarınızın yanı sıra bu aygıtla da kendiliğinden eşler. Her biri bildirimleri alır ve aramalar aşağıda işaretli olanda çalar."
+            "value" : "CollaborativeIA bu paneldeki her profili, diğer aygıtlarınızın yanı sıra bu aygıtla da kendiliğinden eşler. Her biri bildirimleri alır ve aramalar aşağıda işaretli olanda çalar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 会自动将此仪表板上的每个配置文件与这台设备配对，同时保留你的其他设备。每台设备都会收到通知，来电则在下方标记的设备上响铃。"
+            "value" : "CollaborativeIA 会自动将此仪表板上的每个配置文件与这台设备配对，同时保留你的其他设备。每台设备都会收到通知，来电则在下方标记的设备上响铃。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 會自動將此儀表板上的每個設定檔與這部裝置配對，同時保留你的其他裝置。每部裝置都會收到通知，來電則在下方標示的裝置上響鈴。"
+            "value" : "CollaborativeIA 會自動將此儀表板上的每個設定檔與這部裝置配對，同時保留你的其他裝置。每部裝置都會收到通知，來電則在下方標示的裝置上響鈴。"
           }
         }
       }
@@ -42534,79 +42534,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anweisungen brauchen ein neueres Conduit-Plugin auf deinem Hermes-Host (%@ oder neuer)."
+            "value" : "Anweisungen brauchen ein neueres CollaborativeIA-Plugin auf deinem Hermes-Host (%@ oder neuer)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las instrucciones necesitan un plugin de Conduit más reciente en tu host de Hermes (%@ o posterior)."
+            "value" : "Las instrucciones necesitan un plugin de CollaborativeIA más reciente en tu host de Hermes (%@ o posterior)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les instructions nécessitent un plugin Conduit plus récent sur ton hôte Hermes (%@ ou ultérieur)."
+            "value" : "Les instructions nécessitent un plugin CollaborativeIA plus récent sur ton hôte Hermes (%@ ou ultérieur)."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instruksi memerlukan plugin Conduit yang lebih baru di host Hermes kamu (%@ atau lebih baru)."
+            "value" : "Instruksi memerlukan plugin CollaborativeIA yang lebih baru di host Hermes kamu (%@ atau lebih baru)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le istruzioni richiedono un plugin Conduit più recente sul tuo host Hermes (%@ o successivo)."
+            "value" : "Le istruzioni richiedono un plugin CollaborativeIA più recente sul tuo host Hermes (%@ o successivo)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指示を使うには Hermes ホストの Conduit プラグインを更新してください（%@ 以降）。"
+            "value" : "指示を使うには Hermes ホストの CollaborativeIA プラグインを更新してください（%@ 以降）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지시사항을 사용하려면 Hermes 호스트에 더 새로운 Conduit 플러그인이 필요합니다(%@ 이상)."
+            "value" : "지시사항을 사용하려면 Hermes 호스트에 더 새로운 CollaborativeIA 플러그인이 필요합니다(%@ 이상)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instrukcje wymagają nowszej wtyczki Conduit na twoim hoście Hermes (%@ lub nowszej)."
+            "value" : "Instrukcje wymagają nowszej wtyczki CollaborativeIA na twoim hoście Hermes (%@ lub nowszej)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As instruções precisam de um plugin do Conduit mais recente no seu host Hermes (%@ ou posterior)."
+            "value" : "As instruções precisam de um plugin do CollaborativeIA mais recente no seu host Hermes (%@ ou posterior)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для инструкций нужен более новый плагин Conduit на вашем хосте Hermes (%@ или новее)."
+            "value" : "Для инструкций нужен более новый плагин CollaborativeIA на вашем хосте Hermes (%@ или новее)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talimatlar için Hermes sunucunda daha yeni bir Conduit eklentisi gerekir (%@ veya sonrası)."
+            "value" : "Talimatlar için Hermes sunucunda daha yeni bir CollaborativeIA eklentisi gerekir (%@ veya sonrası)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指示需要你的 Hermes 主机上装有更新的 Conduit 插件（%@ 或更高版本）。"
+            "value" : "指示需要你的 Hermes 主机上装有更新的 CollaborativeIA 插件（%@ 或更高版本）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指示需要你的 Hermes 主機上裝有更新的 Conduit 外掛（%@ 或更新版本）。"
+            "value" : "指示需要你的 Hermes 主機上裝有更新的 CollaborativeIA 外掛（%@ 或更新版本）。"
           }
         }
       }
@@ -42780,79 +42780,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt am Anfang der Zeile jeder Antwort, wie schnell sie geschrieben wurde, in Token pro Sekunde. Das Conduit-Plugin misst das anhand der Token-Zahlen deines Anbieters und der Zeit, die das Modell mit Schreiben verbracht hat. Antworten von vor Plugin 0.204.0 zeigen daher keinen Wert."
+            "value" : "Zeigt am Anfang der Zeile jeder Antwort, wie schnell sie geschrieben wurde, in Token pro Sekunde. Das CollaborativeIA-Plugin misst das anhand der Token-Zahlen deines Anbieters und der Zeit, die das Modell mit Schreiben verbracht hat. Antworten von vor Plugin 0.204.0 zeigen daher keinen Wert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra al inicio de la fila de cada respuesta lo rápido que se escribió, en tokens por segundo. El plugin de Conduit lo mide con los recuentos de tokens de tu proveedor y el tiempo que el modelo pasó escribiendo, así que las respuestas anteriores al plugin 0.204.0 no muestran ninguna."
+            "value" : "Muestra al inicio de la fila de cada respuesta lo rápido que se escribió, en tokens por segundo. El plugin de CollaborativeIA lo mide con los recuentos de tokens de tu proveedor y el tiempo que el modelo pasó escribiendo, así que las respuestas anteriores al plugin 0.204.0 no muestran ninguna."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche au début de la ligne de chaque réponse la vitesse à laquelle elle a été écrite, en jetons par seconde. Le plugin Conduit la mesure à partir des décomptes de jetons de votre fournisseur et du temps passé par le modèle à écrire : les réponses antérieures au plugin 0.204.0 n'en affichent pas."
+            "value" : "Affiche au début de la ligne de chaque réponse la vitesse à laquelle elle a été écrite, en jetons par seconde. Le plugin CollaborativeIA la mesure à partir des décomptes de jetons de votre fournisseur et du temps passé par le modèle à écrire : les réponses antérieures au plugin 0.204.0 n'en affichent pas."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan seberapa cepat setiap balasan ditulis, dalam token per detik, di awal barisnya. Plugin Conduit mengukurnya dari jumlah token penyedia Anda dan waktu yang dihabiskan model untuk menulis, jadi balasan dari sebelum plugin 0.204.0 tidak menampilkannya."
+            "value" : "Menampilkan seberapa cepat setiap balasan ditulis, dalam token per detik, di awal barisnya. Plugin CollaborativeIA mengukurnya dari jumlah token penyedia Anda dan waktu yang dihabiskan model untuk menulis, jadi balasan dari sebelum plugin 0.204.0 tidak menampilkannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra all'inizio della riga di ogni risposta quanto velocemente è stata scritta, in token al secondo. Il plugin Conduit la misura dai conteggi di token del tuo provider e dal tempo che il modello ha impiegato a scrivere, quindi le risposte precedenti al plugin 0.204.0 non la mostrano."
+            "value" : "Mostra all'inizio della riga di ogni risposta quanto velocemente è stata scritta, in token al secondo. Il plugin CollaborativeIA la misura dai conteggi di token del tuo provider e dal tempo che il modello ha impiegato a scrivere, quindi le risposte precedenti al plugin 0.204.0 non la mostrano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各返信の行の先頭に、書かれた速さを毎秒トークン数で表示します。Conduit プラグインがプロバイダーのトークン数とモデルが書くのにかかった時間から測るため、プラグイン 0.204.0 より前の返信には表示されません。"
+            "value" : "各返信の行の先頭に、書かれた速さを毎秒トークン数で表示します。CollaborativeIA プラグインがプロバイダーのトークン数とモデルが書くのにかかった時間から測るため、プラグイン 0.204.0 より前の返信には表示されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "각 답장 줄의 앞에 작성 속도를 초당 토큰 수로 표시합니다. Conduit 플러그인이 제공자의 토큰 수와 모델이 작성하는 데 걸린 시간으로 측정하므로, 플러그인 0.204.0 이전의 답장에는 표시되지 않습니다."
+            "value" : "각 답장 줄의 앞에 작성 속도를 초당 토큰 수로 표시합니다. CollaborativeIA 플러그인이 제공자의 토큰 수와 모델이 작성하는 데 걸린 시간으로 측정하므로, 플러그인 0.204.0 이전의 답장에는 표시되지 않습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje na początku wiersza każdej odpowiedzi, jak szybko została napisana, w tokenach na sekundę. Wtyczka Conduit mierzy to na podstawie liczby tokenów od Twojego dostawcy i czasu, jaki model spędził na pisaniu, więc odpowiedzi sprzed wtyczki 0.204.0 jej nie pokazują."
+            "value" : "Pokazuje na początku wiersza każdej odpowiedzi, jak szybko została napisana, w tokenach na sekundę. Wtyczka CollaborativeIA mierzy to na podstawie liczby tokenów od Twojego dostawcy i czasu, jaki model spędził na pisaniu, więc odpowiedzi sprzed wtyczki 0.204.0 jej nie pokazują."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra no início da linha de cada resposta a rapidez com que ela foi escrita, em tokens por segundo. O plugin do Conduit mede isso com as contagens de tokens do seu provedor e o tempo que o modelo levou escrevendo, então respostas de antes do plugin 0.204.0 não mostram nenhuma."
+            "value" : "Mostra no início da linha de cada resposta a rapidez com que ela foi escrita, em tokens por segundo. O plugin do CollaborativeIA mede isso com as contagens de tokens do seu provedor e o tempo que o modelo levou escrevendo, então respostas de antes do plugin 0.204.0 não mostram nenhuma."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает в начале строки каждого ответа, как быстро он был написан, в токенах в секунду. Плагин Conduit измеряет это по количеству токенов от вашего провайдера и времени, которое модель потратила на написание, поэтому у ответов до плагина 0.204.0 скорости нет."
+            "value" : "Показывает в начале строки каждого ответа, как быстро он был написан, в токенах в секунду. Плагин CollaborativeIA измеряет это по количеству токенов от вашего провайдера и времени, которое модель потратила на написание, поэтому у ответов до плагина 0.204.0 скорости нет."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her yanıtın satırının başında, yanıtın ne kadar hızlı yazıldığını saniyedeki token sayısıyla gösterir. Conduit eklentisi bunu sağlayıcınızın token sayılarından ve modelin yazmaya harcadığı süreden ölçer; bu yüzden eklenti 0.204.0 öncesindeki yanıtlarda gösterilmez."
+            "value" : "Her yanıtın satırının başında, yanıtın ne kadar hızlı yazıldığını saniyedeki token sayısıyla gösterir. CollaborativeIA eklentisi bunu sağlayıcınızın token sayılarından ve modelin yazmaya harcadığı süreden ölçer; bu yüzden eklenti 0.204.0 öncesindeki yanıtlarda gösterilmez."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在每条回复所在行的开头显示它的写作速度，单位为每秒 token 数。Conduit 插件根据你的服务商提供的 token 数和模型写作所用的时间来测量，因此插件 0.204.0 之前的回复不会显示。"
+            "value" : "在每条回复所在行的开头显示它的写作速度，单位为每秒 token 数。CollaborativeIA 插件根据你的服务商提供的 token 数和模型写作所用的时间来测量，因此插件 0.204.0 之前的回复不会显示。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在每則回覆所在列的開頭顯示它的撰寫速度，單位為每秒 token 數。Conduit 外掛根據你的服務商提供的 token 數和模型撰寫所花的時間來測量，因此外掛 0.204.0 之前的回覆不會顯示。"
+            "value" : "在每則回覆所在列的開頭顯示它的撰寫速度，單位為每秒 token 數。CollaborativeIA 外掛根據你的服務商提供的 token 數和模型撰寫所花的時間來測量，因此外掛 0.204.0 之前的回覆不會顯示。"
           }
         }
       }
@@ -42862,79 +42862,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit für den Computer"
+            "value" : "CollaborativeIA für den Computer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit para ordenador"
+            "value" : "CollaborativeIA para ordenador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit pour ordinateur"
+            "value" : "CollaborativeIA pour ordinateur"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit untuk desktop"
+            "value" : "CollaborativeIA untuk desktop"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit per computer"
+            "value" : "CollaborativeIA per computer"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デスクトップ版 Conduit"
+            "value" : "デスクトップ版 CollaborativeIA"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데스크톱용 Conduit"
+            "value" : "데스크톱용 CollaborativeIA"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na komputer"
+            "value" : "CollaborativeIA na komputer"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit para computador"
+            "value" : "CollaborativeIA para computador"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit для компьютера"
+            "value" : "CollaborativeIA для компьютера"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masaüstü için Conduit"
+            "value" : "Masaüstü için CollaborativeIA"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit"
+            "value" : "桌面版 CollaborativeIA"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit"
+            "value" : "桌面版 CollaborativeIA"
           }
         }
       }
@@ -43190,37 +43190,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit für den Computer wurde schon mit diesem Hermes verwendet."
+            "value" : "CollaborativeIA für den Computer wurde schon mit diesem Hermes verwendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit para ordenador ya se ha usado con este Hermes."
+            "value" : "CollaborativeIA para ordenador ya se ha usado con este Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit pour ordinateur a déjà été utilisé avec ce Hermes."
+            "value" : "CollaborativeIA pour ordinateur a déjà été utilisé avec ce Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit untuk desktop sudah digunakan dengan Hermes ini."
+            "value" : "CollaborativeIA untuk desktop sudah digunakan dengan Hermes ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit per computer è già stato usato con questo Hermes."
+            "value" : "CollaborativeIA per computer è già stato usato con questo Hermes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デスクトップ版 Conduit はこの Hermes で使われています。"
+            "value" : "デスクトップ版 CollaborativeIA はこの Hermes で使われています。"
           }
         },
         "ko" : {
@@ -43232,37 +43232,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na komputer był już używany z tym Hermesem."
+            "value" : "CollaborativeIA na komputer był już używany z tym Hermesem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit para computador já foi usado com este Hermes."
+            "value" : "O CollaborativeIA para computador já foi usado com este Hermes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit для компьютера уже подключался к этому Hermes."
+            "value" : "CollaborativeIA для компьютера уже подключался к этому Hermes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masaüstü için Conduit bu Hermes ile kullanıldı."
+            "value" : "Masaüstü için CollaborativeIA bu Hermes ile kullanıldı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit 已在此 Hermes 上使用过。"
+            "value" : "桌面版 CollaborativeIA 已在此 Hermes 上使用过。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit 已在此 Hermes 上使用過。"
+            "value" : "桌面版 CollaborativeIA 已在此 Hermes 上使用過。"
           }
         }
       }
@@ -43272,37 +43272,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit für den Computer wurde mit diesem Hermes noch nicht verwendet."
+            "value" : "CollaborativeIA für den Computer wurde mit diesem Hermes noch nicht verwendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit para ordenador aún no se ha usado con este Hermes."
+            "value" : "CollaborativeIA para ordenador aún no se ha usado con este Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit pour ordinateur n’a pas encore été utilisé avec ce Hermes."
+            "value" : "CollaborativeIA pour ordinateur n’a pas encore été utilisé avec ce Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit untuk desktop belum digunakan dengan Hermes ini."
+            "value" : "CollaborativeIA untuk desktop belum digunakan dengan Hermes ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit per computer non è ancora stato usato con questo Hermes."
+            "value" : "CollaborativeIA per computer non è ancora stato usato con questo Hermes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デスクトップ版 Conduit はまだこの Hermes で使われていません。"
+            "value" : "デスクトップ版 CollaborativeIA はまだこの Hermes で使われていません。"
           }
         },
         "ko" : {
@@ -43314,37 +43314,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na komputer nie był jeszcze używany z tym Hermesem."
+            "value" : "CollaborativeIA na komputer nie był jeszcze używany z tym Hermesem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit para computador ainda não foi usado com este Hermes."
+            "value" : "O CollaborativeIA para computador ainda não foi usado com este Hermes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit для компьютера ещё не подключался к этому Hermes."
+            "value" : "CollaborativeIA для компьютера ещё не подключался к этому Hermes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masaüstü için Conduit bu Hermes ile henüz kullanılmadı."
+            "value" : "Masaüstü için CollaborativeIA bu Hermes ile henüz kullanılmadı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit 尚未在此 Hermes 上使用。"
+            "value" : "桌面版 CollaborativeIA 尚未在此 Hermes 上使用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "桌面版 Conduit 尚未在此 Hermes 上使用。"
+            "value" : "桌面版 CollaborativeIA 尚未在此 Hermes 上使用。"
           }
         }
       }
@@ -43436,37 +43436,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit gibt es auch für deinen Computer"
+            "value" : "CollaborativeIA gibt es auch für deinen Computer"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit también está en tu ordenador"
+            "value" : "CollaborativeIA también está en tu ordenador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit existe aussi sur ordinateur"
+            "value" : "CollaborativeIA existe aussi sur ordinateur"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit juga ada untuk komputer Anda"
+            "value" : "CollaborativeIA juga ada untuk komputer Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit c’è anche per il computer"
+            "value" : "CollaborativeIA c’è anche per il computer"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit はコンピュータでも使えます"
+            "value" : "CollaborativeIA はコンピュータでも使えます"
           }
         },
         "ko" : {
@@ -43478,37 +43478,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit jest też na komputer"
+            "value" : "CollaborativeIA jest też na komputer"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit também está no computador"
+            "value" : "O CollaborativeIA também está no computador"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit есть и для компьютера"
+            "value" : "CollaborativeIA есть и для компьютера"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bilgisayarınızda da var"
+            "value" : "CollaborativeIA bilgisayarınızda da var"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 也有电脑版"
+            "value" : "CollaborativeIA 也有电脑版"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 也有電腦版"
+            "value" : "CollaborativeIA 也有電腦版"
           }
         }
       }
@@ -43600,79 +43600,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit für den Computer holen"
+            "value" : "CollaborativeIA für den Computer holen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtener Conduit para ordenador"
+            "value" : "Obtener CollaborativeIA para ordenador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenir Conduit pour ordinateur"
+            "value" : "Obtenir CollaborativeIA pour ordinateur"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dapatkan Conduit untuk desktop"
+            "value" : "Dapatkan CollaborativeIA untuk desktop"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scarica Conduit per computer"
+            "value" : "Scarica CollaborativeIA per computer"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デスクトップ版 Conduit を入手"
+            "value" : "デスクトップ版 CollaborativeIA を入手"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데스크톱용 Conduit 받기"
+            "value" : "데스크톱용 CollaborativeIA 받기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobierz Conduit na komputer"
+            "value" : "Pobierz CollaborativeIA na komputer"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obter o Conduit para computador"
+            "value" : "Obter o CollaborativeIA para computador"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установить Conduit для компьютера"
+            "value" : "Установить CollaborativeIA для компьютера"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masaüstü için Conduit edinin"
+            "value" : "Masaüstü için CollaborativeIA edinin"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "获取桌面版 Conduit"
+            "value" : "获取桌面版 CollaborativeIA"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取得桌面版 Conduit"
+            "value" : "取得桌面版 CollaborativeIA"
           }
         }
       }
@@ -44174,31 +44174,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Symbol zeigt keine Zahl."
+            "value" : "Das CollaborativeIA-Symbol zeigt keine Zahl."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El icono de Conduit no muestra ningún número."
+            "value" : "El icono de CollaborativeIA no muestra ningún número."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’icône de Conduit n’affiche aucun nombre."
+            "value" : "L’icône de CollaborativeIA n’affiche aucun nombre."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikon Conduit tidak menampilkan angka."
+            "value" : "Ikon CollaborativeIA tidak menampilkan angka."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’icona di Conduit non mostra alcun numero."
+            "value" : "L’icona di CollaborativeIA non mostra alcun numero."
           }
         },
         "ja" : {
@@ -44210,43 +44210,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 아이콘에 숫자를 표시하지 않습니다."
+            "value" : "CollaborativeIA 아이콘에 숫자를 표시하지 않습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ikona Conduit nie pokazuje liczby."
+            "value" : "Ikona CollaborativeIA nie pokazuje liczby."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O ícone do Conduit não mostra nenhum número."
+            "value" : "O ícone do CollaborativeIA não mostra nenhum número."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На значке Conduit нет числа."
+            "value" : "На значке CollaborativeIA нет числа."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit simgesi sayı göstermez."
+            "value" : "CollaborativeIA simgesi sayı göstermez."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 图标不显示数字。"
+            "value" : "CollaborativeIA 图标不显示数字。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 圖像不顯示數字。"
+            "value" : "CollaborativeIA 圖像不顯示數字。"
           }
         }
       }
@@ -47002,37 +47002,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte das Bild nicht kopieren."
+            "value" : "CollaborativeIA konnte das Bild nicht kopieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo copiar la imagen."
+            "value" : "CollaborativeIA no pudo copiar la imagen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu copier l’image."
+            "value" : "CollaborativeIA n’a pas pu copier l’image."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat menyalin gambar."
+            "value" : "CollaborativeIA tidak dapat menyalin gambar."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a copiare l’immagine."
+            "value" : "CollaborativeIA non è riuscito a copiare l’immagine."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit は画像をコピーできませんでした。"
+            "value" : "CollaborativeIA は画像をコピーできませんでした。"
           }
         },
         "ko" : {
@@ -47044,37 +47044,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł skopiować obrazu."
+            "value" : "CollaborativeIA nie mógł skopiować obrazu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu copiar a imagem."
+            "value" : "O CollaborativeIA não conseguiu copiar a imagem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не удалось скопировать изображение."
+            "value" : "CollaborativeIA не удалось скопировать изображение."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit resmi kopyalayamadı."
+            "value" : "CollaborativeIA resmi kopyalayamadı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法复制图片。"
+            "value" : "CollaborativeIA 无法复制图片。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法複製圖片。"
+            "value" : "CollaborativeIA 無法複製圖片。"
           }
         }
       }
@@ -47412,37 +47412,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte dieses Bild nicht verwenden."
+            "value" : "CollaborativeIA konnte dieses Bild nicht verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo usar esa imagen."
+            "value" : "CollaborativeIA no pudo usar esa imagen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu utiliser cette image."
+            "value" : "CollaborativeIA n’a pas pu utiliser cette image."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat menggunakan gambar itu."
+            "value" : "CollaborativeIA tidak dapat menggunakan gambar itu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a usare questa immagine."
+            "value" : "CollaborativeIA non è riuscito a usare questa immagine."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit はこの画像を使用できませんでした。"
+            "value" : "CollaborativeIA はこの画像を使用できませんでした。"
           }
         },
         "ko" : {
@@ -47454,37 +47454,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł użyć tego obrazu."
+            "value" : "CollaborativeIA nie mógł użyć tego obrazu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu usar essa imagem."
+            "value" : "O CollaborativeIA não conseguiu usar essa imagem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не смог использовать это изображение."
+            "value" : "CollaborativeIA не смог использовать это изображение."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bu resmi kullanamadı."
+            "value" : "CollaborativeIA bu resmi kullanamadı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法使用该图片。"
+            "value" : "CollaborativeIA 无法使用该图片。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法使用該圖片。"
+            "value" : "CollaborativeIA 無法使用該圖片。"
           }
         }
       }
@@ -48520,37 +48520,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege die Reihenfolge der Tabs fest, blende die aus, die du nicht nutzt, und füge Pulse, Artefakte oder Live-Seiten als Tabs hinzu. Conduit öffnet sich mit dem ersten Tab. Gilt auf iPhone, iPad und Mac."
+            "value" : "Lege die Reihenfolge der Tabs fest, blende die aus, die du nicht nutzt, und füge Pulse, Artefakte oder Live-Seiten als Tabs hinzu. CollaborativeIA öffnet sich mit dem ersten Tab. Gilt auf iPhone, iPad und Mac."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts or Live Pages as tabs. Conduit opens on the first tab. Applies on iPhone, iPad and Mac."
+            "value" : "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts or Live Pages as tabs. CollaborativeIA opens on the first tab. Applies on iPhone, iPad and Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el orden de las pestañas, oculta las que no uses y añade Pulse, Artefactos o Páginas vivas como pestañas. Conduit se abre en la primera pestaña. Se aplica en iPhone, iPad y Mac."
+            "value" : "Elige el orden de las pestañas, oculta las que no uses y añade Pulse, Artefactos o Páginas vivas como pestañas. CollaborativeIA se abre en la primera pestaña. Se aplica en iPhone, iPad y Mac."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez l’ordre des onglets, masquez ceux que vous n’utilisez pas et ajoutez Pulse, Artefacts ou Pages vivantes comme onglets. Conduit s’ouvre sur le premier onglet. S’applique sur iPhone, iPad et Mac."
+            "value" : "Choisissez l’ordre des onglets, masquez ceux que vous n’utilisez pas et ajoutez Pulse, Artefacts ou Pages vivantes comme onglets. CollaborativeIA s’ouvre sur le premier onglet. S’applique sur iPhone, iPad et Mac."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih urutan tab, sembunyikan yang tidak dipakai, dan tambahkan Pulse, Artefak, atau Halaman Langsung sebagai tab. Conduit terbuka di tab pertama. Berlaku di iPhone, iPad, dan Mac."
+            "value" : "Pilih urutan tab, sembunyikan yang tidak dipakai, dan tambahkan Pulse, Artefak, atau Halaman Langsung sebagai tab. CollaborativeIA terbuka di tab pertama. Berlaku di iPhone, iPad, dan Mac."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli l’ordine delle schede, nascondi quelle che non usi e aggiungi Pulse, Artefatti o Pagine live come schede. Conduit si apre sulla prima scheda. Vale su iPhone, iPad e Mac."
+            "value" : "Scegli l’ordine delle schede, nascondi quelle che non usi e aggiungi Pulse, Artefatti o Pagine live come schede. CollaborativeIA si apre sulla prima scheda. Vale su iPhone, iPad e Mac."
           }
         },
         "ja" : {
@@ -48568,37 +48568,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz kolejność kart, ukryj te, których nie używasz, i dodaj Pulse, Artefakty lub Strony na żywo jako karty. Conduit otwiera się na pierwszej karcie. Dotyczy iPhone’a, iPada i Maca."
+            "value" : "Wybierz kolejność kart, ukryj te, których nie używasz, i dodaj Pulse, Artefakty lub Strony na żywo jako karty. CollaborativeIA otwiera się na pierwszej karcie. Dotyczy iPhone’a, iPada i Maca."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha a ordem das abas, oculte as que você não usa e adicione Pulse, Artefatos ou Páginas vivas como abas. O Conduit abre na primeira aba. Vale para iPhone, iPad e Mac."
+            "value" : "Escolha a ordem das abas, oculte as que você não usa e adicione Pulse, Artefatos ou Páginas vivas como abas. O CollaborativeIA abre na primeira aba. Vale para iPhone, iPad e Mac."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите порядок вкладок, скройте те, которыми не пользуетесь, и добавьте Pulse, «Артефакты» или «Живые страницы» как вкладки. Conduit открывается на первой вкладке. Действует на iPhone, iPad и Mac."
+            "value" : "Выберите порядок вкладок, скройте те, которыми не пользуетесь, и добавьте Pulse, «Артефакты» или «Живые страницы» как вкладки. CollaborativeIA открывается на первой вкладке. Действует на iPhone, iPad и Mac."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sekmelerin sırasını seçin, kullanmadıklarınızı gizleyin ve Pulse, Yapıtlar ya da Canlı Sayfalar’ı sekme olarak ekleyin. Conduit ilk sekmede açılır. iPhone, iPad ve Mac’te geçerlidir."
+            "value" : "Sekmelerin sırasını seçin, kullanmadıklarınızı gizleyin ve Pulse, Yapıtlar ya da Canlı Sayfalar’ı sekme olarak ekleyin. CollaborativeIA ilk sekmede açılır. iPhone, iPad ve Mac’te geçerlidir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择标签页的顺序，隐藏不用的标签页，并将 Pulse、“产物”或“实时页面”添加为标签页。Conduit 会在第一个标签页打开。适用于 iPhone、iPad 和 Mac。"
+            "value" : "选择标签页的顺序，隐藏不用的标签页，并将 Pulse、“产物”或“实时页面”添加为标签页。CollaborativeIA 会在第一个标签页打开。适用于 iPhone、iPad 和 Mac。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇分頁的順序，隱藏不用的分頁，並將 Pulse、「產物」或「即時頁面」加入為分頁。Conduit 會在第一個分頁打開。適用於 iPhone、iPad 和 Mac。"
+            "value" : "選擇分頁的順序，隱藏不用的分頁，並將 Pulse、「產物」或「即時頁面」加入為分頁。CollaborativeIA 會在第一個分頁打開。適用於 iPhone、iPad 和 Mac。"
           }
         }
       }
@@ -48856,37 +48856,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt auch eine Nachricht, die du in Conduit für Desktop gesendet hast, und schaltet den Bildschirm beim Start einmal ein. Mitteilungen müssen aktiviert sein."
+            "value" : "Zeigt auch eine Nachricht, die du in CollaborativeIA für Desktop gesendet hast, und schaltet den Bildschirm beim Start einmal ein. Mitteilungen müssen aktiviert sein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También muestra un mensaje que enviaste desde Conduit para escritorio y enciende la pantalla una vez cuando empieza. Requiere las notificaciones activadas."
+            "value" : "También muestra un mensaje que enviaste desde CollaborativeIA para escritorio y enciende la pantalla una vez cuando empieza. Requiere las notificaciones activadas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche aussi un message envoyé depuis Conduit pour ordinateur, et allume l’écran une fois lorsqu’il commence. Nécessite les notifications activées."
+            "value" : "Affiche aussi un message envoyé depuis CollaborativeIA pour ordinateur, et allume l’écran une fois lorsqu’il commence. Nécessite les notifications activées."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Juga menampilkan pesan yang Anda kirim dari Conduit untuk desktop, dan menyalakan layar sekali saat dimulai. Memerlukan notifikasi aktif."
+            "value" : "Juga menampilkan pesan yang Anda kirim dari CollaborativeIA untuk desktop, dan menyalakan layar sekali saat dimulai. Memerlukan notifikasi aktif."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra anche un messaggio inviato da Conduit per desktop e accende lo schermo una volta all’inizio. Richiede le notifiche attive."
+            "value" : "Mostra anche un messaggio inviato da CollaborativeIA per desktop e accende lo schermo una volta all’inizio. Richiede le notifiche attive."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit デスクトップ版から送信したメッセージも表示し、開始時に一度だけ画面を点灯します。通知をオンにする必要があります。"
+            "value" : "CollaborativeIA デスクトップ版から送信したメッセージも表示し、開始時に一度だけ画面を点灯します。通知をオンにする必要があります。"
           }
         },
         "ko" : {
@@ -48898,37 +48898,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje też wiadomość wysłaną z Conduit na komputer i raz włącza ekran, gdy praca się zaczyna. Wymaga włączonych powiadomień."
+            "value" : "Pokazuje też wiadomość wysłaną z CollaborativeIA na komputer i raz włącza ekran, gdy praca się zaczyna. Wymaga włączonych powiadomień."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também mostra uma mensagem que você enviou pelo Conduit para computador e acende a tela uma vez quando ela começa. Requer as notificações ativadas."
+            "value" : "Também mostra uma mensagem que você enviou pelo CollaborativeIA para computador e acende a tela uma vez quando ela começa. Requer as notificações ativadas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Также показывает сообщение, отправленное из Conduit для компьютера, и один раз включает экран, когда работа начинается. Нужны включённые уведомления."
+            "value" : "Также показывает сообщение, отправленное из CollaborativeIA для компьютера, и один раз включает экран, когда работа начинается. Нужны включённые уведомления."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masaüstü için Conduit'ten gönderdiğiniz bir mesajı da gösterir ve başladığında ekranı bir kez açar. Bildirimlerin açık olması gerekir."
+            "value" : "Masaüstü için CollaborativeIA'ten gönderdiğiniz bir mesajı da gösterir ve başladığında ekranı bir kez açar. Bildirimlerin açık olması gerekir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "也会显示你从桌面版 Conduit 发送的消息，并在开始时点亮一次屏幕。需要开启通知。"
+            "value" : "也会显示你从桌面版 CollaborativeIA 发送的消息，并在开始时点亮一次屏幕。需要开启通知。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "也會顯示你從桌面版 Conduit 傳送的訊息，並在開始時點亮一次螢幕。需要開啟通知。"
+            "value" : "也會顯示你從桌面版 CollaborativeIA 傳送的訊息，並在開始時點亮一次螢幕。需要開啟通知。"
           }
         }
       }
@@ -49190,73 +49190,73 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones de Conduit lo reproducen, para que las distingas de las de otras apps de oído. Las llamadas de Hermes suenan con su propio tono."
+            "value" : "Las notificaciones de CollaborativeIA lo reproducen, para que las distingas de las de otras apps de oído. Las llamadas de Hermes suenan con su propio tono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications de Conduit le jouent, pour les distinguer à l'oreille de celles des autres apps. Les appels de Hermes sonnent avec leur propre sonnerie."
+            "value" : "Les notifications de CollaborativeIA le jouent, pour les distinguer à l'oreille de celles des autres apps. Les appels de Hermes sonnent avec leur propre sonnerie."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifikasi Conduit memutarnya, sehingga Anda bisa membedakannya dari notifikasi app lain lewat suara. Panggilan dari Hermes berdering dengan nada deringnya sendiri."
+            "value" : "Notifikasi CollaborativeIA memutarnya, sehingga Anda bisa membedakannya dari notifikasi app lain lewat suara. Panggilan dari Hermes berdering dengan nada deringnya sendiri."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche di Conduit lo riproducono, così le distingui a orecchio da quelle delle altre app. Le chiamate da Hermes squillano con la loro suoneria."
+            "value" : "Le notifiche di CollaborativeIA lo riproducono, così le distingui a orecchio da quelle delle altre app. Le chiamate da Hermes squillano con la loro suoneria."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit の通知はこの音で鳴るので、ほかの App の通知と耳で区別できます。Hermes からの通話は専用の着信音で鳴ります。"
+            "value" : "CollaborativeIA の通知はこの音で鳴るので、ほかの App の通知と耳で区別できます。Hermes からの通話は専用の着信音で鳴ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 알림이 이 사운드를 재생하므로 다른 앱의 알림과 소리로 구별할 수 있습니다. Hermes의 전화는 자체 벨소리로 울립니다."
+            "value" : "CollaborativeIA 알림이 이 사운드를 재생하므로 다른 앱의 알림과 소리로 구별할 수 있습니다. Hermes의 전화는 자체 벨소리로 울립니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powiadomienia Conduit go odtwarzają, więc odróżnisz je na słuch od powiadomień innych aplikacji. Połączenia od Hermesa dzwonią własnym dzwonkiem."
+            "value" : "Powiadomienia CollaborativeIA go odtwarzają, więc odróżnisz je na słuch od powiadomień innych aplikacji. Połączenia od Hermesa dzwonią własnym dzwonkiem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações do Conduit tocam esse som, para você distingui-las das de outros apps pelo ouvido. As chamadas do Hermes tocam com o próprio toque."
+            "value" : "As notificações do CollaborativeIA tocam esse som, para você distingui-las das de outros apps pelo ouvido. As chamadas do Hermes tocam com o próprio toque."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления Conduit воспроизводят его, чтобы их можно было отличить от уведомлений других приложений на слух. Звонки от Hermes звучат своим рингтоном."
+            "value" : "Уведомления CollaborativeIA воспроизводят его, чтобы их можно было отличить от уведомлений других приложений на слух. Звонки от Hermes звучат своим рингтоном."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bildirimleri bu sesi çalar, böylece onları diğer uygulamaların bildirimlerinden kulakla ayırt edebilirsiniz. Hermes'ten gelen aramalar kendi zil sesiyle çalar."
+            "value" : "CollaborativeIA bildirimleri bu sesi çalar, böylece onları diğer uygulamaların bildirimlerinden kulakla ayırt edebilirsiniz. Hermes'ten gelen aramalar kendi zil sesiyle çalar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知会播放此声音，让你凭声音就能与其他 App 的通知区分开。来自 Hermes 的通话使用各自的铃声。"
+            "value" : "CollaborativeIA 的通知会播放此声音，让你凭声音就能与其他 App 的通知区分开。来自 Hermes 的通话使用各自的铃声。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 的通知會播放此聲音，讓你憑聲音就能與其他 App 的通知區分開。來自 Hermes 的通話使用各自的鈴聲。"
+            "value" : "CollaborativeIA 的通知會播放此聲音，讓你憑聲音就能與其他 App 的通知區分開。來自 Hermes 的通話使用各自的鈴聲。"
           }
         }
       }

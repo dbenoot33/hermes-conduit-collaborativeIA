@@ -6,79 +6,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin auf diesem Host kann das noch nicht."
+            "value" : "Das CollaborativeIA-Plugin auf diesem Host kann das noch nicht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit de este host todavía no tiene esto."
+            "value" : "El plugin de CollaborativeIA de este host todavía no tiene esto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit de cet hôte ne prend pas encore cela en charge."
+            "value" : "Le plugin CollaborativeIA de cet hôte ne prend pas encore cela en charge."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit di host ini belum mendukung ini."
+            "value" : "Plugin CollaborativeIA di host ini belum mendukung ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit su questo host non lo supporta ancora."
+            "value" : "Il plugin CollaborativeIA su questo host non lo supporta ancora."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このホストの Conduit プラグインはまだこれに対応していません。"
+            "value" : "このホストの CollaborativeIA プラグインはまだこれに対応していません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 호스트의 Conduit 플러그인은 아직 이 기능을 지원하지 않습니다."
+            "value" : "이 호스트의 CollaborativeIA 플러그인은 아직 이 기능을 지원하지 않습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit na tym hoście jeszcze tego nie obsługuje."
+            "value" : "Wtyczka CollaborativeIA na tym hoście jeszcze tego nie obsługuje."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit neste host ainda não tem isso."
+            "value" : "O plugin do CollaborativeIA neste host ainda não tem isso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit на этом хосте пока этого не поддерживает."
+            "value" : "Плагин CollaborativeIA на этом хосте пока этого не поддерживает."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ana bilgisayardaki Conduit eklentisi bunu henüz desteklemiyor."
+            "value" : "Bu ana bilgisayardaki CollaborativeIA eklentisi bunu henüz desteklemiyor."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主机上的 Conduit 插件尚不支持此功能。"
+            "value" : "此主机上的 CollaborativeIA 插件尚不支持此功能。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此主機上的 Conduit 外掛尚不支援此功能。"
+            "value" : "此主機上的 CollaborativeIA 外掛尚不支援此功能。"
           }
         }
       }
@@ -170,37 +170,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Host dieses Dashboards hält das Plugin aktuell, daher fragt Conduit hier nicht nach einem Update. Diese Auswahl gilt für deine anderen Dashboards."
+            "value" : "Der Host dieses Dashboards hält das Plugin aktuell, daher fragt CollaborativeIA hier nicht nach einem Update. Diese Auswahl gilt für deine anderen Dashboards."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El host de este panel mantiene el plugin al día, así que Conduit no pide actualizarlo aquí. Esta opción es para tus otros paneles."
+            "value" : "El host de este panel mantiene el plugin al día, así que CollaborativeIA no pide actualizarlo aquí. Esta opción es para tus otros paneles."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'hôte de ce tableau de bord garde le plugin à jour, donc Conduit ne demande pas de le mettre à jour ici. Ce choix vaut pour vos autres tableaux de bord."
+            "value" : "L'hôte de ce tableau de bord garde le plugin à jour, donc CollaborativeIA ne demande pas de le mettre à jour ici. Ce choix vaut pour vos autres tableaux de bord."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Host dasbor ini menjaga plugin tetap terbaru, jadi Conduit tidak meminta pembaruan di sini. Pilihan ini untuk dasbor Anda yang lain."
+            "value" : "Host dasbor ini menjaga plugin tetap terbaru, jadi CollaborativeIA tidak meminta pembaruan di sini. Pilihan ini untuk dasbor Anda yang lain."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'host di questa dashboard mantiene il plugin aggiornato, quindi qui Conduit non chiede di aggiornarlo. Questa scelta vale per le tue altre dashboard."
+            "value" : "L'host di questa dashboard mantiene il plugin aggiornato, quindi qui CollaborativeIA non chiede di aggiornarlo. Questa scelta vale per le tue altre dashboard."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このダッシュボードのホストがプラグインを最新に保つため、ここでは Conduit はアップデートを求めません。この設定はほかのダッシュボード用です。"
+            "value" : "このダッシュボードのホストがプラグインを最新に保つため、ここでは CollaborativeIA はアップデートを求めません。この設定はほかのダッシュボード用です。"
           }
         },
         "ko" : {
@@ -212,37 +212,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Host tego pulpitu dba o aktualność wtyczki, więc Conduit nie prosi tutaj o aktualizację. Ten wybór dotyczy Twoich innych pulpitów."
+            "value" : "Host tego pulpitu dba o aktualność wtyczki, więc CollaborativeIA nie prosi tutaj o aktualizację. Ten wybór dotyczy Twoich innych pulpitów."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O host deste painel mantém o plugin atualizado, então o Conduit não pede para atualizá-lo aqui. Esta opção vale para seus outros painéis."
+            "value" : "O host deste painel mantém o plugin atualizado, então o CollaborativeIA não pede para atualizá-lo aqui. Esta opção vale para seus outros painéis."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хост этой панели сам обновляет плагин, поэтому здесь Conduit не просит его обновить. Этот выбор действует для других ваших панелей."
+            "value" : "Хост этой панели сам обновляет плагин, поэтому здесь CollaborativeIA не просит его обновить. Этот выбор действует для других ваших панелей."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu panonun sunucusu eklentiyi güncel tutar, bu yüzden Conduit burada güncelleme istemez. Bu seçim diğer panolarınız içindir."
+            "value" : "Bu panonun sunucusu eklentiyi güncel tutar, bu yüzden CollaborativeIA burada güncelleme istemez. Bu seçim diğer panolarınız içindir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此仪表板的主机会保持插件为最新版本，因此 Conduit 不会在这里请你更新。此选项适用于你的其他仪表板。"
+            "value" : "此仪表板的主机会保持插件为最新版本，因此 CollaborativeIA 不会在这里请你更新。此选项适用于你的其他仪表板。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此儀表板的主機會讓外掛保持最新版本，因此 Conduit 不會在這裡請你更新。此選項適用於你的其他儀表板。"
+            "value" : "此儀表板的主機會讓外掛保持最新版本，因此 CollaborativeIA 不會在這裡請你更新。此選項適用於你的其他儀表板。"
           }
         }
       }
@@ -1488,43 +1488,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bittet dich nur um ein Update, wenn eine Plugin-Version als stabil markiert ist oder diese App eine neuere braucht. Du kannst hier jederzeit trotzdem aktualisieren."
+            "value" : "CollaborativeIA bittet dich nur um ein Update, wenn eine Plugin-Version als stabil markiert ist oder diese App eine neuere braucht. Du kannst hier jederzeit trotzdem aktualisieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit asks you to update only when a plugin version is marked stable, or this app needs a newer one. You can still update here any time."
+            "value" : "CollaborativeIA asks you to update only when a plugin version is marked stable, or this app needs a newer one. You can still update here any time."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit solo te pide actualizar cuando una versión del plugin está marcada como estable o esta app necesita una más nueva. Aun así, puedes actualizar aquí cuando quieras."
+            "value" : "CollaborativeIA solo te pide actualizar cuando una versión del plugin está marcada como estable o esta app necesita una más nueva. Aun así, puedes actualizar aquí cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ne vous propose de mettre à jour que lorsqu'une version du plugin est marquée stable ou que cette app en exige une plus récente. Vous pouvez toujours mettre à jour ici à tout moment."
+            "value" : "CollaborativeIA ne vous propose de mettre à jour que lorsqu'une version du plugin est marquée stable ou que cette app en exige une plus récente. Vous pouvez toujours mettre à jour ici à tout moment."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit hanya meminta Anda memperbarui saat versi plugin ditandai stabil, atau aplikasi ini membutuhkan versi yang lebih baru. Anda tetap bisa memperbarui di sini kapan saja."
+            "value" : "CollaborativeIA hanya meminta Anda memperbarui saat versi plugin ditandai stabil, atau aplikasi ini membutuhkan versi yang lebih baru. Anda tetap bisa memperbarui di sini kapan saja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ti chiede di aggiornare solo quando una versione del plugin è contrassegnata come stabile o questa app ne richiede una più recente. Puoi comunque aggiornare qui in qualsiasi momento."
+            "value" : "CollaborativeIA ti chiede di aggiornare solo quando una versione del plugin è contrassegnata come stabile o questa app ne richiede una più recente. Puoi comunque aggiornare qui in qualsiasi momento."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラグインのバージョンが安定版になったとき、またはこのアプリが新しいバージョンを必要とするときだけ、Conduit がアップデートを促します。ここからはいつでもアップデートできます。"
+            "value" : "プラグインのバージョンが安定版になったとき、またはこのアプリが新しいバージョンを必要とするときだけ、CollaborativeIA がアップデートを促します。ここからはいつでもアップデートできます。"
           }
         },
         "ko" : {
@@ -1536,37 +1536,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit prosi o aktualizację tylko wtedy, gdy wersja wtyczki zostanie oznaczona jako stabilna lub ta aplikacja wymaga nowszej. Nadal możesz zaktualizować tutaj w dowolnym momencie."
+            "value" : "CollaborativeIA prosi o aktualizację tylko wtedy, gdy wersja wtyczki zostanie oznaczona jako stabilna lub ta aplikacja wymaga nowszej. Nadal możesz zaktualizować tutaj w dowolnym momencie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit só pede para você atualizar quando uma versão do plugin é marcada como estável ou este app precisa de uma mais nova. Você ainda pode atualizar aqui a qualquer momento."
+            "value" : "O CollaborativeIA só pede para você atualizar quando uma versão do plugin é marcada como estável ou este app precisa de uma mais nova. Você ainda pode atualizar aqui a qualquer momento."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit просит обновиться, только когда версия плагина отмечена как стабильная или этому приложению нужна более новая. Обновить здесь можно в любой момент."
+            "value" : "CollaborativeIA просит обновиться, только когда версия плагина отмечена как стабильная или этому приложению нужна более новая. Обновить здесь можно в любой момент."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit yalnızca bir eklenti sürümü kararlı olarak işaretlendiğinde veya bu uygulama daha yeni bir sürüme ihtiyaç duyduğunda güncellemenizi ister. Yine de istediğiniz zaman buradan güncelleyebilirsiniz."
+            "value" : "CollaborativeIA yalnızca bir eklenti sürümü kararlı olarak işaretlendiğinde veya bu uygulama daha yeni bir sürüme ihtiyaç duyduğunda güncellemenizi ister. Yine de istediğiniz zaman buradan güncelleyebilirsiniz."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有当插件版本被标记为稳定版，或此 App 需要更新的版本时，Conduit 才会提醒你更新。你仍可随时在这里更新。"
+            "value" : "只有当插件版本被标记为稳定版，或此 App 需要更新的版本时，CollaborativeIA 才会提醒你更新。你仍可随时在这里更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有當外掛版本被標記為穩定版，或此 App 需要更新的版本時，Conduit 才會提醒你更新。你仍可隨時在這裡更新。"
+            "value" : "只有當外掛版本被標記為穩定版，或此 App 需要更新的版本時，CollaborativeIA 才會提醒你更新。你仍可隨時在這裡更新。"
           }
         }
       }
@@ -1576,43 +1576,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bittet dich um ein Update, sobald eine neue Plugin-Version erscheint."
+            "value" : "CollaborativeIA bittet dich um ein Update, sobald eine neue Plugin-Version erscheint."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit asks you to update whenever a new plugin version is out."
+            "value" : "CollaborativeIA asks you to update whenever a new plugin version is out."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit te pide actualizar cada vez que sale una nueva versión del plugin."
+            "value" : "CollaborativeIA te pide actualizar cada vez que sale una nueva versión del plugin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit vous propose de mettre à jour dès qu'une nouvelle version du plugin sort."
+            "value" : "CollaborativeIA vous propose de mettre à jour dès qu'une nouvelle version du plugin sort."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit meminta Anda memperbarui setiap kali versi plugin baru keluar."
+            "value" : "CollaborativeIA meminta Anda memperbarui setiap kali versi plugin baru keluar."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ti chiede di aggiornare ogni volta che esce una nuova versione del plugin."
+            "value" : "CollaborativeIA ti chiede di aggiornare ogni volta che esce una nuova versione del plugin."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいプラグインのバージョンが出るたびに、Conduit がアップデートを促します。"
+            "value" : "新しいプラグインのバージョンが出るたびに、CollaborativeIA がアップデートを促します。"
           }
         },
         "ko" : {
@@ -1624,37 +1624,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit prosi o aktualizację za każdym razem, gdy pojawi się nowa wersja wtyczki."
+            "value" : "CollaborativeIA prosi o aktualizację za każdym razem, gdy pojawi się nowa wersja wtyczki."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit pede para você atualizar sempre que sai uma nova versão do plugin."
+            "value" : "O CollaborativeIA pede para você atualizar sempre que sai uma nova versão do plugin."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit просит обновиться каждый раз, когда выходит новая версия плагина."
+            "value" : "CollaborativeIA просит обновиться каждый раз, когда выходит новая версия плагина."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit, yeni bir eklenti sürümü çıktığında güncellemenizi ister."
+            "value" : "CollaborativeIA, yeni bir eklenti sürümü çıktığında güncellemenizi ister."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每当插件有新版本时，Conduit 都会提醒你更新。"
+            "value" : "每当插件有新版本时，CollaborativeIA 都会提醒你更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每當外掛有新版本時，Conduit 都會提醒你更新。"
+            "value" : "每當外掛有新版本時，CollaborativeIA 都會提醒你更新。"
           }
         }
       }
@@ -1664,37 +1664,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit wurde beim letzten Mal unerwartet beendet"
+            "value" : "CollaborativeIA wurde beim letzten Mal unerwartet beendet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit se cerró inesperadamente la última vez"
+            "value" : "CollaborativeIA se cerró inesperadamente la última vez"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit s’est fermé de façon inattendue la dernière fois"
+            "value" : "CollaborativeIA s’est fermé de façon inattendue la dernière fois"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tertutup tiba-tiba terakhir kali"
+            "value" : "CollaborativeIA tertutup tiba-tiba terakhir kali"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’ultima volta Conduit si è chiuso in modo imprevisto"
+            "value" : "L’ultima volta CollaborativeIA si è chiuso in modo imprevisto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前回 Conduit が予期せず終了しました"
+            "value" : "前回 CollaborativeIA が予期せず終了しました"
           }
         },
         "ko" : {
@@ -1706,37 +1706,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio Conduit nieoczekiwanie się zamknął"
+            "value" : "Ostatnio CollaborativeIA nieoczekiwanie się zamknął"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit fechou inesperadamente da última vez"
+            "value" : "O CollaborativeIA fechou inesperadamente da última vez"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В прошлый раз Conduit неожиданно закрылся"
+            "value" : "В прошлый раз CollaborativeIA неожиданно закрылся"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit geçen sefer beklenmedik şekilde kapandı"
+            "value" : "CollaborativeIA geçen sefer beklenmedik şekilde kapandı"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 上次意外退出"
+            "value" : "CollaborativeIA 上次意外退出"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 上次意外結束"
+            "value" : "CollaborativeIA 上次意外結束"
           }
         }
       }
@@ -1746,37 +1746,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ist beim letzten Mal eingefroren"
+            "value" : "CollaborativeIA ist beim letzten Mal eingefroren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit se congeló la última vez"
+            "value" : "CollaborativeIA se congeló la última vez"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit s’est figé la dernière fois"
+            "value" : "CollaborativeIA s’est figé la dernière fois"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit macet terakhir kali"
+            "value" : "CollaborativeIA macet terakhir kali"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’ultima volta Conduit si è bloccato"
+            "value" : "L’ultima volta CollaborativeIA si è bloccato"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前回 Conduit がフリーズしました"
+            "value" : "前回 CollaborativeIA がフリーズしました"
           }
         },
         "ko" : {
@@ -1788,37 +1788,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnio Conduit się zawiesił"
+            "value" : "Ostatnio CollaborativeIA się zawiesił"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit travou da última vez"
+            "value" : "O CollaborativeIA travou da última vez"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В прошлый раз Conduit завис"
+            "value" : "В прошлый раз CollaborativeIA завис"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit geçen sefer dondu"
+            "value" : "CollaborativeIA geçen sefer dondu"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 上次卡住了"
+            "value" : "CollaborativeIA 上次卡住了"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 上次卡住了"
+            "value" : "CollaborativeIA 上次卡住了"
           }
         }
       }
@@ -1828,31 +1828,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin %@ ist verfügbar"
+            "value" : "CollaborativeIA-Plugin %@ ist verfügbar"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit %@ está disponible"
+            "value" : "El plugin de CollaborativeIA %@ está disponible"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit %@ est disponible"
+            "value" : "Le plugin CollaborativeIA %@ est disponible"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit %@ tersedia"
+            "value" : "Plugin CollaborativeIA %@ tersedia"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È disponibile il plugin Conduit %@"
+            "value" : "È disponibile il plugin CollaborativeIA %@"
           }
         },
         "ja" : {
@@ -1864,43 +1864,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인 %@ 사용 가능"
+            "value" : "CollaborativeIA 플러그인 %@ 사용 가능"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostępna jest wtyczka Conduit %@"
+            "value" : "Dostępna jest wtyczka CollaborativeIA %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit %@ está disponível"
+            "value" : "O plugin do CollaborativeIA %@ está disponível"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступен плагин Conduit %@"
+            "value" : "Доступен плагин CollaborativeIA %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisi %@ kullanılabilir"
+            "value" : "CollaborativeIA eklentisi %@ kullanılabilir"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 插件 %@ 可用"
+            "value" : "CollaborativeIA 插件 %@ 可用"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 外掛程式 %@ 可用"
+            "value" : "CollaborativeIA 外掛程式 %@ 可用"
           }
         }
       }
@@ -1910,31 +1910,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin %@ ist bereit"
+            "value" : "CollaborativeIA-Plugin %@ ist bereit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit %@ está listo"
+            "value" : "El plugin de CollaborativeIA %@ está listo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit %@ est prêt"
+            "value" : "Le plugin CollaborativeIA %@ est prêt"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit %@ siap"
+            "value" : "Plugin CollaborativeIA %@ siap"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit %@ è pronto"
+            "value" : "Il plugin CollaborativeIA %@ è pronto"
           }
         },
         "ja" : {
@@ -1946,43 +1946,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인 %@ 준비 완료"
+            "value" : "CollaborativeIA 플러그인 %@ 준비 완료"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit %@ jest gotowa"
+            "value" : "Wtyczka CollaborativeIA %@ jest gotowa"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit %@ está pronto"
+            "value" : "O plugin do CollaborativeIA %@ está pronto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit %@ готов"
+            "value" : "Плагин CollaborativeIA %@ готов"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisi %@ hazır"
+            "value" : "CollaborativeIA eklentisi %@ hazır"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 插件 %@ 已就绪"
+            "value" : "CollaborativeIA 插件 %@ 已就绪"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 外掛程式 %@ 已就緒"
+            "value" : "CollaborativeIA 外掛程式 %@ 已就緒"
           }
         }
       }
@@ -2238,31 +2238,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin konnte nicht aktualisiert werden"
+            "value" : "CollaborativeIA-Plugin konnte nicht aktualisiert werden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo actualizar el plugin de Conduit"
+            "value" : "No se pudo actualizar el plugin de CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de mettre à jour le plugin Conduit"
+            "value" : "Impossible de mettre à jour le plugin CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat memperbarui plugin Conduit"
+            "value" : "Tidak dapat memperbarui plugin CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile aggiornare il plugin Conduit"
+            "value" : "Impossibile aggiornare il plugin CollaborativeIA"
           }
         },
         "ja" : {
@@ -2274,43 +2274,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인을 업데이트할 수 없음"
+            "value" : "CollaborativeIA 플러그인을 업데이트할 수 없음"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zaktualizować wtyczki Conduit"
+            "value" : "Nie udało się zaktualizować wtyczki CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível atualizar o plugin do Conduit"
+            "value" : "Não foi possível atualizar o plugin do CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось обновить плагин Conduit"
+            "value" : "Не удалось обновить плагин CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisi güncellenemedi"
+            "value" : "CollaborativeIA eklentisi güncellenemedi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法更新 Conduit 插件"
+            "value" : "无法更新 CollaborativeIA 插件"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法更新 Conduit 外掛程式"
+            "value" : "無法更新 CollaborativeIA 外掛程式"
           }
         }
       }
@@ -4294,31 +4294,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Koppeln aus Conduit"
+            "value" : "Koppeln aus CollaborativeIA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vinculación desde Conduit"
+            "value" : "Vinculación desde CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jumelage depuis Conduit"
+            "value" : "Jumelage depuis CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemasangan dari Conduit"
+            "value" : "Pemasangan dari CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbinamento da Conduit"
+            "value" : "Abbinamento da CollaborativeIA"
           }
         },
         "ja" : {
@@ -4336,37 +4336,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parowanie z Conduit"
+            "value" : "Parowanie z CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emparelhamento pelo Conduit"
+            "value" : "Emparelhamento pelo CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сопряжение из Conduit"
+            "value" : "Сопряжение из CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit’ten eşleme"
+            "value" : "CollaborativeIA’ten eşleme"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 Conduit 配对"
+            "value" : "从 CollaborativeIA 配对"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Conduit 配對"
+            "value" : "從 CollaborativeIA 配對"
           }
         }
       }
@@ -5196,79 +5196,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den Bericht an den Entwickler von Conduit senden? Er zeigt, wo die App stehen geblieben ist, nie deine Nachrichten."
+            "value" : "Den Bericht an den Entwickler von CollaborativeIA senden? Er zeigt, wo die App stehen geblieben ist, nie deine Nachrichten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Enviar el informe al desarrollador de Conduit? Muestra dónde se detuvo la app, nunca tus mensajes."
+            "value" : "¿Enviar el informe al desarrollador de CollaborativeIA? Muestra dónde se detuvo la app, nunca tus mensajes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyer le rapport au développeur de Conduit ? Il indique où l’app s’est arrêtée, jamais vos messages."
+            "value" : "Envoyer le rapport au développeur de CollaborativeIA ? Il indique où l’app s’est arrêtée, jamais vos messages."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kirim laporan ke pengembang Conduit? Laporan menunjukkan di mana aplikasi berhenti dan tidak pernah menampilkan pesan Anda."
+            "value" : "Kirim laporan ke pengembang CollaborativeIA? Laporan menunjukkan di mana aplikasi berhenti dan tidak pernah menampilkan pesan Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inviare il rapporto allo sviluppatore di Conduit? Mostra dove si è fermata l’app, mai i tuoi messaggi."
+            "value" : "Inviare il rapporto allo sviluppatore di CollaborativeIA? Mostra dove si è fermata l’app, mai i tuoi messaggi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レポートを Conduit の開発者に送信しますか？アプリが止まった箇所だけが含まれ、メッセージは含まれません。"
+            "value" : "レポートを CollaborativeIA の開発者に送信しますか？アプリが止まった箇所だけが含まれ、メッセージは含まれません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 개발자에게 보고서를 보낼까요? 앱이 멈춘 위치만 담기며 메시지는 절대 포함되지 않습니다."
+            "value" : "CollaborativeIA 개발자에게 보고서를 보낼까요? 앱이 멈춘 위치만 담기며 메시지는 절대 포함되지 않습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysłać raport twórcy Conduit? Pokazuje, gdzie aplikacja się zatrzymała, i nigdy nie pokazuje Twoich wiadomości."
+            "value" : "Wysłać raport twórcy CollaborativeIA? Pokazuje, gdzie aplikacja się zatrzymała, i nigdy nie pokazuje Twoich wiadomości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviar o relatório ao desenvolvedor do Conduit? Ele mostra onde o app parou, nunca suas mensagens."
+            "value" : "Enviar o relatório ao desenvolvedor do CollaborativeIA? Ele mostra onde o app parou, nunca suas mensagens."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправить отчёт разработчику Conduit? В нём видно, где остановилось приложение, но никогда — ваши сообщения."
+            "value" : "Отправить отчёт разработчику CollaborativeIA? В нём видно, где остановилось приложение, но никогда — ваши сообщения."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapor Conduit'in geliştiricisine gönderilsin mi? Uygulamanın nerede durduğunu gösterir, mesajlarınızı asla göstermez."
+            "value" : "Rapor CollaborativeIA'in geliştiricisine gönderilsin mi? Uygulamanın nerede durduğunu gösterir, mesajlarınızı asla göstermez."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将报告发送给 Conduit 的开发者？报告只显示应用停在哪里，绝不包含你的消息。"
+            "value" : "将报告发送给 CollaborativeIA 的开发者？报告只显示应用停在哪里，绝不包含你的消息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要將報告傳送給 Conduit 的開發者嗎？報告只顯示 App 停在哪裡，絕不包含你的訊息。"
+            "value" : "要將報告傳送給 CollaborativeIA 的開發者嗎？報告只顯示 App 停在哪裡，絕不包含你的訊息。"
           }
         }
       }
@@ -5694,31 +5694,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe, um es in Conduit noch einmal zu versuchen."
+            "value" : "Tippe, um es in CollaborativeIA noch einmal zu versuchen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca para intentarlo de nuevo en Conduit."
+            "value" : "Toca para intentarlo de nuevo en CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez pour réessayer dans Conduit."
+            "value" : "Touchez pour réessayer dans CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ketuk untuk mencoba lagi di Conduit."
+            "value" : "Ketuk untuk mencoba lagi di CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca per riprovare in Conduit."
+            "value" : "Tocca per riprovare in CollaborativeIA."
           }
         },
         "ja" : {
@@ -5736,37 +5736,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij, aby spróbować ponownie w Conduit."
+            "value" : "Stuknij, aby spróbować ponownie w CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque para tentar de novo no Conduit."
+            "value" : "Toque para tentar de novo no CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите, чтобы повторить в Conduit."
+            "value" : "Нажмите, чтобы повторить в CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit'te yeniden denemek için dokun."
+            "value" : "CollaborativeIA'te yeniden denemek için dokun."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点以在 Conduit 中重试。"
+            "value" : "轻点以在 CollaborativeIA 中重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下以在 Conduit 中重試。"
+            "value" : "點一下以在 CollaborativeIA 中重試。"
           }
         }
       }
@@ -5858,31 +5858,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Antwort ist zu lang, um sie aus einer Mitteilungskarte zu senden. Öffne den Chat in Conduit und antworte dort."
+            "value" : "Diese Antwort ist zu lang, um sie aus einer Mitteilungskarte zu senden. Öffne den Chat in CollaborativeIA und antworte dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esa respuesta es demasiado larga para enviarla desde una tarjeta de notificación. Abre el chat en Conduit y responde allí."
+            "value" : "Esa respuesta es demasiado larga para enviarla desde una tarjeta de notificación. Abre el chat en CollaborativeIA y responde allí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette réponse est trop longue pour être envoyée depuis une carte de notification. Ouvrez la discussion dans Conduit et répondez-y."
+            "value" : "Cette réponse est trop longue pour être envoyée depuis une carte de notification. Ouvrez la discussion dans CollaborativeIA et répondez-y."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jawaban itu terlalu panjang untuk dikirim dari kartu notifikasi. Buka obrolan di Conduit dan jawab di sana."
+            "value" : "Jawaban itu terlalu panjang untuk dikirim dari kartu notifikasi. Buka obrolan di CollaborativeIA dan jawab di sana."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa risposta è troppo lunga per essere inviata da una scheda di notifica. Apri la chat in Conduit e rispondi da lì."
+            "value" : "Questa risposta è troppo lunga per essere inviata da una scheda di notifica. Apri la chat in CollaborativeIA e rispondi da lì."
           }
         },
         "ja" : {
@@ -5900,37 +5900,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta odpowiedź jest za długa, by wysłać ją z karty powiadomienia. Otwórz czat w Conduit i odpowiedz tam."
+            "value" : "Ta odpowiedź jest za długa, by wysłać ją z karty powiadomienia. Otwórz czat w CollaborativeIA i odpowiedz tam."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essa resposta é longa demais para enviar de um cartão de notificação. Abra o chat no Conduit e responda lá."
+            "value" : "Essa resposta é longa demais para enviar de um cartão de notificação. Abra o chat no CollaborativeIA e responda lá."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот ответ слишком длинный для отправки из карточки уведомления. Откройте чат в Conduit и ответьте там."
+            "value" : "Этот ответ слишком длинный для отправки из карточки уведомления. Откройте чат в CollaborativeIA и ответьте там."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu yanıt bir bildirim kartından gönderilemeyecek kadar uzun. Sohbeti Conduit'te açıp orada yanıtlayın."
+            "value" : "Bu yanıt bir bildirim kartından gönderilemeyecek kadar uzun. Sohbeti CollaborativeIA'te açıp orada yanıtlayın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这个回答太长，无法从通知卡片发送。请在 Conduit 中打开该对话并在那里回答。"
+            "value" : "这个回答太长，无法从通知卡片发送。请在 CollaborativeIA 中打开该对话并在那里回答。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個回答太長，無法從通知卡片傳送。請在 Conduit 中打開該聊天，並在那裡回答。"
+            "value" : "這個回答太長，無法從通知卡片傳送。請在 CollaborativeIA 中打開該聊天，並在那裡回答。"
           }
         }
       }
@@ -5940,31 +5940,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin ist aktuell"
+            "value" : "Das CollaborativeIA-Plugin ist aktuell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de Conduit está actualizado"
+            "value" : "El plugin de CollaborativeIA está actualizado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit est à jour"
+            "value" : "Le plugin CollaborativeIA est à jour"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit sudah versi terbaru"
+            "value" : "Plugin CollaborativeIA sudah versi terbaru"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin Conduit è aggiornato"
+            "value" : "Il plugin CollaborativeIA è aggiornato"
           }
         },
         "ja" : {
@@ -5976,43 +5976,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인이 최신 상태입니다"
+            "value" : "CollaborativeIA 플러그인이 최신 상태입니다"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka Conduit jest aktualna"
+            "value" : "Wtyczka CollaborativeIA jest aktualna"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit está atualizado"
+            "value" : "O plugin do CollaborativeIA está atualizado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин Conduit актуален"
+            "value" : "Плагин CollaborativeIA актуален"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisi güncel"
+            "value" : "CollaborativeIA eklentisi güncel"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 插件已是最新版本"
+            "value" : "CollaborativeIA 插件已是最新版本"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 外掛程式已是最新版本"
+            "value" : "CollaborativeIA 外掛程式已是最新版本"
           }
         }
       }
@@ -6514,31 +6514,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Push-Relay kann nicht an diesen Build von Conduit senden. Prüfe die APNs-Einstellungen des Relays."
+            "value" : "Das Push-Relay kann nicht an diesen Build von CollaborativeIA senden. Prüfe die APNs-Einstellungen des Relays."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El relay push no puede enviar a esta compilación de Conduit. Revisa los ajustes de APNs del relay."
+            "value" : "El relay push no puede enviar a esta compilación de CollaborativeIA. Revisa los ajustes de APNs del relay."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le relais push ne peut pas envoyer à cette version de Conduit. Vérifiez les réglages APNs du relais."
+            "value" : "Le relais push ne peut pas envoyer à cette version de CollaborativeIA. Vérifiez les réglages APNs du relais."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relai push tidak dapat mengirim ke build Conduit ini. Periksa pengaturan APNs relai."
+            "value" : "Relai push tidak dapat mengirim ke build CollaborativeIA ini. Periksa pengaturan APNs relai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il relay push non può inviare a questa build di Conduit. Controlla le impostazioni APNs del relay."
+            "value" : "Il relay push non può inviare a questa build di CollaborativeIA. Controlla le impostazioni APNs del relay."
           }
         },
         "ja" : {
@@ -6550,43 +6550,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "푸시 릴레이가 이 Conduit 빌드로 보낼 수 없어요. 릴레이의 APNs 설정을 확인하세요."
+            "value" : "푸시 릴레이가 이 CollaborativeIA 빌드로 보낼 수 없어요. 릴레이의 APNs 설정을 확인하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przekaźnik push nie może wysyłać do tej kompilacji Conduit. Sprawdź ustawienia APNs przekaźnika."
+            "value" : "Przekaźnik push nie może wysyłać do tej kompilacji CollaborativeIA. Sprawdź ustawienia APNs przekaźnika."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A retransmissão de push não pode enviar para esta versão do Conduit. Verifique as configurações de APNs da retransmissão."
+            "value" : "A retransmissão de push não pode enviar para esta versão do CollaborativeIA. Verifique as configurações de APNs da retransmissão."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Push-ретранслятор не может отправлять в эту сборку Conduit. Проверьте настройки APNs ретранслятора."
+            "value" : "Push-ретранслятор не может отправлять в эту сборку CollaborativeIA. Проверьте настройки APNs ретранслятора."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildirim aktarıcısı Conduit'in bu sürümüne gönderemiyor. Aktarıcının APNs ayarlarını kontrol edin."
+            "value" : "Bildirim aktarıcısı CollaborativeIA'in bu sürümüne gönderemiyor. Aktarıcının APNs ayarlarını kontrol edin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推送中继无法发送到此版本的 Conduit。请检查中继的 APNs 设置。"
+            "value" : "推送中继无法发送到此版本的 CollaborativeIA。请检查中继的 APNs 设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推播中繼無法傳送到此版本的 Conduit。請檢查中繼的 APNs 設定。"
+            "value" : "推播中繼無法傳送到此版本的 CollaborativeIA。請檢查中繼的 APNs 設定。"
           }
         }
       }
@@ -7088,31 +7088,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Hermes kann Plugins nicht aus Conduit aktualisieren"
+            "value" : "Dieses Hermes kann Plugins nicht aus CollaborativeIA aktualisieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este Hermes no puede actualizar plugins desde Conduit"
+            "value" : "Este Hermes no puede actualizar plugins desde CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce Hermes ne peut pas mettre à jour de plugins depuis Conduit"
+            "value" : "Ce Hermes ne peut pas mettre à jour de plugins depuis CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ini tidak dapat memperbarui plugin dari Conduit"
+            "value" : "Hermes ini tidak dapat memperbarui plugin dari CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo Hermes non può aggiornare plugin da Conduit"
+            "value" : "Questo Hermes non può aggiornare plugin da CollaborativeIA"
           }
         },
         "ja" : {
@@ -7130,37 +7130,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten Hermes nie może aktualizować wtyczek z Conduit"
+            "value" : "Ten Hermes nie może aktualizować wtyczek z CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este Hermes não pode atualizar plugins pelo Conduit"
+            "value" : "Este Hermes não pode atualizar plugins pelo CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот Hermes не может обновлять плагины из Conduit"
+            "value" : "Этот Hermes не может обновлять плагины из CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu Hermes eklentileri Conduit’ten güncelleyemiyor"
+            "value" : "Bu Hermes eklentileri CollaborativeIA’ten güncelleyemiyor"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 Hermes 无法从 Conduit 更新插件"
+            "value" : "此 Hermes 无法从 CollaborativeIA 更新插件"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此 Hermes 無法從 Conduit 更新外掛程式"
+            "value" : "此 Hermes 無法從 CollaborativeIA 更新外掛程式"
           }
         }
       }
@@ -7170,31 +7170,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Plugin dieses Dashboards (Version %@) ist älter als Ein-Tipp-Updates. Führe die Schritte unter „Manuell erledigen“ einmal auf dem Host aus. Danach aktualisiert Conduit es für dich."
+            "value" : "Das Plugin dieses Dashboards (Version %@) ist älter als Ein-Tipp-Updates. Führe die Schritte unter „Manuell erledigen“ einmal auf dem Host aus. Danach aktualisiert CollaborativeIA es für dich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de este panel (versión %@) es anterior a las actualizaciones con un toque. Ejecuta una vez en el host los pasos de «Hazlo manualmente». Después, Conduit lo actualizará por ti."
+            "value" : "El plugin de este panel (versión %@) es anterior a las actualizaciones con un toque. Ejecuta una vez en el host los pasos de «Hazlo manualmente». Después, CollaborativeIA lo actualizará por ti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin de ce tableau de bord (version %@) est antérieur aux mises à jour en un geste. Exécutez une fois sur l’hôte les étapes de « Le faire manuellement ». Ensuite, Conduit le mettra à jour pour vous."
+            "value" : "Le plugin de ce tableau de bord (version %@) est antérieur aux mises à jour en un geste. Exécutez une fois sur l’hôte les étapes de « Le faire manuellement ». Ensuite, CollaborativeIA le mettra à jour pour vous."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin dasbor ini (versi %@) lebih lama dari pembaruan sekali ketuk. Jalankan langkah di Lakukan secara manual di host sekali. Setelah itu, Conduit memperbaruinya untuk Anda."
+            "value" : "Plugin dasbor ini (versi %@) lebih lama dari pembaruan sekali ketuk. Jalankan langkah di Lakukan secara manual di host sekali. Setelah itu, CollaborativeIA memperbaruinya untuk Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin di questa dashboard (versione %@) è precedente agli aggiornamenti con un tocco. Esegui una volta sull’host i passaggi in «Fallo manualmente». Dopo, Conduit lo aggiornerà per te."
+            "value" : "Il plugin di questa dashboard (versione %@) è precedente agli aggiornamenti con un tocco. Esegui una volta sull’host i passaggi in «Fallo manualmente». Dopo, CollaborativeIA lo aggiornerà per te."
           }
         },
         "ja" : {
@@ -7212,37 +7212,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka tego panelu (wersja %@) jest starsza niż aktualizacje jednym dotknięciem. Wykonaj raz na hoście kroki z sekcji „Zrób to ręcznie”. Potem Conduit zaktualizuje ją za Ciebie."
+            "value" : "Wtyczka tego panelu (wersja %@) jest starsza niż aktualizacje jednym dotknięciem. Wykonaj raz na hoście kroki z sekcji „Zrób to ręcznie”. Potem CollaborativeIA zaktualizuje ją za Ciebie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin deste painel (versão %@) é anterior às atualizações com um toque. Execute uma vez no host os passos em “Fazer manualmente”. Depois disso, o Conduit o atualiza para você."
+            "value" : "O plugin deste painel (versão %@) é anterior às atualizações com um toque. Execute uma vez no host os passos em “Fazer manualmente”. Depois disso, o CollaborativeIA o atualiza para você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин этой панели (версия %@) старше обновлений одним касанием. Один раз выполните на хосте шаги из раздела «Сделать вручную». После этого Conduit будет обновлять его сам."
+            "value" : "Плагин этой панели (версия %@) старше обновлений одним касанием. Один раз выполните на хосте шаги из раздела «Сделать вручную». После этого CollaborativeIA будет обновлять его сам."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu panonun eklentisi (sürüm %@) tek dokunuşla güncellemelerden eski. Elle yapın altındaki adımları ana makinede bir kez çalıştırın. Bundan sonra Conduit onu sizin için günceller."
+            "value" : "Bu panonun eklentisi (sürüm %@) tek dokunuşla güncellemelerden eski. Elle yapın altındaki adımları ana makinede bir kez çalıştırın. Bundan sonra CollaborativeIA onu sizin için günceller."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此仪表板的插件（版本 %@）早于一键更新。请在主机上运行一次“手动操作”下的步骤。之后 Conduit 会为你更新。"
+            "value" : "此仪表板的插件（版本 %@）早于一键更新。请在主机上运行一次“手动操作”下的步骤。之后 CollaborativeIA 会为你更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此儀表板的外掛程式（版本 %@）早於一鍵更新。請在主機上執行一次「手動操作」下的步驟。之後 Conduit 會為你更新。"
+            "value" : "此儀表板的外掛程式（版本 %@）早於一鍵更新。請在主機上執行一次「手動操作」下的步驟。之後 CollaborativeIA 會為你更新。"
           }
         }
       }
@@ -7252,31 +7252,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Plugin dieses Dashboards fehlt oder ist älter als Ein-Tipp-Updates. Führe die Schritte unter „Manuell erledigen“ einmal auf dem Host aus. Danach aktualisiert Conduit es für dich."
+            "value" : "Das Plugin dieses Dashboards fehlt oder ist älter als Ein-Tipp-Updates. Führe die Schritte unter „Manuell erledigen“ einmal auf dem Host aus. Danach aktualisiert CollaborativeIA es für dich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin de este panel falta o es anterior a las actualizaciones con un toque. Ejecuta una vez en el host los pasos de «Hazlo manualmente». Después, Conduit lo actualizará por ti."
+            "value" : "El plugin de este panel falta o es anterior a las actualizaciones con un toque. Ejecuta una vez en el host los pasos de «Hazlo manualmente». Después, CollaborativeIA lo actualizará por ti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin de ce tableau de bord est absent ou antérieur aux mises à jour en un geste. Exécutez une fois sur l’hôte les étapes de « Le faire manuellement ». Ensuite, Conduit le mettra à jour pour vous."
+            "value" : "Le plugin de ce tableau de bord est absent ou antérieur aux mises à jour en un geste. Exécutez une fois sur l’hôte les étapes de « Le faire manuellement ». Ensuite, CollaborativeIA le mettra à jour pour vous."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin dasbor ini tidak ada atau lebih lama dari pembaruan sekali ketuk. Jalankan langkah di Lakukan secara manual di host sekali. Setelah itu, Conduit memperbaruinya untuk Anda."
+            "value" : "Plugin dasbor ini tidak ada atau lebih lama dari pembaruan sekali ketuk. Jalankan langkah di Lakukan secara manual di host sekali. Setelah itu, CollaborativeIA memperbaruinya untuk Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin di questa dashboard manca o è precedente agli aggiornamenti con un tocco. Esegui una volta sull’host i passaggi in «Fallo manualmente». Dopo, Conduit lo aggiornerà per te."
+            "value" : "Il plugin di questa dashboard manca o è precedente agli aggiornamenti con un tocco. Esegui una volta sull’host i passaggi in «Fallo manualmente». Dopo, CollaborativeIA lo aggiornerà per te."
           }
         },
         "ja" : {
@@ -7294,37 +7294,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczki tego panelu brakuje lub jest starsza niż aktualizacje jednym dotknięciem. Wykonaj raz na hoście kroki z sekcji „Zrób to ręcznie”. Potem Conduit zaktualizuje ją za Ciebie."
+            "value" : "Wtyczki tego panelu brakuje lub jest starsza niż aktualizacje jednym dotknięciem. Wykonaj raz na hoście kroki z sekcji „Zrób to ręcznie”. Potem CollaborativeIA zaktualizuje ją za Ciebie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin deste painel não está instalado ou é anterior às atualizações com um toque. Execute uma vez no host os passos em “Fazer manualmente”. Depois disso, o Conduit o atualiza para você."
+            "value" : "O plugin deste painel não está instalado ou é anterior às atualizações com um toque. Execute uma vez no host os passos em “Fazer manualmente”. Depois disso, o CollaborativeIA o atualiza para você."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагина этой панели нет или он старше обновлений одним касанием. Один раз выполните на хосте шаги из раздела «Сделать вручную». После этого Conduit будет обновлять его сам."
+            "value" : "Плагина этой панели нет или он старше обновлений одним касанием. Один раз выполните на хосте шаги из раздела «Сделать вручную». После этого CollaborativeIA будет обновлять его сам."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu panonun eklentisi yok ya da tek dokunuşla güncellemelerden eski. Elle yapın altındaki adımları ana makinede bir kez çalıştırın. Bundan sonra Conduit onu sizin için günceller."
+            "value" : "Bu panonun eklentisi yok ya da tek dokunuşla güncellemelerden eski. Elle yapın altındaki adımları ana makinede bir kez çalıştırın. Bundan sonra CollaborativeIA onu sizin için günceller."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此仪表板的插件缺失或早于一键更新。请在主机上运行一次“手动操作”下的步骤。之后 Conduit 会为你更新。"
+            "value" : "此仪表板的插件缺失或早于一键更新。请在主机上运行一次“手动操作”下的步骤。之后 CollaborativeIA 会为你更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此儀表板的外掛程式缺少或早於一鍵更新。請在主機上執行一次「手動操作」下的步驟。之後 Conduit 會為你更新。"
+            "value" : "此儀表板的外掛程式缺少或早於一鍵更新。請在主機上執行一次「手動操作」下的步驟。之後 CollaborativeIA 會為你更新。"
           }
         }
       }
@@ -7832,31 +7832,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit-Plugin aktualisieren?"
+            "value" : "CollaborativeIA-Plugin aktualisieren?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Actualizar el plugin de Conduit?"
+            "value" : "¿Actualizar el plugin de CollaborativeIA?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettre à jour le plugin Conduit ?"
+            "value" : "Mettre à jour le plugin CollaborativeIA ?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perbarui plugin Conduit?"
+            "value" : "Perbarui plugin CollaborativeIA?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornare il plugin Conduit?"
+            "value" : "Aggiornare il plugin CollaborativeIA?"
           }
         },
         "ja" : {
@@ -7868,43 +7868,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 플러그인을 업데이트할까요?"
+            "value" : "CollaborativeIA 플러그인을 업데이트할까요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizować wtyczkę Conduit?"
+            "value" : "Zaktualizować wtyczkę CollaborativeIA?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizar o plugin do Conduit?"
+            "value" : "Atualizar o plugin do CollaborativeIA?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновить плагин Conduit?"
+            "value" : "Обновить плагин CollaborativeIA?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit eklentisi güncellensin mi?"
+            "value" : "CollaborativeIA eklentisi güncellensin mi?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要更新 Conduit 插件吗？"
+            "value" : "要更新 CollaborativeIA 插件吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要更新 Conduit 外掛程式嗎？"
+            "value" : "要更新 CollaborativeIA 外掛程式嗎？"
           }
         }
       }
@@ -8078,31 +8078,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updates aus Conduit"
+            "value" : "Updates aus CollaborativeIA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualizaciones desde Conduit"
+            "value" : "Actualizaciones desde CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mises à jour depuis Conduit"
+            "value" : "Mises à jour depuis CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pembaruan dari Conduit"
+            "value" : "Pembaruan dari CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornamenti da Conduit"
+            "value" : "Aggiornamenti da CollaborativeIA"
           }
         },
         "ja" : {
@@ -8120,37 +8120,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizacje z Conduit"
+            "value" : "Aktualizacje z CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizações pelo Conduit"
+            "value" : "Atualizações pelo CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновления из Conduit"
+            "value" : "Обновления из CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit’ten güncellemeler"
+            "value" : "CollaborativeIA’ten güncellemeler"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从 Conduit 更新"
+            "value" : "从 CollaborativeIA 更新"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從 Conduit 更新"
+            "value" : "從 CollaborativeIA 更新"
           }
         }
       }
@@ -8844,31 +8844,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Antwort wurde nicht angenommen. Öffne den Chat in Conduit und antworte dort."
+            "value" : "Deine Antwort wurde nicht angenommen. Öffne den Chat in CollaborativeIA und antworte dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se aceptó tu respuesta. Abre el chat en Conduit y responde allí."
+            "value" : "No se aceptó tu respuesta. Abre el chat en CollaborativeIA y responde allí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre réponse n'a pas été acceptée. Ouvrez la discussion dans Conduit et répondez-y."
+            "value" : "Votre réponse n'a pas été acceptée. Ouvrez la discussion dans CollaborativeIA et répondez-y."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jawaban Anda tidak diterima. Buka obrolan di Conduit dan jawab di sana."
+            "value" : "Jawaban Anda tidak diterima. Buka obrolan di CollaborativeIA dan jawab di sana."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua risposta non è stata accettata. Apri la chat in Conduit e rispondi da lì."
+            "value" : "La tua risposta non è stata accettata. Apri la chat in CollaborativeIA e rispondi da lì."
           }
         },
         "ja" : {
@@ -8886,37 +8886,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja odpowiedź nie została przyjęta. Otwórz czat w Conduit i odpowiedz tam."
+            "value" : "Twoja odpowiedź nie została przyjęta. Otwórz czat w CollaborativeIA i odpowiedz tam."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua resposta não foi aceita. Abra o chat no Conduit e responda lá."
+            "value" : "Sua resposta não foi aceita. Abra o chat no CollaborativeIA e responda lá."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш ответ не принят. Откройте чат в Conduit и ответьте там."
+            "value" : "Ваш ответ не принят. Откройте чат в CollaborativeIA и ответьте там."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yanıtınız kabul edilmedi. Sohbeti Conduit'te açıp orada yanıtlayın."
+            "value" : "Yanıtınız kabul edilmedi. Sohbeti CollaborativeIA'te açıp orada yanıtlayın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的回答未被接受。请在 Conduit 中打开该对话并在那里回答。"
+            "value" : "你的回答未被接受。请在 CollaborativeIA 中打开该对话并在那里回答。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的回答未被接受。請在 Conduit 中打開該聊天，並在那裡回答。"
+            "value" : "你的回答未被接受。請在 CollaborativeIA 中打開該聊天，並在那裡回答。"
           }
         }
       }
@@ -9178,43 +9178,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bittet dich nicht um Updates. Neue Versionen, auch mit Sicherheitskorrekturen, warten hier, bis du aktualisierst. Ein Update, das du startest, fragt trotzdem nach seinem Neustart."
+            "value" : "CollaborativeIA bittet dich nicht um Updates. Neue Versionen, auch mit Sicherheitskorrekturen, warten hier, bis du aktualisierst. Ein Update, das du startest, fragt trotzdem nach seinem Neustart."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit doesn't ask you to update. New versions, security fixes included, wait here until you update. An update you start still asks for its restart."
+            "value" : "CollaborativeIA doesn't ask you to update. New versions, security fixes included, wait here until you update. An update you start still asks for its restart."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no te pide actualizar. Las versiones nuevas, incluidas las correcciones de seguridad, esperan aquí hasta que actualices. Una actualización que inicies sigue pidiendo su reinicio."
+            "value" : "CollaborativeIA no te pide actualizar. Las versiones nuevas, incluidas las correcciones de seguridad, esperan aquí hasta que actualices. Una actualización que inicies sigue pidiendo su reinicio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ne vous demande pas de mettre à jour. Les nouvelles versions, correctifs de sécurité compris, attendent ici jusqu’à votre mise à jour. Une mise à jour que vous lancez demande toujours son redémarrage."
+            "value" : "CollaborativeIA ne vous demande pas de mettre à jour. Les nouvelles versions, correctifs de sécurité compris, attendent ici jusqu’à votre mise à jour. Une mise à jour que vous lancez demande toujours son redémarrage."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak meminta Anda memperbarui. Versi baru, termasuk perbaikan keamanan, menunggu di sini sampai Anda memperbarui. Pembaruan yang Anda mulai tetap meminta untuk dimulai ulang."
+            "value" : "CollaborativeIA tidak meminta Anda memperbarui. Versi baru, termasuk perbaikan keamanan, menunggu di sini sampai Anda memperbarui. Pembaruan yang Anda mulai tetap meminta untuk dimulai ulang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non ti chiede di aggiornare. Le nuove versioni, correzioni di sicurezza comprese, aspettano qui finché non aggiorni. Un aggiornamento che avvii chiede comunque il suo riavvio."
+            "value" : "CollaborativeIA non ti chiede di aggiornare. Le nuove versioni, correzioni di sicurezza comprese, aspettano qui finché non aggiorni. Un aggiornamento che avvii chiede comunque il suo riavvio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit はアップデートを求めません。セキュリティ修正を含む新しいバージョンは、アップデートするまでここで待機します。開始したアップデートは、引き続き再起動を求めます。"
+            "value" : "CollaborativeIA はアップデートを求めません。セキュリティ修正を含む新しいバージョンは、アップデートするまでここで待機します。開始したアップデートは、引き続き再起動を求めます。"
           }
         },
         "ko" : {
@@ -9226,37 +9226,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie prosi o aktualizację. Nowe wersje, również z poprawkami bezpieczeństwa, czekają tutaj, aż je zaktualizujesz. Aktualizacja, którą rozpoczniesz, nadal poprosi o ponowne uruchomienie."
+            "value" : "CollaborativeIA nie prosi o aktualizację. Nowe wersje, również z poprawkami bezpieczeństwa, czekają tutaj, aż je zaktualizujesz. Aktualizacja, którą rozpoczniesz, nadal poprosi o ponowne uruchomienie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não pede para atualizar. Versões novas, incluindo correções de segurança, ficam aqui até você atualizar. Uma atualização que você iniciar ainda pede a reinicialização."
+            "value" : "O CollaborativeIA não pede para atualizar. Versões novas, incluindo correções de segurança, ficam aqui até você atualizar. Uma atualização que você iniciar ainda pede a reinicialização."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не просит обновиться. Новые версии, включая исправления безопасности, ждут здесь, пока вы не обновите. Обновление, которое вы запустили, всё равно попросит перезапуск."
+            "value" : "CollaborativeIA не просит обновиться. Новые версии, включая исправления безопасности, ждут здесь, пока вы не обновите. Обновление, которое вы запустили, всё равно попросит перезапуск."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit güncellemenizi istemez. Güvenlik düzeltmeleri dahil yeni sürümler, siz güncelleyene kadar burada bekler. Başlattığınız bir güncelleme yine de yeniden başlatma ister."
+            "value" : "CollaborativeIA güncellemenizi istemez. Güvenlik düzeltmeleri dahil yeni sürümler, siz güncelleyene kadar burada bekler. Başlattığınız bir güncelleme yine de yeniden başlatma ister."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 不会请你更新。新版本（包括安全修复）会在这里等你更新。你开始的更新仍会请你重启。"
+            "value" : "CollaborativeIA 不会请你更新。新版本（包括安全修复）会在这里等你更新。你开始的更新仍会请你重启。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 不會請你更新。新版本（包括安全性修正）會在這裡等你更新。你開始的更新仍會請你重新啟動。"
+            "value" : "CollaborativeIA 不會請你更新。新版本（包括安全性修正）會在這裡等你更新。你開始的更新仍會請你重新啟動。"
           }
         }
       }
@@ -9430,37 +9430,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Plugin meldet auf diesem Host eine Einschränkung, die diese Conduit-Version nicht kennt (%@)."
+            "value" : "Das Plugin meldet auf diesem Host eine Einschränkung, die diese CollaborativeIA-Version nicht kennt (%@)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plugin informa de una limitación en este host que esta versión de Conduit no conoce (%@)."
+            "value" : "El plugin informa de una limitación en este host que esta versión de CollaborativeIA no conoce (%@)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin signale sur cet hôte une limite que cette version de Conduit ne connaît pas (%@)."
+            "value" : "Le plugin signale sur cet hôte une limite que cette version de CollaborativeIA ne connaît pas (%@)."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin melaporkan batasan di host ini yang tidak dikenal versi Conduit ini (%@)."
+            "value" : "Plugin melaporkan batasan di host ini yang tidak dikenal versi CollaborativeIA ini (%@)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin segnala su questo host un limite che questa versione di Conduit non conosce (%@)."
+            "value" : "Il plugin segnala su questo host un limite che questa versione di CollaborativeIA non conosce (%@)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラグインがこのホストで、このバージョンの Conduit が知らない制限を報告しています（%@）。"
+            "value" : "プラグインがこのホストで、このバージョンの CollaborativeIA が知らない制限を報告しています（%@）。"
           }
         },
         "ko" : {
@@ -9472,37 +9472,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wtyczka zgłasza na tym hoście ograniczenie, którego ta wersja Conduit nie zna (%@)."
+            "value" : "Wtyczka zgłasza na tym hoście ograniczenie, którego ta wersja CollaborativeIA nie zna (%@)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin informa uma limitação neste host que esta versão do Conduit não conhece (%@)."
+            "value" : "O plugin informa uma limitação neste host que esta versão do CollaborativeIA não conhece (%@)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Плагин сообщает об ограничении на этом хосте, которое эта версия Conduit не знает (%@)."
+            "value" : "Плагин сообщает об ограничении на этом хосте, которое эта версия CollaborativeIA не знает (%@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eklenti bu sunucuda, Conduit'in bu sürümünün bilmediği bir kısıtlama bildiriyor (%@)."
+            "value" : "Eklenti bu sunucuda, CollaborativeIA'in bu sürümünün bilmediği bir kısıtlama bildiriyor (%@)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "插件在此主机上报告了一项此版本 Conduit 不认识的限制（%@）。"
+            "value" : "插件在此主机上报告了一项此版本 CollaborativeIA 不认识的限制（%@）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "外掛在此主機上回報了一項此版本 Conduit 不認識的限制（%@）。"
+            "value" : "外掛在此主機上回報了一項此版本 CollaborativeIA 不認識的限制（%@）。"
           }
         }
       }
@@ -9512,31 +9512,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Antwort kann noch nicht privat gesendet werden. Verbinde dich in Conduit erneut mit diesem Hermes und antworte dann noch einmal."
+            "value" : "Diese Antwort kann noch nicht privat gesendet werden. Verbinde dich in CollaborativeIA erneut mit diesem Hermes und antworte dann noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta respuesta aún no se puede enviar de forma privada. Vuelve a conectarte a este Hermes en Conduit y responde de nuevo."
+            "value" : "Esta respuesta aún no se puede enviar de forma privada. Vuelve a conectarte a este Hermes en CollaborativeIA y responde de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette réponse ne peut pas encore être envoyée de façon privée. Reconnectez-vous à ce Hermes dans Conduit, puis répondez à nouveau."
+            "value" : "Cette réponse ne peut pas encore être envoyée de façon privée. Reconnectez-vous à ce Hermes dans CollaborativeIA, puis répondez à nouveau."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jawaban ini belum bisa dikirim secara privat. Hubungkan ulang ke Hermes ini di Conduit, lalu jawab lagi."
+            "value" : "Jawaban ini belum bisa dikirim secara privat. Hubungkan ulang ke Hermes ini di CollaborativeIA, lalu jawab lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa risposta non può ancora essere inviata in modo privato. Riconnettiti a questo Hermes in Conduit, poi rispondi di nuovo."
+            "value" : "Questa risposta non può ancora essere inviata in modo privato. Riconnettiti a questo Hermes in CollaborativeIA, poi rispondi di nuovo."
           }
         },
         "ja" : {
@@ -9554,37 +9554,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tej odpowiedzi nie można jeszcze wysłać prywatnie. Połącz się ponownie z tym Hermesem w Conduit, a potem odpowiedz jeszcze raz."
+            "value" : "Tej odpowiedzi nie można jeszcze wysłać prywatnie. Połącz się ponownie z tym Hermesem w CollaborativeIA, a potem odpowiedz jeszcze raz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta resposta ainda não pode ser enviada de forma privada. Reconecte-se a este Hermes no Conduit e responda de novo."
+            "value" : "Esta resposta ainda não pode ser enviada de forma privada. Reconecte-se a este Hermes no CollaborativeIA e responda de novo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот ответ пока нельзя отправить приватно. Переподключитесь к этому Hermes в Conduit и ответьте ещё раз."
+            "value" : "Этот ответ пока нельзя отправить приватно. Переподключитесь к этому Hermes в CollaborativeIA и ответьте ещё раз."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu yanıt henüz gizli olarak gönderilemiyor. Conduit'te bu Hermes'e yeniden bağlanın, ardından tekrar yanıtlayın."
+            "value" : "Bu yanıt henüz gizli olarak gönderilemiyor. CollaborativeIA'te bu Hermes'e yeniden bağlanın, ardından tekrar yanıtlayın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此回答暂时无法私密发送。请在 Conduit 中重新连接此 Hermes，然后再回答一次。"
+            "value" : "此回答暂时无法私密发送。请在 CollaborativeIA 中重新连接此 Hermes，然后再回答一次。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此回答暫時無法私密傳送。請在 Conduit 中重新連線此 Hermes，然後再回答一次。"
+            "value" : "此回答暫時無法私密傳送。請在 CollaborativeIA 中重新連線此 Hermes，然後再回答一次。"
           }
         }
       }
@@ -10086,37 +10086,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Update ist auf dem Host nicht in Gang gekommen, daher wartet Conduit nicht mehr darauf. Versuche es noch einmal."
+            "value" : "Das Update ist auf dem Host nicht in Gang gekommen, daher wartet CollaborativeIA nicht mehr darauf. Versuche es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La actualización no llegó a empezar en el host, así que Conduit dejó de esperarla. Inténtalo de nuevo."
+            "value" : "La actualización no llegó a empezar en el host, así que CollaborativeIA dejó de esperarla. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La mise à jour n’a pas démarré sur l’hôte, Conduit a donc cessé de l’attendre. Réessaie."
+            "value" : "La mise à jour n’a pas démarré sur l’hôte, CollaborativeIA a donc cessé de l’attendre. Réessaie."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pembaruan tidak berjalan di host, jadi Conduit berhenti menunggunya. Coba lagi."
+            "value" : "Pembaruan tidak berjalan di host, jadi CollaborativeIA berhenti menunggunya. Coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’aggiornamento non è partito sull’host, quindi Conduit ha smesso di aspettarlo. Riprova."
+            "value" : "L’aggiornamento non è partito sull’host, quindi CollaborativeIA ha smesso di aspettarlo. Riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホストで更新が始まらなかったため、Conduit は待つのをやめました。もう一度お試しください。"
+            "value" : "ホストで更新が始まらなかったため、CollaborativeIA は待つのをやめました。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -10128,37 +10128,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizacja nie ruszyła na hoście, więc Conduit przestał na nią czekać. Spróbuj ponownie."
+            "value" : "Aktualizacja nie ruszyła na hoście, więc CollaborativeIA przestał na nią czekać. Spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A atualização não começou no host, então o Conduit parou de esperar por ela. Tente de novo."
+            "value" : "A atualização não começou no host, então o CollaborativeIA parou de esperar por ela. Tente de novo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновление так и не началось на хосте, поэтому Conduit перестал его ждать. Попробуйте ещё раз."
+            "value" : "Обновление так и не началось на хосте, поэтому CollaborativeIA перестал его ждать. Попробуйте ещё раз."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güncelleme ana makinede başlamadı, bu yüzden Conduit beklemeyi bıraktı. Tekrar dene."
+            "value" : "Güncelleme ana makinede başlamadı, bu yüzden CollaborativeIA beklemeyi bıraktı. Tekrar dene."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新没有在主机上开始，所以 Conduit 不再等待。请重试。"
+            "value" : "更新没有在主机上开始，所以 CollaborativeIA 不再等待。请重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新沒有在主機上開始，所以 Conduit 不再等待。請重試。"
+            "value" : "更新沒有在主機上開始，所以 CollaborativeIA 不再等待。請重試。"
           }
         }
       }
@@ -11234,31 +11234,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit hat Hermes nicht rechtzeitig erreicht. Tippe, um im Chat zu antworten."
+            "value" : "CollaborativeIA hat Hermes nicht rechtzeitig erreicht. Tippe, um im Chat zu antworten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo contactar con Hermes a tiempo. Toca para responder en el chat."
+            "value" : "CollaborativeIA no pudo contactar con Hermes a tiempo. Toca para responder en el chat."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n'a pas pu joindre Hermes à temps. Touchez pour répondre dans la discussion."
+            "value" : "CollaborativeIA n'a pas pu joindre Hermes à temps. Touchez pour répondre dans la discussion."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat menjangkau Hermes tepat waktu. Ketuk untuk menjawabnya di obrolan."
+            "value" : "CollaborativeIA tidak dapat menjangkau Hermes tepat waktu. Ketuk untuk menjawabnya di obrolan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a raggiungere Hermes in tempo. Tocca per rispondere nella chat."
+            "value" : "CollaborativeIA non è riuscito a raggiungere Hermes in tempo. Tocca per rispondere nella chat."
           }
         },
         "ja" : {
@@ -11276,37 +11276,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie połączył się z Hermesem na czas. Stuknij, aby odpowiedzieć w czacie."
+            "value" : "CollaborativeIA nie połączył się z Hermesem na czas. Stuknij, aby odpowiedzieć w czacie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu falar com o Hermes a tempo. Toque para responder no chat."
+            "value" : "O CollaborativeIA não conseguiu falar com o Hermes a tempo. Toque para responder no chat."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не смог вовремя связаться с Hermes. Нажмите, чтобы ответить в чате."
+            "value" : "CollaborativeIA не смог вовремя связаться с Hermes. Нажмите, чтобы ответить в чате."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit, Hermes'e zamanında ulaşamadı. Sohbette yanıtlamak için dokunun."
+            "value" : "CollaborativeIA, Hermes'e zamanında ulaşamadı. Sohbette yanıtlamak için dokunun."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 未能及时连接 Hermes。轻点以在聊天中回答。"
+            "value" : "CollaborativeIA 未能及时连接 Hermes。轻点以在聊天中回答。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 未能及時連上 Hermes。點一下以在聊天中回答。"
+            "value" : "CollaborativeIA 未能及時連上 Hermes。點一下以在聊天中回答。"
           }
         }
       }
@@ -11316,31 +11316,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte nicht aus der Mitteilung antworten. Tippe, um im Chat zu antworten."
+            "value" : "CollaborativeIA konnte nicht aus der Mitteilung antworten. Tippe, um im Chat zu antworten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo responder desde la notificación. Toca para responder en el chat."
+            "value" : "CollaborativeIA no pudo responder desde la notificación. Toca para responder en el chat."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n'a pas pu répondre depuis la notification. Touchez pour répondre dans la discussion."
+            "value" : "CollaborativeIA n'a pas pu répondre depuis la notification. Touchez pour répondre dans la discussion."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat menjawabnya dari notifikasi. Ketuk untuk menjawabnya di obrolan."
+            "value" : "CollaborativeIA tidak dapat menjawabnya dari notifikasi. Ketuk untuk menjawabnya di obrolan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a rispondere dalla notifica. Tocca per rispondere nella chat."
+            "value" : "CollaborativeIA non è riuscito a rispondere dalla notifica. Tocca per rispondere nella chat."
           }
         },
         "ja" : {
@@ -11358,37 +11358,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł odpowiedzieć z powiadomienia. Stuknij, aby odpowiedzieć w czacie."
+            "value" : "CollaborativeIA nie mógł odpowiedzieć z powiadomienia. Stuknij, aby odpowiedzieć w czacie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu responder pela notificação. Toque para responder no chat."
+            "value" : "O CollaborativeIA não conseguiu responder pela notificação. Toque para responder no chat."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не смог ответить из уведомления. Нажмите, чтобы ответить в чате."
+            "value" : "CollaborativeIA не смог ответить из уведомления. Нажмите, чтобы ответить в чате."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bildirimden yanıt veremedi. Sohbette yanıtlamak için dokunun."
+            "value" : "CollaborativeIA bildirimden yanıt veremedi. Sohbette yanıtlamak için dokunun."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法从通知中回答。轻点以在聊天中回答。"
+            "value" : "CollaborativeIA 无法从通知中回答。轻点以在聊天中回答。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法從通知中回答。點一下以在聊天中回答。"
+            "value" : "CollaborativeIA 無法從通知中回答。點一下以在聊天中回答。"
           }
         }
       }

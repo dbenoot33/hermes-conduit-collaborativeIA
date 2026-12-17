@@ -8330,31 +8330,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte dieses Bild nicht lesen. Versuche, es erneut zu kopieren."
+            "value" : "CollaborativeIA konnte dieses Bild nicht lesen. Versuche, es erneut zu kopieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo leer esa imagen. Vuelve a copiarla."
+            "value" : "CollaborativeIA no pudo leer esa imagen. Vuelve a copiarla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n'a pas pu lire cette image. Essayez de la copier à nouveau."
+            "value" : "CollaborativeIA n'a pas pu lire cette image. Essayez de la copier à nouveau."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat membaca gambar itu. Coba salin lagi."
+            "value" : "CollaborativeIA tidak dapat membaca gambar itu. Coba salin lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a leggere quell'immagine. Prova a copiarla di nuovo."
+            "value" : "CollaborativeIA non è riuscito a leggere quell'immagine. Prova a copiarla di nuovo."
           }
         },
         "ja" : {
@@ -8372,37 +8372,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł odczytać tego obrazu. Spróbuj skopiować go ponownie."
+            "value" : "CollaborativeIA nie mógł odczytać tego obrazu. Spróbuj skopiować go ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu ler essa imagem. Tente copiá-la de novo."
+            "value" : "O CollaborativeIA não conseguiu ler essa imagem. Tente copiá-la de novo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не удалось прочитать это изображение. Попробуйте скопировать его снова."
+            "value" : "CollaborativeIA не удалось прочитать это изображение. Попробуйте скопировать его снова."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bu görüntüyü okuyamadı. Yeniden kopyalamayı deneyin."
+            "value" : "CollaborativeIA bu görüntüyü okuyamadı. Yeniden kopyalamayı deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法读取该图片。请重新复制后再试。"
+            "value" : "CollaborativeIA 无法读取该图片。请重新复制后再试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法讀取該影像。請再拷貝一次。"
+            "value" : "CollaborativeIA 無法讀取該影像。請再拷貝一次。"
           }
         }
       }
@@ -8412,31 +8412,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte den eingefügten Text nicht lesen."
+            "value" : "CollaborativeIA konnte den eingefügten Text nicht lesen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo leer el texto pegado."
+            "value" : "CollaborativeIA no pudo leer el texto pegado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu lire le texte collé."
+            "value" : "CollaborativeIA n’a pas pu lire le texte collé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat membaca teks yang ditempel."
+            "value" : "CollaborativeIA tidak dapat membaca teks yang ditempel."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a leggere il testo incollato."
+            "value" : "CollaborativeIA non è riuscito a leggere il testo incollato."
           }
         },
         "ja" : {
@@ -8454,37 +8454,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł odczytać wklejonego tekstu."
+            "value" : "CollaborativeIA nie mógł odczytać wklejonego tekstu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu ler o texto colado."
+            "value" : "O CollaborativeIA não conseguiu ler o texto colado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не удалось прочитать вставленный текст."
+            "value" : "CollaborativeIA не удалось прочитать вставленный текст."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit yapıştırılan metni okuyamadı."
+            "value" : "CollaborativeIA yapıştırılan metni okuyamadı."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法读取粘贴的文本。"
+            "value" : "CollaborativeIA 无法读取粘贴的文本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法讀取貼上的文字。"
+            "value" : "CollaborativeIA 無法讀取貼上的文字。"
           }
         }
       }
@@ -15020,37 +15020,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes schützt Umgebungsdateien. Verwende für einen Hermes-Anbieter- oder Werkzeugschlüssel die entsprechenden Einstellungen in Conduit."
+            "value" : "Hermes schützt Umgebungsdateien. Verwende für einen Hermes-Anbieter- oder Werkzeugschlüssel die entsprechenden Einstellungen in CollaborativeIA."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes protege los archivos de entorno. Para cambiar una clave de proveedor o herramienta de Hermes, usa sus ajustes en Conduit."
+            "value" : "Hermes protege los archivos de entorno. Para cambiar una clave de proveedor o herramienta de Hermes, usa sus ajustes en CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes protège les fichiers d’environnement. Pour modifier une clé de fournisseur ou d’outil Hermes, utilisez les réglages correspondants dans Conduit."
+            "value" : "Hermes protège les fichiers d’environnement. Pour modifier une clé de fournisseur ou d’outil Hermes, utilisez les réglages correspondants dans CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes melindungi file lingkungan. Untuk kunci penyedia atau alat Hermes, gunakan pengaturannya di Conduit."
+            "value" : "Hermes melindungi file lingkungan. Untuk kunci penyedia atau alat Hermes, gunakan pengaturannya di CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes protegge i file di ambiente. Per una chiave di un provider o di uno strumento Hermes, usa le relative impostazioni in Conduit."
+            "value" : "Hermes protegge i file di ambiente. Per una chiave di un provider o di uno strumento Hermes, usa le relative impostazioni in CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes は環境ファイルを保護しています。Hermes のプロバイダーやツールのキーを変更するには、Conduit の該当する設定を使用してください。"
+            "value" : "Hermes は環境ファイルを保護しています。Hermes のプロバイダーやツールのキーを変更するには、CollaborativeIA の該当する設定を使用してください。"
           }
         },
         "ko" : {
@@ -15062,37 +15062,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes chroni pliki środowiskowe. Aby zmienić klucz dostawcy lub narzędzia Hermes, użyj odpowiednich ustawień w Conduit."
+            "value" : "Hermes chroni pliki środowiskowe. Aby zmienić klucz dostawcy lub narzędzia Hermes, użyj odpowiednich ustawień w CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes protege arquivos de ambiente. Para alterar uma chave de provedor ou ferramenta do Hermes, use as configurações correspondentes no Conduit."
+            "value" : "O Hermes protege arquivos de ambiente. Para alterar uma chave de provedor ou ferramenta do Hermes, use as configurações correspondentes no CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes защищает файлы окружения. Чтобы изменить ключ поставщика или инструмента Hermes, откройте соответствующие настройки в Conduit."
+            "value" : "Hermes защищает файлы окружения. Чтобы изменить ключ поставщика или инструмента Hermes, откройте соответствующие настройки в CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ortam dosyalarını korur. Hermes sağlayıcı veya araç anahtarı için Conduit’teki ilgili ayarları kullanın."
+            "value" : "Hermes ortam dosyalarını korur. Hermes sağlayıcı veya araç anahtarı için CollaborativeIA’teki ilgili ayarları kullanın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 会保护环境文件。要修改 Hermes 提供商或工具的密钥，请使用 Conduit 中的相应设置。"
+            "value" : "Hermes 会保护环境文件。要修改 Hermes 提供商或工具的密钥，请使用 CollaborativeIA 中的相应设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 會保護環境檔案。若要變更 Hermes 供應商或工具的金鑰，請使用 Conduit 中的對應設定。"
+            "value" : "Hermes 會保護環境檔案。若要變更 Hermes 供應商或工具的金鑰，請使用 CollaborativeIA 中的對應設定。"
           }
         }
       }
@@ -31556,7 +31556,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Fotos und Videos braucht Conduit Zugriff auf die Kamera. Du kannst ihn in den Einstellungen erlauben."
+            "value" : "Für Fotos und Videos braucht CollaborativeIA Zugriff auf die Kamera. Du kannst ihn in den Einstellungen erlauben."
           }
         },
         "es" : {
@@ -31638,31 +31638,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Chat wird aus Hermes Desktop übernommen. Falls dort gerade eine Antwort läuft, wartet Conduit, bis sie fertig ist."
+            "value" : "Dieser Chat wird aus Hermes Desktop übernommen. Falls dort gerade eine Antwort läuft, wartet CollaborativeIA, bis sie fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retomando este chat desde Hermes Desktop. Si está respondiendo, Conduit espera a que termine la respuesta."
+            "value" : "Retomando este chat desde Hermes Desktop. Si está respondiendo, CollaborativeIA espera a que termine la respuesta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reprise de cette discussion depuis Hermes Desktop. Si une réponse est en cours, Conduit attend qu'elle se termine."
+            "value" : "Reprise de cette discussion depuis Hermes Desktop. Si une réponse est en cours, CollaborativeIA attend qu'elle se termine."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengambil alih obrolan ini dari Hermes Desktop. Jika sedang membalas, Conduit menunggu balasan selesai."
+            "value" : "Mengambil alih obrolan ini dari Hermes Desktop. Jika sedang membalas, CollaborativeIA menunggu balasan selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripresa di questa chat da Hermes Desktop in corso. Se sta rispondendo, Conduit attende che la risposta termini."
+            "value" : "Ripresa di questa chat da Hermes Desktop in corso. Se sta rispondendo, CollaborativeIA attende che la risposta termini."
           }
         },
         "ja" : {
@@ -31680,37 +31680,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejmowanie tego czatu z Hermes Desktop. Jeśli trwa odpowiedź, Conduit poczeka na jej zakończenie."
+            "value" : "Przejmowanie tego czatu z Hermes Desktop. Jeśli trwa odpowiedź, CollaborativeIA poczeka na jej zakończenie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assumindo este chat do Hermes Desktop. Se houver uma resposta em andamento, o Conduit espera que ela termine."
+            "value" : "Assumindo este chat do Hermes Desktop. Se houver uma resposta em andamento, o CollaborativeIA espera que ela termine."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перенос чата из Hermes Desktop. Если там идёт ответ, Conduit дождётся его завершения."
+            "value" : "Перенос чата из Hermes Desktop. Если там идёт ответ, CollaborativeIA дождётся его завершения."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sohbet Hermes Desktop'tan devralınıyor. Yanıt veriyorsa Conduit yanıtın bitmesini bekler."
+            "value" : "Bu sohbet Hermes Desktop'tan devralınıyor. Yanıt veriyorsa CollaborativeIA yanıtın bitmesini bekler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在从 Hermes Desktop 接管此对话。如果它正在回复，Conduit 会等待回复结束。"
+            "value" : "正在从 Hermes Desktop 接管此对话。如果它正在回复，CollaborativeIA 会等待回复结束。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在從 Hermes Desktop 接管這個聊天。如果它正在回覆，Conduit 會等待回覆完成。"
+            "value" : "正在從 Hermes Desktop 接管這個聊天。如果它正在回覆，CollaborativeIA 會等待回覆完成。"
           }
         }
       }
@@ -31720,31 +31720,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Chat wird aus einem Hermes-Terminal übernommen. Falls dort gerade eine Antwort läuft, wartet Conduit, bis sie fertig ist."
+            "value" : "Dieser Chat wird aus einem Hermes-Terminal übernommen. Falls dort gerade eine Antwort läuft, wartet CollaborativeIA, bis sie fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retomando este chat desde un terminal de Hermes. Si está respondiendo, Conduit espera a que termine la respuesta."
+            "value" : "Retomando este chat desde un terminal de Hermes. Si está respondiendo, CollaborativeIA espera a que termine la respuesta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reprise de cette discussion depuis un terminal Hermes. Si une réponse est en cours, Conduit attend qu'elle se termine."
+            "value" : "Reprise de cette discussion depuis un terminal Hermes. Si une réponse est en cours, CollaborativeIA attend qu'elle se termine."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengambil alih obrolan ini dari terminal Hermes. Jika sedang membalas, Conduit menunggu balasan selesai."
+            "value" : "Mengambil alih obrolan ini dari terminal Hermes. Jika sedang membalas, CollaborativeIA menunggu balasan selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripresa di questa chat da un terminale Hermes in corso. Se sta rispondendo, Conduit attende che la risposta termini."
+            "value" : "Ripresa di questa chat da un terminale Hermes in corso. Se sta rispondendo, CollaborativeIA attende che la risposta termini."
           }
         },
         "ja" : {
@@ -31762,37 +31762,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejmowanie tego czatu z terminala Hermes. Jeśli trwa odpowiedź, Conduit poczeka na jej zakończenie."
+            "value" : "Przejmowanie tego czatu z terminala Hermes. Jeśli trwa odpowiedź, CollaborativeIA poczeka na jej zakończenie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assumindo este chat de um terminal do Hermes. Se houver uma resposta em andamento, o Conduit espera que ela termine."
+            "value" : "Assumindo este chat de um terminal do Hermes. Se houver uma resposta em andamento, o CollaborativeIA espera que ela termine."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перенос чата из терминала Hermes. Если там идёт ответ, Conduit дождётся его завершения."
+            "value" : "Перенос чата из терминала Hermes. Если там идёт ответ, CollaborativeIA дождётся его завершения."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sohbet bir Hermes terminalinden devralınıyor. Yanıt veriyorsa Conduit yanıtın bitmesini bekler."
+            "value" : "Bu sohbet bir Hermes terminalinden devralınıyor. Yanıt veriyorsa CollaborativeIA yanıtın bitmesini bekler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在从 Hermes 终端接管此对话。如果它正在回复，Conduit 会等待回复结束。"
+            "value" : "正在从 Hermes 终端接管此对话。如果它正在回复，CollaborativeIA 会等待回复结束。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在從 Hermes 終端機接管這個聊天。如果它正在回覆，Conduit 會等待回覆完成。"
+            "value" : "正在從 Hermes 終端機接管這個聊天。如果它正在回覆，CollaborativeIA 會等待回覆完成。"
           }
         }
       }
@@ -31802,31 +31802,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Chat wird aus einem anderen Hermes-Fenster übernommen. Falls dort gerade eine Antwort läuft, wartet Conduit, bis sie fertig ist."
+            "value" : "Dieser Chat wird aus einem anderen Hermes-Fenster übernommen. Falls dort gerade eine Antwort läuft, wartet CollaborativeIA, bis sie fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retomando este chat desde otra ventana de Hermes. Si está respondiendo, Conduit espera a que termine la respuesta."
+            "value" : "Retomando este chat desde otra ventana de Hermes. Si está respondiendo, CollaborativeIA espera a que termine la respuesta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reprise de cette discussion depuis une autre fenêtre Hermes. Si une réponse est en cours, Conduit attend qu'elle se termine."
+            "value" : "Reprise de cette discussion depuis une autre fenêtre Hermes. Si une réponse est en cours, CollaborativeIA attend qu'elle se termine."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengambil alih obrolan ini dari jendela Hermes lain. Jika sedang membalas, Conduit menunggu balasan selesai."
+            "value" : "Mengambil alih obrolan ini dari jendela Hermes lain. Jika sedang membalas, CollaborativeIA menunggu balasan selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripresa di questa chat da un'altra finestra Hermes in corso. Se sta rispondendo, Conduit attende che la risposta termini."
+            "value" : "Ripresa di questa chat da un'altra finestra Hermes in corso. Se sta rispondendo, CollaborativeIA attende che la risposta termini."
           }
         },
         "ja" : {
@@ -31844,37 +31844,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejmowanie tego czatu z innego okna Hermesa. Jeśli trwa odpowiedź, Conduit poczeka na jej zakończenie."
+            "value" : "Przejmowanie tego czatu z innego okna Hermesa. Jeśli trwa odpowiedź, CollaborativeIA poczeka na jej zakończenie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assumindo este chat de outra janela do Hermes. Se houver uma resposta em andamento, o Conduit espera que ela termine."
+            "value" : "Assumindo este chat de outra janela do Hermes. Se houver uma resposta em andamento, o CollaborativeIA espera que ela termine."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перенос чата из другого окна Hermes. Если там идёт ответ, Conduit дождётся его завершения."
+            "value" : "Перенос чата из другого окна Hermes. Если там идёт ответ, CollaborativeIA дождётся его завершения."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sohbet başka bir Hermes penceresinden devralınıyor. Yanıt veriyorsa Conduit yanıtın bitmesini bekler."
+            "value" : "Bu sohbet başka bir Hermes penceresinden devralınıyor. Yanıt veriyorsa CollaborativeIA yanıtın bitmesini bekler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在从另一个 Hermes 窗口接管此对话。如果它正在回复，Conduit 会等待回复结束。"
+            "value" : "正在从另一个 Hermes 窗口接管此对话。如果它正在回复，CollaborativeIA 会等待回复结束。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在從另一個 Hermes 視窗接管這個聊天。如果它正在回覆，Conduit 會等待回覆完成。"
+            "value" : "正在從另一個 Hermes 視窗接管這個聊天。如果它正在回覆，CollaborativeIA 會等待回覆完成。"
           }
         }
       }
@@ -32786,31 +32786,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. Conduit sendet deine, wenn er fertig ist."
+            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. CollaborativeIA sendet deine, wenn er fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este agente está respondiendo un mensaje de otro agente. Conduit enviará el tuyo cuando termine."
+            "value" : "Este agente está respondiendo un mensaje de otro agente. CollaborativeIA enviará el tuyo cuando termine."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet agent répond à un message d'un autre agent. Conduit enverra le vôtre quand il aura terminé."
+            "value" : "Cet agent répond à un message d'un autre agent. CollaborativeIA enverra le vôtre quand il aura terminé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agen ini sedang menjawab pesan dari agen lain. Conduit mengirim pesanmu setelah selesai."
+            "value" : "Agen ini sedang menjawab pesan dari agen lain. CollaborativeIA mengirim pesanmu setelah selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. Conduit invierà il tuo quando ha finito."
+            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. CollaborativeIA invierà il tuo quando ha finito."
           }
         },
         "ja" : {
@@ -32828,37 +32828,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten agent odpowiada na wiadomość od innego agenta. Conduit wyśle Twoją, gdy skończy."
+            "value" : "Ten agent odpowiada na wiadomość od innego agenta. CollaborativeIA wyśle Twoją, gdy skończy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este agente está respondendo a uma mensagem de outro agente. O Conduit envia a sua quando ele terminar."
+            "value" : "Este agente está respondendo a uma mensagem de outro agente. O CollaborativeIA envia a sua quando ele terminar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот бот отвечает на сообщение от другого бота. Conduit отправит ваше, когда он закончит."
+            "value" : "Этот бот отвечает на сообщение от другого бота. CollaborativeIA отправит ваше, когда он закончит."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Bittiğinde Conduit seninkini gönderir."
+            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Bittiğinde CollaborativeIA seninkini gönderir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此机器人正在回复另一个机器人的消息。回复结束后，Conduit 会发送你的消息。"
+            "value" : "此机器人正在回复另一个机器人的消息。回复结束后，CollaborativeIA 会发送你的消息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個機器人正在回覆另一個機器人的訊息。回覆結束後，Conduit 會傳送你的訊息。"
+            "value" : "這個機器人正在回覆另一個機器人的訊息。回覆結束後，CollaborativeIA 會傳送你的訊息。"
           }
         }
       }
@@ -32868,31 +32868,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. Übernimm den Chat, dann sendet Conduit deine, wenn er fertig ist."
+            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. Übernimm den Chat, dann sendet CollaborativeIA deine, wenn er fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este agente está respondiendo un mensaje de otro agente. Toma el control del chat y Conduit enviará el tuyo cuando termine."
+            "value" : "Este agente está respondiendo un mensaje de otro agente. Toma el control del chat y CollaborativeIA enviará el tuyo cuando termine."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet agent répond à un message d'un autre agent. Reprenez la discussion, et Conduit enverra le vôtre quand il aura terminé."
+            "value" : "Cet agent répond à un message d'un autre agent. Reprenez la discussion, et CollaborativeIA enverra le vôtre quand il aura terminé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agen ini sedang menjawab pesan dari agen lain. Ambil alih obrolan, dan Conduit mengirim pesanmu setelah selesai."
+            "value" : "Agen ini sedang menjawab pesan dari agen lain. Ambil alih obrolan, dan CollaborativeIA mengirim pesanmu setelah selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. Prendi il controllo della chat e Conduit invierà il tuo quando ha finito."
+            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. Prendi il controllo della chat e CollaborativeIA invierà il tuo quando ha finito."
           }
         },
         "ja" : {
@@ -32910,37 +32910,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten agent odpowiada na wiadomość od innego agenta. Przejmij czat, a Conduit wyśle Twoją, gdy skończy."
+            "value" : "Ten agent odpowiada na wiadomość od innego agenta. Przejmij czat, a CollaborativeIA wyśle Twoją, gdy skończy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este agente está respondendo a uma mensagem de outro agente. Assuma o chat, e o Conduit envia a sua quando ele terminar."
+            "value" : "Este agente está respondendo a uma mensagem de outro agente. Assuma o chat, e o CollaborativeIA envia a sua quando ele terminar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот бот отвечает на сообщение от другого бота. Перехватите чат, и Conduit отправит ваше, когда он закончит."
+            "value" : "Этот бот отвечает на сообщение от другого бота. Перехватите чат, и CollaborativeIA отправит ваше, когда он закончит."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Sohbeti devral, bittiğinde Conduit seninkini göndersin."
+            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Sohbeti devral, bittiğinde CollaborativeIA seninkini göndersin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此机器人正在回复另一个机器人的消息。接管此对话后，Conduit 会在回复结束时发送你的消息。"
+            "value" : "此机器人正在回复另一个机器人的消息。接管此对话后，CollaborativeIA 会在回复结束时发送你的消息。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個機器人正在回覆另一個機器人的訊息。接管這個聊天後，Conduit 會在回覆結束時傳送你的訊息。"
+            "value" : "這個機器人正在回覆另一個機器人的訊息。接管這個聊天後，CollaborativeIA 會在回覆結束時傳送你的訊息。"
           }
         }
       }
@@ -33114,31 +33114,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Chat ist in Conduit auf einem anderen Gerät oder im Hermes-Webchat geöffnet. Sende von dort, oder schließe ihn dort und versuche es erneut."
+            "value" : "Dieser Chat ist in CollaborativeIA auf einem anderen Gerät oder im Hermes-Webchat geöffnet. Sende von dort, oder schließe ihn dort und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este chat está abierto en Conduit en otro dispositivo o en el chat web de Hermes. Envía desde allí, o ciérralo allí y vuelve a intentarlo."
+            "value" : "Este chat está abierto en CollaborativeIA en otro dispositivo o en el chat web de Hermes. Envía desde allí, o ciérralo allí y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette discussion est ouverte dans Conduit sur un autre appareil ou dans la discussion web d'Hermes. Envoyez depuis là-bas, ou fermez-la là-bas et réessayez."
+            "value" : "Cette discussion est ouverte dans CollaborativeIA sur un autre appareil ou dans la discussion web d'Hermes. Envoyez depuis là-bas, ou fermez-la là-bas et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrolan ini terbuka di Conduit di perangkat lain atau di obrolan web Hermes. Kirim dari sana, atau tutup di sana dan coba lagi."
+            "value" : "Obrolan ini terbuka di CollaborativeIA di perangkat lain atau di obrolan web Hermes. Kirim dari sana, atau tutup di sana dan coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa chat è aperta in Conduit su un altro dispositivo o nella chat web di Hermes. Invia da lì, oppure chiudila lì e riprova."
+            "value" : "Questa chat è aperta in CollaborativeIA su un altro dispositivo o nella chat web di Hermes. Invia da lì, oppure chiudila lì e riprova."
           }
         },
         "ja" : {
@@ -33156,37 +33156,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten czat jest otwarty w Conduit na innym urządzeniu lub w czacie internetowym Hermes. Wyślij wiadomość stamtąd albo zamknij go tam i spróbuj ponownie."
+            "value" : "Ten czat jest otwarty w CollaborativeIA na innym urządzeniu lub w czacie internetowym Hermes. Wyślij wiadomość stamtąd albo zamknij go tam i spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este chat está aberto no Conduit em outro aparelho ou no chat web do Hermes. Envie de lá ou feche-o lá e tente novamente."
+            "value" : "Este chat está aberto no CollaborativeIA em outro aparelho ou no chat web do Hermes. Envie de lá ou feche-o lá e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот чат открыт в Conduit на другом устройстве или в веб-чате Hermes. Отправьте сообщение оттуда или закройте чат там и повторите попытку."
+            "value" : "Этот чат открыт в CollaborativeIA на другом устройстве или в веб-чате Hermes. Отправьте сообщение оттуда или закройте чат там и повторите попытку."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sohbet başka bir cihazdaki Conduit'te veya Hermes web sohbetinde açık. Oradan gönderin ya da orada kapatıp yeniden deneyin."
+            "value" : "Bu sohbet başka bir cihazdaki CollaborativeIA'te veya Hermes web sohbetinde açık. Oradan gönderin ya da orada kapatıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此对话已在另一台设备上的 Conduit 或 Hermes 网页聊天中打开。请在那里发送，或在那里关闭后重试。"
+            "value" : "此对话已在另一台设备上的 CollaborativeIA 或 Hermes 网页聊天中打开。请在那里发送，或在那里关闭后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個聊天已在另一部裝置上的 Conduit 或 Hermes 網頁聊天中打開。請在該處傳送，或在該處關閉後再試一次。"
+            "value" : "這個聊天已在另一部裝置上的 CollaborativeIA 或 Hermes 網頁聊天中打開。請在該處傳送，或在該處關閉後再試一次。"
           }
         }
       }
@@ -35410,31 +35410,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere das Conduit-Plugin auf deinem Hermes-Host, um diesen Ordner zu durchsuchen und hier Dateien zu erstellen, zu verschieben oder zu löschen. Unter Einstellungen › Conduit-Plugin kannst du es aktualisieren."
+            "value" : "Aktualisiere das CollaborativeIA-Plugin auf deinem Hermes-Host, um diesen Ordner zu durchsuchen und hier Dateien zu erstellen, zu verschieben oder zu löschen. Unter Einstellungen › CollaborativeIA-Plugin kannst du es aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiza el plugin de Conduit en tu host de Hermes para buscar en esta carpeta y crear, mover o eliminar archivos aquí. Puedes actualizarlo en Ajustes › Plugin de Conduit."
+            "value" : "Actualiza el plugin de CollaborativeIA en tu host de Hermes para buscar en esta carpeta y crear, mover o eliminar archivos aquí. Puedes actualizarlo en Ajustes › Plugin de CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettez à jour le plugin Conduit sur votre hôte Hermes pour rechercher dans ce dossier et y créer, déplacer ou supprimer des fichiers. Réglages › Plugin Conduit permet de le mettre à jour."
+            "value" : "Mettez à jour le plugin CollaborativeIA sur votre hôte Hermes pour rechercher dans ce dossier et y créer, déplacer ou supprimer des fichiers. Réglages › Plugin CollaborativeIA permet de le mettre à jour."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perbarui Plugin Conduit di host Hermes Anda untuk mencari di folder ini serta membuat, memindahkan, atau menghapus file di sini. Pengaturan › Plugin Conduit dapat memperbaruinya."
+            "value" : "Perbarui Plugin CollaborativeIA di host Hermes Anda untuk mencari di folder ini serta membuat, memindahkan, atau menghapus file di sini. Pengaturan › Plugin CollaborativeIA dapat memperbaruinya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiorna il plugin Conduit sull’host Hermes per cercare in questa cartella e creare, spostare o eliminare file qui. Puoi aggiornarlo da Impostazioni › Plugin Conduit."
+            "value" : "Aggiorna il plugin CollaborativeIA sull’host Hermes per cercare in questa cartella e creare, spostare o eliminare file qui. Puoi aggiornarlo da Impostazioni › Plugin CollaborativeIA."
           }
         },
         "ja" : {
@@ -35446,43 +35446,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 폴더를 검색하고 여기에서 파일을 만들거나 이동하거나 삭제하려면 Hermes 호스트의 Conduit 플러그인을 업데이트하세요. 설정 › Conduit 플러그인에서 업데이트할 수 있습니다."
+            "value" : "이 폴더를 검색하고 여기에서 파일을 만들거나 이동하거나 삭제하려면 Hermes 호스트의 CollaborativeIA 플러그인을 업데이트하세요. 설정 › CollaborativeIA 플러그인에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizuj wtyczkę Conduit na hoście Hermes, by przeszukiwać ten folder i tworzyć, przenosić lub usuwać tu pliki. Możesz ją zaktualizować w Ustawienia › Wtyczka Conduit."
+            "value" : "Zaktualizuj wtyczkę CollaborativeIA na hoście Hermes, by przeszukiwać ten folder i tworzyć, przenosić lub usuwać tu pliki. Możesz ją zaktualizować w Ustawienia › Wtyczka CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualize o Plugin do Conduit no seu host do Hermes para buscar nesta pasta e criar, mover ou apagar arquivos aqui. Ajustes › Plugin do Conduit pode atualizá-lo."
+            "value" : "Atualize o Plugin do CollaborativeIA no seu host do Hermes para buscar nesta pasta e criar, mover ou apagar arquivos aqui. Ajustes › Plugin do CollaborativeIA pode atualizá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите плагин Conduit на хосте Hermes, чтобы искать в этой папке и создавать, перемещать или удалять здесь файлы. Обновить его можно в разделе Настройки › Плагин Conduit."
+            "value" : "Обновите плагин CollaborativeIA на хосте Hermes, чтобы искать в этой папке и создавать, перемещать или удалять здесь файлы. Обновить его можно в разделе Настройки › Плагин CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu klasörde arama yapmak ve burada dosya oluşturmak, taşımak veya silmek için Hermes sunucunuzdaki Conduit eklentisini güncelleyin. Ayarlar › Conduit eklentisi bölümünden güncelleyebilirsiniz."
+            "value" : "Bu klasörde arama yapmak ve burada dosya oluşturmak, taşımak veya silmek için Hermes sunucunuzdaki CollaborativeIA eklentisini güncelleyin. Ayarlar › CollaborativeIA eklentisi bölümünden güncelleyebilirsiniz."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新 Hermes 主机上的 Conduit 插件后，即可搜索此文件夹，并在此创建、移动或删除文件。可在“设置 › Conduit 插件”中更新。"
+            "value" : "更新 Hermes 主机上的 CollaborativeIA 插件后，即可搜索此文件夹，并在此创建、移动或删除文件。可在“设置 › CollaborativeIA 插件”中更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新 Hermes 主機上的 Conduit 外掛程式後，即可搜尋此檔案夾，並在此建立、移動或刪除檔案。可在「設定 › Conduit 外掛程式」中更新。"
+            "value" : "更新 Hermes 主機上的 CollaborativeIA 外掛程式後，即可搜尋此檔案夾，並在此建立、移動或刪除檔案。可在「設定 › CollaborativeIA 外掛程式」中更新。"
           }
         }
       }
@@ -35492,79 +35492,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere das Conduit-Plugin auf deinem Hermes-Host, um hier Artefakte zu sehen. Einstellungen › Conduit-Plugin kann es aktualisieren."
+            "value" : "Aktualisiere das CollaborativeIA-Plugin auf deinem Hermes-Host, um hier Artefakte zu sehen. Einstellungen › CollaborativeIA-Plugin kann es aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiza el plugin de Conduit en tu host de Hermes para ver artefactos aquí. Ajustes › Plugin de Conduit puede actualizarlo."
+            "value" : "Actualiza el plugin de CollaborativeIA en tu host de Hermes para ver artefactos aquí. Ajustes › Plugin de CollaborativeIA puede actualizarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettez à jour le plugin Conduit sur votre hôte Hermes pour voir les artefacts ici. Réglages › Plugin Conduit peut le mettre à jour."
+            "value" : "Mettez à jour le plugin CollaborativeIA sur votre hôte Hermes pour voir les artefacts ici. Réglages › Plugin CollaborativeIA peut le mettre à jour."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perbarui plugin Conduit di host Hermes Anda untuk melihat artefak di sini. Pengaturan › Plugin Conduit dapat memperbaruinya."
+            "value" : "Perbarui plugin CollaborativeIA di host Hermes Anda untuk melihat artefak di sini. Pengaturan › Plugin CollaborativeIA dapat memperbaruinya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiorna il plugin Conduit sul tuo host Hermes per vedere qui gli artefatti. Impostazioni › Plugin Conduit può aggiornarlo."
+            "value" : "Aggiorna il plugin CollaborativeIA sul tuo host Hermes per vedere qui gli artefatti. Impostazioni › Plugin CollaborativeIA può aggiornarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ここにアーティファクトを表示するには、Hermes ホストの Conduit プラグインをアップデートしてください。設定 › Conduit プラグインからアップデートできます。"
+            "value" : "ここにアーティファクトを表示するには、Hermes ホストの CollaborativeIA プラグインをアップデートしてください。設定 › CollaborativeIA プラグインからアップデートできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여기에서 아티팩트를 보려면 Hermes 호스트의 Conduit 플러그인을 업데이트하세요. 설정 › Conduit 플러그인에서 업데이트할 수 있습니다."
+            "value" : "여기에서 아티팩트를 보려면 Hermes 호스트의 CollaborativeIA 플러그인을 업데이트하세요. 설정 › CollaborativeIA 플러그인에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizuj wtyczkę Conduit na hoście Hermes, aby zobaczyć tu artefakty. Możesz to zrobić w Ustawienia › Wtyczka Conduit."
+            "value" : "Zaktualizuj wtyczkę CollaborativeIA na hoście Hermes, aby zobaczyć tu artefakty. Możesz to zrobić w Ustawienia › Wtyczka CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualize o plugin do Conduit no seu host do Hermes para ver artefatos aqui. Ajustes › Plugin do Conduit pode atualizá-lo."
+            "value" : "Atualize o plugin do CollaborativeIA no seu host do Hermes para ver artefatos aqui. Ajustes › Plugin do CollaborativeIA pode atualizá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите плагин Conduit на хосте Hermes, чтобы видеть здесь артефакты. Обновить его можно в разделе Настройки › Плагин Conduit."
+            "value" : "Обновите плагин CollaborativeIA на хосте Hermes, чтобы видеть здесь артефакты. Обновить его можно в разделе Настройки › Плагин CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapıtları burada görmek için Hermes ana makinenizdeki Conduit eklentisini güncelleyin. Ayarlar › Conduit eklentisi bunu güncelleyebilir."
+            "value" : "Yapıtları burada görmek için Hermes ana makinenizdeki CollaborativeIA eklentisini güncelleyin. Ayarlar › CollaborativeIA eklentisi bunu güncelleyebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的 Hermes 主机上更新 Conduit 插件即可在这里查看产物。可在“设置 › Conduit 插件”中更新。"
+            "value" : "在你的 Hermes 主机上更新 CollaborativeIA 插件即可在这里查看产物。可在“设置 › CollaborativeIA 插件”中更新。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的 Hermes 主機上更新 Conduit 外掛即可在這裡查看產物。可在「設定 › Conduit 外掛」中更新。"
+            "value" : "在你的 Hermes 主機上更新 CollaborativeIA 外掛即可在這裡查看產物。可在「設定 › CollaborativeIA 外掛」中更新。"
           }
         }
       }
@@ -47316,31 +47316,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte das Geteilte nicht senden, darum steht es im Eingabefeld. Sende es, wenn du so weit bist."
+            "value" : "CollaborativeIA konnte das Geteilte nicht senden, darum steht es im Eingabefeld. Sende es, wenn du so weit bist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo enviar lo que compartiste, así que está en el campo de mensaje. Envíalo cuando quieras."
+            "value" : "CollaborativeIA no pudo enviar lo que compartiste, así que está en el campo de mensaje. Envíalo cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu envoyer ce que tu as partagé, il est donc dans le champ de saisie. Envoie-le quand tu es prêt."
+            "value" : "CollaborativeIA n’a pas pu envoyer ce que tu as partagé, il est donc dans le champ de saisie. Envoie-le quand tu es prêt."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat mengirim yang Anda bagikan, jadi ada di kolom pesan. Kirim saat Anda siap."
+            "value" : "CollaborativeIA tidak dapat mengirim yang Anda bagikan, jadi ada di kolom pesan. Kirim saat Anda siap."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a inviare ciò che hai condiviso, quindi è nel campo di testo. Invialo quando sei pronto."
+            "value" : "CollaborativeIA non è riuscito a inviare ciò che hai condiviso, quindi è nel campo di testo. Invialo quando sei pronto."
           }
         },
         "ja" : {
@@ -47358,37 +47358,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł wysłać tego, co udostępniono, więc jest to w polu wiadomości. Wyślij, gdy będziesz gotowy."
+            "value" : "CollaborativeIA nie mógł wysłać tego, co udostępniono, więc jest to w polu wiadomości. Wyślij, gdy będziesz gotowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu enviar o que você compartilhou, então está no campo de mensagem. Envie quando quiser."
+            "value" : "O CollaborativeIA não conseguiu enviar o que você compartilhou, então está no campo de mensagem. Envie quando quiser."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не смог отправить то, чем вы поделились, поэтому это в поле ввода. Отправьте, когда будете готовы."
+            "value" : "CollaborativeIA не смог отправить то, чем вы поделились, поэтому это в поле ввода. Отправьте, когда будете готовы."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit paylaştığınızı gönderemedi, bu yüzden mesaj alanında. Hazır olduğunuzda gönderin."
+            "value" : "CollaborativeIA paylaştığınızı gönderemedi, bu yüzden mesaj alanında. Hazır olduğunuzda gönderin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法发送你分享的内容，所以已放在输入框中。准备好后再发送。"
+            "value" : "CollaborativeIA 无法发送你分享的内容，所以已放在输入框中。准备好后再发送。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法傳送你分享的內容，所以已放在輸入框中。準備好後再傳送。"
+            "value" : "CollaborativeIA 無法傳送你分享的內容，所以已放在輸入框中。準備好後再傳送。"
           }
         }
       }
@@ -51585,31 +51585,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte das nicht senden, darum steht es im Eingabefeld. Sende es, wenn du so weit bist."
+            "value" : "CollaborativeIA konnte das nicht senden, darum steht es im Eingabefeld. Sende es, wenn du so weit bist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo enviar esto, así que está en el campo de mensaje. Envíalo cuando quieras."
+            "value" : "CollaborativeIA no pudo enviar esto, así que está en el campo de mensaje. Envíalo cuando quieras."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu envoyer ceci, il est donc dans le champ de saisie. Envoie-le quand tu es prêt."
+            "value" : "CollaborativeIA n’a pas pu envoyer ceci, il est donc dans le champ de saisie. Envoie-le quand tu es prêt."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat mengirim ini, jadi ada di kolom pesan. Kirim saat Anda siap."
+            "value" : "CollaborativeIA tidak dapat mengirim ini, jadi ada di kolom pesan. Kirim saat Anda siap."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a inviarlo, quindi è nel campo di testo. Invialo quando sei pronto."
+            "value" : "CollaborativeIA non è riuscito a inviarlo, quindi è nel campo di testo. Invialo quando sei pronto."
           }
         },
         "ja" : {
@@ -51627,37 +51627,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł tego wysłać, więc jest to w polu wiadomości. Wyślij, gdy będziesz gotowy."
+            "value" : "CollaborativeIA nie mógł tego wysłać, więc jest to w polu wiadomości. Wyślij, gdy będziesz gotowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu enviar isto, então está no campo de mensagem. Envie quando quiser."
+            "value" : "O CollaborativeIA não conseguiu enviar isto, então está no campo de mensagem. Envie quando quiser."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не смог это отправить, поэтому это в поле ввода. Отправьте, когда будете готовы."
+            "value" : "CollaborativeIA не смог это отправить, поэтому это в поле ввода. Отправьте, когда будете готовы."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bunu gönderemedi, bu yüzden mesaj alanında. Hazır olduğunuzda gönderin."
+            "value" : "CollaborativeIA bunu gönderemedi, bu yüzden mesaj alanında. Hazır olduğunuzda gönderin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 无法发送此内容，所以已放在输入框中。准备好后再发送。"
+            "value" : "CollaborativeIA 无法发送此内容，所以已放在输入框中。准备好后再发送。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 無法傳送此內容，所以已放在輸入框中。準備好後再傳送。"
+            "value" : "CollaborativeIA 無法傳送此內容，所以已放在輸入框中。準備好後再傳送。"
           }
         }
       }
@@ -55853,37 +55853,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live-Seiten brauchen ein neueres Conduit-Plugin auf deinem Hermes-Host."
+            "value" : "Live-Seiten brauchen ein neueres CollaborativeIA-Plugin auf deinem Hermes-Host."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Pages need a newer Conduit plugin on your Hermes host."
+            "value" : "Live Pages need a newer CollaborativeIA plugin on your Hermes host."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las páginas vivas necesitan un plugin de Conduit más reciente en tu host de Hermes."
+            "value" : "Las páginas vivas necesitan un plugin de CollaborativeIA más reciente en tu host de Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les pages vivantes nécessitent un plugin Conduit plus récent sur votre hôte Hermes."
+            "value" : "Les pages vivantes nécessitent un plugin CollaborativeIA plus récent sur votre hôte Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halaman Langsung memerlukan plugin Conduit yang lebih baru di host Hermes Anda."
+            "value" : "Halaman Langsung memerlukan plugin CollaborativeIA yang lebih baru di host Hermes Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le pagine live richiedono un plugin Conduit più recente sul tuo host Hermes."
+            "value" : "Le pagine live richiedono un plugin CollaborativeIA più recente sul tuo host Hermes."
           }
         },
         "ja" : {
@@ -55895,43 +55895,43 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "라이브 페이지를 사용하려면 Hermes 호스트에 최신 Conduit 플러그인이 필요합니다."
+            "value" : "라이브 페이지를 사용하려면 Hermes 호스트에 최신 CollaborativeIA 플러그인이 필요합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strony na żywo wymagają nowszej wtyczki Conduit na hoście Hermes."
+            "value" : "Strony na żywo wymagają nowszej wtyczki CollaborativeIA na hoście Hermes."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As páginas vivas precisam de um plugin do Conduit mais recente no seu host do Hermes."
+            "value" : "As páginas vivas precisam de um plugin do CollaborativeIA mais recente no seu host do Hermes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для живых страниц нужен более новый плагин Conduit на хосте Hermes."
+            "value" : "Для живых страниц нужен более новый плагин CollaborativeIA на хосте Hermes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canlı Sayfalar için Hermes sunucunuzda daha yeni bir Conduit eklentisi gerekir."
+            "value" : "Canlı Sayfalar için Hermes sunucunuzda daha yeni bir CollaborativeIA eklentisi gerekir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实时页面需要 Hermes 主机上更新的 Conduit 插件。"
+            "value" : "实时页面需要 Hermes 主机上更新的 CollaborativeIA 插件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "即時頁面需要 Hermes 主機上更新的 Conduit 外掛。"
+            "value" : "即時頁面需要 Hermes 主機上更新的 CollaborativeIA 外掛。"
           }
         }
       }

@@ -630,37 +630,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit Conduit sprechen"
+            "value" : "Mit CollaborativeIA sprechen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Talk to Conduit"
+            "value" : "Talk to CollaborativeIA"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hablar con Conduit"
+            "value" : "Hablar con CollaborativeIA"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parler à Conduit"
+            "value" : "Parler à CollaborativeIA"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bicara dengan Conduit"
+            "value" : "Bicara dengan CollaborativeIA"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parla con Conduit"
+            "value" : "Parla con CollaborativeIA"
           }
         },
         "ja" : {
@@ -678,37 +678,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porozmawiaj z Conduit"
+            "value" : "Porozmawiaj z CollaborativeIA"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falar com o Conduit"
+            "value" : "Falar com o CollaborativeIA"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поговорить с Conduit"
+            "value" : "Поговорить с CollaborativeIA"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ile Konuş"
+            "value" : "CollaborativeIA ile Konuş"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "与 Conduit 对话"
+            "value" : "与 CollaborativeIA 对话"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "與 Conduit 對話"
+            "value" : "與 CollaborativeIA 對話"
           }
         }
       }

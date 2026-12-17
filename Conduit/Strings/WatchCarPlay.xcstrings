@@ -908,37 +908,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ist auf deiner Apple Watch installiert."
+            "value" : "CollaborativeIA ist auf deiner Apple Watch installiert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit está en tu Apple Watch."
+            "value" : "CollaborativeIA está en tu Apple Watch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit est installé sur votre Apple Watch."
+            "value" : "CollaborativeIA est installé sur votre Apple Watch."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ada di Apple Watch Anda."
+            "value" : "CollaborativeIA ada di Apple Watch Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit è installato su Apple Watch."
+            "value" : "CollaborativeIA è installato su Apple Watch."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit は Apple Watch にインストールされています。"
+            "value" : "CollaborativeIA は Apple Watch にインストールされています。"
           }
         },
         "ko" : {
@@ -950,37 +950,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit jest zainstalowany na Twoim Apple Watch."
+            "value" : "CollaborativeIA jest zainstalowany na Twoim Apple Watch."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit está no seu Apple Watch."
+            "value" : "O CollaborativeIA está no seu Apple Watch."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit установлен на ваших Apple Watch."
+            "value" : "CollaborativeIA установлен на ваших Apple Watch."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit, Apple Watch'unuzda yüklü."
+            "value" : "CollaborativeIA, Apple Watch'unuzda yüklü."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 已安装在你的 Apple Watch 上。"
+            "value" : "CollaborativeIA 已安装在你的 Apple Watch 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Apple Watch 上已安裝 Conduit。"
+            "value" : "你的 Apple Watch 上已安裝 CollaborativeIA。"
           }
         }
       }
@@ -990,37 +990,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit auf deinem iPhone konnte Hermes nicht erreichen. Öffne die App einmal und versuche es erneut."
+            "value" : "CollaborativeIA auf deinem iPhone konnte Hermes nicht erreichen. Öffne die App einmal und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit en tu iPhone no pudo conectar con Hermes. Ábrelo una vez y vuelve a intentarlo."
+            "value" : "CollaborativeIA en tu iPhone no pudo conectar con Hermes. Ábrelo una vez y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sur votre iPhone n'a pas pu joindre Hermes. Ouvrez-le une fois et réessayez."
+            "value" : "CollaborativeIA sur votre iPhone n'a pas pu joindre Hermes. Ouvrez-le une fois et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit di iPhone Anda tidak dapat menghubungi Hermes. Buka sekali, lalu coba lagi."
+            "value" : "CollaborativeIA di iPhone Anda tidak dapat menghubungi Hermes. Buka sekali, lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit su iPhone non è riuscito a raggiungere Hermes. Aprilo una volta e riprova."
+            "value" : "CollaborativeIA su iPhone non è riuscito a raggiungere Hermes. Aprilo una volta e riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone の Conduit が Hermes に接続できませんでした。一度開いてから再試行してください。"
+            "value" : "iPhone の CollaborativeIA が Hermes に接続できませんでした。一度開いてから再試行してください。"
           }
         },
         "ko" : {
@@ -1032,37 +1032,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na Twoim iPhonie nie mógł połączyć się z Hermesem. Otwórz go raz i spróbuj ponownie."
+            "value" : "CollaborativeIA na Twoim iPhonie nie mógł połączyć się z Hermesem. Otwórz go raz i spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit no seu iPhone não conseguiu acessar o Hermes. Abra-o uma vez e tente novamente."
+            "value" : "O CollaborativeIA no seu iPhone não conseguiu acessar o Hermes. Abra-o uma vez e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit на iPhone не удалось связаться с Hermes. Откройте его один раз и повторите попытку."
+            "value" : "CollaborativeIA на iPhone не удалось связаться с Hermes. Откройте его один раз и повторите попытку."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone'unuzdaki Conduit, Hermes'e ulaşamadı. Bir kez açıp yeniden deneyin."
+            "value" : "iPhone'unuzdaki CollaborativeIA, Hermes'e ulaşamadı. Bir kez açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 无法连接 Hermes。请打开一次后重试。"
+            "value" : "iPhone 上的 CollaborativeIA 无法连接 Hermes。请打开一次后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 無法連線到 Hermes。請先打開它一次，然後再試一次。"
+            "value" : "iPhone 上的 CollaborativeIA 無法連線到 Hermes。請先打開它一次，然後再試一次。"
           }
         }
       }
@@ -1072,37 +1072,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit auf deinem iPhone hat zu einem anderen Hermes-Profil oder -Server gewechselt, daher wurde dieser Anruf beendet."
+            "value" : "CollaborativeIA auf deinem iPhone hat zu einem anderen Hermes-Profil oder -Server gewechselt, daher wurde dieser Anruf beendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit en tu iPhone cambió a otro perfil o servidor de Hermes, así que esta llamada terminó."
+            "value" : "CollaborativeIA en tu iPhone cambió a otro perfil o servidor de Hermes, así que esta llamada terminó."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sur votre iPhone est passé à un autre profil ou serveur Hermes : cet appel a donc pris fin."
+            "value" : "CollaborativeIA sur votre iPhone est passé à un autre profil ou serveur Hermes : cet appel a donc pris fin."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit di iPhone Anda beralih ke profil atau server Hermes lain, jadi panggilan ini berakhir."
+            "value" : "CollaborativeIA di iPhone Anda beralih ke profil atau server Hermes lain, jadi panggilan ini berakhir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit su iPhone è passato a un altro profilo o server Hermes, quindi questa chiamata è terminata."
+            "value" : "CollaborativeIA su iPhone è passato a un altro profilo o server Hermes, quindi questa chiamata è terminata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone の Conduit が別の Hermes プロファイルまたはサーバーに切り替わったため、この通話は終了しました。"
+            "value" : "iPhone の CollaborativeIA が別の Hermes プロファイルまたはサーバーに切り替わったため、この通話は終了しました。"
           }
         },
         "ko" : {
@@ -1114,37 +1114,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na Twoim iPhonie przełączył się na inny profil lub serwer Hermes, więc to połączenie zostało zakończone."
+            "value" : "CollaborativeIA na Twoim iPhonie przełączył się na inny profil lub serwer Hermes, więc to połączenie zostało zakończone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit no seu iPhone trocou para outro perfil ou servidor Hermes, então esta chamada terminou."
+            "value" : "O CollaborativeIA no seu iPhone trocou para outro perfil ou servidor Hermes, então esta chamada terminou."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit на вашем iPhone переключился на другой профиль или сервер Hermes, поэтому звонок завершён."
+            "value" : "CollaborativeIA на вашем iPhone переключился на другой профиль или сервер Hermes, поэтому звонок завершён."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone'unuzdaki Conduit başka bir Hermes profiline veya sunucusuna geçti; bu nedenle bu arama sona erdi."
+            "value" : "iPhone'unuzdaki CollaborativeIA başka bir Hermes profiline veya sunucusuna geçti; bu nedenle bu arama sona erdi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 切换到了其他 Hermes 配置或服务器，因此此通话已结束。"
+            "value" : "iPhone 上的 CollaborativeIA 切换到了其他 Hermes 配置或服务器，因此此通话已结束。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 已切換到其他 Hermes 設定檔或伺服器，因此此通話已結束。"
+            "value" : "iPhone 上的 CollaborativeIA 已切換到其他 Hermes 設定檔或伺服器，因此此通話已結束。"
           }
         }
       }
@@ -1154,79 +1154,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes konnte GPT-Live für die Watch nicht öffnen. Aktualisiere das Conduit-Notifier-Plug-in und das Push-Relay."
+            "value" : "Hermes konnte GPT-Live für die Watch nicht öffnen. Aktualisiere das CollaborativeIA-Notifier-Plug-in und das Push-Relay."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes no pudo abrir GPT-Live para el Apple Watch. Actualiza el plugin de notificaciones de Conduit y el relay push."
+            "value" : "Hermes no pudo abrir GPT-Live para el Apple Watch. Actualiza el plugin de notificaciones de CollaborativeIA y el relay push."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes n'a pas pu ouvrir GPT-Live pour l'Apple Watch. Mettez à jour le plugin de notification Conduit et le relais push."
+            "value" : "Hermes n'a pas pu ouvrir GPT-Live pour l'Apple Watch. Mettez à jour le plugin de notification CollaborativeIA et le relais push."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes tidak dapat membuka GPT-Live untuk Watch. Perbarui plugin notifier Conduit dan relai push."
+            "value" : "Hermes tidak dapat membuka GPT-Live untuk Watch. Perbarui plugin notifier CollaborativeIA dan relai push."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes non è riuscito ad aprire GPT-Live per Apple Watch. Aggiorna il plugin di notifica di Conduit e il relay push."
+            "value" : "Hermes non è riuscito ad aprire GPT-Live per Apple Watch. Aggiorna il plugin di notifica di CollaborativeIA e il relay push."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes は Watch 用の GPT-Live を開けませんでした。Conduit 通知プラグインとプッシュリレーをアップデートしてください。"
+            "value" : "Hermes は Watch 用の GPT-Live を開けませんでした。CollaborativeIA 通知プラグインとプッシュリレーをアップデートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes가 Watch용 GPT-Live를 열 수 없었어요. Conduit 알림 플러그인과 푸시 릴레이를 업데이트하세요."
+            "value" : "Hermes가 Watch용 GPT-Live를 열 수 없었어요. CollaborativeIA 알림 플러그인과 푸시 릴레이를 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes nie mógł otworzyć GPT-Live dla zegarka. Zaktualizuj wtyczkę powiadomień Conduit i przekaźnik push."
+            "value" : "Hermes nie mógł otworzyć GPT-Live dla zegarka. Zaktualizuj wtyczkę powiadomień CollaborativeIA i przekaźnik push."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes não conseguiu abrir o GPT-Live para o Watch. Atualize o plugin notificador do Conduit e a retransmissão de push."
+            "value" : "O Hermes não conseguiu abrir o GPT-Live para o Watch. Atualize o plugin notificador do CollaborativeIA e a retransmissão de push."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes не удалось открыть GPT-Live для часов. Обновите плагин уведомлений Conduit и push-ретранслятор."
+            "value" : "Hermes не удалось открыть GPT-Live для часов. Обновите плагин уведомлений CollaborativeIA и push-ретранслятор."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes, Watch için GPT-Live'ı açamadı. Conduit bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
+            "value" : "Hermes, Watch için GPT-Live'ı açamadı. CollaborativeIA bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 无法为 Watch 打开 GPT-Live。请更新 Conduit 通知插件和推送中继。"
+            "value" : "Hermes 无法为 Watch 打开 GPT-Live。请更新 CollaborativeIA 通知插件和推送中继。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 無法為 Apple Watch 啟動 GPT-Live。請更新 Conduit 通知外掛程式和推播中繼。"
+            "value" : "Hermes 無法為 Apple Watch 啟動 GPT-Live。請更新 CollaborativeIA 通知外掛程式和推播中繼。"
           }
         }
       }
@@ -1318,79 +1318,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes konnte Grok für die Watch nicht öffnen. Aktualisiere das Conduit-Notifier-Plug-in und das Push-Relay."
+            "value" : "Hermes konnte Grok für die Watch nicht öffnen. Aktualisiere das CollaborativeIA-Notifier-Plug-in und das Push-Relay."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes no pudo abrir Grok para el Apple Watch. Actualiza el plugin de notificaciones de Conduit y el relay push."
+            "value" : "Hermes no pudo abrir Grok para el Apple Watch. Actualiza el plugin de notificaciones de CollaborativeIA y el relay push."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes n'a pas pu ouvrir Grok pour l'Apple Watch. Mettez à jour le plugin de notification Conduit et le relais push."
+            "value" : "Hermes n'a pas pu ouvrir Grok pour l'Apple Watch. Mettez à jour le plugin de notification CollaborativeIA et le relais push."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes tidak dapat membuka Grok untuk Watch. Perbarui plugin notifier Conduit dan relai push."
+            "value" : "Hermes tidak dapat membuka Grok untuk Watch. Perbarui plugin notifier CollaborativeIA dan relai push."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes non è riuscito ad aprire Grok per Apple Watch. Aggiorna il plugin di notifica di Conduit e il relay push."
+            "value" : "Hermes non è riuscito ad aprire Grok per Apple Watch. Aggiorna il plugin di notifica di CollaborativeIA e il relay push."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes は Watch 用の Grok を開けませんでした。Conduit 通知プラグインとプッシュリレーをアップデートしてください。"
+            "value" : "Hermes は Watch 用の Grok を開けませんでした。CollaborativeIA 通知プラグインとプッシュリレーをアップデートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes가 Watch용 Grok을 열 수 없었어요. Conduit 알림 플러그인과 푸시 릴레이를 업데이트하세요."
+            "value" : "Hermes가 Watch용 Grok을 열 수 없었어요. CollaborativeIA 알림 플러그인과 푸시 릴레이를 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes nie mógł otworzyć Groka dla zegarka. Zaktualizuj wtyczkę powiadomień Conduit i przekaźnik push."
+            "value" : "Hermes nie mógł otworzyć Groka dla zegarka. Zaktualizuj wtyczkę powiadomień CollaborativeIA i przekaźnik push."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes não conseguiu abrir o Grok para o Watch. Atualize o plugin notificador do Conduit e a retransmissão de push."
+            "value" : "O Hermes não conseguiu abrir o Grok para o Watch. Atualize o plugin notificador do CollaborativeIA e a retransmissão de push."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes не удалось открыть Grok для часов. Обновите плагин уведомлений Conduit и push-ретранслятор."
+            "value" : "Hermes не удалось открыть Grok для часов. Обновите плагин уведомлений CollaborativeIA и push-ретранслятор."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes, Watch için Grok'u açamadı. Conduit bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
+            "value" : "Hermes, Watch için Grok'u açamadı. CollaborativeIA bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 无法为 Watch 打开 Grok。请更新 Conduit 通知插件和推送中继。"
+            "value" : "Hermes 无法为 Watch 打开 Grok。请更新 CollaborativeIA 通知插件和推送中继。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 無法為 Apple Watch 啟動 Grok。請更新 Conduit 通知外掛程式和推播中繼。"
+            "value" : "Hermes 無法為 Apple Watch 啟動 Grok。請更新 CollaborativeIA 通知外掛程式和推播中繼。"
           }
         }
       }
@@ -1482,79 +1482,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes konnte Local Live für die Watch nicht öffnen. Aktualisiere das Conduit-Notifier-Plug-in und das Push-Relay."
+            "value" : "Hermes konnte Local Live für die Watch nicht öffnen. Aktualisiere das CollaborativeIA-Notifier-Plug-in und das Push-Relay."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes no pudo abrir Local Live para el Apple Watch. Actualiza el plugin de notificaciones de Conduit y el relay push."
+            "value" : "Hermes no pudo abrir Local Live para el Apple Watch. Actualiza el plugin de notificaciones de CollaborativeIA y el relay push."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes n'a pas pu ouvrir Local Live pour l'Apple Watch. Mettez à jour le plugin de notification Conduit et le relais push."
+            "value" : "Hermes n'a pas pu ouvrir Local Live pour l'Apple Watch. Mettez à jour le plugin de notification CollaborativeIA et le relais push."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes tidak dapat membuka Local Live untuk Watch. Perbarui plugin notifier Conduit dan relai push."
+            "value" : "Hermes tidak dapat membuka Local Live untuk Watch. Perbarui plugin notifier CollaborativeIA dan relai push."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes non è riuscito ad aprire Local Live per Apple Watch. Aggiorna il plugin di notifica di Conduit e il relay push."
+            "value" : "Hermes non è riuscito ad aprire Local Live per Apple Watch. Aggiorna il plugin di notifica di CollaborativeIA e il relay push."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes は Watch 用の Local Live を開けませんでした。Conduit 通知プラグインとプッシュリレーをアップデートしてください。"
+            "value" : "Hermes は Watch 用の Local Live を開けませんでした。CollaborativeIA 通知プラグインとプッシュリレーをアップデートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes가 Watch용 Local Live를 열 수 없었어요. Conduit 알림 플러그인과 푸시 릴레이를 업데이트하세요."
+            "value" : "Hermes가 Watch용 Local Live를 열 수 없었어요. CollaborativeIA 알림 플러그인과 푸시 릴레이를 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes nie mógł otworzyć Local Live dla zegarka. Zaktualizuj wtyczkę powiadomień Conduit i przekaźnik push."
+            "value" : "Hermes nie mógł otworzyć Local Live dla zegarka. Zaktualizuj wtyczkę powiadomień CollaborativeIA i przekaźnik push."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes não conseguiu abrir o Local Live para o Watch. Atualize o plugin notificador do Conduit e a retransmissão de push."
+            "value" : "O Hermes não conseguiu abrir o Local Live para o Watch. Atualize o plugin notificador do CollaborativeIA e a retransmissão de push."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes не удалось открыть Local Live для часов. Обновите плагин уведомлений Conduit и push-ретранслятор."
+            "value" : "Hermes не удалось открыть Local Live для часов. Обновите плагин уведомлений CollaborativeIA и push-ретранслятор."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes, Watch için Local Live'ı açamadı. Conduit bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
+            "value" : "Hermes, Watch için Local Live'ı açamadı. CollaborativeIA bildirim eklentisini ve bildirim aktarıcısını güncelleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 无法为 Watch 打开 Local Live。请更新 Conduit 通知插件和推送中继。"
+            "value" : "Hermes 无法为 Watch 打开 Local Live。请更新 CollaborativeIA 通知插件和推送中继。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 無法為 Apple Watch 啟動 Local Live。請更新 Conduit 通知外掛程式和推播中繼。"
+            "value" : "Hermes 無法為 Apple Watch 啟動 Local Live。請更新 CollaborativeIA 通知外掛程式和推播中繼。"
           }
         }
       }
@@ -1892,37 +1892,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installiere Conduit auf deiner Apple Watch über die Watch-App auf diesem iPhone."
+            "value" : "Installiere CollaborativeIA auf deiner Apple Watch über die Watch-App auf diesem iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instala Conduit en tu Apple Watch desde la app Watch de este iPhone."
+            "value" : "Instala CollaborativeIA en tu Apple Watch desde la app Watch de este iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installez Conduit sur votre Apple Watch depuis l'app Watch de cet iPhone."
+            "value" : "Installez CollaborativeIA sur votre Apple Watch depuis l'app Watch de cet iPhone."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instal Conduit di Apple Watch Anda dari app Watch di iPhone ini."
+            "value" : "Instal CollaborativeIA di Apple Watch Anda dari app Watch di iPhone ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installa Conduit su Apple Watch dall'app Watch su questo iPhone."
+            "value" : "Installa CollaborativeIA su Apple Watch dall'app Watch su questo iPhone."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この iPhone の Watch アプリから Apple Watch に Conduit をインストールしてください。"
+            "value" : "この iPhone の Watch アプリから Apple Watch に CollaborativeIA をインストールしてください。"
           }
         },
         "ko" : {
@@ -1934,37 +1934,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zainstaluj Conduit na Apple Watch za pomocą aplikacji Watch na tym iPhonie."
+            "value" : "Zainstaluj CollaborativeIA na Apple Watch za pomocą aplikacji Watch na tym iPhonie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instale o Conduit no seu Apple Watch pelo app Watch neste iPhone."
+            "value" : "Instale o CollaborativeIA no seu Apple Watch pelo app Watch neste iPhone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установите Conduit на Apple Watch через приложение Watch на этом iPhone."
+            "value" : "Установите CollaborativeIA на Apple Watch через приложение Watch на этом iPhone."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit'i Apple Watch'unuza bu iPhone'daki Watch uygulamasından yükleyin."
+            "value" : "CollaborativeIA'i Apple Watch'unuza bu iPhone'daki Watch uygulamasından yükleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请通过此 iPhone 上的 Watch App 在 Apple Watch 上安装 Conduit。"
+            "value" : "请通过此 iPhone 上的 Watch App 在 Apple Watch 上安装 CollaborativeIA。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請透過這部 iPhone 上的 Watch App，在 Apple Watch 上安裝 Conduit。"
+            "value" : "請透過這部 iPhone 上的 Watch App，在 Apple Watch 上安裝 CollaborativeIA。"
           }
         }
       }
@@ -3696,37 +3696,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere Conduit auf deinem iPhone und deiner Watch auf dieselbe Version."
+            "value" : "Aktualisiere CollaborativeIA auf deinem iPhone und deiner Watch auf dieselbe Version."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiza Conduit a la misma versión en tu iPhone y en tu Apple Watch."
+            "value" : "Actualiza CollaborativeIA a la misma versión en tu iPhone y en tu Apple Watch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettez à jour Conduit sur votre iPhone et votre Apple Watch vers la même version."
+            "value" : "Mettez à jour CollaborativeIA sur votre iPhone et votre Apple Watch vers la même version."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perbarui Conduit di iPhone dan Watch Anda ke versi yang sama."
+            "value" : "Perbarui CollaborativeIA di iPhone dan Watch Anda ke versi yang sama."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiorna Conduit su iPhone e Apple Watch alla stessa versione."
+            "value" : "Aggiorna CollaborativeIA su iPhone e Apple Watch alla stessa versione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone と Watch の Conduit を同じバージョンにアップデートしてください。"
+            "value" : "iPhone と Watch の CollaborativeIA を同じバージョンにアップデートしてください。"
           }
         },
         "ko" : {
@@ -3738,37 +3738,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaktualizuj Conduit na iPhonie i zegarku do tej samej wersji."
+            "value" : "Zaktualizuj CollaborativeIA na iPhonie i zegarku do tej samej wersji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualize o Conduit no iPhone e no Watch para a mesma versão."
+            "value" : "Atualize o CollaborativeIA no iPhone e no Watch para a mesma versão."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновите Conduit на iPhone и на часах до одной и той же версии."
+            "value" : "Обновите CollaborativeIA на iPhone и на часах до одной и той же версии."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone'unuzdaki ve Watch'unuzdaki Conduit'i aynı sürüme güncelleyin."
+            "value" : "iPhone'unuzdaki ve Watch'unuzdaki CollaborativeIA'i aynı sürüme güncelleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请将 iPhone 和 Watch 上的 Conduit 更新到相同版本。"
+            "value" : "请将 iPhone 和 Watch 上的 CollaborativeIA 更新到相同版本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請將 iPhone 和 Apple Watch 上的 Conduit 更新到相同版本。"
+            "value" : "請將 iPhone 和 Apple Watch 上的 CollaborativeIA 更新到相同版本。"
           }
         }
       }
@@ -3860,79 +3860,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Hermes-Host bietet GPT-Live für die Watch nicht an. Aktualisiere das Conduit-Notifier-Plug-in."
+            "value" : "Dein Hermes-Host bietet GPT-Live für die Watch nicht an. Aktualisiere das CollaborativeIA-Notifier-Plug-in."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu host de Hermes no ofrece GPT-Live para el Apple Watch. Actualiza el plugin de notificaciones de Conduit."
+            "value" : "Tu host de Hermes no ofrece GPT-Live para el Apple Watch. Actualiza el plugin de notificaciones de CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre hôte Hermes ne propose pas GPT-Live pour l'Apple Watch. Mettez à jour le plugin de notification Conduit."
+            "value" : "Votre hôte Hermes ne propose pas GPT-Live pour l'Apple Watch. Mettez à jour le plugin de notification CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Host Hermes Anda tidak menyediakan GPT-Live untuk Watch. Perbarui plugin notifier Conduit."
+            "value" : "Host Hermes Anda tidak menyediakan GPT-Live untuk Watch. Perbarui plugin notifier CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo host Hermes non offre GPT-Live per Apple Watch. Aggiorna il plugin di notifica di Conduit."
+            "value" : "Il tuo host Hermes non offre GPT-Live per Apple Watch. Aggiorna il plugin di notifica di CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ホストは Watch 用の GPT-Live に対応していません。Conduit 通知プラグインをアップデートしてください。"
+            "value" : "Hermes ホストは Watch 用の GPT-Live に対応していません。CollaborativeIA 通知プラグインをアップデートしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트가 Watch용 GPT-Live를 지원하지 않아요. Conduit 알림 플러그인을 업데이트하세요."
+            "value" : "Hermes 호스트가 Watch용 GPT-Live를 지원하지 않아요. CollaborativeIA 알림 플러그인을 업데이트하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój host Hermes nie udostępnia GPT-Live dla zegarka. Zaktualizuj wtyczkę powiadomień Conduit."
+            "value" : "Twój host Hermes nie udostępnia GPT-Live dla zegarka. Zaktualizuj wtyczkę powiadomień CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu host Hermes não oferece o GPT-Live para o Watch. Atualize o plugin notificador do Conduit."
+            "value" : "Seu host Hermes não oferece o GPT-Live para o Watch. Atualize o plugin notificador do CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш хост Hermes не предоставляет GPT-Live для часов. Обновите плагин уведомлений Conduit."
+            "value" : "Ваш хост Hermes не предоставляет GPT-Live для часов. Обновите плагин уведомлений CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ana makineniz Watch için GPT-Live sunmuyor. Conduit bildirim eklentisini güncelleyin."
+            "value" : "Hermes ana makineniz Watch için GPT-Live sunmuyor. CollaborativeIA bildirim eklentisini güncelleyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主机不提供 Watch 版 GPT-Live。请更新 Conduit 通知插件。"
+            "value" : "你的 Hermes 主机不提供 Watch 版 GPT-Live。请更新 CollaborativeIA 通知插件。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Hermes 主機未提供 Apple Watch 版的 GPT-Live。請更新 Conduit 通知外掛程式。"
+            "value" : "你的 Hermes 主機未提供 Apple Watch 版的 GPT-Live。請更新 CollaborativeIA 通知外掛程式。"
           }
         }
       }
@@ -4024,37 +4024,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit auf deinem iPhone konnte %@ nicht erreichen. Öffne Conduit und versuche es erneut."
+            "value" : "CollaborativeIA auf deinem iPhone konnte %@ nicht erreichen. Öffne CollaborativeIA und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit en tu iPhone no pudo conectar con %@. Abre Conduit y vuelve a intentarlo."
+            "value" : "CollaborativeIA en tu iPhone no pudo conectar con %@. Abre CollaborativeIA y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sur votre iPhone n'a pas pu joindre %@. Ouvrez Conduit et réessayez."
+            "value" : "CollaborativeIA sur votre iPhone n'a pas pu joindre %@. Ouvrez CollaborativeIA et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit di iPhone Anda tidak dapat menghubungi %@. Buka Conduit, lalu coba lagi."
+            "value" : "CollaborativeIA di iPhone Anda tidak dapat menghubungi %@. Buka CollaborativeIA, lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit su iPhone non è riuscito a raggiungere %@. Apri Conduit e riprova."
+            "value" : "CollaborativeIA su iPhone non è riuscito a raggiungere %@. Apri CollaborativeIA e riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone の Conduit が %@ に接続できませんでした。Conduit を開いてから再試行してください。"
+            "value" : "iPhone の CollaborativeIA が %@ に接続できませんでした。CollaborativeIA を開いてから再試行してください。"
           }
         },
         "ko" : {
@@ -4066,37 +4066,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na Twoim iPhonie nie mógł połączyć się z %@. Otwórz Conduit i spróbuj ponownie."
+            "value" : "CollaborativeIA na Twoim iPhonie nie mógł połączyć się z %@. Otwórz CollaborativeIA i spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit no seu iPhone não conseguiu acessar %@. Abra o Conduit e tente novamente."
+            "value" : "O CollaborativeIA no seu iPhone não conseguiu acessar %@. Abra o CollaborativeIA e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit на iPhone не удалось связаться с %@. Откройте Conduit и повторите попытку."
+            "value" : "CollaborativeIA на iPhone не удалось связаться с %@. Откройте CollaborativeIA и повторите попытку."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone'unuzdaki Conduit, %@ panosuna ulaşamadı. Conduit'i açıp yeniden deneyin."
+            "value" : "iPhone'unuzdaki CollaborativeIA, %@ panosuna ulaşamadı. CollaborativeIA'i açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 无法连接 %@。请打开 Conduit 后重试。"
+            "value" : "iPhone 上的 CollaborativeIA 无法连接 %@。请打开 CollaborativeIA 后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 無法連線到 %@。請打開 Conduit 後再試一次。"
+            "value" : "iPhone 上的 CollaborativeIA 無法連線到 %@。請打開 CollaborativeIA 後再試一次。"
           }
         }
       }
@@ -4106,37 +4106,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit auf deinem iPhone konnte das Dashboard dieses Agenten nicht erreichen. Öffne Conduit und versuche es erneut."
+            "value" : "CollaborativeIA auf deinem iPhone konnte das Dashboard dieses Agenten nicht erreichen. Öffne CollaborativeIA und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit en tu iPhone no pudo conectar con el panel de este agente. Abre Conduit y vuelve a intentarlo."
+            "value" : "CollaborativeIA en tu iPhone no pudo conectar con el panel de este agente. Abre CollaborativeIA y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sur votre iPhone n'a pas pu joindre le tableau de bord de cet agent. Ouvrez Conduit et réessayez."
+            "value" : "CollaborativeIA sur votre iPhone n'a pas pu joindre le tableau de bord de cet agent. Ouvrez CollaborativeIA et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit di iPhone Anda tidak dapat menghubungi dasbor agen ini. Buka Conduit, lalu coba lagi."
+            "value" : "CollaborativeIA di iPhone Anda tidak dapat menghubungi dasbor agen ini. Buka CollaborativeIA, lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit su iPhone non è riuscito a raggiungere la dashboard di questo agente. Apri Conduit e riprova."
+            "value" : "CollaborativeIA su iPhone non è riuscito a raggiungere la dashboard di questo agente. Apri CollaborativeIA e riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone の Conduit がこのボットのダッシュボードに接続できませんでした。Conduit を開いてから再試行してください。"
+            "value" : "iPhone の CollaborativeIA がこのボットのダッシュボードに接続できませんでした。CollaborativeIA を開いてから再試行してください。"
           }
         },
         "ko" : {
@@ -4148,37 +4148,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit na Twoim iPhonie nie mógł połączyć się z panelem tego bota. Otwórz Conduit i spróbuj ponownie."
+            "value" : "CollaborativeIA na Twoim iPhonie nie mógł połączyć się z panelem tego bota. Otwórz CollaborativeIA i spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit no seu iPhone não conseguiu acessar o painel desse agente. Abra o Conduit e tente novamente."
+            "value" : "O CollaborativeIA no seu iPhone não conseguiu acessar o painel desse agente. Abra o CollaborativeIA e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit на iPhone не удалось связаться с панелью этого бота. Откройте Conduit и повторите попытку."
+            "value" : "CollaborativeIA на iPhone не удалось связаться с панелью этого бота. Откройте CollaborativeIA и повторите попытку."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone'unuzdaki Conduit, bu botun panosuna ulaşamadı. Conduit'i açıp yeniden deneyin."
+            "value" : "iPhone'unuzdaki CollaborativeIA, bu botun panosuna ulaşamadı. CollaborativeIA'i açıp yeniden deneyin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 无法连接这个机器人的仪表板。请打开 Conduit 后重试。"
+            "value" : "iPhone 上的 CollaborativeIA 无法连接这个机器人的仪表板。请打开 CollaborativeIA 后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 上的 Conduit 無法連線到這個機器人的儀表板。請打開 Conduit 後再試一次。"
+            "value" : "iPhone 上的 CollaborativeIA 無法連線到這個機器人的儀表板。請打開 CollaborativeIA 後再試一次。"
           }
         }
       }

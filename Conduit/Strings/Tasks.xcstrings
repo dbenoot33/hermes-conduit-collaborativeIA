@@ -13242,31 +13242,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes hat eine Kanban-Antwort gesendet, die Conduit nicht verstanden hat. Meist hilft es, Hermes und Conduit zu aktualisieren."
+            "value" : "Hermes hat eine Kanban-Antwort gesendet, die CollaborativeIA nicht verstanden hat. Meist hilft es, Hermes und CollaborativeIA zu aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes envió una respuesta de Kanban que Conduit no entendió. Normalmente se soluciona actualizando Hermes y Conduit."
+            "value" : "Hermes envió una respuesta de Kanban que CollaborativeIA no entendió. Normalmente se soluciona actualizando Hermes y CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes a envoyé une réponse Kanban que Conduit n'a pas comprise. Mettre à jour Hermes et Conduit règle généralement le problème."
+            "value" : "Hermes a envoyé une réponse Kanban que CollaborativeIA n'a pas comprise. Mettre à jour Hermes et CollaborativeIA règle généralement le problème."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes mengirim balasan Kanban yang tidak dipahami Conduit. Memperbarui Hermes dan Conduit biasanya dapat mengatasinya."
+            "value" : "Hermes mengirim balasan Kanban yang tidak dipahami CollaborativeIA. Memperbarui Hermes dan CollaborativeIA biasanya dapat mengatasinya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ha inviato una risposta Kanban che Conduit non ha capito. Di solito si risolve aggiornando Hermes e Conduit."
+            "value" : "Hermes ha inviato una risposta Kanban che CollaborativeIA non ha capito. Di solito si risolve aggiornando Hermes e CollaborativeIA."
           }
         },
         "ja" : {
@@ -13284,37 +13284,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes wysłał odpowiedź Kanban, której Conduit nie rozumie. Zwykle pomaga aktualizacja Hermesa i Conduit."
+            "value" : "Hermes wysłał odpowiedź Kanban, której CollaborativeIA nie rozumie. Zwykle pomaga aktualizacja Hermesa i CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes enviou uma resposta do Kanban que o Conduit não entendeu. Atualizar o Hermes e o Conduit geralmente resolve isso."
+            "value" : "O Hermes enviou uma resposta do Kanban que o CollaborativeIA não entendeu. Atualizar o Hermes e o CollaborativeIA geralmente resolve isso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes прислал ответ Kanban, который Conduit не понял. Обычно помогает обновление Hermes и Conduit."
+            "value" : "Hermes прислал ответ Kanban, который CollaborativeIA не понял. Обычно помогает обновление Hermes и CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes, Conduit'in anlamadığı bir Kanban yanıtı gönderdi. Hermes'i ve Conduit'i güncellemek genellikle sorunu çözer."
+            "value" : "Hermes, CollaborativeIA'in anlamadığı bir Kanban yanıtı gönderdi. Hermes'i ve CollaborativeIA'i güncellemek genellikle sorunu çözer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 返回了 Conduit 无法识别的看板回复。更新 Hermes 和 Conduit 通常可以解决。"
+            "value" : "Hermes 返回了 CollaborativeIA 无法识别的看板回复。更新 Hermes 和 CollaborativeIA 通常可以解决。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 傳送了 Conduit 無法理解的 Kanban 回應。更新 Hermes 和 Conduit 通常可以解決此問題。"
+            "value" : "Hermes 傳送了 CollaborativeIA 無法理解的 Kanban 回應。更新 Hermes 和 CollaborativeIA 通常可以解決此問題。"
           }
         }
       }
