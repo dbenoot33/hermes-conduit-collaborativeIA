@@ -1964,8 +1964,8 @@ struct WorkstreamBriefCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(brief.isFollowUp
-                         ? AppLocalization.string("\(brief.agent) passes on", table: .bots)
-                         : AppLocalization.string("Brief from \(brief.agent)", table: .bots))
+                         ? AppLocalization.string("\(brief.bot) passes on", table: .bots)
+                         : AppLocalization.string("Brief from \(brief.bot)", table: .bots))
                         .scaledFont(.caption.weight(.bold))
                         .textCase(.uppercase)
                         .foregroundStyle(Color.conduitAccent)

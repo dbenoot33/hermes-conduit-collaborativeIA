@@ -102,7 +102,7 @@ extension AppState {
     func fileBot(_ item: CombinedBotsHomeItem, under name: String?, refreshes: Bool = true) async -> String? {
         let name = BotCategories.clean(name)
         guard item.bot.category?.name != name else { return nil }
-        let failure = AppLocalization.string("Could not update \(item.agent.displayLabel).")
+        let failure = AppLocalization.string("Could not update \(item.bot.displayLabel).")
         func tag(among bots: [BotProfile]) -> BotCategoryTag? {
             guard let name else { return nil }
             if let current = item.bot.category, BotCategories.same(current.name, name) {

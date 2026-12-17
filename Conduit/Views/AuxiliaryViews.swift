@@ -1432,7 +1432,7 @@ private struct SettingsHome: View {
         }
         // Where the plugin keeps the bot directory (BotDirectory.swift).
         if appState.settingsListsPluginPage(appState.supportsBotDirectory, capability: BotDirectoryClient.capability) {
-            people.append(SettingsHomeRow(.open(.botDirectory), icon: "person.2.badge.key", title: AppLocalization.string("Agent directory"), detail: AppLocalization.string("Who can find what your agents have", table: .settings), identifier: "settings.agent-directory"))
+            people.append(SettingsHomeRow(.open(.botDirectory), icon: "person.2.badge.key", title: AppLocalization.string("Agent directory"), detail: AppLocalization.string("Who can find what your agents have", table: .settings), identifier: "settings.bot-directory"))
         }
         var groups = [
             SettingsHomeGroup(id: "talk", title: AppLocalization.string("Talk to Hermes", table: .settings), symbol: "waveform", tint: .conduitAccent, rows: talk),

@@ -1801,7 +1801,7 @@ struct BotRosterView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(creatingNewRoom)
-                        .accessibilityLabel(Text(AppLocalization.string("Take \(farBot.agent.displayLabel) out", table: .bots)))
+                        .accessibilityLabel(Text(AppLocalization.string("Take \(farBot.bot.displayLabel) out", table: .bots)))
                     }
                 }
                 Spacer(minLength: 0)
