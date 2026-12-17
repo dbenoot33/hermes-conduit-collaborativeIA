@@ -9374,37 +9374,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Bericht erscheint unverändert im Bot-Chat des Bots, ohne Antwort. Der Bot sieht ihn, wenn du das nächste Mal schreibst."
+            "value" : "Jeder Bericht erscheint unverändert im Agent-Chat des Agenten, ohne Antwort. Der Agent sieht ihn, wenn du das nächste Mal schreibst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each report shows in the bot's Bot Chat as it is, with no reply. The bot sees it the next time you write."
+            "value" : "Each report shows in the agent's Agent Chat as it is, with no reply. The agent sees it the next time you write."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada informe aparece tal cual en el Bot Chat del bot, sin respuesta. El bot lo ve la próxima vez que escribas."
+            "value" : "Cada informe aparece tal cual en el Agente Chat del agente, sin respuesta. El agente lo ve la próxima vez que escribas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque rapport s’affiche tel quel dans le Bot Chat du bot, sans réponse. Le bot le voit la prochaine fois que tu écris."
+            "value" : "Chaque rapport s’affiche tel quel dans le agent Chat de l'agent, sans réponse. L'agent le voit la prochaine fois que tu écris."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setiap laporan tampil apa adanya di Bot Chat bot, tanpa balasan. Bot melihatnya saat kamu menulis lagi."
+            "value" : "Setiap laporan tampil apa adanya di Agen Chat agen, tanpa balasan. Agen melihatnya saat kamu menulis lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni report compare così com’è nella Bot Chat del bot, senza risposta. Il bot lo vede la prossima volta che scrivi."
+            "value" : "Ogni report compare così com’è nella Agente Chat del agente, senza risposta. Il agente lo vede la prossima volta che scrivi."
           }
         },
         "ja" : {
@@ -9422,25 +9422,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy raport pojawia się w Bot Chacie bota bez zmian i bez odpowiedzi. Bot zobaczy go, gdy następnym razem napiszesz."
+            "value" : "Każdy raport pojawia się w Agent Chacie agenta bez zmian i bez odpowiedzi. Agent zobaczy go, gdy następnym razem napiszesz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada relatório aparece como está no Bot Chat do bot, sem resposta. O bot vê na próxima vez que você escrever."
+            "value" : "Cada relatório aparece como está no Agente Chat do agente, sem resposta. O agente vê na próxima vez que você escrever."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждый отчёт появляется в Bot Chat бота как есть, без ответа. Бот увидит его, когда вы напишете в следующий раз."
+            "value" : "Каждый отчёт появляется в Agent Chat агента как есть, без ответа. Агент увидит его, когда вы напишете в следующий раз."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her rapor botun Bot Chat’inde olduğu gibi, yanıtsız görünür. Bot onu bir dahaki yazışınızda görür."
+            "value" : "Her rapor ajanun Ajan Chat’inde olduğu gibi, yanıtsız görünür. Ajan onu bir dahaki yazışınızda görür."
           }
         },
         "zh-Hans" : {
@@ -14162,37 +14162,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot darauf reagieren lassen"
+            "value" : "Agent darauf reagieren lassen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let the bot act on it"
+            "value" : "Let the agent act on it"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que el bot actúe"
+            "value" : "Que el agente actúe"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laisser le bot agir"
+            "value" : "Laisser l'agent agir"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biarkan bot menindaklanjuti"
+            "value" : "Biarkan agen menindaklanjuti"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lascia agire il bot"
+            "value" : "Lascia agire il agente"
           }
         },
         "ja" : {
@@ -14210,13 +14210,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niech bot zareaguje"
+            "value" : "Niech agent zareaguje"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixar o bot agir"
+            "value" : "Deixar o agente agir"
           }
         },
         "ru" : {
@@ -14228,7 +14228,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot gereğini yapsın"
+            "value" : "Ajan gereğini yapsın"
           }
         },
         "zh-Hans" : {
@@ -16250,7 +16250,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie podano powodu tej blokady, a agent nie zadał pytania."
+            "value" : "Nie podano powodu tej blokady, an agent nie zadał pytania."
           }
         },
         "pt-BR" : {
@@ -20866,37 +20866,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Bot liest jeden Bericht, kümmert sich um das Nötige und antwortet in seinem Bot-Chat. Jede Ausführung kostet eine Antwort seines Modells."
+            "value" : "Der Agent liest jeden Bericht, kümmert sich um das Nötige und antwortet in seinem Agent-Chat. Jede Ausführung kostet eine Antwort seines Modells."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The bot reads each report, acts on what needs it and answers in its Bot Chat. Each run costs a reply from its model."
+            "value" : "The agent reads each report, acts on what needs it and answers in its Agent Chat. Each run costs a reply from its model."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El bot lee cada informe, actúa sobre lo que lo necesite y responde en su Bot Chat. Cada ejecución cuesta una respuesta de su modelo."
+            "value" : "El agente lee cada informe, actúa sobre lo que lo necesite y responde en su Agente Chat. Cada ejecución cuesta una respuesta de su modelo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bot lit chaque rapport, agit sur ce qui le demande et répond dans son Bot Chat. Chaque exécution coûte une réponse de son modèle."
+            "value" : "L'agent lit chaque rapport, agit sur ce qui le demande et répond dans son agent Chat. Chaque exécution coûte une réponse de son modèle."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot membaca setiap laporan, menindaklanjuti yang perlu, dan menjawab di Bot Chat-nya. Setiap jalannya memakan satu balasan dari modelnya."
+            "value" : "Agen membaca setiap laporan, menindaklanjuti yang perlu, dan menjawab di Agen Chat-nya. Setiap jalannya memakan satu balasan dari modelnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il bot legge ogni report, agisce su ciò che serve e risponde nella sua Bot Chat. Ogni esecuzione costa una risposta del suo modello."
+            "value" : "Il agente legge ogni report, agisce su ciò che serve e risponde nella sua Agente Chat. Ogni esecuzione costa una risposta del suo modello."
           }
         },
         "ja" : {
@@ -20914,25 +20914,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot czyta każdy raport, zajmuje się tym, co tego wymaga, i odpowiada w swoim Bot Chacie. Każde uruchomienie kosztuje odpowiedź jego modelu."
+            "value" : "Agent czyta każdy raport, zajmuje się tym, co tego wymaga, i odpowiada w swoim Agent Chacie. Każde uruchomienie kosztuje odpowiedź jego modelu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bot lê cada relatório, age no que precisar e responde no Bot Chat dele. Cada execução custa uma resposta do modelo."
+            "value" : "O agente lê cada relatório, age no que precisar e responde no Agente Chat dele. Cada execução custa uma resposta do modelo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бот читает каждый отчёт, делает то, что нужно, и отвечает в своём Bot Chat. Каждый запуск стоит один ответ его модели."
+            "value" : "Агент читает каждый отчёт, делает то, что нужно, и отвечает в своём Agent Chat. Каждый запуск стоит один ответ его модели."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot her raporu okur, gerekeni yapar ve Bot Chat’inde yanıtlar. Her çalıştırma modelinden bir yanıta mal olur."
+            "value" : "Ajan her raporu okur, gerekeni yapar ve Ajan Chat’inde yanıtlar. Her çalıştırma modelinden bir yanıta mal olur."
           }
         },
         "zh-Hans" : {
@@ -20954,37 +20954,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Job ist gespeichert, aber nicht, ob der Bot darauf reagiert: %@"
+            "value" : "Der Job ist gespeichert, aber nicht, ob der Agent darauf reagiert: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The job is saved, but not whether the bot acts on it: %@"
+            "value" : "The job is saved, but not whether the agent acts on it: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El trabajo está guardado, pero no si el bot actúa: %@"
+            "value" : "El trabajo está guardado, pero no si el agente actúa: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tâche est enregistrée, mais pas le choix du bot : %@"
+            "value" : "La tâche est enregistrée, mais pas le choix de l'agent : %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tugas tersimpan, tapi pilihan bot belum: %@"
+            "value" : "Tugas tersimpan, tapi pilihan agen belum: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il job è salvato, ma non se il bot agisce: %@"
+            "value" : "Il job è salvato, ma non se il agente agisce: %@"
           }
         },
         "ja" : {
@@ -21002,13 +21002,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadanie zapisano, ale nie to, czy bot ma reagować: %@"
+            "value" : "Zadanie zapisano, ale nie to, czy agent ma reagować: %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tarefa foi salva, mas não se o bot age: %@"
+            "value" : "A tarefa foi salva, mas não se o agente age: %@"
           }
         },
         "ru" : {
@@ -24990,31 +24990,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Monitor läuft zuerst, und der Bot läuft nur, wenn sich seine Ausgabe ändert."
+            "value" : "Der Monitor läuft zuerst, und der Agent läuft nur, wenn sich seine Ausgabe ändert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El monitor se ejecuta primero y el bot solo cuando cambia su salida."
+            "value" : "El monitor se ejecuta primero y el agente solo cuando cambia su salida."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le moniteur s'exécute d'abord, et le bot seulement si sa sortie change."
+            "value" : "Le moniteur s'exécute d'abord, et l'agent seulement si sa sortie change."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemantau berjalan lebih dulu, dan bot hanya berjalan saat outputnya berubah."
+            "value" : "Pemantau berjalan lebih dulu, dan agen hanya berjalan saat outputnya berubah."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il monitor viene eseguito prima, e il bot solo quando il suo output cambia."
+            "value" : "Il monitor viene eseguito prima, e il agente solo quando il suo output cambia."
           }
         },
         "ja" : {
@@ -25032,13 +25032,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monitor uruchamia się pierwszy, a bot tylko wtedy, gdy zmieni się jego wynik."
+            "value" : "Monitor uruchamia się pierwszy, an agent tylko wtedy, gdy zmieni się jego wynik."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O monitor é executado primeiro, e o bot só quando a saída muda."
+            "value" : "O monitor é executado primeiro, e o agente só quando a saída muda."
           }
         },
         "ru" : {
@@ -25050,7 +25050,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce izleyici çalışır; bot yalnızca çıktısı değiştiğinde çalışır."
+            "value" : "Önce izleyici çalışır; ajan yalnızca çıktısı değiştiğinde çalışır."
           }
         },
         "zh-Hans" : {

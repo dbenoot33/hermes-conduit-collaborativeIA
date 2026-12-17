@@ -15430,31 +15430,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blendet aus, was der Bot gesagt hat."
+            "value" : "Blendet aus, was der Agent gesagt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta lo que dijo el bot."
+            "value" : "Oculta lo que dijo el agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masque ce que le bot a dit."
+            "value" : "Masque ce que l'agent a dit."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menyembunyikan apa yang dikatakan bot."
+            "value" : "Menyembunyikan apa yang dikatakan agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nasconde ciò che ha detto il bot."
+            "value" : "Nasconde ciò che ha detto il agente."
           }
         },
         "ja" : {
@@ -15472,13 +15472,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukrywa to, co powiedział bot."
+            "value" : "Ukrywa to, co powiedział agent."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta o que o bot disse."
+            "value" : "Oculta o que o agente disse."
           }
         },
         "ru" : {
@@ -16989,31 +16989,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leer lassen, um Name und Beschreibung des Bots zu verwenden."
+            "value" : "Leer lassen, um Name und Beschreibung des Agenten zu verwenden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déjalo vacío para usar el nombre y la descripción del bot."
+            "value" : "Déjalo vacío para usar el nombre y la descripción del agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laissez vide pour utiliser le nom et la description du bot."
+            "value" : "Laissez vide pour utiliser le nom et la description de l'agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biarkan kosong untuk memakai nama dan deskripsi bot."
+            "value" : "Biarkan kosong untuk memakai nama dan deskripsi agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lascia vuoto per usare il nome e la descrizione del bot."
+            "value" : "Lascia vuoto per usare il nome e la descrizione del agente."
           }
         },
         "ja" : {
@@ -17037,7 +17037,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixe em branco para usar o nome e a descrição do bot."
+            "value" : "Deixe em branco para usar o nome e a descrição do agente."
           }
         },
         "ru" : {
@@ -17897,31 +17897,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot erwähnen"
+            "value" : "Agent erwähnen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mencionar un bot"
+            "value" : "Mencionar un agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mentionner un bot"
+            "value" : "Mentionner un agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sebut bot"
+            "value" : "Sebut agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menziona un bot"
+            "value" : "Menziona un agente"
           }
         },
         "ja" : {
@@ -17945,7 +17945,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mencionar um bot"
+            "value" : "Mencionar um agente"
           }
         },
         "ru" : {
@@ -29998,31 +29998,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt, was der Bot gesagt hat."
+            "value" : "Zeigt, was der Agent gesagt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra lo que dijo el bot."
+            "value" : "Muestra lo que dijo el agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche ce que le bot a dit."
+            "value" : "Affiche ce que l'agent a dit."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan apa yang dikatakan bot."
+            "value" : "Menampilkan apa yang dikatakan agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra ciò che ha detto il bot."
+            "value" : "Mostra ciò che ha detto il agente."
           }
         },
         "ja" : {
@@ -30040,13 +30040,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje to, co powiedział bot."
+            "value" : "Pokazuje to, co powiedział agent."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra o que o bot disse."
+            "value" : "Mostra o que o agente disse."
           }
         },
         "ru" : {
@@ -32786,31 +32786,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Bot beantwortet gerade eine Nachricht von einem anderen Bot. Conduit sendet deine, wenn er fertig ist."
+            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. Conduit sendet deine, wenn er fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot está respondiendo un mensaje de otro bot. Conduit enviará el tuyo cuando termine."
+            "value" : "Este agente está respondiendo un mensaje de otro agente. Conduit enviará el tuyo cuando termine."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce bot répond à un message d'un autre bot. Conduit enverra le vôtre quand il aura terminé."
+            "value" : "Cet agent répond à un message d'un autre agent. Conduit enverra le vôtre quand il aura terminé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ini sedang menjawab pesan dari bot lain. Conduit mengirim pesanmu setelah selesai."
+            "value" : "Agen ini sedang menjawab pesan dari agen lain. Conduit mengirim pesanmu setelah selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo bot sta rispondendo a un messaggio di un altro bot. Conduit invierà il tuo quando ha finito."
+            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. Conduit invierà il tuo quando ha finito."
           }
         },
         "ja" : {
@@ -32828,13 +32828,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten bot odpowiada na wiadomość od innego bota. Conduit wyśle Twoją, gdy skończy."
+            "value" : "Ten agent odpowiada na wiadomość od innego agenta. Conduit wyśle Twoją, gdy skończy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot está respondendo a uma mensagem de outro bot. O Conduit envia a sua quando ele terminar."
+            "value" : "Este agente está respondendo a uma mensagem de outro agente. O Conduit envia a sua quando ele terminar."
           }
         },
         "ru" : {
@@ -32846,7 +32846,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot başka bir botun mesajını yanıtlıyor. Bittiğinde Conduit seninkini gönderir."
+            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Bittiğinde Conduit seninkini gönderir."
           }
         },
         "zh-Hans" : {
@@ -32868,31 +32868,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Bot beantwortet gerade eine Nachricht von einem anderen Bot. Übernimm den Chat, dann sendet Conduit deine, wenn er fertig ist."
+            "value" : "Dieser Agent beantwortet gerade eine Nachricht von einem anderen Agent. Übernimm den Chat, dann sendet Conduit deine, wenn er fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot está respondiendo un mensaje de otro bot. Toma el control del chat y Conduit enviará el tuyo cuando termine."
+            "value" : "Este agente está respondiendo un mensaje de otro agente. Toma el control del chat y Conduit enviará el tuyo cuando termine."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce bot répond à un message d'un autre bot. Reprenez la discussion, et Conduit enverra le vôtre quand il aura terminé."
+            "value" : "Cet agent répond à un message d'un autre agent. Reprenez la discussion, et Conduit enverra le vôtre quand il aura terminé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ini sedang menjawab pesan dari bot lain. Ambil alih obrolan, dan Conduit mengirim pesanmu setelah selesai."
+            "value" : "Agen ini sedang menjawab pesan dari agen lain. Ambil alih obrolan, dan Conduit mengirim pesanmu setelah selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo bot sta rispondendo a un messaggio di un altro bot. Prendi il controllo della chat e Conduit invierà il tuo quando ha finito."
+            "value" : "Questo agente sta rispondendo a un messaggio di un altro agente. Prendi il controllo della chat e Conduit invierà il tuo quando ha finito."
           }
         },
         "ja" : {
@@ -32910,13 +32910,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten bot odpowiada na wiadomość od innego bota. Przejmij czat, a Conduit wyśle Twoją, gdy skończy."
+            "value" : "Ten agent odpowiada na wiadomość od innego agenta. Przejmij czat, a Conduit wyśle Twoją, gdy skończy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot está respondendo a uma mensagem de outro bot. Assuma o chat, e o Conduit envia a sua quando ele terminar."
+            "value" : "Este agente está respondendo a uma mensagem de outro agente. Assuma o chat, e o Conduit envia a sua quando ele terminar."
           }
         },
         "ru" : {
@@ -32928,7 +32928,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot başka bir botun mesajını yanıtlıyor. Sohbeti devral, bittiğinde Conduit seninkini göndersin."
+            "value" : "Bu ajan başka bir ajanun mesajını yanıtlıyor. Sohbeti devral, bittiğinde Conduit seninkini göndersin."
           }
         },
         "zh-Hans" : {
@@ -32950,31 +32950,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Bot beantwortet noch eine Nachricht von einem anderen Bot. Versuche es erneut, wenn er fertig ist."
+            "value" : "Dieser Agent beantwortet noch eine Nachricht von einem anderen Agent. Versuche es erneut, wenn er fertig ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot sigue respondiendo un mensaje de otro bot. Vuelve a intentarlo cuando termine."
+            "value" : "Este agente sigue respondiendo un mensaje de otro agente. Vuelve a intentarlo cuando termine."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce bot répond encore à un message d'un autre bot. Réessayez quand il aura terminé."
+            "value" : "Cet agent répond encore à un message d'un autre agent. Réessayez quand il aura terminé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ini masih menjawab pesan dari bot lain. Coba lagi setelah selesai."
+            "value" : "Agen ini masih menjawab pesan dari agen lain. Coba lagi setelah selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo bot sta ancora rispondendo a un messaggio di un altro bot. Riprova quando ha finito."
+            "value" : "Questo agente sta ancora rispondendo a un messaggio di un altro agente. Riprova quando ha finito."
           }
         },
         "ja" : {
@@ -32992,13 +32992,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten bot nadal odpowiada na wiadomość od innego bota. Spróbuj ponownie, gdy skończy."
+            "value" : "Ten agent nadal odpowiada na wiadomość od innego agenta. Spróbuj ponownie, gdy skończy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este bot ainda está respondendo a uma mensagem de outro bot. Tente novamente quando ele terminar."
+            "value" : "Este agente ainda está respondendo a uma mensagem de outro agente. Tente novamente quando ele terminar."
           }
         },
         "ru" : {
@@ -33010,7 +33010,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot hâlâ başka bir botun mesajını yanıtlıyor. Bittiğinde yeniden deneyin."
+            "value" : "Bu ajan hâlâ başka bir ajanun mesajını yanıtlıyor. Bittiğinde yeniden deneyin."
           }
         },
         "zh-Hans" : {
@@ -41470,37 +41470,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildschirm des Bots"
+            "value" : "Bildschirm des Agenten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot's Screen"
+            "value" : "Agent's Screen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pantalla del bot"
+            "value" : "Pantalla del agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écran du bot"
+            "value" : "Écran de l'agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Layar Bot"
+            "value" : "Layar Agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schermo del bot"
+            "value" : "Schermo del agente"
           }
         },
         "ja" : {
@@ -41524,7 +41524,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tela do bot"
+            "value" : "Tela do agente"
           }
         },
         "ru" : {
@@ -41536,7 +41536,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Ekranı"
+            "value" : "Ajan Ekranı"
           }
         },
         "zh-Hans" : {
@@ -51749,31 +51749,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beendet die Steuerung deines Computers durch den Bot. Seine nächste Aktion fragt dich erneut."
+            "value" : "Beendet die Steuerung deines Computers durch den Agent. Seine nächste Aktion fragt dich erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detiene el control del bot sobre tu ordenador. Su próxima acción te volverá a preguntar."
+            "value" : "Detiene el control del agente sobre tu ordenador. Su próxima acción te volverá a preguntar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrête le contrôle de votre ordinateur par le bot. Sa prochaine action vous redemandera."
+            "value" : "Arrête le contrôle de votre ordinateur par l'agent. Sa prochaine action vous redemandera."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menghentikan bot mengendalikan komputer Anda. Tindakan berikutnya akan bertanya lagi."
+            "value" : "Menghentikan agen mengendalikan komputer Anda. Tindakan berikutnya akan bertanya lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interrompe il controllo del computer da parte del bot. La sua prossima azione te lo chiederà di nuovo."
+            "value" : "Interrompe il controllo del computer da parte del agente. La sua prossima azione te lo chiederà di nuovo."
           }
         },
         "ja" : {
@@ -51797,7 +51797,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para o controle do bot sobre seu computador. A próxima ação dele vai perguntar de novo."
+            "value" : "Para o controle do agente sobre seu computador. A próxima ação dele vai perguntar de novo."
           }
         },
         "ru" : {
@@ -54659,31 +54659,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet den Chat dieses Arbeitsstrangs anstelle des Bot-Chats, mit seinen Karten und dem vollen Eingabefeld."
+            "value" : "Öffnet den Chat dieses Arbeitsstrangs anstelle des Agent-Chats, mit seinen Karten und dem vollen Eingabefeld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el chat de esta línea de trabajo en lugar del chat del bot, con sus tarjetas y el redactor completo."
+            "value" : "Abre el chat de esta línea de trabajo en lugar del chat del agente, con sus tarjetas y el redactor completo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre le chat de ce flux de travail à la place du chat du bot, avec ses cartes et l’éditeur complet."
+            "value" : "Ouvre le chat de ce flux de travail à la place du chat de l'agent, avec ses cartes et l’éditeur complet."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Membuka chat alur kerja ini menggantikan Bot Chat, dengan kartunya dan kolom tulis lengkap."
+            "value" : "Membuka chat alur kerja ini menggantikan Agen Chat, dengan kartunya dan kolom tulis lengkap."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apre la chat di questo flusso di lavoro al posto della chat del bot, con le sue schede e l’editor completo."
+            "value" : "Apre la chat di questo flusso di lavoro al posto della chat del agente, con le sue schede e l’editor completo."
           }
         },
         "ja" : {
@@ -54707,7 +54707,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre o chat desta frente de trabalho no lugar do chat do bot, com seus cartões e o editor completo."
+            "value" : "Abre o chat desta frente de trabalho no lugar do chat do agente, com seus cartões e o editor completo."
           }
         },
         "ru" : {
@@ -54719,19 +54719,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu iş akışının sohbetini, kartları ve tam yazma alanıyla Bot Sohbeti yerine açar."
+            "value" : "Bu iş akışının sohbetini, kartları ve tam yazma alanıyla Ajan Sohbeti yerine açar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Bot 聊天的位置打开此工作流的聊天，带有它的卡片和完整的输入框。"
+            "value" : "在 Agent 聊天的位置打开此工作流的聊天，带有它的卡片和完整的输入框。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Bot 聊天的位置打開此工作流的聊天，帶有它的卡片和完整的輸入框。"
+            "value" : "在 Agent 聊天的位置打開此工作流的聊天，帶有它的卡片和完整的輸入框。"
           }
         }
       }

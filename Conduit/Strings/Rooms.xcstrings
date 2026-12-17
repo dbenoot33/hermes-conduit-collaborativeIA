@@ -88,31 +88,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Raum kann neben mindestens einem deiner Bots hier Bots von einem deiner anderen Hermes mitbringen und lädt dann niemanden sonst ein. Sie treten von selbst bei."
+            "value" : "Ein Raum kann neben mindestens einem deiner Agenten hier Agenten von einem deiner anderen Hermes mitbringen und lädt dann niemanden sonst ein. Sie treten von selbst bei."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sala puede traer bots de uno de tus otros Hermes junto a al menos uno de tus bots de aquí y entonces no invita a nadie más. Se unen por sí solos."
+            "value" : "Una sala puede traer agentes de uno de tus otros Hermes junto a al menos uno de tus agentes de aquí y entonces no invita a nadie más. Se unen por sí solos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un salon peut accueillir les bots de l'un de vos autres Hermes avec au moins un de vos bots d'ici, et n'invite alors personne d'autre. Ils rejoignent d'eux-mêmes."
+            "value" : "Un salon peut accueillir les agents de l'un de vos autres Hermes avec au moins un de vos agents d'ici, et n'invite alors personne d'autre. Ils rejoignent d'eux-mêmes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satu ruang bisa membawa bot dari salah satu Hermes Anda yang lain di samping setidaknya satu bot Anda di sini, lalu tidak mengundang orang lain. Mereka bergabung sendiri."
+            "value" : "Satu ruang bisa membawa agen dari salah satu Hermes Anda yang lain di samping setidaknya satu agen Anda di sini, lalu tidak mengundang orang lain. Mereka bergabung sendiri."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una stanza può portare i bot di uno dei tuoi altri Hermes insieme ad almeno uno dei tuoi bot di qui, e allora non invita nessun altro. Entrano da soli."
+            "value" : "Una stanza può portare i agente di uno dei tuoi altri Hermes insieme ad almeno uno dei tuoi agente di qui, e allora non invita nessun altro. Entrano da soli."
           }
         },
         "ja" : {
@@ -136,7 +136,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sala pode trazer bots de um dos seus outros Hermes junto com pelo menos um dos seus bots daqui e, nesse caso, não convida mais ninguém. Eles entram sozinhos."
+            "value" : "Uma sala pode trazer agentes de um dos seus outros Hermes junto com pelo menos um dos seus agentes daqui e, nesse caso, não convida mais ninguém. Eles entram sozinhos."
           }
         },
         "ru" : {
@@ -528,13 +528,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 上 · 先にそちらでこのボットのルームを有効にしてください"
+            "value" : "%@ 上 · 先にそちらでこのエージェントのルームを有効にしてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에서 · 먼저 그곳에서 이 봇의 룸을 켜세요"
+            "value" : "%@에서 · 먼저 그곳에서 이 에이전트의 룸을 켜세요"
           }
         },
         "pl" : {
@@ -580,31 +580,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Raum endet, und dieser Hermes löscht die Sitzungen seiner Bots dafür. Dein anderer Hermes behält die Sitzungen seiner Bots. Das kann nicht rückgängig gemacht werden."
+            "value" : "Der Raum endet, und dieser Hermes löscht die Sitzungen seiner Agenten dafür. Dein anderer Hermes behält die Sitzungen seiner Agenten. Das kann nicht rückgängig gemacht werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sala termina y este Hermes elimina las sesiones de sus bots para ella. Tu otro Hermes conserva las sesiones de sus bots. Esto no se puede deshacer."
+            "value" : "La sala termina y este Hermes elimina las sesiones de sus agentes para ella. Tu otro Hermes conserva las sesiones de sus agentes. Esto no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le salon prend fin et ce Hermes supprime les sessions de ses bots pour ce salon. Votre autre Hermes garde celles de ses bots. Cette action est irréversible."
+            "value" : "Le salon prend fin et ce Hermes supprime les sessions de ses agents pour ce salon. Votre autre Hermes garde celles de ses agents. Cette action est irréversible."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruang berakhir, dan Hermes ini menghapus sesi bot-botnya untuk ruang ini. Hermes Anda yang lain menyimpan sesi bot-botnya. Ini tidak dapat dibatalkan."
+            "value" : "Ruang berakhir, dan Hermes ini menghapus sesi agen-agennya untuk ruang ini. Hermes Anda yang lain menyimpan sesi agen-agennya. Ini tidak dapat dibatalkan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La stanza termina e questo Hermes elimina le sessioni dei suoi bot per la stanza. L'altro tuo Hermes conserva quelle dei suoi bot. Non è possibile annullare."
+            "value" : "La stanza termina e questo Hermes elimina le sessioni dei suoi agente per la stanza. L'altro tuo Hermes conserva quelle dei suoi agente. Non è possibile annullare."
           }
         },
         "ja" : {
@@ -628,7 +628,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sala termina e este Hermes apaga as sessões dos seus bots nela. Seu outro Hermes mantém as sessões dos bots dele. Isso não pode ser desfeito."
+            "value" : "A sala termina e este Hermes apaga as sessões dos seus agentes nela. Seu outro Hermes mantém as sessões dos agentes dele. Isso não pode ser desfeito."
           }
         },
         "ru" : {
@@ -662,31 +662,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Raum endet. Dieser Hermes ist so eingestellt, dass er die Sitzungen seiner Bots dafür behält, und dein anderer Hermes behält die Sitzungen seiner Bots. Das kann nicht rückgängig gemacht werden."
+            "value" : "Der Raum endet. Dieser Hermes ist so eingestellt, dass er die Sitzungen seiner Agenten dafür behält, und dein anderer Hermes behält die Sitzungen seiner Agenten. Das kann nicht rückgängig gemacht werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sala termina. Este Hermes está configurado para conservar las sesiones de sus bots para ella, y tu otro Hermes conserva las sesiones de sus bots. Esto no se puede deshacer."
+            "value" : "La sala termina. Este Hermes está configurado para conservar las sesiones de sus agentes para ella, y tu otro Hermes conserva las sesiones de sus agentes. Esto no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le salon prend fin. Ce Hermes est réglé pour garder les sessions de ses bots pour ce salon, et votre autre Hermes garde celles de ses bots. Cette action est irréversible."
+            "value" : "Le salon prend fin. Ce Hermes est réglé pour garder les sessions de ses agents pour ce salon, et votre autre Hermes garde celles de ses agents. Cette action est irréversible."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruang berakhir. Hermes ini diatur untuk menyimpan sesi bot-botnya untuk ruang ini, dan Hermes Anda yang lain menyimpan sesi bot-botnya. Ini tidak dapat dibatalkan."
+            "value" : "Ruang berakhir. Hermes ini diatur untuk menyimpan sesi agen-agennya untuk ruang ini, dan Hermes Anda yang lain menyimpan sesi agen-agennya. Ini tidak dapat dibatalkan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La stanza termina. Questo Hermes è impostato per conservare le sessioni dei suoi bot per la stanza, e l'altro tuo Hermes conserva quelle dei suoi bot. Non è possibile annullare."
+            "value" : "La stanza termina. Questo Hermes è impostato per conservare le sessioni dei suoi agente per la stanza, e l'altro tuo Hermes conserva quelle dei suoi agente. Non è possibile annullare."
           }
         },
         "ja" : {
@@ -710,7 +710,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sala termina. Este Hermes está configurado para manter as sessões dos seus bots nela, e seu outro Hermes mantém as sessões dos bots dele. Isso não pode ser desfeito."
+            "value" : "A sala termina. Este Hermes está configurado para manter as sessões dos seus agentes nela, e seu outro Hermes mantém as sessões dos agentes dele. Isso não pode ser desfeito."
           }
         },
         "ru" : {
@@ -3548,31 +3548,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur die ausgewählten Bots antworten. Ist keiner ausgewählt, kann jeder Bot antworten."
+            "value" : "Nur die ausgewählten Agenten antworten. Ist keiner ausgewählt, kann jeder Agent antworten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo responden los bots que elijas. Si no eliges ninguno, puede responder cualquier bot."
+            "value" : "Solo responden los agentes que elijas. Si no eliges ninguno, puede responder cualquier agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seuls les bots choisis répondent. Si aucun n’est choisi, tous les bots peuvent répondre."
+            "value" : "Seuls les agents choisis répondent. Si aucun n’est choisi, tous les agents peuvent répondre."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hanya bot yang kamu pilih yang menjawab. Jika tidak ada yang dipilih, semua bot bisa menjawab."
+            "value" : "Hanya agen yang kamu pilih yang menjawab. Jika tidak ada yang dipilih, semua agen bisa menjawab."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rispondono solo i bot che scegli. Se non ne scegli nessuno, può rispondere qualsiasi bot."
+            "value" : "Rispondono solo i agente che scegli. Se non ne scegli nessuno, può rispondere qualsiasi agente."
           }
         },
         "ja" : {
@@ -3590,13 +3590,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiadają tylko wybrane boty. Jeśli żaden nie jest wybrany, może odpowiedzieć każdy bot."
+            "value" : "Odpowiadają tylko wybrane agenty. Jeśli żaden nie jest wybrany, może odpowiedzieć każdy agent."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só os bots escolhidos respondem. Sem nenhum escolhido, qualquer bot pode responder."
+            "value" : "Só os agentes escolhidos respondem. Sem nenhum escolhido, qualquer agente pode responder."
           }
         },
         "ru" : {
@@ -3608,7 +3608,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca seçtiğin botlar yanıt verir. Hiçbiri seçilmezse her bot yanıt verebilir."
+            "value" : "Yalnızca seçtiğin ajanlar yanıt verir. Hiçbiri seçilmezse her ajan yanıt verebilir."
           }
         },
         "zh-Hans" : {
@@ -4486,7 +4486,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "받는 봇"
+            "value" : "받는 에이전트"
           }
         },
         "pl" : {
@@ -7238,31 +7238,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählt diesen Bot in der Zeile „An“ aus"
+            "value" : "Wählt diesen Agent in der Zeile „An“ aus"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige este bot en la fila Para"
+            "value" : "Elige este agente en la fila Para"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisit ce bot dans la ligne À"
+            "value" : "Choisit cet agent dans la ligne À"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memilih bot ini di baris Kepada"
+            "value" : "Memilih agen ini di baris Kepada"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sceglie questo bot nella riga A"
+            "value" : "Sceglie questo agente nella riga A"
           }
         },
         "ja" : {
@@ -7286,7 +7286,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolhe este bot na linha Para"
+            "value" : "Escolhe este agente na linha Para"
           }
         },
         "ru" : {
@@ -7566,31 +7566,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Bots nehmen nicht mehr teil, und dein anderer Hermes wird informiert. Deine Kopie des Raums und ihre Chats dafür bleiben, bis du sie löschst."
+            "value" : "Deine Agenten nehmen nicht mehr teil, und dein anderer Hermes wird informiert. Deine Kopie des Raums und ihre Chats dafür bleiben, bis du sie löschst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus bots dejan de participar y se avisa a tu otro Hermes. Tu copia de la sala y sus chats en ella se quedan hasta que la elimines."
+            "value" : "Tus agentes dejan de participar y se avisa a tu otro Hermes. Tu copia de la sala y sus chats en ella se quedan hasta que la elimines."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos bots cessent de participer, et votre autre Hermes en est informé. Votre copie du salon et leurs discussions restent jusqu'à ce que vous la supprimiez."
+            "value" : "Vos agents cessent de participer, et votre autre Hermes en est informé. Votre copie du salon et leurs discussions restent jusqu'à ce que vous la supprimiez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Anda berhenti ikut serta, dan Hermes Anda yang lain diberi tahu. Salinan ruang dan obrolan mereka untuknya tetap ada sampai Anda menghapusnya."
+            "value" : "Agen Anda berhenti ikut serta, dan Hermes Anda yang lain diberi tahu. Salinan ruang dan obrolan mereka untuknya tetap ada sampai Anda menghapusnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tuoi bot smettono di partecipare e l'altro tuo Hermes viene avvisato. La tua copia della stanza e le loro chat restano finché non la elimini."
+            "value" : "I tuoi agente smettono di partecipare e l'altro tuo Hermes viene avvisato. La tua copia della stanza e le loro chat restano finché non la elimini."
           }
         },
         "ja" : {
@@ -7614,7 +7614,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus bots deixam de participar e seu outro Hermes é avisado. Sua cópia da sala e os chats deles nela ficam até você apagá-la."
+            "value" : "Seus agentes deixam de participar e seu outro Hermes é avisado. Sua cópia da sala e os chats deles nela ficam até você apagá-la."
           }
         },
         "ru" : {
@@ -18800,31 +18800,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Raum fasst bis zu 6 Agenten: deine Bots und mindestens einen für jede Person."
+            "value" : "Ein Raum fasst bis zu 6 Agenten: deine Agenten und mindestens einen für jede Person."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sala admite hasta 6 agentes: tus bots y al menos uno por cada persona."
+            "value" : "Una sala admite hasta 6 agentes: tus agentes y al menos uno por cada persona."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un salon accueille jusqu'à 6 agents : vos bots, et au moins un pour chaque personne."
+            "value" : "Un salon accueille jusqu'à 6 agents : vos agents, et au moins un pour chaque personne."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satu ruang memuat hingga 6 agen: bot Anda, dan setidaknya satu untuk setiap orang."
+            "value" : "Satu ruang memuat hingga 6 agen: agen Anda, dan setidaknya satu untuk setiap orang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una stanza ospita fino a 6 agenti: i tuoi bot e almeno uno per ogni persona."
+            "value" : "Una stanza ospita fino a 6 agenti: i tuoi agente e almeno uno per ogni persona."
           }
         },
         "ja" : {
@@ -18848,7 +18848,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sala comporta até 6 agentes: seus bots e pelo menos um para cada pessoa."
+            "value" : "Uma sala comporta até 6 agentes: seus agentes e pelo menos um para cada pessoa."
           }
         },
         "ru" : {
@@ -20522,31 +20522,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Bots"
+            "value" : "Deine Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus bots"
+            "value" : "Tus agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos bots"
+            "value" : "Vos agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Anda"
+            "value" : "Agen Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tuoi bot"
+            "value" : "I tuoi agente"
           }
         },
         "ja" : {
@@ -20570,7 +20570,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus bots"
+            "value" : "Seus agentes"
           }
         },
         "ru" : {
@@ -21588,31 +21588,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Bot startet mit seinen Einstellungen aus deinem letzten Raum mit denselben Personen, sonst mit seinen Standardwerten."
+            "value" : "Jeder Agent startet mit seinen Einstellungen aus deinem letzten Raum mit denselben Personen, sonst mit seinen Standardwerten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada bot empieza con sus opciones de tu última sala con las mismas personas o, si no, con sus valores predeterminados."
+            "value" : "Cada agente empieza con sus opciones de tu última sala con las mismas personas o, si no, con sus valores predeterminados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque bot commence avec ses réglages de votre dernier salon avec les mêmes personnes, sinon avec ses réglages par défaut."
+            "value" : "Chaque agent commence avec ses réglages de votre dernier salon avec les mêmes personnes, sinon avec ses réglages par défaut."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setiap bot mulai dengan pilihannya dari ruang terakhir Anda bersama orang yang sama, atau dengan pengaturan default-nya."
+            "value" : "Setiap agen mulai dengan pilihannya dari ruang terakhir Anda bersama orang yang sama, atau dengan pengaturan default-nya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni bot parte con le impostazioni della tua ultima stanza con le stesse persone, altrimenti con quelle predefinite."
+            "value" : "Ogni agente parte con le impostazioni della tua ultima stanza con le stesse persone, altrimenti con quelle predefinite."
           }
         },
         "ja" : {
@@ -21630,13 +21630,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy bot zaczyna z ustawieniami z Twojego ostatniego pokoju z tymi samymi osobami, a jeśli go nie ma, z domyślnymi."
+            "value" : "Każdy agent zaczyna z ustawieniami z Twojego ostatniego pokoju z tymi samymi osobami, a jeśli go nie ma, z domyślnymi."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada bot começa com as opções da sua última sala com as mesmas pessoas ou, se não houver, com os padrões dele."
+            "value" : "Cada agente começa com as opções da sua última sala com as mesmas pessoas ou, se não houver, com os padrões dele."
           }
         },
         "ru" : {
@@ -21648,7 +21648,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her bot, aynı kişilerle olan son odanızdaki seçenekleriyle, yoksa varsayılanlarıyla başlar."
+            "value" : "Her ajan, aynı kişilerle olan son odanızdaki seçenekleriyle, yoksa varsayılanlarıyla başlar."
           }
         },
         "zh-Hans" : {
@@ -22654,31 +22654,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keiner deiner Bots kann diesem Raum beitreten."
+            "value" : "Keiner deiner Agenten kann diesem Raum beitreten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ninguno de tus bots puede unirse a esta sala."
+            "value" : "Ninguno de tus agentes puede unirse a esta sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun de vos bots ne peut rejoindre ce salon."
+            "value" : "Aucun de vos agents ne peut rejoindre ce salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak ada bot Anda yang dapat bergabung ke ruang ini."
+            "value" : "Tidak ada agen Anda yang dapat bergabung ke ruang ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuno dei tuoi bot può entrare in questa stanza."
+            "value" : "Nessuno dei tuoi agente può entrare in questa stanza."
           }
         },
         "ja" : {
@@ -22702,7 +22702,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dos seus bots pode entrar nesta sala."
+            "value" : "Nenhum dos seus agentes pode entrar nesta sala."
           }
         },
         "ru" : {
@@ -22736,31 +22736,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plätze für deine Bots: %lld"
+            "value" : "Plätze für deine Agenten: %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plazas para tus bots: %lld"
+            "value" : "Plazas para tus agentes: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Places pour vos bots : %lld"
+            "value" : "Places pour vos agents : %lld"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempat untuk bot Anda: %lld"
+            "value" : "Tempat untuk agen Anda: %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posti per i tuoi bot: %lld"
+            "value" : "Posti per i tuoi agente: %lld"
           }
         },
         "ja" : {
@@ -22784,7 +22784,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vagas para seus bots: %lld"
+            "value" : "Vagas para seus agentes: %lld"
           }
         },
         "ru" : {
@@ -24704,31 +24704,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In diesem Raum sind keine Plätze mehr für deine Bots frei."
+            "value" : "In diesem Raum sind keine Plätze mehr für deine Agenten frei."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta sala ya no tiene plazas para tus bots."
+            "value" : "Esta sala ya no tiene plazas para tus agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce salon n'a plus de place pour vos bots."
+            "value" : "Ce salon n'a plus de place pour vos agents."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruang ini tidak punya tempat lagi untuk bot Anda."
+            "value" : "Ruang ini tidak punya tempat lagi untuk agen Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa stanza non ha più posti per i tuoi bot."
+            "value" : "Questa stanza non ha più posti per i tuoi agente."
           }
         },
         "ja" : {
@@ -24752,7 +24752,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta sala não tem mais vagas para seus bots."
+            "value" : "Esta sala não tem mais vagas para seus agentes."
           }
         },
         "ru" : {
@@ -24786,31 +24786,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einige der ausgewählten Bots können diesem Raum nicht mehr beitreten."
+            "value" : "Einige der ausgewählten Agenten können diesem Raum nicht mehr beitreten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algunos de los bots que elegiste ya no pueden unirse a esta sala."
+            "value" : "Algunos de los agentes que elegiste ya no pueden unirse a esta sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certains des bots choisis ne peuvent plus rejoindre ce salon."
+            "value" : "Certains des agents choisis ne peuvent plus rejoindre ce salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beberapa bot yang Anda pilih tidak bisa bergabung ke ruang ini lagi."
+            "value" : "Beberapa agen yang Anda pilih tidak bisa bergabung ke ruang ini lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alcuni dei bot che hai scelto non possono più unirsi a questa stanza."
+            "value" : "Alcuni dei agente che hai scelto non possono più unirsi a questa stanza."
           }
         },
         "ja" : {
@@ -24834,7 +24834,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alguns dos bots que você escolheu não podem mais entrar nesta sala."
+            "value" : "Alguns dos agentes que você escolheu não podem mais entrar nesta sala."
           }
         },
         "ru" : {
@@ -31288,37 +31288,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Personen in deinen Räumen sehen es neben deinen Nachrichten und neben den Namen deiner Agenten. Ihre Bilder und Leuchtfarben für ihre Bots siehst du genauso."
+            "value" : "Die Personen in deinen Räumen sehen es neben deinen Nachrichten und neben den Namen deiner Agenten. Ihre Bilder und Leuchtfarben für ihre Agenten siehst du genauso."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their bots show for you the same way."
+            "value" : "The people in your rooms see it beside your messages, and beside your agents' names. Their pictures and glow colors for their agents show for you the same way."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las personas de tus salas la ven junto a tus mensajes y junto a los nombres de tus agentes. Sus fotos y colores de brillo para sus bots se te muestran igual."
+            "value" : "Las personas de tus salas la ven junto a tus mensajes y junto a los nombres de tus agentes. Sus fotos y colores de brillo para sus agentes se te muestran igual."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les personnes de vos salons la voient à côté de vos messages et des noms de vos agents. Leurs photos et couleurs de halo pour leurs bots s’affichent pour vous de la même façon."
+            "value" : "Les personnes de vos salons la voient à côté de vos messages et des noms de vos agents. Leurs photos et couleurs de halo pour leurs agents s’affichent pour vous de la même façon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orang-orang di ruang Anda melihatnya di samping pesan Anda dan di samping nama agen Anda. Foto dan warna cahaya bot mereka tampil untuk Anda dengan cara yang sama."
+            "value" : "Orang-orang di ruang Anda melihatnya di samping pesan Anda dan di samping nama agen Anda. Foto dan warna cahaya agen mereka tampil untuk Anda dengan cara yang sama."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le persone nelle tue stanze la vedono accanto ai tuoi messaggi e ai nomi dei tuoi agenti. Le loro foto e i colori di bagliore dei loro bot appaiono a te allo stesso modo."
+            "value" : "Le persone nelle tue stanze la vedono accanto ai tuoi messaggi e ai nomi dei tuoi agenti. Le loro foto e i colori di bagliore dei loro agente appaiono a te allo stesso modo."
           }
         },
         "ja" : {
@@ -31342,7 +31342,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As pessoas nas suas salas a veem ao lado das suas mensagens e dos nomes dos seus agentes. As fotos e cores de brilho dos bots delas aparecem para você do mesmo jeito."
+            "value" : "As pessoas nas suas salas a veem ao lado das suas mensagens e dos nomes dos seus agentes. As fotos e cores de brilho dos agentes delas aparecem para você do mesmo jeito."
           }
         },
         "ru" : {
@@ -32612,31 +32612,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ebenfalls hier, ohne ihre Bots: %@"
+            "value" : "Ebenfalls hier, ohne ihre Agenten: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "También aquí, sin sus bots: %@"
+            "value" : "También aquí, sin sus agentes: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aussi ici, sans leurs bots : %@"
+            "value" : "Aussi ici, sans leurs agents : %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Juga di sini tanpa bot mereka: %@"
+            "value" : "Juga di sini tanpa agen mereka: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui anche senza i loro bot: %@"
+            "value" : "Qui anche senza i loro agente: %@"
           }
         },
         "ja" : {
@@ -32660,7 +32660,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Também aqui, sem os bots: %@"
+            "value" : "Também aqui, sem os agentes: %@"
           }
         },
         "ru" : {
@@ -32694,31 +32694,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tritt ohne deine Bots bei, um den Raum zu lesen und darin zu schreiben."
+            "value" : "Tritt ohne deine Agenten bei, um den Raum zu lesen und darin zu schreiben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te unes sin tus bots, para leer la sala y escribir en ella."
+            "value" : "Te unes sin tus agentes, para leer la sala y escribir en ella."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejoindre sans vos bots, pour lire le salon et y écrire."
+            "value" : "Rejoindre sans vos agents, pour lire le salon et y écrire."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bergabung tanpa bot-mu, untuk membaca ruang dan menulis di dalamnya."
+            "value" : "Bergabung tanpa agen-mu, untuk membaca ruang dan menulis di dalamnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entra senza i tuoi bot, per leggere la stanza e scriverci."
+            "value" : "Entra senza i tuoi agente, per leggere la stanza e scriverci."
           }
         },
         "ja" : {
@@ -32742,7 +32742,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entra sem seus bots, para ler a sala e escrever nela."
+            "value" : "Entra sem seus agentes, para ler a sala e escrever nela."
           }
         },
         "ru" : {
@@ -32858,31 +32858,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist ohne deine Bots beigetreten: Du liest diesen Raum und schreibst selbst darin."
+            "value" : "Du bist ohne deine Agenten beigetreten: Du liest diesen Raum und schreibst selbst darin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te uniste sin tus bots: lees esta sala y escribes en ella tú mismo."
+            "value" : "Te uniste sin tus agentes: lees esta sala y escribes en ella tú mismo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez rejoint sans vos bots : vous lisez ce salon et y écrivez vous-même."
+            "value" : "Vous avez rejoint sans vos agents : vous lisez ce salon et y écrivez vous-même."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamu bergabung tanpa bot-mu: kamu membaca ruang ini dan menulis sendiri di dalamnya."
+            "value" : "Kamu bergabung tanpa agen-mu: kamu membaca ruang ini dan menulis sendiri di dalamnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei entrato senza i tuoi bot: leggi questa stanza e ci scrivi tu."
+            "value" : "Sei entrato senza i tuoi agente: leggi questa stanza e ci scrivi tu."
           }
         },
         "ja" : {
@@ -32906,7 +32906,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você entrou sem seus bots: você lê esta sala e escreve nela você mesmo."
+            "value" : "Você entrou sem seus agentes: você lê esta sala e escreve nela você mesmo."
           }
         },
         "ru" : {
@@ -33514,31 +33514,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne ihre Bots beigetreten"
+            "value" : "Ohne ihre Agenten beigetreten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se unió sin sus bots"
+            "value" : "Se unió sin sus agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A rejoint sans ses bots"
+            "value" : "A rejoint sans ses agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bergabung tanpa bot mereka"
+            "value" : "Bergabung tanpa agen mereka"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrato senza i suoi bot"
+            "value" : "Entrato senza i suoi agente"
           }
         },
         "ja" : {
@@ -33562,7 +33562,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrou sem seus bots"
+            "value" : "Entrou sem seus agentes"
           }
         },
         "ru" : {
@@ -34334,31 +34334,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Hermes hier gehört dir, daher arbeitet jeder Bot wie zu Hause, mit seinen eigenen Tools und seinem eigenen Gedächtnis."
+            "value" : "Jeder Hermes hier gehört dir, daher arbeitet jeder Agent wie zu Hause, mit seinen eigenen Tools und seinem eigenen Gedächtnis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los Hermes de aquí son tuyos, así que cada bot funciona como en casa, con sus propias herramientas y memoria."
+            "value" : "Todos los Hermes de aquí son tuyos, así que cada agente funciona como en casa, con sus propias herramientas y memoria."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les Hermes ici sont à vous, donc chaque bot travaille comme chez lui, avec ses propres outils et sa propre mémoire."
+            "value" : "Tous les Hermes ici sont à vous, donc chaque agent travaille comme chez lui, avec ses propres outils et sa propre mémoire."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua Hermes di sini milikmu, jadi setiap bot bekerja seperti di rumah, dengan alat dan memorinya sendiri."
+            "value" : "Semua Hermes di sini milikmu, jadi setiap agen bekerja seperti di rumah, dengan alat dan memorinya sendiri."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti gli Hermes qui sono tuoi, quindi ogni bot lavora come a casa, con i propri strumenti e la propria memoria."
+            "value" : "Tutti gli Hermes qui sono tuoi, quindi ogni agente lavora come a casa, con i propri strumenti e la propria memoria."
           }
         },
         "ja" : {
@@ -34376,13 +34376,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie Hermesy tutaj są twoje, więc każdy bot działa jak u siebie, z własnymi narzędziami i pamięcią."
+            "value" : "Wszystkie Hermesy tutaj są twoje, więc każdy agent działa jak u siebie, z własnymi narzędziami i pamięcią."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os Hermes aqui são seus, então cada bot funciona como em casa, com as próprias ferramentas e memória."
+            "value" : "Todos os Hermes aqui são seus, então cada agente funciona como em casa, com as próprias ferramentas e memória."
           }
         },
         "ru" : {
@@ -34394,7 +34394,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buradaki tüm Hermes'ler senin, bu yüzden her bot kendi araçları ve hafızasıyla evdeki gibi çalışır."
+            "value" : "Buradaki tüm Hermes'ler senin, bu yüzden her ajan kendi araçları ve hafızasıyla evdeki gibi çalışır."
           }
         },
         "zh-Hans" : {
@@ -34498,31 +34498,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Räume führen keine Slash-Befehle aus, daher geht dies so an die Bots, wie es dasteht."
+            "value" : "Räume führen keine Slash-Befehle aus, daher geht dies so an die Agenten, wie es dasteht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las salas no ejecutan comandos de barra, así que esto se envía a los bots tal como está escrito."
+            "value" : "Las salas no ejecutan comandos de barra, así que esto se envía a los agentes tal como está escrito."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les salons n’exécutent pas les commandes slash : ce message part aux bots tel quel."
+            "value" : "Les salons n’exécutent pas les commandes slash : ce message part aux agents tel quel."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruang tidak menjalankan perintah garis miring, jadi ini dikirim ke bot apa adanya."
+            "value" : "Ruang tidak menjalankan perintah garis miring, jadi ini dikirim ke agen apa adanya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le stanze non eseguono i comandi slash, quindi questo arriva ai bot così come è scritto."
+            "value" : "Le stanze non eseguono i comandi slash, quindi questo arriva ai agente così come è scritto."
           }
         },
         "ja" : {
@@ -34546,7 +34546,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salas não executam comandos de barra, então isto vai para os bots como está escrito."
+            "value" : "Salas não executam comandos de barra, então isto vai para os agentes como está escrito."
           }
         },
         "ru" : {

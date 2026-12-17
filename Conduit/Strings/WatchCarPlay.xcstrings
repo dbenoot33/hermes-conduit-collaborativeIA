@@ -4106,31 +4106,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit auf deinem iPhone konnte das Dashboard dieses Bots nicht erreichen. Öffne Conduit und versuche es erneut."
+            "value" : "Conduit auf deinem iPhone konnte das Dashboard dieses Agenten nicht erreichen. Öffne Conduit und versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit en tu iPhone no pudo conectar con el panel de este bot. Abre Conduit y vuelve a intentarlo."
+            "value" : "Conduit en tu iPhone no pudo conectar con el panel de este agente. Abre Conduit y vuelve a intentarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit sur votre iPhone n'a pas pu joindre le tableau de bord de ce bot. Ouvrez Conduit et réessayez."
+            "value" : "Conduit sur votre iPhone n'a pas pu joindre le tableau de bord de cet agent. Ouvrez Conduit et réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit di iPhone Anda tidak dapat menghubungi dasbor bot ini. Buka Conduit, lalu coba lagi."
+            "value" : "Conduit di iPhone Anda tidak dapat menghubungi dasbor agen ini. Buka Conduit, lalu coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit su iPhone non è riuscito a raggiungere la dashboard di questo bot. Apri Conduit e riprova."
+            "value" : "Conduit su iPhone non è riuscito a raggiungere la dashboard di questo agente. Apri Conduit e riprova."
           }
         },
         "ja" : {
@@ -4154,7 +4154,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit no seu iPhone não conseguiu acessar o painel desse bot. Abra o Conduit e tente novamente."
+            "value" : "O Conduit no seu iPhone não conseguiu acessar o painel desse agente. Abra o Conduit e tente novamente."
           }
         },
         "ru" : {

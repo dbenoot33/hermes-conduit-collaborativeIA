@@ -1652,31 +1652,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird angezeigt, bis der Bot ein Bild hat. Seine Farbe ist die Farbe des Bots in Conduit."
+            "value" : "Wird angezeigt, bis der Agent ein Bild hat. Seine Farbe ist die Farbe des Agenten in Conduit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se muestra hasta que el bot tenga una imagen. Su color es el color del bot en Conduit."
+            "value" : "Se muestra hasta que el agente tenga una imagen. Su color es el color del agente en Conduit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiché tant que le bot n'a pas d'image. Sa couleur est celle du bot dans Conduit."
+            "value" : "Affiché tant que l'agent n'a pas d'image. Sa couleur est celle de l'agent dans Conduit."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditampilkan hingga bot memiliki gambar. Warnanya menjadi warna bot di Conduit."
+            "value" : "Ditampilkan hingga agen memiliki gambar. Warnanya menjadi warna agen di Conduit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrato finché il bot non ha un'immagine. Il suo colore è il colore del bot in Conduit."
+            "value" : "Mostrato finché il agente non ha un'immagine. Il suo colore è il colore del agente in Conduit."
           }
         },
         "ja" : {
@@ -1694,13 +1694,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyświetlana, dopóki bot nie ma obrazu. Jej kolor jest kolorem bota w Conduit."
+            "value" : "Wyświetlana, dopóki agent nie ma obrazu. Jej kolor jest kolorem agenta w Conduit."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aparece até o bot ter uma imagem. A cor dele é a cor do bot no Conduit."
+            "value" : "Aparece até o agente ter uma imagem. A cor dele é a cor do agente no Conduit."
           }
         },
         "ru" : {
@@ -1980,37 +1980,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots anordnen"
+            "value" : "Agenten anordnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrange your bots"
+            "value" : "Arrange your agents"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organiza tus bots"
+            "value" : "Organiza tus agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organisez vos bots"
+            "value" : "Organisez vos agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur bot Anda"
+            "value" : "Atur agen Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organizza i tuoi bot"
+            "value" : "Organizza i tuoi agente"
           }
         },
         "ja" : {
@@ -2034,7 +2034,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organize seus bots"
+            "value" : "Organize seus agentes"
           }
         },
         "ru" : {
@@ -2244,37 +2244,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte einen Bot über einen anderen, um einen Raum zu starten."
+            "value" : "Halte einen Agent über einen anderen, um einen Raum zu starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold one bot over another to start a room."
+            "value" : "Hold one agent over another to start a room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén un bot sobre otro para iniciar una sala."
+            "value" : "Mantén un agente sobre otro para iniciar una sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez un bot sur un autre pour lancer un salon."
+            "value" : "Maintenez un agent sur un autre pour lancer un salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahan satu bot di atas bot lain untuk memulai ruang."
+            "value" : "Tahan satu agen di atas agen lain untuk memulai ruang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni un bot sopra un altro per avviare una stanza."
+            "value" : "Tieni un agente sopra un altro per avviare una stanza."
           }
         },
         "ja" : {
@@ -2298,7 +2298,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segure um bot sobre outro para iniciar uma sala."
+            "value" : "Segure um agente sobre outro para iniciar uma sala."
           }
         },
         "ru" : {
@@ -2420,37 +2420,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicke mit der rechten Maustaste auf einen Bot, um sein Menü zu öffnen. Zieh ihn, um ihn zu verschieben, oder halte ihn über einen anderen Bot, um einen Raum zu starten."
+            "value" : "Klicke mit der rechten Maustaste auf einen Agent, um sein Menü zu öffnen. Zieh ihn, um ihn zu verschieben, oder halte ihn über einen anderen Agent, um einen Raum zu starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right-click a bot for its menu. Drag it to move it, or hold it over another bot to start a room."
+            "value" : "Right-click an agent for its menu. Drag it to move it, or hold it over another agent to start a room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz clic derecho en un bot para ver su menú. Arrástralo para moverlo o mantenlo sobre otro bot para iniciar una sala."
+            "value" : "Haz clic derecho en un agente para ver su menú. Arrástralo para moverlo o mantenlo sobre otro agente para iniciar una sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites un clic droit sur un bot pour son menu. Faites-le glisser pour le déplacer, ou maintenez-le sur un autre bot pour lancer un salon."
+            "value" : "Faites un clic droit sur un agent pour son menu. Faites-le glisser pour le déplacer, ou maintenez-le sur un autre agent pour lancer un salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klik kanan bot untuk menunya. Seret untuk memindahkannya, atau tahan di atas bot lain untuk memulai ruang."
+            "value" : "Klik kanan agen untuk menunya. Seret untuk memindahkannya, atau tahan di atas agen lain untuk memulai ruang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai clic destro su un bot per il suo menu. Trascinalo per spostarlo, o tienilo sopra un altro bot per avviare una stanza."
+            "value" : "Fai clic destro su un agente per il suo menu. Trascinalo per spostarlo, o tienilo sopra un altro agente per avviare una stanza."
           }
         },
         "ja" : {
@@ -2474,7 +2474,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clique com o botão direito em um bot para ver o menu. Arraste para movê-lo ou segure sobre outro bot para iniciar uma sala."
+            "value" : "Clique com o agenteão direito em um agente para ver o menu. Arraste para movê-lo ou segure sobre outro agente para iniciar uma sala."
           }
         },
         "ru" : {
@@ -4718,31 +4718,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein neues Profil startet mit den mitgelieferten Skills und Standard-Tools von Hermes. Bearbeite den Bot danach, um sie zu ändern."
+            "value" : "Ein neues Profil startet mit den mitgelieferten Skills und Standard-Tools von Hermes. Bearbeite den Agent danach, um sie zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un perfil nuevo empieza con las habilidades incluidas y las herramientas predeterminadas de Hermes. Edita el bot después para cambiarlas."
+            "value" : "Un perfil nuevo empieza con las habilidades incluidas y las herramientas predeterminadas de Hermes. Edita el agente después para cambiarlas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un nouveau profil démarre avec les compétences fournies et les outils par défaut de Hermes. Modifiez le bot ensuite pour les changer."
+            "value" : "Un nouveau profil démarre avec les compétences fournies et les outils par défaut de Hermes. Modifiez l'agent ensuite pour les changer."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil baru dimulai dengan skill bawaan dan alat default Hermes. Edit bot setelahnya untuk mengubahnya."
+            "value" : "Profil baru dimulai dengan skill bawaan dan alat default Hermes. Edit agen setelahnya untuk mengubahnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un profilo nuovo parte con le skill incluse e gli strumenti predefiniti di Hermes. Modifica il bot in seguito per cambiarli."
+            "value" : "Un profilo nuovo parte con le skill incluse e gli strumenti predefiniti di Hermes. Modifica il agente in seguito per cambiarli."
           }
         },
         "ja" : {
@@ -4766,7 +4766,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um perfil novo começa com as habilidades incluídas e as ferramentas padrão do Hermes. Edite o bot depois para mudá-las."
+            "value" : "Um perfil novo começa com as habilidades incluídas e as ferramentas padrão do Hermes. Edite o agente depois para mudá-las."
           }
         },
         "ru" : {
@@ -4800,31 +4800,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein neues Profil startet mit den Standard-Tools von Hermes. Bearbeite den Bot danach, um sie zu ändern."
+            "value" : "Ein neues Profil startet mit den Standard-Tools von Hermes. Bearbeite den Agent danach, um sie zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un perfil nuevo empieza con las herramientas predeterminadas de Hermes. Edita el bot después para cambiarlas."
+            "value" : "Un perfil nuevo empieza con las herramientas predeterminadas de Hermes. Edita el agente después para cambiarlas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un nouveau profil démarre avec les outils par défaut de Hermes. Modifiez le bot ensuite pour les changer."
+            "value" : "Un nouveau profil démarre avec les outils par défaut de Hermes. Modifiez l'agent ensuite pour les changer."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil baru dimulai dengan alat default Hermes. Edit bot setelahnya untuk mengubahnya."
+            "value" : "Profil baru dimulai dengan alat default Hermes. Edit agen setelahnya untuk mengubahnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un profilo nuovo parte con gli strumenti predefiniti di Hermes. Modifica il bot in seguito per cambiarli."
+            "value" : "Un profilo nuovo parte con gli strumenti predefiniti di Hermes. Modifica il agente in seguito per cambiarli."
           }
         },
         "ja" : {
@@ -4848,7 +4848,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um perfil novo começa com as ferramentas padrão do Hermes. Edite o bot depois para mudá-las."
+            "value" : "Um perfil novo começa com as ferramentas padrão do Hermes. Edite o agente depois para mudá-las."
           }
         },
         "ru" : {
@@ -4964,37 +4964,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Raum fasst bis zu 6 Bots."
+            "value" : "Ein Raum fasst bis zu 6 Agenten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A room holds up to 6 bots."
+            "value" : "A room holds up to 6 agents."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sala admite hasta 6 bots."
+            "value" : "Una sala admite hasta 6 agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un salon accueille jusqu’à 6 bots."
+            "value" : "Un salon accueille jusqu’à 6 agents."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satu ruang muat hingga 6 bot."
+            "value" : "Satu ruang muat hingga 6 agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una stanza ospita fino a 6 bot."
+            "value" : "Una stanza ospita fino a 6 agente."
           }
         },
         "ja" : {
@@ -5018,7 +5018,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma sala comporta até 6 bots."
+            "value" : "Uma sala comporta até 6 agentes."
           }
         },
         "ru" : {
@@ -5030,7 +5030,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir oda en fazla 6 bot alır."
+            "value" : "Bir oda en fazla 6 ajan alır."
           }
         },
         "zh-Hans" : {
@@ -5298,31 +5298,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein hinzugefügter Server wird sofort in das Profil dieses Bots geschrieben. Seine Schlüssel und Anmeldungen bleiben auf Hermes."
+            "value" : "Ein hinzugefügter Server wird sofort in das Profil dieses Agenten geschrieben. Seine Schlüssel und Anmeldungen bleiben auf Hermes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al añadir un servidor se escribe de inmediato en el perfil de este bot. Sus claves e inicios de sesión se quedan en Hermes."
+            "value" : "Al añadir un servidor se escribe de inmediato en el perfil de este agente. Sus claves e inicios de sesión se quedan en Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter un serveur l’écrit aussitôt dans le profil de ce bot. Ses clés et connexions restent sur Hermes."
+            "value" : "Ajouter un serveur l’écrit aussitôt dans le profil de cet agent. Ses clés et connexions restent sur Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menambahkan server langsung menuliskannya ke profil bot ini. Kunci dan proses masuknya tetap di Hermes."
+            "value" : "Menambahkan server langsung menuliskannya ke profil agen ini. Kunci dan proses masuknya tetap di Hermes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungere un server lo scrive subito nel profilo di questo bot. Le sue chiavi e gli accessi restano su Hermes."
+            "value" : "Aggiungere un server lo scrive subito nel profilo di questo agente. Le sue chiavi e gli accessi restano su Hermes."
           }
         },
         "ja" : {
@@ -5346,7 +5346,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar um servidor o grava no perfil deste bot na hora. As chaves e os logins ficam no Hermes."
+            "value" : "Adicionar um servidor o grava no perfil deste agente na hora. As chaves e os logins ficam no Hermes."
           }
         },
         "ru" : {
@@ -5380,37 +5380,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügt diesen Bot zum neuen Raum hinzu."
+            "value" : "Fügt diesen Agent zum neuen Raum hinzu."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds this bot to the new room."
+            "value" : "Adds this agent to the new room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade este bot a la sala nueva."
+            "value" : "Añade este agente a la sala nueva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute ce bot au nouveau salon."
+            "value" : "Ajoute cet agent au nouveau salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menambahkan bot ini ke ruang baru."
+            "value" : "Menambahkan agen ini ke ruang baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunge questo bot alla nuova stanza."
+            "value" : "Aggiunge questo agente alla nuova stanza."
           }
         },
         "ja" : {
@@ -5434,7 +5434,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adiciona este bot à nova sala."
+            "value" : "Adiciona este agente à nova sala."
           }
         },
         "ru" : {
@@ -5468,31 +5468,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Bots"
+            "value" : "Alle Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos los bots"
+            "value" : "Todos los agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les bots"
+            "value" : "Tous les agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua bot"
+            "value" : "Semua agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti i bot"
+            "value" : "Tutti i agente"
           }
         },
         "ja" : {
@@ -5516,7 +5516,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os bots"
+            "value" : "Todos os agentes"
           }
         },
         "ru" : {
@@ -6810,31 +6810,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots, die du mit Hermes erstellst, erscheinen hier."
+            "value" : "Agenten, die du mit Hermes erstellst, erscheinen hier."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los bots que crees con Hermes aparecen aquí."
+            "value" : "Los agentes que crees con Hermes aparecen aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les bots que vous créez avec Hermes apparaissent ici."
+            "value" : "Les agents que vous créez avec Hermes apparaissent ici."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot yang Anda buat dengan Hermes muncul di sini."
+            "value" : "Agen yang Anda buat dengan Hermes muncul di sini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I bot che crei con Hermes appaiono qui."
+            "value" : "I agente che crei con Hermes appaiono qui."
           }
         },
         "ja" : {
@@ -6858,7 +6858,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os bots que você cria com o Hermes aparecem aqui."
+            "value" : "Os agentes que você cria com o Hermes aparecem aqui."
           }
         },
         "ru" : {
@@ -7736,31 +7736,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Persönlichkeit dieses Bots konnte nicht geladen werden."
+            "value" : "Die Persönlichkeit dieses Agenten konnte nicht geladen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo cargar la personalidad de este bot."
+            "value" : "No se pudo cargar la personalidad de este agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de charger la personnalité de ce bot."
+            "value" : "Impossible de charger la personnalité de cet agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat memuat kepribadian bot ini."
+            "value" : "Tidak dapat memuat kepribadian agen ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile caricare la personalità di questo bot."
+            "value" : "Impossibile caricare la personalità di questo agente."
           }
         },
         "ja" : {
@@ -7784,7 +7784,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível carregar a personalidade deste bot."
+            "value" : "Não foi possível carregar a personalidade deste agente."
           }
         },
         "ru" : {
@@ -8392,31 +8392,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot löschen"
+            "value" : "Agent löschen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar bot"
+            "value" : "Eliminar agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer le bot"
+            "value" : "Supprimer l'agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hapus Bot"
+            "value" : "Hapus Agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina bot"
+            "value" : "Elimina agente"
           }
         },
         "ja" : {
@@ -8440,7 +8440,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar Bot"
+            "value" : "Apagar Agente"
           }
         },
         "ru" : {
@@ -8808,37 +8808,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ziehe oder tippe Bots, um sie hinzuzufügen."
+            "value" : "Ziehe oder tippe Agenten, um sie hinzuzufügen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag or tap bots to add them."
+            "value" : "Drag or tap agents to add them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrastra o toca bots para añadirlos."
+            "value" : "Arrastra o toca agentes para añadirlos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites glisser ou touchez des bots pour les ajouter."
+            "value" : "Faites glisser ou touchez des agents pour les ajouter."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seret atau ketuk bot untuk menambahkannya."
+            "value" : "Seret atau ketuk agen untuk menambahkannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina o tocca i bot per aggiungerli."
+            "value" : "Trascina o tocca i agente per aggiungerli."
           }
         },
         "ja" : {
@@ -8862,7 +8862,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arraste ou toque nos bots para adicioná-los."
+            "value" : "Arraste ou toque nos agentes para adicioná-los."
           }
         },
         "ru" : {
@@ -10986,31 +10986,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes speichert sie im Profil des Bots und prüft, ob %@ sich verbindet. Lass ein Feld leer, um es stattdessen auf Hermes festzulegen."
+            "value" : "Hermes speichert sie im Profil des Agenten und prüft, ob %@ sich verbindet. Lass ein Feld leer, um es stattdessen auf Hermes festzulegen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes las guarda en el perfil del bot y comprueba que %@ se conecta. Deja uno vacío para configurarlo en Hermes."
+            "value" : "Hermes las guarda en el perfil del agente y comprueba que %@ se conecta. Deja uno vacío para configurarlo en Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes les enregistre dans le profil du bot et vérifie que %@ se connecte. Laissez-en un vide pour le définir sur Hermes."
+            "value" : "Hermes les enregistre dans le profil de l'agent et vérifie que %@ se connecte. Laissez-en un vide pour le définir sur Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes menyimpannya di profil bot dan memeriksa bahwa %@ terhubung. Biarkan kosong untuk mengaturnya di Hermes."
+            "value" : "Hermes menyimpannya di profil agen dan memeriksa bahwa %@ terhubung. Biarkan kosong untuk mengaturnya di Hermes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes le salva nel profilo del bot e verifica che %@ si connetta. Lasciane uno vuoto per impostarlo su Hermes."
+            "value" : "Hermes le salva nel profilo del agente e verifica che %@ si connetta. Lasciane uno vuoto per impostarlo su Hermes."
           }
         },
         "ja" : {
@@ -11034,7 +11034,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes as salva no perfil do bot e verifica se %@ conecta. Deixe uma vazia para definir no Hermes."
+            "value" : "O Hermes as salva no perfil do agente e verifica se %@ conecta. Deixe uma vazia para definir no Hermes."
           }
         },
         "ru" : {
@@ -11506,31 +11506,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeblendete Bots: %@"
+            "value" : "Ausgeblendete Agenten: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots ocultos: %@"
+            "value" : "Agentes ocultos: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots masqués : %@"
+            "value" : "agents masqués : %@"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot tersembunyi: %@"
+            "value" : "Agen tersembunyi: %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot nascosti: %@"
+            "value" : "Agente nascosti: %@"
           }
         },
         "ja" : {
@@ -11554,7 +11554,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots ocultos: %@"
+            "value" : "Agentes ocultos: %@"
           }
         },
         "ru" : {
@@ -12822,31 +12822,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots werden geladen …"
+            "value" : "Agenten werden geladen …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cargando bots…"
+            "value" : "Cargando agentes…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargement des bots…"
+            "value" : "Chargement des agents…"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memuat bot…"
+            "value" : "Memuat agen…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caricamento bot…"
+            "value" : "Caricamento agente…"
           }
         },
         "ja" : {
@@ -12870,7 +12870,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carregando bots…"
+            "value" : "Carregando agentes…"
           }
         },
         "ru" : {
@@ -13894,31 +13894,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuer Bot"
+            "value" : "Neuer Agent"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuevo bot"
+            "value" : "Nuevo agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveau bot"
+            "value" : "Nouvel agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Baru"
+            "value" : "Agen Baru"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuovo bot"
+            "value" : "Nuovo agente"
           }
         },
         "ja" : {
@@ -13936,13 +13936,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowy bot"
+            "value" : "Nowy agent"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo Bot"
+            "value" : "Novo Agente"
           }
         },
         "ru" : {
@@ -13954,7 +13954,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni Bot"
+            "value" : "Yeni Ajan"
           }
         },
         "zh-Hans" : {
@@ -14146,31 +14146,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine Bots"
+            "value" : "Noch keine Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay bots"
+            "value" : "Aún no hay agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun bot"
+            "value" : "Aucun agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum Ada Bot"
+            "value" : "Belum Ada Agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora nessun bot"
+            "value" : "Ancora nessun agente"
           }
         },
         "ja" : {
@@ -14194,7 +14194,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum Bot Ainda"
+            "value" : "Nenhum Agente Ainda"
           }
         },
         "ru" : {
@@ -14206,7 +14206,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz Bot Yok"
+            "value" : "Henüz Ajan Yok"
           }
         },
         "zh-Hans" : {
@@ -15136,31 +15136,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet den Chat dieses Bots."
+            "value" : "Öffnet den Chat dieses Agenten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el chat de este bot."
+            "value" : "Abre el chat de este agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre la discussion de ce bot."
+            "value" : "Ouvre la discussion de cet agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Membuka obrolan bot ini."
+            "value" : "Membuka obrolan agen ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apre la chat di questo bot."
+            "value" : "Apre la chat di questo agente."
           }
         },
         "ja" : {
@@ -15184,7 +15184,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre o chat deste bot."
+            "value" : "Abre o chat deste agente."
           }
         },
         "ru" : {
@@ -16132,37 +16132,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots neu anordnen"
+            "value" : "Agenten neu anordnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reorder Bots"
+            "value" : "Reorder Agents"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reordenar bots"
+            "value" : "Reordenar agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réorganiser les bots"
+            "value" : "Réorganiser les agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atur Ulang Bot"
+            "value" : "Atur Ulang Agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riordina bot"
+            "value" : "Riordina agente"
           }
         },
         "ja" : {
@@ -16186,7 +16186,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reordenar bots"
+            "value" : "Reordenar agentes"
           }
         },
         "ru" : {
@@ -17064,37 +17064,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie im Bot-Chat"
+            "value" : "Wie im Agent-Chat"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Same as Bot Chat"
+            "value" : "Same as Agent Chat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual que el chat del bot"
+            "value" : "Igual que el chat del agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comme le chat du bot"
+            "value" : "Comme le chat de l'agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sama dengan Bot Chat"
+            "value" : "Sama dengan Agen Chat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come la chat del bot"
+            "value" : "Come la chat del agente"
           }
         },
         "ja" : {
@@ -17118,7 +17118,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual ao chat do bot"
+            "value" : "Igual ao chat do agente"
           }
         },
         "ru" : {
@@ -17130,7 +17130,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Sohbetiyle Aynı"
+            "value" : "Ajan Sohbetiyle Aynı"
           }
         },
         "zh-Hans" : {
@@ -17234,31 +17234,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird als SOUL.md des Bots gespeichert."
+            "value" : "Wird als SOUL.md des Agenten gespeichert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardado como SOUL.md del bot."
+            "value" : "Guardado como SOUL.md del agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistré comme SOUL.md du bot."
+            "value" : "Enregistré comme SOUL.md de l'agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disimpan sebagai SOUL.md bot."
+            "value" : "Disimpan sebagai SOUL.md agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvato come SOUL.md del bot."
+            "value" : "Salvato come SOUL.md del agente."
           }
         },
         "ja" : {
@@ -17282,7 +17282,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvo como o SOUL.md do bot."
+            "value" : "Salvo como o SOUL.md do agente."
           }
         },
         "ru" : {
@@ -18312,37 +18312,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt die Arbeit dieses Bots"
+            "value" : "Zeigt die Arbeit dieses Agenten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows this bot's work"
+            "value" : "Shows this agent's work"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra el trabajo de este bot"
+            "value" : "Muestra el trabajo de este agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche le travail de ce bot"
+            "value" : "Affiche le travail de cet agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan pekerjaan bot ini"
+            "value" : "Menampilkan pekerjaan agen ini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra il lavoro di questo bot"
+            "value" : "Mostra il lavoro di questo agente"
           }
         },
         "ja" : {
@@ -18366,7 +18366,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra o trabalho deste bot"
+            "value" : "Mostra o trabalho deste agente"
           }
         },
         "ru" : {
@@ -19220,31 +19220,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Mitgelieferte Skills überspringen“ ist an, daher startet dieser Bot ohne Skills."
+            "value" : "„Mitgelieferte Skills überspringen“ ist an, daher startet dieser Agent ohne Skills."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Omitir habilidades incluidas» está activado, así que este bot empieza sin habilidades."
+            "value" : "«Omitir habilidades incluidas» está activado, así que este agente empieza sin habilidades."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Ignorer les compétences fournies » est activé : ce bot démarre sans compétences."
+            "value" : "« Ignorer les compétences fournies » est activé : cet agent démarre sans compétences."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lewati skill bawaan aktif, jadi bot ini mulai tanpa skill."
+            "value" : "Lewati skill bawaan aktif, jadi agen ini mulai tanpa skill."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Salta le skill incluse» è attivo, quindi questo bot parte senza skill."
+            "value" : "«Salta le skill incluse» è attivo, quindi questo agente parte senza skill."
           }
         },
         "ja" : {
@@ -19262,13 +19262,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Pomiń dołączone umiejętności” jest włączone, więc ten bot zaczyna bez umiejętności."
+            "value" : "„Pomiń dołączone umiejętności” jest włączone, więc ten agent zaczyna bez umiejętności."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Pular habilidades incluídas” está ativado, então este bot começa sem habilidades."
+            "value" : "“Pular habilidades incluídas” está ativado, então este agente começa sem habilidades."
           }
         },
         "ru" : {
@@ -19280,7 +19280,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paketli becerileri atla açık, bu yüzden bu bot becerisiz başlar."
+            "value" : "Paketli becerileri atla açık, bu yüzden bu ajan becerisiz başlar."
           }
         },
         "zh-Hans" : {
@@ -19976,37 +19976,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte einen Bot gedrückt, um sein Menü zu öffnen. Zieh ihn, um ihn zu verschieben, oder halte ihn über einen anderen Bot, um einen Raum zu starten."
+            "value" : "Halte einen Agent gedrückt, um sein Menü zu öffnen. Zieh ihn, um ihn zu verschieben, oder halte ihn über einen anderen Agent, um einen Raum zu starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold a bot for its menu. Drag it to move it, or hold it over another bot to start a room."
+            "value" : "Touch and hold an agent for its menu. Drag it to move it, or hold it over another agent to start a room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado un bot para ver su menú. Arrástralo para moverlo o mantenlo sobre otro bot para iniciar una sala."
+            "value" : "Mantén pulsado un agente para ver su menú. Arrástralo para moverlo o mantenlo sobre otro agente para iniciar una sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez le doigt sur un bot pour son menu. Faites-le glisser pour le déplacer, ou maintenez-le sur un autre bot pour lancer un salon."
+            "value" : "Maintenez le doigt sur un agent pour son menu. Faites-le glisser pour le déplacer, ou maintenez-le sur un autre agent pour lancer un salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan tahan bot untuk menunya. Seret untuk memindahkannya, atau tahan di atas bot lain untuk memulai ruang."
+            "value" : "Sentuh dan tahan agen untuk menunya. Seret untuk memindahkannya, atau tahan di atas agen lain untuk memulai ruang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto un bot per il suo menu. Trascinalo per spostarlo, o tienilo sopra un altro bot per avviare una stanza."
+            "value" : "Tieni premuto un agente per il suo menu. Trascinalo per spostarlo, o tienilo sopra un altro agente per avviare una stanza."
           }
         },
         "ja" : {
@@ -20030,7 +20030,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque e segure um bot para ver o menu. Arraste para movê-lo ou segure sobre outro bot para iniciar uma sala."
+            "value" : "Toque e segure um agente para ver o menu. Arraste para movê-lo ou segure sobre outro agente para iniciar uma sala."
           }
         },
         "ru" : {
@@ -20152,37 +20152,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entfernt diesen Bot aus dem neuen Raum."
+            "value" : "Entfernt diesen Agent aus dem neuen Raum."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takes this bot out of the new room."
+            "value" : "Takes this agent out of the new room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quita este bot de la sala nueva."
+            "value" : "Quita este agente de la sala nueva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retire ce bot du nouveau salon."
+            "value" : "Retire cet agent du nouveau salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengeluarkan bot ini dari ruang baru."
+            "value" : "Mengeluarkan agen ini dari ruang baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toglie questo bot dalla nuova stanza."
+            "value" : "Toglie questo agente dalla nuova stanza."
           }
         },
         "ja" : {
@@ -20206,7 +20206,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove este bot da nova sala."
+            "value" : "Remove este agente da nova sala."
           }
         },
         "ru" : {
@@ -20574,31 +20574,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Bot erhält ein eigenes Hermes-Profil mit eigenem Chat, Gedächtnis und eigenen Skills."
+            "value" : "Der Agent erhält ein eigenes Hermes-Profil mit eigenem Chat, Gedächtnis und eigenen Skills."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El bot tiene su propio perfil de Hermes, chat, memoria y habilidades."
+            "value" : "El agente tiene su propio perfil de Hermes, chat, memoria y habilidades."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bot a ses propres profil, discussion, mémoire et compétences Hermes."
+            "value" : "L'agent a ses propres profil, discussion, mémoire et compétences Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot mendapatkan profil, obrolan, memori, dan skill Hermes miliknya sendiri."
+            "value" : "Agen mendapatkan profil, obrolan, memori, dan skill Hermes miliknya sendiri."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il bot ha un proprio profilo Hermes, con chat, memoria e skill."
+            "value" : "Il agente ha un proprio profilo Hermes, con chat, memoria e skill."
           }
         },
         "ja" : {
@@ -20616,13 +20616,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot otrzymuje własny profil Hermes, czat, pamięć i umiejętności."
+            "value" : "Agent otrzymuje własny profil Hermes, czat, pamięć i umiejętności."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bot ganha o próprio perfil do Hermes, chat, memória e habilidades."
+            "value" : "O agente ganha o próprio perfil do Hermes, chat, memória e habilidades."
           }
         },
         "ru" : {
@@ -20634,7 +20634,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot kendi Hermes profilini, sohbetini, belleğini ve becerilerini alır."
+            "value" : "Ajan kendi Hermes profilini, sohbetini, belleğini ve becerilerini alır."
           }
         },
         "zh-Hans" : {
@@ -21154,31 +21154,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dadurch werden Profil, Chats, Gedächtnis und Skills des Bots dauerhaft vom Gateway entfernt."
+            "value" : "Dadurch werden Profil, Chats, Gedächtnis und Skills des Agenten dauerhaft vom Gateway entfernt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto elimina permanentemente de la pasarela el perfil, los chats, la memoria y las habilidades del bot."
+            "value" : "Esto elimina permanentemente de la pasarela el perfil, los chats, la memoria y las habilidades del agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action supprime définitivement de la passerelle le profil, les discussions, la mémoire et les compétences du bot."
+            "value" : "Cette action supprime définitivement de la passerelle le profil, les discussions, la mémoire et les compétences de l'agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tindakan ini menghapus profil, obrolan, memori, dan skill bot dari gateway secara permanen."
+            "value" : "Tindakan ini menghapus profil, obrolan, memori, dan skill agen dari gateway secara permanen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa azione rimuove definitivamente dal gateway il profilo, le chat, la memoria e le skill del bot."
+            "value" : "Questa azione rimuove definitivamente dal gateway il profilo, le chat, la memoria e le skill del agente."
           }
         },
         "ja" : {
@@ -21202,7 +21202,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso remove permanentemente do gateway o perfil, os chats, a memória e as habilidades do bot."
+            "value" : "Isso remove permanentemente do gateway o perfil, os chats, a memória e as habilidades do agente."
           }
         },
         "ru" : {
@@ -21892,31 +21892,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualisiere das Gateway und komm dann zurück, um mit deinen Bots zu chatten."
+            "value" : "Aktualisiere das Gateway und komm dann zurück, um mit deinen Agenten zu chatten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualiza la pasarela y vuelve para chatear con tus bots."
+            "value" : "Actualiza la pasarela y vuelve para chatear con tus agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mettez à jour la passerelle, puis revenez discuter avec vos bots."
+            "value" : "Mettez à jour la passerelle, puis revenez discuter avec vos agents."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perbarui gateway, lalu kembali untuk mengobrol dengan bot Anda."
+            "value" : "Perbarui gateway, lalu kembali untuk mengobrol dengan agen Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiorna il gateway, poi torna per chattare con i tuoi bot."
+            "value" : "Aggiorna il gateway, poi torna per chattare con i tuoi agente."
           }
         },
         "ja" : {
@@ -21940,7 +21940,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualize o gateway e volte para conversar com seus bots."
+            "value" : "Atualize o gateway e volte para conversar com seus agentes."
           }
         },
         "ru" : {
@@ -22806,31 +22806,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wofür dieser Bot da ist"
+            "value" : "Wofür dieser Agent da ist"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para qué sirve este bot"
+            "value" : "Para qué sirve este agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À quoi sert ce bot"
+            "value" : "À quoi sert cet agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kegunaan bot ini"
+            "value" : "Kegunaan agen ini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cosa serve questo bot"
+            "value" : "A cosa serve questo agente"
           }
         },
         "ja" : {
@@ -22848,13 +22848,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do czego służy ten bot"
+            "value" : "Do czego służy ten agent"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que serve este bot"
+            "value" : "Para que serve este agente"
           }
         },
         "ru" : {
@@ -22970,31 +22970,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sind alle Tools an, folgt der Bot den Standard-Tools von Hermes. Mindestens ein Tool bleibt an."
+            "value" : "Sind alle Tools an, folgt der Agent den Standard-Tools von Hermes. Mindestens ein Tool bleibt an."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con todas las herramientas activadas, el bot sigue las herramientas predeterminadas de Hermes. Al menos una herramienta sigue activada."
+            "value" : "Con todas las herramientas activadas, el agente sigue las herramientas predeterminadas de Hermes. Al menos una herramienta sigue activada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec tous les outils activés, le bot suit les outils par défaut de Hermes. Au moins un outil reste activé."
+            "value" : "Avec tous les outils activés, l'agent suit les outils par défaut de Hermes. Au moins un outil reste activé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jika semua alat aktif, bot mengikuti alat bawaan Hermes. Setidaknya satu alat tetap aktif."
+            "value" : "Jika semua alat aktif, agen mengikuti alat bawaan Hermes. Setidaknya satu alat tetap aktif."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con tutti gli strumenti attivi, il bot segue gli strumenti predefiniti di Hermes. Almeno uno strumento resta attivo."
+            "value" : "Con tutti gli strumenti attivi, il agente segue gli strumenti predefiniti di Hermes. Almeno uno strumento resta attivo."
           }
         },
         "ja" : {
@@ -23012,13 +23012,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy wszystkie narzędzia są włączone, bot korzysta z domyślnych narzędzi Hermesa. Co najmniej jedno narzędzie pozostaje włączone."
+            "value" : "Gdy wszystkie narzędzia są włączone, agent korzysta z domyślnych narzędzi Hermesa. Co najmniej jedno narzędzie pozostaje włączone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com todas as ferramentas ativadas, o bot segue as ferramentas padrão do Hermes. Pelo menos uma ferramenta fica ativada."
+            "value" : "Com todas as ferramentas ativadas, o agente segue as ferramentas padrão do Hermes. Pelo menos uma ferramenta fica ativada."
           }
         },
         "ru" : {
@@ -23030,7 +23030,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm araçlar açıkken bot Hermes'in varsayılan araçlarını kullanır. En az bir araç açık kalır."
+            "value" : "Tüm araçlar açıkken ajan Hermes'in varsayılan araçlarını kullanır. En az bir araç açık kalır."
           }
         },
         "zh-Hans" : {
@@ -26204,37 +26204,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ startet für längere Aufgaben einen eigenen Chat, arbeitet im Hintergrund daran und sagt dir im Bot-Chat, wenn sie fertig sind."
+            "value" : "%@ startet für längere Aufgaben einen eigenen Chat, arbeitet im Hintergrund daran und sagt dir im Agent-Chat, wenn sie fertig sind."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ starts a chat of its own for longer tasks, works on them in the background, and tells you in its Bot Chat when they’re done."
+            "value" : "%@ starts a chat of its own for longer tasks, works on them in the background, and tells you in its Agent Chat when they’re done."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ abre un chat propio para las tareas más largas, trabaja en ellas en segundo plano y te avisa en su chat de bot cuando terminan."
+            "value" : "%@ abre un chat propio para las tareas más largas, trabaja en ellas en segundo plano y te avisa en su chat de agente cuando terminan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ouvre une discussion à part pour les tâches plus longues, y travaille en arrière-plan et vous prévient dans sa discussion de bot quand c’est fini."
+            "value" : "%@ ouvre une discussion à part pour les tâches plus longues, y travaille en arrière-plan et vous prévient dans sa discussion d'agent quand c’est fini."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ memulai obrolan sendiri untuk tugas yang lebih panjang, mengerjakannya di latar belakang, dan memberi tahu Anda di Obrolan Bot-nya saat selesai."
+            "value" : "%@ memulai obrolan sendiri untuk tugas yang lebih panjang, mengerjakannya di latar belakang, dan memberi tahu Anda di Obrolan Agen-nya saat selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ apre una chat a parte per le attività più lunghe, ci lavora in background e ti avvisa nella sua chat del bot quando ha finito."
+            "value" : "%@ apre una chat a parte per le attività più lunghe, ci lavora in background e ti avvisa nella sua chat del agente quando ha finito."
           }
         },
         "ja" : {
@@ -26258,7 +26258,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ abre um chat próprio para tarefas mais longas, trabalha nelas em segundo plano e avisa no Chat de Bot quando terminam."
+            "value" : "%@ abre um chat próprio para tarefas mais longas, trabalha nelas em segundo plano e avisa no Chat de Agente quando terminam."
           }
         },
         "ru" : {
@@ -26270,13 +26270,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ uzun görevler için kendi sohbetini açar, arka planda üzerinde çalışır ve bitince Bot Sohbeti’nde size söyler."
+            "value" : "%@ uzun görevler için kendi sohbetini açar, arka planda üzerinde çalışır ve bitince Ajan Sohbeti’nde size söyler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 会为较长的任务单独开一个聊天，在后台处理，完成后在其 Bot Chat 中告诉你。"
+            "value" : "%@ 会为较长的任务单独开一个聊天，在后台处理，完成后在其 Agent Chat 中告诉你。"
           }
         },
         "zh-Hant" : {
@@ -26292,37 +26292,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ erledigt alles selbst im Bot-Chat. Arbeit, die schon läuft, geht weiter."
+            "value" : "%@ erledigt alles selbst im Agent-Chat. Arbeit, die schon läuft, geht weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ does everything in its Bot Chat itself. Work that’s already running carries on."
+            "value" : "%@ does everything in its Agent Chat itself. Work that’s already running carries on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ lo hace todo en su chat de bot. El trabajo que ya está en marcha continúa."
+            "value" : "%@ lo hace todo en su chat de agente. El trabajo que ya está en marcha continúa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fait tout lui-même dans sa discussion de bot. Le travail déjà en cours continue."
+            "value" : "%@ fait tout lui-même dans sa discussion d'agent. Le travail déjà en cours continue."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mengerjakan semuanya sendiri di Obrolan Bot-nya. Pekerjaan yang sudah berjalan tetap berlanjut."
+            "value" : "%@ mengerjakan semuanya sendiri di Obrolan Agen-nya. Pekerjaan yang sudah berjalan tetap berlanjut."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fa tutto da sé nella sua chat del bot. Il lavoro già in corso continua."
+            "value" : "%@ fa tutto da sé nella sua chat del agente. Il lavoro già in corso continua."
           }
         },
         "ja" : {
@@ -26346,7 +26346,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ faz tudo sozinho no Chat de Bot. O trabalho que já está em andamento continua."
+            "value" : "%@ faz tudo sozinho no Chat de Agente. O trabalho que já está em andamento continua."
           }
         },
         "ru" : {
@@ -26358,13 +26358,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ her şeyi Bot Sohbeti’nde kendisi yapar. Zaten çalışan işler sürer."
+            "value" : "%@ her şeyi Ajan Sohbeti’nde kendisi yapar. Zaten çalışan işler sürer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 会在其 Bot Chat 中亲自完成所有事。已经在进行的工作会继续。"
+            "value" : "%@ 会在其 Agent Chat 中亲自完成所有事。已经在进行的工作会继续。"
           }
         },
         "zh-Hant" : {
@@ -27348,37 +27348,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workstreams fragen nach Freigaben wie die Chats dieses Bots in Hermes."
+            "value" : "Workstreams fragen nach Freigaben wie die Chats dieses Agenten in Hermes."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workstreams ask for approval as this bot’s chats do in Hermes."
+            "value" : "Workstreams ask for approval as this agent’s chats do in Hermes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los flujos de trabajo piden aprobación como los chats de este bot en Hermes."
+            "value" : "Los flujos de trabajo piden aprobación como los chats de este agente en Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les flux de travail demandent une approbation comme les discussions de ce bot dans Hermes."
+            "value" : "Les flux de travail demandent une approbation comme les discussions de cet agent dans Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alur kerja meminta persetujuan seperti obrolan bot ini di Hermes."
+            "value" : "Alur kerja meminta persetujuan seperti obrolan agen ini di Hermes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I flussi di lavoro chiedono l’approvazione come le chat di questo bot in Hermes."
+            "value" : "I flussi di lavoro chiedono l’approvazione come le chat di questo agente in Hermes."
           }
         },
         "ja" : {
@@ -27402,7 +27402,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os fluxos de trabalho pedem aprovação como os chats deste bot no Hermes."
+            "value" : "Os fluxos de trabalho pedem aprovação como os chats deste agente no Hermes."
           }
         },
         "ru" : {
@@ -27436,37 +27436,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigaben sind für diesen Bot in Hermes aus, daher kommt keine Freigabekarte. Seine Workstreams sollen vor einem Schritt, der sich nicht rückgängig machen lässt, auf dein eigenes Okay warten."
+            "value" : "Freigaben sind für diesen Agent in Hermes aus, daher kommt keine Freigabekarte. Seine Workstreams sollen vor einem Schritt, der sich nicht rückgängig machen lässt, auf dein eigenes Okay warten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approvals are off for this bot in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone."
+            "value" : "Approvals are off for this agent in Hermes, so no approval card comes. Its workstreams are told to wait for your own go-ahead before a step that can’t be undone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las aprobaciones están desactivadas para este bot en Hermes, así que no llega ninguna tarjeta de aprobación. Se indica a sus flujos de trabajo que esperen tu propio visto bueno antes de un paso que no se puede deshacer."
+            "value" : "Las aprobaciones están desactivadas para este agente en Hermes, así que no llega ninguna tarjeta de aprobación. Se indica a sus flujos de trabajo que esperen tu propio visto bueno antes de un paso que no se puede deshacer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les approbations sont désactivées pour ce bot dans Hermes, donc aucune carte d’approbation n’apparaît. Ses flux de travail ont pour consigne d’attendre votre propre accord avant une étape irréversible."
+            "value" : "Les approbations sont désactivées pour cet agent dans Hermes, donc aucune carte d’approbation n’apparaît. Ses flux de travail ont pour consigne d’attendre votre propre accord avant une étape irréversible."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Persetujuan dimatikan untuk bot ini di Hermes, jadi tidak ada kartu persetujuan. Alur kerjanya diminta menunggu persetujuan Anda sendiri sebelum langkah yang tidak bisa dibatalkan."
+            "value" : "Persetujuan dimatikan untuk agen ini di Hermes, jadi tidak ada kartu persetujuan. Alur kerjanya diminta menunggu persetujuan Anda sendiri sebelum langkah yang tidak bisa dibatalkan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le approvazioni sono disattivate per questo bot in Hermes, quindi non arriva nessuna scheda di approvazione. Ai suoi flussi di lavoro viene detto di aspettare il tuo via libera prima di un passaggio irreversibile."
+            "value" : "Le approvazioni sono disattivate per questo agente in Hermes, quindi non arriva nessuna scheda di approvazione. Ai suoi flussi di lavoro viene detto di aspettare il tuo via libera prima di un passaggio irreversibile."
           }
         },
         "ja" : {
@@ -27490,7 +27490,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As aprovações estão desativadas para este bot no Hermes, então nenhum cartão de aprovação aparece. Os fluxos de trabalho dele são instruídos a esperar seu próprio sinal verde antes de uma etapa que não pode ser desfeita."
+            "value" : "As aprovações estão desativadas para este agente no Hermes, então nenhum cartão de aprovação aparece. Os fluxos de trabalho dele são instruídos a esperar seu próprio sinal verde antes de uma etapa que não pode ser desfeita."
           }
         },
         "ru" : {
@@ -27502,7 +27502,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot için Hermes’te onaylar kapalı, bu yüzden onay kartı gelmez. İş akışlarına, geri alınamayan bir adımdan önce sizin onayınızı beklemeleri söylenir."
+            "value" : "Bu ajan için Hermes’te onaylar kapalı, bu yüzden onay kartı gelmez. İş akışlarına, geri alınamayan bir adımdan önce sizin onayınızı beklemeleri söylenir."
           }
         },
         "zh-Hans" : {
@@ -27700,37 +27700,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie %@ Aufgaben an Workstreams gibt und sie im Bot-Chat im Blick behält."
+            "value" : "Wie %@ Aufgaben an Workstreams gibt und sie im Agent-Chat im Blick behält."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How %@ hands tasks to workstreams and keeps track of them in its Bot Chat."
+            "value" : "How %@ hands tasks to workstreams and keeps track of them in its Agent Chat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo %@ pasa tareas a flujos de trabajo y les sigue la pista en su chat de bot."
+            "value" : "Cómo %@ pasa tareas a flujos de trabajo y les sigue la pista en su chat de agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment %@ confie des tâches à des flux de travail et les suit dans sa discussion de bot."
+            "value" : "Comment %@ confie des tâches à des flux de travail et les suit dans sa discussion d'agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cara %@ menyerahkan tugas ke alur kerja dan memantaunya di Obrolan Bot-nya."
+            "value" : "Cara %@ menyerahkan tugas ke alur kerja dan memantaunya di Obrolan Agen-nya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come %@ affida le attività ai flussi di lavoro e le segue nella sua chat del bot."
+            "value" : "Come %@ affida le attività ai flussi di lavoro e le segue nella sua chat del agente."
           }
         },
         "ja" : {
@@ -27754,7 +27754,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como %@ passa tarefas para fluxos de trabalho e as acompanha no Chat de Bot."
+            "value" : "Como %@ passa tarefas para fluxos de trabalho e as acompanha no Chat de Agente."
           }
         },
         "ru" : {
@@ -27766,13 +27766,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ görevleri iş akışlarına nasıl verir ve Bot Sohbeti’nde nasıl takip eder."
+            "value" : "%@ görevleri iş akışlarına nasıl verir ve Ajan Sohbeti’nde nasıl takip eder."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 如何把任务交给工作流，并在其 Bot Chat 中跟进。"
+            "value" : "%@ 如何把任务交给工作流，并在其 Agent Chat 中跟进。"
           }
         },
         "zh-Hant" : {
@@ -27788,37 +27788,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigaben sind für diesen Bot in Hermes aus, daher laufen seine Chats und Workstreams ohne Nachfrage."
+            "value" : "Freigaben sind für diesen Agent in Hermes aus, daher laufen seine Chats und Workstreams ohne Nachfrage."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Approvals are off for this bot in Hermes, so its chats and workstreams run without asking."
+            "value" : "Approvals are off for this agent in Hermes, so its chats and workstreams run without asking."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las aprobaciones están desactivadas para este bot en Hermes, así que sus chats y flujos de trabajo se ejecutan sin preguntar."
+            "value" : "Las aprobaciones están desactivadas para este agente en Hermes, así que sus chats y flujos de trabajo se ejecutan sin preguntar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les approbations sont désactivées pour ce bot dans Hermes, donc ses discussions et flux de travail s’exécutent sans demander."
+            "value" : "Les approbations sont désactivées pour cet agent dans Hermes, donc ses discussions et flux de travail s’exécutent sans demander."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Persetujuan dimatikan untuk bot ini di Hermes, jadi obrolan dan alur kerjanya berjalan tanpa bertanya."
+            "value" : "Persetujuan dimatikan untuk agen ini di Hermes, jadi obrolan dan alur kerjanya berjalan tanpa bertanya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le approvazioni sono disattivate per questo bot in Hermes, quindi le sue chat e i flussi di lavoro procedono senza chiedere."
+            "value" : "Le approvazioni sono disattivate per questo agente in Hermes, quindi le sue chat e i flussi di lavoro procedono senza chiedere."
           }
         },
         "ja" : {
@@ -27842,7 +27842,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As aprovações estão desativadas para este bot no Hermes, então os chats e fluxos de trabalho dele rodam sem perguntar."
+            "value" : "As aprovações estão desativadas para este agente no Hermes, então os chats e fluxos de trabalho dele rodam sem perguntar."
           }
         },
         "ru" : {
@@ -27854,7 +27854,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot için Hermes’te onaylar kapalı, bu yüzden sohbetleri ve iş akışları sormadan çalışır."
+            "value" : "Bu ajan için Hermes’te onaylar kapalı, bu yüzden sohbetleri ve iş akışları sormadan çalışır."
           }
         },
         "zh-Hans" : {
@@ -28480,79 +28480,79 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein GIF, ein kurzes Video oder ein zum Leben erwecktes Bild bewegt sich auf Bots Home und in Hermes Desktop."
+            "value" : "Ein GIF, ein kurzes Video oder ein zum Leben erwecktes Bild bewegt sich auf Agenten Home und in Hermes Desktop."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un GIF, un vídeo corto o una imagen a la que se da vida se mueve en Bots Home y en Hermes Desktop."
+            "value" : "Un GIF, un vídeo corto o una imagen a la que se da vida se mueve en Agentes Home y en Hermes Desktop."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un GIF, une courte vidéo ou une image à laquelle on donne vie s’anime sur Bots Home et dans Hermes Desktop."
+            "value" : "Un GIF, une courte vidéo ou une image à laquelle on donne vie s’anime sur agents Home et dans Hermes Desktop."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF, video pendek, atau gambar yang dihidupkan akan bergerak di Bots Home dan di Hermes Desktop."
+            "value" : "GIF, video pendek, atau gambar yang dihidupkan akan bergerak di Agens Home dan di Hermes Desktop."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una GIF, un breve video o un’immagine a cui hai dato vita si muove su Bots Home e in Hermes Desktop."
+            "value" : "Una GIF, un breve video o un’immagine a cui hai dato vita si muove su Agenti Home e in Hermes Desktop."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF、短いビデオ、または命を吹き込んだ画像は、Bots HomeとHermes Desktopで動きます。"
+            "value" : "GIF、短いビデオ、または命を吹き込んだ画像は、Agents HomeとHermes Desktopで動きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF, 짧은 비디오 또는 생동감을 넣은 사진은 Bots Home과 Hermes Desktop에서 움직입니다."
+            "value" : "GIF, 짧은 비디오 또는 생동감을 넣은 사진은 Agents Home과 Hermes Desktop에서 움직입니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF, krótkie wideo lub ożywione zdjęcie poruszają się na Bots Home i w Hermes Desktop."
+            "value" : "GIF, krótkie wideo lub ożywione zdjęcie poruszają się na Agents Home i w Hermes Desktop."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um GIF, um vídeo curto ou uma imagem que ganhou vida se move no Bots Home e no Hermes Desktop."
+            "value" : "Um GIF, um vídeo curto ou uma imagem que ganhou vida se move no Agentes Home e no Hermes Desktop."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF, короткое видео или оживлённое изображение двигаются на Bots Home и в Hermes Desktop."
+            "value" : "GIF, короткое видео или оживлённое изображение двигаются на Agents Home и в Hermes Desktop."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir GIF, kısa bir video veya canlandırılmış bir resim Bots Home'da ve Hermes Desktop'ta hareket eder."
+            "value" : "Bir GIF, kısa bir video veya canlandırılmış bir resim Ajans Home'da ve Hermes Desktop'ta hareket eder."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF、短视频或动起来的图片会在 Bots Home 和 Hermes Desktop 中动起来。"
+            "value" : "GIF、短视频或动起来的图片会在 Agents Home 和 Hermes Desktop 中动起来。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GIF、短片或動起來的圖片會在 Bots Home 和 Hermes Desktop 中動起來。"
+            "value" : "GIF、短片或動起來的圖片會在 Agents Home 和 Hermes Desktop 中動起來。"
           }
         }
       }
@@ -28826,37 +28826,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Bot-Bildschirm braucht Hermes auf einem Linux-Host und eine aktuelle Hermes-Version."
+            "value" : "Ein Agent-Bildschirm braucht Hermes auf einem Linux-Host und eine aktuelle Hermes-Version."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A bot's screen needs Hermes on a Linux host and a recent Hermes."
+            "value" : "An agent's screen needs Hermes on a Linux host and a recent Hermes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La pantalla de un bot necesita Hermes en un host Linux y una versión reciente de Hermes."
+            "value" : "La pantalla de un agente necesita Hermes en un host Linux y una versión reciente de Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’écran d’un bot nécessite Hermes sur un hôte Linux, dans une version récente."
+            "value" : "L’écran d’un agent nécessite Hermes sur un hôte Linux, dans une version récente."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Layar bot memerlukan Hermes di host Linux dan Hermes versi terbaru."
+            "value" : "Layar agen memerlukan Hermes di host Linux dan Hermes versi terbaru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo schermo di un bot richiede Hermes su un host Linux e una versione recente di Hermes."
+            "value" : "Lo schermo di un agente richiede Hermes su un host Linux e una versione recente di Hermes."
           }
         },
         "ja" : {
@@ -28880,7 +28880,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tela de um bot precisa do Hermes em um host Linux e de uma versão recente do Hermes."
+            "value" : "A tela de um agente precisa do Hermes em um host Linux e de uma versão recente do Hermes."
           }
         },
         "ru" : {
@@ -28892,7 +28892,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ekranı için Linux bir sunucuda güncel bir Hermes gerekir."
+            "value" : "Ajan ekranı için Linux bir sunucuda güncel bir Hermes gerekir."
           }
         },
         "zh-Hans" : {
@@ -30322,37 +30322,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Braucht dich auf dem Bildschirm des Bots"
+            "value" : "Braucht dich auf dem Bildschirm des Agenten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs you on the bot's screen"
+            "value" : "Needs you on the agent's screen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te necesita en la pantalla del bot"
+            "value" : "Te necesita en la pantalla del agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A besoin de vous sur l’écran du bot"
+            "value" : "A besoin de vous sur l’écran de l'agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Membutuhkan Anda di layar bot"
+            "value" : "Membutuhkan Anda di layar agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha bisogno di te sullo schermo del bot"
+            "value" : "Ha bisogno di te sullo schermo del agente"
           }
         },
         "ja" : {
@@ -30376,7 +30376,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precisa de você na tela do bot"
+            "value" : "Precisa de você na tela do agente"
           }
         },
         "ru" : {
@@ -30388,7 +30388,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ekranında size ihtiyaç var"
+            "value" : "Ajan ekranında size ihtiyaç var"
           }
         },
         "zh-Hans" : {
@@ -31906,37 +31906,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die offenen Fenster des Bots werden geschlossen. Er startet wieder, wenn er das nächste Mal gebraucht wird."
+            "value" : "Die offenen Fenster des Agenten werden geschlossen. Er startet wieder, wenn er das nächste Mal gebraucht wird."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The bot's open windows close. It starts again the next time it's needed."
+            "value" : "The agent's open windows close. It starts again the next time it's needed."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se cierran las ventanas abiertas del bot. Vuelve a iniciarse la próxima vez que haga falta."
+            "value" : "Se cierran las ventanas abiertas del agente. Vuelve a iniciarse la próxima vez que haga falta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fenêtres ouvertes du bot se ferment. Il redémarre la prochaine fois qu’il est nécessaire."
+            "value" : "Les fenêtres ouvertes de l'agent se ferment. Il redémarre la prochaine fois qu’il est nécessaire."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jendela bot yang terbuka akan ditutup. Layar mulai lagi saat dibutuhkan berikutnya."
+            "value" : "Jendela agen yang terbuka akan ditutup. Layar mulai lagi saat dibutuhkan berikutnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le finestre aperte del bot si chiudono. Si riavvia la prossima volta che serve."
+            "value" : "Le finestre aperte del agente si chiudono. Si riavvia la prossima volta che serve."
           }
         },
         "ja" : {
@@ -31960,7 +31960,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As janelas abertas do bot fecham. Ela inicia de novo na próxima vez que for necessária."
+            "value" : "As janelas abertas do agente fecham. Ela inicia de novo na próxima vez que for necessária."
           }
         },
         "ru" : {
@@ -31994,37 +31994,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sandbox des Bots braucht das Desktop-Image"
+            "value" : "Die Sandbox des Agenten braucht das Desktop-Image"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The bot's sandbox needs the desktop image"
+            "value" : "The agent's sandbox needs the desktop image"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El sandbox del bot necesita la imagen de escritorio"
+            "value" : "El sandbox del agente necesita la imagen de escritorio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bac à sable du bot nécessite l’image de bureau"
+            "value" : "Le bac à sable de l'agent nécessite l’image de bureau"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sandbox bot memerlukan image desktop"
+            "value" : "Sandbox agen memerlukan image desktop"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La sandbox del bot richiede l’immagine desktop"
+            "value" : "La sandbox del agente richiede l’immagine desktop"
           }
         },
         "ja" : {
@@ -32048,7 +32048,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O sandbox do bot precisa da imagem de desktop"
+            "value" : "O sandbox do agente precisa da imagem de desktop"
           }
         },
         "ru" : {
@@ -32786,37 +32786,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nutzt gerade den Bildschirm des Bots"
+            "value" : "Nutzt gerade den Bildschirm des Agenten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Using the bot's screen now"
+            "value" : "Using the agent's screen now"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usando ahora la pantalla del bot"
+            "value" : "Usando ahora la pantalla del agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilise l’écran du bot en ce moment"
+            "value" : "Utilise l’écran de l'agent en ce moment"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sedang memakai layar bot"
+            "value" : "Sedang memakai layar agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sta usando lo schermo del bot"
+            "value" : "Sta usando lo schermo del agente"
           }
         },
         "ja" : {
@@ -32840,7 +32840,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usando a tela do bot agora"
+            "value" : "Usando a tela do agente agora"
           }
         },
         "ru" : {
@@ -32852,7 +32852,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an bot ekranını kullanıyor"
+            "value" : "Şu an ajan ekranını kullanıyor"
           }
         },
         "zh-Hans" : {
@@ -32874,37 +32874,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet auf den Bildschirm des Bots"
+            "value" : "Wartet auf den Bildschirm des Agenten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for the bot's screen"
+            "value" : "Waiting for the agent's screen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando la pantalla del bot"
+            "value" : "Esperando la pantalla del agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attend l’écran du bot"
+            "value" : "Attend l’écran de l'agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menunggu layar bot"
+            "value" : "Menunggu layar agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In attesa dello schermo del bot"
+            "value" : "In attesa dello schermo del agente"
           }
         },
         "ja" : {
@@ -32928,7 +32928,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aguardando a tela do bot"
+            "value" : "Aguardando a tela do agente"
           }
         },
         "ru" : {
@@ -32940,7 +32940,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ekranını bekliyor"
+            "value" : "Ajan ekranını bekliyor"
           }
         },
         "zh-Hans" : {
@@ -33138,37 +33138,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "der Bot-Chat"
+            "value" : "der Agent-Chat"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "the Bot Chat"
+            "value" : "the Agent Chat"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "el Bot Chat"
+            "value" : "el Agente Chat"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "le Bot Chat"
+            "value" : "le agent Chat"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Agen Chat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la Bot Chat"
+            "value" : "la Agente Chat"
           }
         },
         "ja" : {
@@ -33180,19 +33180,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Agent Chat"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Agent Chat"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o Bot Chat"
+            "value" : "o Agente Chat"
           }
         },
         "ru" : {
@@ -33204,19 +33204,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Ajan Chat"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Agent Chat"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot Chat"
+            "value" : "Agent Chat"
           }
         }
       }
@@ -33396,25 +33396,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leer bleibt der Raum nach seinen Bots benannt."
+            "value" : "Leer bleibt der Raum nach seinen Agenten benannt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empty, the room is named after its bots."
+            "value" : "Empty, the room is named after its agents."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si está vacío, la sala lleva el nombre de sus bots."
+            "value" : "Si está vacío, la sala lleva el nombre de sus agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vide, le salon prend le nom de ses bots."
+            "value" : "Vide, le salon prend le nom de ses agents."
           }
         },
         "id" : {
@@ -33426,7 +33426,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se vuoto, la stanza prende il nome dai suoi bot."
+            "value" : "Se vuoto, la stanza prende il nome dai suoi agente."
           }
         },
         "ja" : {
@@ -33450,7 +33450,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazio, a sala recebe o nome dos seus bots."
+            "value" : "Vazio, a sala recebe o nome dos seus agentes."
           }
         },
         "ru" : {
@@ -46352,37 +46352,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ beantwortet und erledigt Schnelles im Bot-Chat. Alles, was länger dauert, läuft im Hintergrund, und du erfährst dort, wenn es fertig ist."
+            "value" : "%@ beantwortet und erledigt Schnelles im Agent-Chat. Alles, was länger dauert, läuft im Hintergrund, und du erfährst dort, wenn es fertig ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ answers and does quick things in its Bot Chat. Anything that takes longer runs in the background, and you’re told there when it’s done."
+            "value" : "%@ answers and does quick things in its Agent Chat. Anything that takes longer runs in the background, and you’re told there when it’s done."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ responde y hace las cosas rápidas en su chat del bot. Lo que lleva más tiempo se ejecuta en segundo plano, y allí te avisa cuando termina."
+            "value" : "%@ responde y hace las cosas rápidas en su chat del agente. Lo que lleva más tiempo se ejecuta en segundo plano, y allí te avisa cuando termina."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ répond et fait les choses rapides dans sa discussion du bot. Ce qui prend plus de temps s’exécute en arrière-plan, et tu y es prévenu quand c’est fini."
+            "value" : "%@ répond et fait les choses rapides dans sa discussion de l'agent. Ce qui prend plus de temps s’exécute en arrière-plan, et tu y es prévenu quand c’est fini."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ menjawab dan mengerjakan hal-hal cepat di Obrolan Bot-nya. Apa pun yang lebih lama berjalan di latar belakang, dan kamu diberi tahu di sana saat selesai."
+            "value" : "%@ menjawab dan mengerjakan hal-hal cepat di Obrolan Agen-nya. Apa pun yang lebih lama berjalan di latar belakang, dan kamu diberi tahu di sana saat selesai."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ risponde e fa le cose rapide nella sua chat del bot. Ciò che richiede più tempo va in background, e lì ti avvisa quando è finito."
+            "value" : "%@ risponde e fa le cose rapide nella sua chat del agente. Ciò che richiede più tempo va in background, e lì ti avvisa quando è finito."
           }
         },
         "ja" : {
@@ -46406,7 +46406,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ responde e faz as coisas rápidas no chat do bot. O que leva mais tempo roda em segundo plano, e você fica sabendo ali quando terminar."
+            "value" : "%@ responde e faz as coisas rápidas no chat do agente. O que leva mais tempo roda em segundo plano, e você fica sabendo ali quando terminar."
           }
         },
         "ru" : {
@@ -46418,7 +46418,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hızlı işleri bot sohbetinde kendisi yapar ve yanıtlar. Daha uzun sürenler arka planda çalışır ve bittiğinde orada haber verilir."
+            "value" : "%@ hızlı işleri ajan sohbetinde kendisi yapar ve yanıtlar. Daha uzun sürenler arka planda çalışır ve bittiğinde orada haber verilir."
           }
         },
         "zh-Hans" : {
@@ -46440,37 +46440,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ erledigt alles im Bot-Chat und lässt Arbeit nur im Hintergrund laufen, wenn du darum bittest oder sie eindeutig lange dauert. Während es arbeitet, ist der Chat beschäftigt."
+            "value" : "%@ erledigt alles im Agent-Chat und lässt Arbeit nur im Hintergrund laufen, wenn du darum bittest oder sie eindeutig lange dauert. Während es arbeitet, ist der Chat beschäftigt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ does everything in its Bot Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works."
+            "value" : "%@ does everything in its Agent Chat, and runs work in the background only when you ask or it’s clearly long. The chat is busy while it works."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ lo hace todo en su chat del bot y solo ejecuta trabajo en segundo plano cuando se lo pides o cuando claramente va para largo. El chat está ocupado mientras trabaja."
+            "value" : "%@ lo hace todo en su chat del agente y solo ejecuta trabajo en segundo plano cuando se lo pides o cuando claramente va para largo. El chat está ocupado mientras trabaja."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fait tout dans sa discussion du bot et ne lance du travail en arrière-plan que si tu le demandes ou s’il est clairement long. La discussion est occupée pendant qu’il travaille."
+            "value" : "%@ fait tout dans sa discussion de l'agent et ne lance du travail en arrière-plan que si tu le demandes ou s’il est clairement long. La discussion est occupée pendant qu’il travaille."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mengerjakan semuanya di Obrolan Bot-nya, dan menjalankan pekerjaan di latar belakang hanya jika kamu memintanya atau jelas akan lama. Obrolan sibuk selama ia bekerja."
+            "value" : "%@ mengerjakan semuanya di Obrolan Agen-nya, dan menjalankan pekerjaan di latar belakang hanya jika kamu memintanya atau jelas akan lama. Obrolan sibuk selama ia bekerja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fa tutto nella sua chat del bot e manda il lavoro in background solo quando lo chiedi o quando è chiaramente lungo. La chat resta occupata mentre lavora."
+            "value" : "%@ fa tutto nella sua chat del agente e manda il lavoro in background solo quando lo chiedi o quando è chiaramente lungo. La chat resta occupata mentre lavora."
           }
         },
         "ja" : {
@@ -46494,7 +46494,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ faz tudo no chat do bot e só roda trabalho em segundo plano quando você pede ou quando claramente vai demorar. O chat fica ocupado enquanto trabalha."
+            "value" : "%@ faz tudo no chat do agente e só roda trabalho em segundo plano quando você pede ou quando claramente vai demorar. O chat fica ocupado enquanto trabalha."
           }
         },
         "ru" : {
@@ -46506,7 +46506,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ her şeyi bot sohbetinde yapar; işi yalnızca sen istediğinde ya da açıkça uzun sürecekse arka planda çalıştırır. Çalışırken sohbet meşgul olur."
+            "value" : "%@ her şeyi ajan sohbetinde yapar; işi yalnızca sen istediğinde ya da açıkça uzun sürecekse arka planda çalıştırır. Çalışırken sohbet meşgul olur."
           }
         },
         "zh-Hans" : {
@@ -46528,37 +46528,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles außer Karten, Landkarten, Mitteilungen, Erinnerungen und seinen Fragen an dich läuft im Hintergrund, damit der Bot-Chat immer frei zum Reden bleibt."
+            "value" : "Alles außer Karten, Landkarten, Mitteilungen, Erinnerungen und seinen Fragen an dich läuft im Hintergrund, damit der Agent-Chat immer frei zum Reden bleibt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Bot Chat is always free to talk."
+            "value" : "Everything but cards, maps, notifications, memories and its questions to you runs in the background, so its Agent Chat is always free to talk."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo salvo las tarjetas, los mapas, las notificaciones, los recuerdos y sus preguntas para ti se ejecuta en segundo plano, así su chat del bot siempre está libre para hablar."
+            "value" : "Todo salvo las tarjetas, los mapas, las notificaciones, los recuerdos y sus preguntas para ti se ejecuta en segundo plano, así su chat del agente siempre está libre para hablar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout sauf les cartes, les plans, les notifications, les souvenirs et ses questions pour toi s’exécute en arrière-plan, pour que sa discussion du bot reste toujours libre pour parler."
+            "value" : "Tout sauf les cartes, les plans, les notifications, les souvenirs et ses questions pour toi s’exécute en arrière-plan, pour que sa discussion de l'agent reste toujours libre pour parler."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua kecuali kartu, peta, notifikasi, ingatan, dan pertanyaannya untukmu berjalan di latar belakang, jadi Obrolan Bot-nya selalu bebas untuk mengobrol."
+            "value" : "Semua kecuali kartu, peta, notifikasi, ingatan, dan pertanyaannya untukmu berjalan di latar belakang, jadi Obrolan Agen-nya selalu bebas untuk mengobrol."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutto tranne le schede, le mappe, le notifiche, i ricordi e le sue domande per te va in background, così la sua chat del bot è sempre libera per parlare."
+            "value" : "Tutto tranne le schede, le mappe, le notifiche, i ricordi e le sue domande per te va in background, così la sua chat del agente è sempre libera per parlare."
           }
         },
         "ja" : {
@@ -46582,7 +46582,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo, menos cartões, mapas, notificações, memórias e as perguntas para você, roda em segundo plano, então o chat do bot fica sempre livre para conversar."
+            "value" : "Tudo, menos cartões, mapas, notificações, memórias e as perguntas para você, roda em segundo plano, então o chat do agente fica sempre livre para conversar."
           }
         },
         "ru" : {
@@ -46594,7 +46594,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kartlar, haritalar, bildirimler, anılar ve sana soruları dışında her şey arka planda çalışır, böylece bot sohbeti konuşmak için hep boş kalır."
+            "value" : "Kartlar, haritalar, bildirimler, anılar ve sana soruları dışında her şey arka planda çalışır, böylece ajan sohbeti konuşmak için hep boş kalır."
           }
         },
         "zh-Hans" : {
@@ -46880,7 +46880,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ verfolgt, was jeder Workstream herausfindet und ändert. Wirkt sich einer auf einen anderen aus, sagt dir der Bot, was er empfiehlt, und fragt, bevor er Arbeit startet, stoppt oder umlenkt."
+            "value" : "%@ verfolgt, was jeder Workstream herausfindet und ändert. Wirkt sich einer auf einen anderen aus, sagt dir der Agent, was er empfiehlt, und fragt, bevor er Arbeit startet, stoppt oder umlenkt."
           }
         },
         "en" : {
@@ -46898,13 +46898,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ suit ce que chaque flux de travail découvre et modifie. Quand l’un en affecte un autre, le bot vous dit ce qu’il recommande et demande avant de lancer, d’arrêter ou de réorienter un travail."
+            "value" : "%@ suit ce que chaque flux de travail découvre et modifie. Quand l’un en affecte un autre, l'agent vous dit ce qu’il recommande et demande avant de lancer, d’arrêter ou de réorienter un travail."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mengikuti apa yang ditemukan dan diubah tiap alur kerja. Saat satu alur memengaruhi yang lain, bot memberi tahu rekomendasinya dan bertanya sebelum memulai, menghentikan, atau mengalihkan pekerjaan."
+            "value" : "%@ mengikuti apa yang ditemukan dan diubah tiap alur kerja. Saat satu alur memengaruhi yang lain, agen memberi tahu rekomendasinya dan bertanya sebelum memulai, menghentikan, atau mengalihkan pekerjaan."
           }
         },
         "it" : {
@@ -46928,19 +46928,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ śledzi, co każdy wątek pracy ustala i zmienia. Gdy jeden wpływa na inny, bot mówi, co zaleca, i pyta, zanim rozpocznie, zatrzyma lub przekieruje pracę."
+            "value" : "%@ śledzi, co każdy wątek pracy ustala i zmienia. Gdy jeden wpływa na inny, agent mówi, co zaleca, i pyta, zanim rozpocznie, zatrzyma lub przekieruje pracę."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ acompanha o que cada fluxo de trabalho descobre e altera. Quando um afeta outro, o bot diz o que recomenda e pergunta antes de iniciar, parar ou redirecionar trabalho."
+            "value" : "%@ acompanha o que cada fluxo de trabalho descobre e altera. Quando um afeta outro, o agente diz o que recomenda e pergunta antes de iniciar, parar ou redirecionar trabalho."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ следит за тем, что выясняет и меняет каждый рабочий поток. Когда один влияет на другой, бот сообщает, что рекомендует, и спрашивает, прежде чем запускать, останавливать или перенаправлять работу."
+            "value" : "%@ следит за тем, что выясняет и меняет каждый рабочий поток. Когда один влияет на другой, агент сообщает, что рекомендует, и спрашивает, прежде чем запускать, останавливать или перенаправлять работу."
           }
         },
         "tr" : {
@@ -46968,7 +46968,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ stimmt seine Workstreams selbst aufeinander ab. Wirkt sich einer auf einen anderen aus, kann der Bot Arbeit starten, stoppen oder umlenken und sagt dir in einer Zeile, wenn er es getan hat."
+            "value" : "%@ stimmt seine Workstreams selbst aufeinander ab. Wirkt sich einer auf einen anderen aus, kann der Agent Arbeit starten, stoppen oder umlenken und sagt dir in einer Zeile, wenn er es getan hat."
           }
         },
         "en" : {
@@ -46986,13 +46986,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ coordonne ses flux de travail de lui-même. Quand l’un en affecte un autre, le bot peut lancer, arrêter ou réorienter un travail, et vous le dit en une ligne quand il l’a fait."
+            "value" : "%@ coordonne ses flux de travail de lui-même. Quand l’un en affecte un autre, l'agent peut lancer, arrêter ou réorienter un travail, et vous le dit en une ligne quand il l’a fait."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ menjaga alur kerjanya tetap selaras sendiri. Saat satu alur memengaruhi yang lain, bot bisa memulai, menghentikan, atau mengalihkan pekerjaan, lalu memberi tahu Anda dalam satu baris."
+            "value" : "%@ menjaga alur kerjanya tetap selaras sendiri. Saat satu alur memengaruhi yang lain, agen bisa memulai, menghentikan, atau mengalihkan pekerjaan, lalu memberi tahu Anda dalam satu baris."
           }
         },
         "it" : {
@@ -47016,19 +47016,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sam uzgadnia swoje wątki pracy. Gdy jeden wpływa na inny, bot może rozpocząć, zatrzymać lub przekierować pracę i informuje o tym w jednym zdaniu."
+            "value" : "%@ sam uzgadnia swoje wątki pracy. Gdy jeden wpływa na inny, agent może rozpocząć, zatrzymać lub przekierować pracę i informuje o tym w jednym zdaniu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mantém seus fluxos de trabalho alinhados por conta própria. Quando um afeta outro, o bot pode iniciar, parar ou redirecionar trabalho, e avisa você em uma linha quando faz isso."
+            "value" : "%@ mantém seus fluxos de trabalho alinhados por conta própria. Quando um afeta outro, o agente pode iniciar, parar ou redirecionar trabalho, e avisa você em uma linha quando faz isso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ сам согласует свои рабочие потоки. Когда один влияет на другой, бот может запускать, останавливать или перенаправлять работу и сообщает об этом одной строкой."
+            "value" : "%@ сам согласует свои рабочие потоки. Когда один влияет на другой, агент может запускать, останавливать или перенаправлять работу и сообщает об этом одной строкой."
           }
         },
         "tr" : {
@@ -48816,37 +48816,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ erledigt bis zu %@ Schritte einer Aufgabe im Bot-Chat. Braucht eine Aufgabe mehr, läuft sie im Hintergrund weiter."
+            "value" : "%@ erledigt bis zu %@ Schritte einer Aufgabe im Agent-Chat. Braucht eine Aufgabe mehr, läuft sie im Hintergrund weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ does up to %@ steps of a task in its Bot Chat. A task that needs more carries on in the background."
+            "value" : "%@ does up to %@ steps of a task in its Agent Chat. A task that needs more carries on in the background."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hace hasta %@ pasos de una tarea en su chat del bot. Si la tarea necesita más, sigue en segundo plano."
+            "value" : "%@ hace hasta %@ pasos de una tarea en su chat del agente. Si la tarea necesita más, sigue en segundo plano."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ effectue jusqu’à %@ étapes d’une tâche dans sa discussion du bot. Si la tâche en demande plus, elle se poursuit en arrière-plan."
+            "value" : "%@ effectue jusqu’à %@ étapes d’une tâche dans sa discussion de l'agent. Si la tâche en demande plus, elle se poursuit en arrière-plan."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mengerjakan hingga %@ langkah tugas di Obrolan Bot-nya. Tugas yang butuh lebih banyak dilanjutkan di latar belakang."
+            "value" : "%@ mengerjakan hingga %@ langkah tugas di Obrolan Agen-nya. Tugas yang butuh lebih banyak dilanjutkan di latar belakang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ esegue fino a %@ passaggi di un’attività nella sua chat del bot. Se l’attività ne richiede di più, prosegue in background."
+            "value" : "%@ esegue fino a %@ passaggi di un’attività nella sua chat del agente. Se l’attività ne richiede di più, prosegue in background."
           }
         },
         "ja" : {
@@ -48870,7 +48870,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ faz até %@ passos de uma tarefa no chat do bot. Se a tarefa precisar de mais, continua em segundo plano."
+            "value" : "%@ faz até %@ passos de uma tarefa no chat do agente. Se a tarefa precisar de mais, continua em segundo plano."
           }
         },
         "ru" : {
@@ -48882,7 +48882,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, bir görevin en fazla %@ adımını bot sohbetinde yapar. Daha fazlası gereken görev arka planda sürer."
+            "value" : "%@, bir görevin en fazla %@ adımını ajan sohbetinde yapar. Daha fazlası gereken görev arka planda sürer."
           }
         },
         "zh-Hans" : {
@@ -49168,85 +49168,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liest, was die Workstreams eines Bots während der Arbeit melden, und sagt seinem Bot Chat, wenn einer einen anderen betreffen könnte."
+            "value" : "Liest, was die Workstreams eines Agenten während der Arbeit melden, und sagt seinem Agent Chat, wenn einer einen anderen betreffen könnte."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reads what a bot’s workstreams report while they work and tells its Bot Chat when one may affect another."
+            "value" : "Reads what an agent’s workstreams report while they work and tells its Agent Chat when one may affect another."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee lo que informan los flujos de trabajo de un bot mientras trabajan y avisa a su Bot Chat cuando uno puede afectar a otro."
+            "value" : "Lee lo que informan los flujos de trabajo de un agente mientras trabajan y avisa a su Agente Chat cuando uno puede afectar a otro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lit ce que les tâches de fond d’un bot signalent pendant leur travail et prévient son Bot Chat quand l’une peut en affecter une autre."
+            "value" : "Lit ce que les tâches de fond d’un agent signalent pendant leur travail et prévient son agent Chat quand l’une peut en affecter une autre."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Membaca laporan workstream sebuah bot selama bekerja dan memberi tahu Bot Chat-nya jika satu workstream bisa memengaruhi yang lain."
+            "value" : "Membaca laporan workstream sebuah agen selama bekerja dan memberi tahu Agen Chat-nya jika satu workstream bisa memengaruhi yang lain."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legge ciò che i flussi di lavoro di un bot riportano mentre lavorano e avvisa la sua Bot Chat quando uno può influire su un altro."
+            "value" : "Legge ciò che i flussi di lavoro di un agente riportano mentre lavorano e avvisa la sua Agente Chat quando uno può influire su un altro."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ボットのワークストリームが作業中に報告する内容を読み、別のワークストリームに影響しそうなときにそのBot Chatに知らせます。"
+            "value" : "ボットのワークストリームが作業中に報告する内容を読み、別のワークストリームに影響しそうなときにそのAgent Chatに知らせます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "봇의 워크스트림이 작업 중에 보고하는 내용을 읽고, 하나가 다른 워크스트림에 영향을 줄 수 있으면 그 봇의 Bot Chat에 알립니다."
+            "value" : "에이전트의 워크스트림이 작업 중에 보고하는 내용을 읽고, 하나가 다른 워크스트림에 영향을 줄 수 있으면 그 에이전트의 Agent Chat에 알립니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czyta, co wątki pracy bota zgłaszają w trakcie pracy, i mówi jego Bot Chat, gdy jeden może wpłynąć na inny."
+            "value" : "Czyta, co wątki pracy agenta zgłaszają w trakcie pracy, i mówi jego Agent Chat, gdy jeden może wpłynąć na inny."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lê o que os fluxos de trabalho de um bot relatam enquanto trabalham e avisa o Bot Chat dele quando um pode afetar outro."
+            "value" : "Lê o que os fluxos de trabalho de um agente relatam enquanto trabalham e avisa o Agente Chat dele quando um pode afetar outro."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читает, что сообщают рабочие потоки бота во время работы, и говорит его Bot Chat, когда один может повлиять на другой."
+            "value" : "Читает, что сообщают рабочие потоки агента во время работы, и говорит его Agent Chat, когда один может повлиять на другой."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir botun iş akışlarının çalışırken bildirdiklerini okur ve biri diğerini etkileyebilecekse botun Bot Chat'ine söyler."
+            "value" : "Bir ajanun iş akışlarının çalışırken bildirdiklerini okur ve biri diğerini etkileyebilecekse ajanun Ajan Chat'ine söyler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取机器人的工作流在工作时的报告，并在某个工作流可能影响另一个时告诉它的 Bot Chat。"
+            "value" : "读取智能体的工作流在工作时的报告，并在某个工作流可能影响另一个时告诉它的 Agent Chat。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "讀取機器人的工作流在工作時的報告，並在某個工作流可能影響另一個時告訴它的 Bot Chat。"
+            "value" : "讀取智能體的工作流在工作時的報告，並在某個工作流可能影響另一個時告訴它的 Agent Chat。"
           }
         }
       }
@@ -50534,31 +50534,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füge MCP-Server unter „Bot bearbeiten“ hinzu, sobald der Bot erstellt ist."
+            "value" : "Füge MCP-Server unter „Agent bearbeiten“ hinzu, sobald der Agent erstellt ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade servidores MCP en Editar bot cuando el bot esté creado."
+            "value" : "Añade servidores MCP en Editar agente cuando el agente esté creado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez des serveurs MCP dans Modifier le bot, une fois le bot créé."
+            "value" : "Ajoutez des serveurs MCP dans Modifier l'agent, une fois l'agent créé."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tambahkan server MCP di Edit Bot setelah bot dibuat."
+            "value" : "Tambahkan server MCP di Edit Agen setelah agen dibuat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi server MCP in Modifica bot, una volta creato il bot."
+            "value" : "Aggiungi server MCP in Modifica agente, una volta creato il agente."
           }
         },
         "ja" : {
@@ -50576,13 +50576,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj serwery MCP w Edytuj bota, gdy bot zostanie utworzony."
+            "value" : "Dodaj serwery MCP w Edytuj agenta, gdy agent zostanie utworzony."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicione servidores MCP em Editar Bot depois que o bot for criado."
+            "value" : "Adicione servidores MCP em Editar Agente depois que o agente for criado."
           }
         },
         "ru" : {
@@ -50594,7 +50594,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot oluşturulduktan sonra Botu Düzenle'den MCP sunucuları ekleyin."
+            "value" : "Ajan oluşturulduktan sonra Ajanu Düzenle'den MCP sunucuları ekleyin."
           }
         },
         "zh-Hans" : {
@@ -51044,31 +51044,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für die Conduit-Funktionen muss das Conduit-Plugin für diesen Bot aktiviert sein. Aktualisiere das Plugin und aktiviere es dann unter „Bot bearbeiten“."
+            "value" : "Für die Conduit-Funktionen muss das Conduit-Plugin für diesen Agent aktiviert sein. Aktualisiere das Plugin und aktiviere es dann unter „Agent bearbeiten“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las funciones de Conduit necesitan el plugin de Conduit activado para este bot. Actualiza el plugin y luego actívalo en Editar bot."
+            "value" : "Las funciones de Conduit necesitan el plugin de Conduit activado para este agente. Actualiza el plugin y luego actívalo en Editar agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fonctionnalités de Conduit exigent que le plugin Conduit soit activé pour ce bot. Mettez à jour le plugin, puis activez-le dans Modifier le bot."
+            "value" : "Les fonctionnalités de Conduit exigent que le plugin Conduit soit activé pour cet agent. Mettez à jour le plugin, puis activez-le dans Modifier l'agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fitur Conduit memerlukan plugin Conduit diaktifkan untuk bot ini. Perbarui plugin, lalu aktifkan di Edit Bot."
+            "value" : "Fitur Conduit memerlukan plugin Conduit diaktifkan untuk agen ini. Perbarui plugin, lalu aktifkan di Edit Agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le funzioni di Conduit richiedono che il plugin di Conduit sia attivo per questo bot. Aggiorna il plugin, poi attivalo in Modifica bot."
+            "value" : "Le funzioni di Conduit richiedono che il plugin di Conduit sia attivo per questo agente. Aggiorna il plugin, poi attivalo in Modifica agente."
           }
         },
         "ja" : {
@@ -51092,7 +51092,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os recursos do Conduit precisam do plugin do Conduit ativado para este bot. Atualize o plugin e depois ative-o em Editar Bot."
+            "value" : "Os recursos do Conduit precisam do plugin do Conduit ativado para este agente. Atualize o plugin e depois ative-o em Editar Agente."
           }
         },
         "ru" : {
@@ -51126,31 +51126,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes hat das Plugin für diesen Bot noch deaktiviert. Versuche es erneut."
+            "value" : "Hermes hat das Plugin für diesen Agent noch deaktiviert. Versuche es erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes sigue teniendo el plugin desactivado para este bot. Inténtalo de nuevo."
+            "value" : "Hermes sigue teniendo el plugin desactivado para este agente. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes a toujours désactivé le plugin pour ce bot. Réessayez."
+            "value" : "Hermes a toujours désactivé le plugin pour cet agent. Réessayez."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes masih menonaktifkan plugin untuk bot ini. Coba lagi."
+            "value" : "Hermes masih menonaktifkan plugin untuk agen ini. Coba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ha ancora il plugin disattivato per questo bot. Riprova."
+            "value" : "Hermes ha ancora il plugin disattivato per questo agente. Riprova."
           }
         },
         "ja" : {
@@ -51174,7 +51174,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes ainda está com o plugin desativado para este bot. Tente novamente."
+            "value" : "O Hermes ainda está com o plugin desativado para este agente. Tente novamente."
           }
         },
         "ru" : {
@@ -51186,7 +51186,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes bu bot için eklentiyi hâlâ kapalı tutuyor. Tekrar deneyin."
+            "value" : "Hermes bu ajan için eklentiyi hâlâ kapalı tutuyor. Tekrar deneyin."
           }
         },
         "zh-Hans" : {
@@ -51290,31 +51290,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin wurde für diesen Bot nicht aktiviert. Bearbeite den Bot, um es zu aktivieren."
+            "value" : "Das Conduit-Plugin wurde für diesen Agent nicht aktiviert. Bearbeite den Agent, um es zu aktivieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se activó el plugin de Conduit para este bot. Edita el bot para activarlo."
+            "value" : "No se activó el plugin de Conduit para este agente. Edita el agente para activarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit n’a pas été activé pour ce bot. Modifiez le bot pour l’activer."
+            "value" : "Le plugin Conduit n’a pas été activé pour cet agent. Modifiez l'agent pour l’activer."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit tidak diaktifkan untuk bot ini. Edit bot untuk mengaktifkannya."
+            "value" : "Plugin Conduit tidak diaktifkan untuk agen ini. Edit agen untuk mengaktifkannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin di Conduit non è stato attivato per questo bot. Modifica il bot per attivarlo."
+            "value" : "Il plugin di Conduit non è stato attivato per questo agente. Modifica il agente per attivarlo."
           }
         },
         "ja" : {
@@ -51338,7 +51338,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit não foi ativado para este bot. Edite o bot para ativá-lo."
+            "value" : "O plugin do Conduit não foi ativado para este agente. Edite o agente para ativá-lo."
           }
         },
         "ru" : {
@@ -51350,7 +51350,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot için Conduit eklentisi açılmadı. Açmak için botu düzenleyin."
+            "value" : "Bu ajan için Conduit eklentisi açılmadı. Açmak için ajanu düzenleyin."
           }
         },
         "zh-Hans" : {
@@ -51372,31 +51372,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Conduit-Plugin wurde für diesen Bot nicht aktiviert: %@ Bearbeite den Bot, um es erneut zu versuchen."
+            "value" : "Das Conduit-Plugin wurde für diesen Agent nicht aktiviert: %@ Bearbeite den Agent, um es erneut zu versuchen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se activó el plugin de Conduit para este bot: %@ Edita el bot para intentarlo de nuevo."
+            "value" : "No se activó el plugin de Conduit para este agente: %@ Edita el agente para intentarlo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plugin Conduit n’a pas été activé pour ce bot : %@ Modifiez le bot pour réessayer."
+            "value" : "Le plugin Conduit n’a pas été activé pour cet agent : %@ Modifiez l'agent pour réessayer."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugin Conduit tidak diaktifkan untuk bot ini: %@ Edit bot untuk mencoba lagi."
+            "value" : "Plugin Conduit tidak diaktifkan untuk agen ini: %@ Edit agen untuk mencoba lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il plugin di Conduit non è stato attivato per questo bot: %@ Modifica il bot per riprovare."
+            "value" : "Il plugin di Conduit non è stato attivato per questo agente: %@ Modifica il agente per riprovare."
           }
         },
         "ja" : {
@@ -51420,7 +51420,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O plugin do Conduit não foi ativado para este bot: %@ Edite o bot para tentar novamente."
+            "value" : "O plugin do Conduit não foi ativado para este agente: %@ Edite o agente para tentar novamente."
           }
         },
         "ru" : {
@@ -51432,7 +51432,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu bot için Conduit eklentisi açılamadı: %@ Tekrar denemek için botu düzenleyin."
+            "value" : "Bu ajan için Conduit eklentisi açılamadı: %@ Tekrar denemek için ajanu düzenleyin."
           }
         },
         "zh-Hans" : {
@@ -52498,31 +52498,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf „Bots“ steht der Bot unter dieser Überschrift."
+            "value" : "Auf „Agenten“ steht der Agent unter dieser Überschrift."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicio de bots muestra el bot bajo este encabezado."
+            "value" : "Inicio de agentes muestra el agente bajo este encabezado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accueil des bots affiche le bot sous ce titre."
+            "value" : "L’accueil des agents affiche l'agent sous ce titre."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beranda Bot menampilkan bot di bawah judul ini."
+            "value" : "Beranda Agen menampilkan agen di bawah judul ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Home dei bot mostra il bot sotto questa intestazione."
+            "value" : "La Home dei agente mostra il agente sotto questa intestazione."
           }
         },
         "ja" : {
@@ -52546,7 +52546,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O início dos bots mostra o bot sob este título."
+            "value" : "O início dos agentes mostra o agente sob este título."
           }
         },
         "ru" : {
@@ -52580,19 +52580,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Bots kommen zu „Andere“, ihre Gruppenchats zurück zu „Gruppenchats“."
+            "value" : "Ihre Agenten kommen zu „Andere“, ihre Gruppenchats zurück zu „Gruppenchats“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sus bots pasan a Otro y sus chats de grupo vuelven a Chats de grupo."
+            "value" : "Sus agentes pasan a Otro y sus chats de grupo vuelven a Chats de grupo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses bots passent dans Autre, et ses discussions de groupe reviennent dans Discussions de groupe."
+            "value" : "Ses agents passent dans Autre, et ses discussions de groupe reviennent dans Discussions de groupe."
           }
         },
         "id" : {
@@ -52604,7 +52604,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I suoi bot passano in Altro e le chat di gruppo tornano in Chat di gruppo."
+            "value" : "I suoi agente passano in Altro e le chat di gruppo tornano in Chat di gruppo."
           }
         },
         "ja" : {
@@ -52628,7 +52628,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os bots dela vão para Outro, e os chats em grupo voltam para Chats em Grupo."
+            "value" : "Os agentes dela vão para Outro, e os chats em grupo voltam para Chats em Grupo."
           }
         },
         "ru" : {
@@ -52990,31 +52990,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle deine Bots auf diesem Hermes."
+            "value" : "Alle deine Agenten auf diesem Hermes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos tus bots en este Hermes."
+            "value" : "Todos tus agentes en este Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous tes bots sur ce Hermes."
+            "value" : "Tous tes agents sur ce Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semua bot kamu di Hermes ini."
+            "value" : "Semua agen kamu di Hermes ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti i tuoi bot su questo Hermes."
+            "value" : "Tutti i tuoi agente su questo Hermes."
           }
         },
         "ja" : {
@@ -53038,7 +53038,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os seus bots neste Hermes."
+            "value" : "Todos os seus agentes neste Hermes."
           }
         },
         "ru" : {
@@ -53400,31 +53400,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Bot-Verzeichnis konnte nicht gelesen werden."
+            "value" : "Das Agent-Verzeichnis konnte nicht gelesen werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo leer el directorio de bots."
+            "value" : "No se pudo leer el directorio de agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lire l’annuaire des bots."
+            "value" : "Impossible de lire l’annuaire des agents."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak bisa membaca direktori bot."
+            "value" : "Tidak bisa membaca direktori agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile leggere l’elenco dei bot."
+            "value" : "Impossibile leggere l’elenco dei agente."
           }
         },
         "ja" : {
@@ -53448,7 +53448,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível ler o diretório de bots."
+            "value" : "Não foi possível ler o diretório de agentes."
           }
         },
         "ru" : {
@@ -53460,7 +53460,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot dizini okunamadı."
+            "value" : "Ajan dizini okunamadı."
           }
         },
         "zh-Hans" : {
@@ -54630,31 +54630,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meine Bots"
+            "value" : "Meine Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mis bots"
+            "value" : "Mis agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes bots"
+            "value" : "Mes agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot saya"
+            "value" : "Agen saya"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I miei bot"
+            "value" : "I miei agente"
           }
         },
         "ja" : {
@@ -54678,7 +54678,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meus bots"
+            "value" : "Meus agentes"
           }
         },
         "ru" : {
@@ -54794,31 +54794,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch nichts eingetragen. %@ trägt ein, was es hat, wenn ein anderer Bot es brauchen könnte."
+            "value" : "Noch nichts eingetragen. %@ trägt ein, was es hat, wenn ein anderer Agent es brauchen könnte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay nada registrado. %@ añade lo que tiene cuando otro bot puede necesitarlo."
+            "value" : "Aún no hay nada registrado. %@ añade lo que tiene cuando otro agente puede necesitarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien d’enregistré pour l’instant. %@ ajoute ce qu’il détient quand un autre bot pourrait en avoir besoin."
+            "value" : "Rien d’enregistré pour l’instant. %@ ajoute ce qu’il détient quand un autre agent pourrait en avoir besoin."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum ada yang terdaftar. %@ menambahkan yang dimilikinya saat bot lain mungkin membutuhkannya."
+            "value" : "Belum ada yang terdaftar. %@ menambahkan yang dimilikinya saat agen lain mungkin membutuhkannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora niente di registrato. %@ aggiunge ciò che ha quando un altro bot potrebbe averne bisogno."
+            "value" : "Ancora niente di registrato. %@ aggiunge ciò che ha quando un altro agente potrebbe averne bisogno."
           }
         },
         "ja" : {
@@ -54842,7 +54842,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada registrado ainda. %@ adiciona o que tem quando outro bot pode precisar."
+            "value" : "Nada registrado ainda. %@ adiciona o que tem quando outro agente pode precisar."
           }
         },
         "ru" : {
@@ -54876,31 +54876,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur der Bot, der es eingetragen hat, und du."
+            "value" : "Nur der Agent, der es eingetragen hat, und du."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo el bot que lo registró, y tú."
+            "value" : "Solo el agente que lo registró, y tú."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement le bot qui l’a enregistré, et toi."
+            "value" : "Seulement l'agent qui l’a enregistré, et toi."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hanya bot yang mendaftarkannya, dan kamu."
+            "value" : "Hanya agen yang mendaftarkannya, dan kamu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo il bot che l’ha registrato, e tu."
+            "value" : "Solo il agente che l’ha registrato, e tu."
           }
         },
         "ja" : {
@@ -54918,13 +54918,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko bot, który to zarejestrował, i Ty."
+            "value" : "Tylko agent, który to zarejestrował, i Ty."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só o bot que registrou, e você."
+            "value" : "Só o agente que registrou, e você."
           }
         },
         "ru" : {
@@ -54936,7 +54936,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca onu kaydeden bot ve sen."
+            "value" : "Yalnızca onu kaydeden ajan ve sen."
           }
         },
         "zh-Hans" : {
@@ -55040,31 +55040,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgewählte Bots"
+            "value" : "Ausgewählte Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots elegidos"
+            "value" : "Agentes elegidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots choisis"
+            "value" : "agents choisis"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot terpilih"
+            "value" : "Agen terpilih"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot scelti"
+            "value" : "Agente scelti"
           }
         },
         "ja" : {
@@ -55088,7 +55088,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots escolhidos"
+            "value" : "Agentes escolhidos"
           }
         },
         "ru" : {
@@ -55122,31 +55122,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgewählte Bots …"
+            "value" : "Ausgewählte Agenten …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots elegidos…"
+            "value" : "Agentes elegidos…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots choisis…"
+            "value" : "agents choisis…"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot terpilih…"
+            "value" : "Agen terpilih…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot scelti…"
+            "value" : "Agente scelti…"
           }
         },
         "ja" : {
@@ -55170,7 +55170,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bots escolhidos…"
+            "value" : "Agentes escolhidos…"
           }
         },
         "ru" : {
@@ -55286,31 +55286,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Bots, die du auswählst."
+            "value" : "Die Agenten, die du auswählst."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los bots que elijas."
+            "value" : "Los agentes que elijas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les bots que tu choisis."
+            "value" : "Les agents que tu choisis."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot yang kamu pilih."
+            "value" : "Agen yang kamu pilih."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I bot che scegli."
+            "value" : "I agente che scegli."
           }
         },
         "ja" : {
@@ -55334,7 +55334,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os bots que você escolher."
+            "value" : "Os agentes que você escolher."
           }
         },
         "ru" : {
@@ -55368,31 +55368,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Bots können es im Verzeichnis finden. Das gibt ihnen nicht den Inhalt: Sie müssen trotzdem fragen."
+            "value" : "Diese Agenten können es im Verzeichnis finden. Das gibt ihnen nicht den Inhalt: Sie müssen trotzdem fragen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estos bots pueden encontrarlo en el directorio. Encontrarlo no les da su contenido: aún tienen que pedirlo."
+            "value" : "Estos agentes pueden encontrarlo en el directorio. Encontrarlo no les da su contenido: aún tienen que pedirlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces bots peuvent le trouver dans l’annuaire. Le trouver ne leur en donne pas le contenu : ils doivent encore le demander."
+            "value" : "Ces agents peuvent le trouver dans l’annuaire. Le trouver ne leur en donne pas le contenu : ils doivent encore le demander."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot ini bisa menemukannya di direktori. Menemukannya tidak memberi mereka isinya: mereka tetap harus meminta."
+            "value" : "Agen ini bisa menemukannya di direktori. Menemukannya tidak memberi mereka isinya: mereka tetap harus meminta."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questi bot possono trovarlo nell’elenco. Trovarlo non dà loro il contenuto: devono comunque chiederlo."
+            "value" : "Questi agente possono trovarlo nell’elenco. Trovarlo non dà loro il contenuto: devono comunque chiederlo."
           }
         },
         "ja" : {
@@ -55416,7 +55416,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esses bots podem encontrar no diretório. Encontrar não dá a eles o conteúdo: eles ainda precisam pedir."
+            "value" : "Esses agentes podem encontrar no diretório. Encontrar não dá a eles o conteúdo: eles ainda precisam pedir."
           }
         },
         "ru" : {
@@ -55450,31 +55450,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was %@ im Bot-Verzeichnis angegeben hat, dass es hat, pflegt oder besorgen kann, damit deine anderen Bots wissen, dass sie es fragen können. Nur Titel, kurze Beschreibungen und Orte, nie Inhalte."
+            "value" : "Was %@ im Agent-Verzeichnis angegeben hat, dass es hat, pflegt oder besorgen kann, damit deine anderen Agenten wissen, dass sie es fragen können. Nur Titel, kurze Beschreibungen und Orte, nie Inhalte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que %@ indicó en el directorio de bots que tiene, mantiene o puede conseguir, para que tus otros bots sepan pedírselo. Solo títulos, descripciones breves y ubicaciones, nunca contenidos."
+            "value" : "Lo que %@ indicó en el directorio de agentes que tiene, mantiene o puede conseguir, para que tus otros agentes sepan pedírselo. Solo títulos, descripciones breves y ubicaciones, nunca contenidos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que %@ a indiqué dans l’annuaire des bots qu’il a, tient à jour ou peut obtenir, pour que tes autres bots sachent le lui demander. Seulement des titres, de courtes descriptions et des emplacements, jamais le contenu."
+            "value" : "Ce que %@ a indiqué dans l’annuaire des agents qu’il a, tient à jour ou peut obtenir, pour que tes autres agents sachent le lui demander. Seulement des titres, de courtes descriptions et des emplacements, jamais le contenu."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yang %@ catat di direktori bot sebagai miliknya, yang dikelolanya, atau bisa didapatkannya, agar bot kamu yang lain tahu untuk bertanya padanya. Hanya judul, deskripsi singkat, dan lokasi, tidak pernah isinya."
+            "value" : "Yang %@ catat di direktori agen sebagai miliknya, yang dikelolanya, atau bisa didapatkannya, agar agen kamu yang lain tahu untuk bertanya padanya. Hanya judul, deskripsi singkat, dan lokasi, tidak pernah isinya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciò che %@ ha indicato nell’elenco dei bot di avere, tenere aggiornato o poter procurare, così gli altri tuoi bot sanno di chiederlo a lui. Solo titoli, brevi descrizioni e posizioni, mai i contenuti."
+            "value" : "Ciò che %@ ha indicato nell’elenco dei agente di avere, tenere aggiornato o poter procurare, così gli altri tuoi agente sanno di chiederlo a lui. Solo titoli, brevi descrizioni e posizioni, mai i contenuti."
           }
         },
         "ja" : {
@@ -55498,7 +55498,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que %@ informou ao diretório de bots que tem, mantém ou pode conseguir, para que seus outros bots saibam pedir a ele. Só títulos, descrições curtas e locais, nunca o conteúdo."
+            "value" : "O que %@ informou ao diretório de agentes que tem, mantém ou pode conseguir, para que seus outros agentes saibam pedir a ele. Só títulos, descrições curtas e locais, nunca o conteúdo."
           }
         },
         "ru" : {
@@ -55510,7 +55510,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ adlı botun bot dizinine bildirdiği, sahip olduğu, güncel tuttuğu ya da edinebildiği şeyler; böylece diğer botların ona sorması gerektiğini bilir. Yalnızca başlıklar, kısa açıklamalar ve konumlar, asla içerik değil."
+            "value" : "%@ adlı ajanun ajan dizinine bildirdiği, sahip olduğu, güncel tuttuğu ya da edinebildiği şeyler; böylece diğer ajanların ona sorması gerektiğini bilir. Yalnızca başlıklar, kısa açıklamalar ve konumlar, asla içerik değil."
           }
         },
         "zh-Hans" : {
@@ -55614,31 +55614,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Bots tragen ein, was sie haben, pflegen oder besorgen können, damit die anderen wissen, wen sie fragen. Das Verzeichnis enthält Titel, kurze Beschreibungen und Orte, nie Inhalte, und ein gefundener Eintrag gibt einem Bot nichts: Er muss trotzdem den Bot fragen, der es hat. Ein Bot kann einen seiner Einträge privater machen; öffnen kannst nur du, hier oder im Bestand eines Bots."
+            "value" : "Deine Agenten tragen ein, was sie haben, pflegen oder besorgen können, damit die anderen wissen, wen sie fragen. Das Verzeichnis enthält Titel, kurze Beschreibungen und Orte, nie Inhalte, und ein gefundener Eintrag gibt einem Agent nichts: Er muss trotzdem den Agent fragen, der es hat. Ein Agent kann einen seiner Einträge privater machen; öffnen kannst nur du, hier oder im Bestand eines Agenten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus bots registran lo que tienen, mantienen o pueden conseguir, para que los demás sepan a quién pedírselo. El directorio guarda títulos, descripciones breves y ubicaciones, nunca contenidos, y encontrar una entrada no le da nada a un bot: aún tiene que pedírselo al bot que lo tiene. Un bot puede hacer más privada una de sus entradas; solo tú puedes abrirla, aquí o en lo que tiene un bot."
+            "value" : "Tus agentes registran lo que tienen, mantienen o pueden conseguir, para que los demás sepan a quién pedírselo. El directorio guarda títulos, descripciones breves y ubicaciones, nunca contenidos, y encontrar una entrada no le da nada a un agente: aún tiene que pedírselo al agente que lo tiene. Un agente puede hacer más privada una de sus entradas; solo tú puedes abrirla, aquí o en lo que tiene un agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes bots enregistrent ce qu’ils ont, tiennent à jour ou peuvent obtenir, pour que les autres sachent à qui demander. L’annuaire contient des titres, de courtes descriptions et des emplacements, jamais le contenu, et trouver une entrée ne donne rien à un bot : il doit encore la demander au bot qui l’a. Un bot peut rendre une de ses entrées plus privée ; toi seul peux l’ouvrir, ici ou dans ce que détient un bot."
+            "value" : "Tes agents enregistrent ce qu’ils ont, tiennent à jour ou peuvent obtenir, pour que les autres sachent à qui demander. L’annuaire contient des titres, de courtes descriptions et des emplacements, jamais le contenu, et trouver une entrée ne donne rien à un agent : il doit encore la demander à l'agent qui l’a. Un agent peut rendre une de ses entrées plus privée ; toi seul peux l’ouvrir, ici ou dans ce que détient un agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot kamu mendaftarkan yang mereka miliki, kelola, atau bisa dapatkan, agar yang lain tahu harus bertanya ke siapa. Direktori menyimpan judul, deskripsi singkat, dan lokasi, tidak pernah isinya, dan menemukan entri tidak memberi bot apa pun: ia tetap harus meminta ke bot yang memilikinya. Bot bisa membuat entrinya lebih privat; hanya kamu yang bisa membukanya, di sini atau di daftar milik bot."
+            "value" : "Agen kamu mendaftarkan yang mereka miliki, kelola, atau bisa dapatkan, agar yang lain tahu harus bertanya ke siapa. Direktori menyimpan judul, deskripsi singkat, dan lokasi, tidak pernah isinya, dan menemukan entri tidak memberi agen apa pun: ia tetap harus meminta ke agen yang memilikinya. Agen bisa membuat entrinya lebih privat; hanya kamu yang bisa membukanya, di sini atau di daftar milik agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I tuoi bot registrano ciò che hanno, tengono aggiornato o possono procurare, così gli altri sanno a chi chiedere. L’elenco contiene titoli, brevi descrizioni e posizioni, mai i contenuti, e trovare una voce non dà nulla a un bot: deve comunque chiederla al bot che ce l’ha. Un bot può rendere più privata una sua voce; solo tu puoi aprirla, qui o in ciò che possiede un bot."
+            "value" : "I tuoi agente registrano ciò che hanno, tengono aggiornato o possono procurare, così gli altri sanno a chi chiedere. L’elenco contiene titoli, brevi descrizioni e posizioni, mai i contenuti, e trovare una voce non dà nulla a un agente: deve comunque chiederla al agente che ce l’ha. Un agente può rendere più privata una sua voce; solo tu puoi aprirla, qui o in ciò che possiede un agente."
           }
         },
         "ja" : {
@@ -55656,13 +55656,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje boty rejestrują to, co mają, aktualizują lub mogą zdobyć, żeby inne wiedziały, kogo zapytać. Katalog zawiera tytuły, krótkie opisy i miejsca, nigdy zawartość, a znalezienie wpisu nic botowi nie daje: nadal musi poprosić bota, który to ma. Bot może uczynić swój wpis bardziej prywatnym; otworzyć go możesz tylko Ty, tutaj lub w tym, co posiada bot."
+            "value" : "Twoje agenty rejestrują to, co mają, aktualizują lub mogą zdobyć, żeby inne wiedziały, kogo zapytać. Katalog zawiera tytuły, krótkie opisy i miejsca, nigdy zawartość, a znalezienie wpisu nic agentowi nie daje: nadal musi poprosić agenta, który to ma. Agent może uczynić swój wpis bardziej prywatnym; otworzyć go możesz tylko Ty, tutaj lub w tym, co posiada agent."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus bots registram o que têm, mantêm ou podem conseguir, para que os outros saibam a quem pedir. O diretório guarda títulos, descrições curtas e locais, nunca o conteúdo, e encontrar uma entrada não dá nada a um bot: ele ainda precisa pedir ao bot que tem. Um bot pode deixar uma entrada sua mais privada; só você pode abri-la, aqui ou no que um bot possui."
+            "value" : "Seus agentes registram o que têm, mantêm ou podem conseguir, para que os outros saibam a quem pedir. O diretório guarda títulos, descrições curtas e locais, nunca o conteúdo, e encontrar uma entrada não dá nada a um agente: ele ainda precisa pedir ao agente que tem. Um agente pode deixar uma entrada sua mais privada; só você pode abri-la, aqui ou no que um agente possui."
           }
         },
         "ru" : {
@@ -55674,7 +55674,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Botların sahip oldukları, güncel tuttukları ya da edinebildikleri şeyleri kaydeder; böylece diğerleri kime soracağını bilir. Dizinde yalnızca başlıklar, kısa açıklamalar ve konumlar bulunur, asla içerik değil; bir kaydı bulmak bota hiçbir şey vermez: yine de ona sahip olan bota sorması gerekir. Bir bot kendi kaydını daha özel yapabilir; açabilen yalnızca sensin, burada ya da bir botun sahip olduklarında."
+            "value" : "Ajanların sahip oldukları, güncel tuttukları ya da edinebildikleri şeyleri kaydeder; böylece diğerleri kime soracağını bilir. Dizinde yalnızca başlıklar, kısa açıklamalar ve konumlar bulunur, asla içerik değil; bir kaydı bulmak ajana hiçbir şey vermez: yine de ona sahip olan ajana sorması gerekir. Bir ajan kendi kaydını daha özel yapabilir; açabilen yalnızca sensin, burada ya da bir ajanun sahip olduklarında."
           }
         },
         "zh-Hans" : {
@@ -55696,31 +55696,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine anderen Bots finden „%1$@“ nicht mehr. %2$@ behält es; es kann es wieder eintragen."
+            "value" : "Deine anderen Agenten finden „%1$@“ nicht mehr. %2$@ behält es; es kann es wieder eintragen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus otros bots dejan de encontrar «%1$@». %2$@ lo conserva; puede registrarlo de nuevo."
+            "value" : "Tus otros agentes dejan de encontrar «%1$@». %2$@ lo conserva; puede registrarlo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes autres bots ne trouveront plus « %1$@ ». %2$@ le garde ; il peut l’enregistrer à nouveau."
+            "value" : "Tes autres agents ne trouveront plus « %1$@ ». %2$@ le garde ; il peut l’enregistrer à nouveau."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot kamu yang lain tidak lagi menemukan “%1$@”. %2$@ tetap menyimpannya; ia bisa mendaftarkannya lagi."
+            "value" : "Agen kamu yang lain tidak lagi menemukan “%1$@”. %2$@ tetap menyimpannya; ia bisa mendaftarkannya lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli altri tuoi bot non troveranno più “%1$@”. %2$@ lo conserva; può registrarlo di nuovo."
+            "value" : "Gli altri tuoi agente non troveranno più “%1$@”. %2$@ lo conserva; può registrarlo di nuovo."
           }
         },
         "ja" : {
@@ -55744,7 +55744,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus outros bots deixam de encontrar “%1$@”. %2$@ continua com ele; pode registrá-lo de novo."
+            "value" : "Seus outros agentes deixam de encontrar “%1$@”. %2$@ continua com ele; pode registrá-lo de novo."
           }
         },
         "ru" : {
@@ -56106,37 +56106,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte einen Bot gedrückt und wähle Raum starten mit…, um einen Raum zu starten."
+            "value" : "Halte einen Agent gedrückt und wähle Raum starten mit…, um einen Raum zu starten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold a bot and choose Start a Room with… to start a room."
+            "value" : "Touch and hold an agent and choose Start a Room with… to start a room."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén pulsado un bot y elige Iniciar una sala con… para iniciar una sala."
+            "value" : "Mantén pulsado un agente y elige Iniciar una sala con… para iniciar una sala."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maintenez un bot appuyé et choisissez Créer un salon avec… pour lancer un salon."
+            "value" : "Maintenez un agent appuyé et choisissez Créer un salon avec… pour lancer un salon."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sentuh dan tahan bot, lalu pilih Mulai Ruang dengan… untuk memulai ruang."
+            "value" : "Sentuh dan tahan agen, lalu pilih Mulai Ruang dengan… untuk memulai ruang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tieni premuto un bot e scegli Avvia una stanza con… per avviare una stanza."
+            "value" : "Tieni premuto un agente e scegli Avvia una stanza con… per avviare una stanza."
           }
         },
         "ja" : {
@@ -56160,7 +56160,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque e segure um bot e escolha Iniciar uma sala com… para iniciar uma sala."
+            "value" : "Toque e segure um agente e escolha Iniciar uma sala com… para iniciar uma sala."
           }
         },
         "ru" : {
@@ -57294,31 +57294,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird neben dem Bot angezeigt, während er arbeitet, hier und in Conduit für den Desktop. Sofort auf seinem Hermes gespeichert."
+            "value" : "Wird neben dem Agent angezeigt, während er arbeitet, hier und in Conduit für den Desktop. Sofort auf seinem Hermes gespeichert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se muestra junto al bot mientras trabaja, aquí y en Conduit para escritorio. Se guarda en su Hermes al instante."
+            "value" : "Se muestra junto al agente mientras trabaja, aquí y en Conduit para escritorio. Se guarda en su Hermes al instante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affichée à côté du bot pendant qu’il travaille, ici et dans Conduit pour ordinateur. Enregistrée sur son Hermes aussitôt."
+            "value" : "Affichée à côté de l'agent pendant qu’il travaille, ici et dans Conduit pour ordinateur. Enregistrée sur son Hermes aussitôt."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditampilkan di samping bot saat bekerja, di sini dan di Conduit untuk desktop. Langsung disimpan di Hermes-nya."
+            "value" : "Ditampilkan di samping agen saat bekerja, di sini dan di Conduit untuk desktop. Langsung disimpan di Hermes-nya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appare accanto al bot mentre lavora, qui e in Conduit per desktop. Salvato subito sul suo Hermes."
+            "value" : "Appare accanto al agente mentre lavora, qui e in Conduit per desktop. Salvato subito sul suo Hermes."
           }
         },
         "ja" : {
@@ -57342,7 +57342,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aparece ao lado do bot enquanto ele trabalha, aqui e no Conduit para desktop. Salvo no Hermes dele na hora."
+            "value" : "Aparece ao lado do agente enquanto ele trabalha, aqui e no Conduit para desktop. Salvo no Hermes dele na hora."
           }
         },
         "ru" : {
@@ -57354,7 +57354,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot çalışırken yanında, burada ve masaüstü için Conduit’te gösterilir. Hemen botun Hermes’ine kaydedilir."
+            "value" : "Ajan çalışırken yanında, burada ve masaüstü için Conduit’te gösterilir. Hemen ajanun Hermes’ine kaydedilir."
           }
         },
         "zh-Hans" : {
@@ -57622,31 +57622,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Haustier dieses Bots konnte nicht gelesen werden. Es wird gleich erneut gelesen."
+            "value" : "Das Haustier dieses Agenten konnte nicht gelesen werden. Es wird gleich erneut gelesen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo leer la mascota de este bot. Se volverá a leer en breve."
+            "value" : "No se pudo leer la mascota de este agente. Se volverá a leer en breve."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de lire la mascotte de ce bot. Nouvelle lecture sous peu."
+            "value" : "Impossible de lire la mascotte de cet agent. Nouvelle lecture sous peu."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak dapat membaca peliharaan bot ini. Akan dibaca lagi sebentar lagi."
+            "value" : "Tidak dapat membaca peliharaan agen ini. Akan dibaca lagi sebentar lagi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile leggere l’animaletto di questo bot. Verrà riletto a breve."
+            "value" : "Impossibile leggere l’animaletto di questo agente. Verrà riletto a breve."
           }
         },
         "ja" : {
@@ -57670,7 +57670,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível ler o mascote deste bot. Ele será lido de novo em breve."
+            "value" : "Não foi possível ler o mascote deste agente. Ele será lido de novo em breve."
           }
         },
         "ru" : {

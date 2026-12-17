@@ -2232,37 +2232,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einen Bot in ${applicationName} anrufen"
+            "value" : "Einen Agent in ${applicationName} anrufen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Call a bot in ${applicationName}"
+            "value" : "Call an agent in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llamar a un bot en ${applicationName}"
+            "value" : "Llamar a un agente en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appeler un bot dans ${applicationName}"
+            "value" : "Appeler un agent dans ${applicationName}"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Panggil bot di ${applicationName}"
+            "value" : "Panggil agen di ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiama un bot in ${applicationName}"
+            "value" : "Chiama un agente in ${applicationName}"
           }
         },
         "ja" : {
@@ -2286,7 +2286,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligar para um bot no ${applicationName}"
+            "value" : "Ligar para um agente no ${applicationName}"
           }
         },
         "ru" : {
@@ -2298,7 +2298,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} uygulamasında bir bot ara"
+            "value" : "${applicationName} uygulamasında bir ajan ara"
           }
         },
         "zh-Hans" : {
@@ -2321,37 +2321,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot anrufen"
+            "value" : "Agent anrufen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Call a Bot"
+            "value" : "Call a Agent"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llamar a un bot"
+            "value" : "Llamar a un agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appeler un bot"
+            "value" : "Appeler un agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Panggil Bot"
+            "value" : "Panggil Agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiama un bot"
+            "value" : "Chiama un agente"
           }
         },
         "ja" : {
@@ -2375,7 +2375,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligar para um bot"
+            "value" : "Ligar para um agente"
           }
         },
         "ru" : {

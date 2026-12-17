@@ -18232,31 +18232,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit kann hier keine Telefonanrufe führen. Sag stattdessen „Mit Conduit sprechen“, um mit einem Bot zu sprechen."
+            "value" : "Conduit kann hier keine Telefonanrufe führen. Sag stattdessen „Mit Conduit sprechen“, um mit einem Agent zu sprechen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no puede hacer llamadas aquí. Di «Hablar con Conduit» para hablar con un bot."
+            "value" : "Conduit no puede hacer llamadas aquí. Di «Hablar con Conduit» para hablar con un agente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit ne peut pas passer d'appels ici. Dites « Parler à Conduit » pour parler à un bot."
+            "value" : "Conduit ne peut pas passer d'appels ici. Dites « Parler à Conduit » pour parler à un agent."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat melakukan panggilan telepon di sini. Ucapkan \"Bicara dengan Conduit\" untuk berbicara dengan bot."
+            "value" : "Conduit tidak dapat melakukan panggilan telepon di sini. Ucapkan \"Bicara dengan Conduit\" untuk berbicara dengan agen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non può fare telefonate qui. Di' «Parla con Conduit» per parlare con un bot."
+            "value" : "Conduit non può fare telefonate qui. Di' «Parla con Conduit» per parlare con un agente."
           }
         },
         "ja" : {
@@ -18280,7 +18280,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não pode fazer ligações aqui. Diga \"Falar com o Conduit\" para falar com um bot."
+            "value" : "O Conduit não pode fazer ligações aqui. Diga \"Falar com o Conduit\" para falar com um agente."
           }
         },
         "ru" : {

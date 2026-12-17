@@ -41254,31 +41254,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes hat das Conduit-Plugin für das Profil „%@“ deaktiviert. Aktiviere es unter „Bot bearbeiten“ für diesen Bot, oder füge auf dem Hermes-Host conduit_push zu plugins.enabled in der config.yaml dieses Profils hinzu (und entferne es aus plugins.disabled) und starte Hermes dann neu."
+            "value" : "Hermes hat das Conduit-Plugin für das Profil „%@“ deaktiviert. Aktiviere es unter „Agent bearbeiten“ für diesen Agent, oder füge auf dem Hermes-Host conduit_push zu plugins.enabled in der config.yaml dieses Profils hinzu (und entferne es aus plugins.disabled) und starte Hermes dann neu."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes tiene el plugin de Conduit desactivado para el perfil «%@». Actívalo en Editar bot de ese bot, o en el host de Hermes añade conduit_push a plugins.enabled en el config.yaml de ese perfil (y quítalo de plugins.disabled) y luego reinicia Hermes."
+            "value" : "Hermes tiene el plugin de Conduit desactivado para el perfil «%@». Actívalo en Editar agente de ese agente, o en el host de Hermes añade conduit_push a plugins.enabled en el config.yaml de ese perfil (y quítalo de plugins.disabled) y luego reinicia Hermes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes a désactivé le plugin Conduit pour le profil « %@ ». Activez-le dans Modifier le bot pour ce bot, ou sur l’hôte Hermes ajoutez conduit_push à plugins.enabled dans le config.yaml de ce profil (et retirez-le de plugins.disabled), puis redémarrez Hermes."
+            "value" : "Hermes a désactivé le plugin Conduit pour le profil « %@ ». Activez-le dans Modifier l'agent pour cet agent, ou sur l’hôte Hermes ajoutez conduit_push à plugins.enabled dans le config.yaml de ce profil (et retirez-le de plugins.disabled), puis redémarrez Hermes."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes menonaktifkan plugin Conduit untuk profil “%@”. Aktifkan di Edit Bot untuk bot itu, atau di host Hermes tambahkan conduit_push ke plugins.enabled di config.yaml profil itu (dan hapus dari plugins.disabled), lalu mulai ulang Hermes."
+            "value" : "Hermes menonaktifkan plugin Conduit untuk profil “%@”. Aktifkan di Edit Agen untuk agen itu, atau di host Hermes tambahkan conduit_push ke plugins.enabled di config.yaml profil itu (dan hapus dari plugins.disabled), lalu mulai ulang Hermes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes ha disattivato il plugin di Conduit per il profilo “%@”. Attivalo in Modifica bot per quel bot, oppure sull’host di Hermes aggiungi conduit_push a plugins.enabled nel config.yaml di quel profilo (e toglilo da plugins.disabled), poi riavvia Hermes."
+            "value" : "Hermes ha disattivato il plugin di Conduit per il profilo “%@”. Attivalo in Modifica agente per quel agente, oppure sull’host di Hermes aggiungi conduit_push a plugins.enabled nel config.yaml di quel profilo (e toglilo da plugins.disabled), poi riavvia Hermes."
           }
         },
         "ja" : {
@@ -41302,7 +41302,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Hermes está com o plugin do Conduit desativado para o perfil “%@”. Ative-o em Editar Bot desse bot, ou no host do Hermes adicione conduit_push a plugins.enabled no config.yaml desse perfil (e tire-o de plugins.disabled) e depois reinicie o Hermes."
+            "value" : "O Hermes está com o plugin do Conduit desativado para o perfil “%@”. Ative-o em Editar Agente desse agente, ou no host do Hermes adicione conduit_push a plugins.enabled no config.yaml desse perfil (e tire-o de plugins.disabled) e depois reinicie o Hermes."
           }
         },
         "ru" : {

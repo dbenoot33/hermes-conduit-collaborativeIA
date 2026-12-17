@@ -364,7 +364,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPhoneには%@のスクリーンリーダー用の声しかないため、返信はロボットのような声になります。自然な声をダウンロードするには、iPhoneの「設定」で「声」を検索してください。完了するとここに表示されます。"
+            "value" : "このiPhoneには%@のスクリーンリーダー用の声しかないため、返信はロエージェントのような声になります。自然な声をダウンロードするには、iPhoneの「設定」で「声」を検索してください。完了するとここに表示されます。"
           }
         },
         "ko" : {
@@ -400,13 +400,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这台 iPhone 只有%@的屏幕阅读器声音，所以回复听起来像机器人。要下载自然的声音，请在 iPhone 的“设置”中搜索“声音”，下载完成后会显示在这里。"
+            "value" : "这台 iPhone 只有%@的屏幕阅读器声音，所以回复听起来像智能体。要下载自然的声音，请在 iPhone 的“设置”中搜索“声音”，下载完成后会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這部 iPhone 只有%@的螢幕閱讀器聲音，因此回覆聽起來像機器人。要下載自然的聲音，請在 iPhone 的「設定」中搜尋「聲音」，完成後會顯示在這裡。"
+            "value" : "這部 iPhone 只有%@的螢幕閱讀器聲音，因此回覆聽起來像智能體。要下載自然的聲音，請在 iPhone 的「設定」中搜尋「聲音」，完成後會顯示在這裡。"
           }
         }
       }
@@ -446,7 +446,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPadには%@のスクリーンリーダー用の声しかないため、返信はロボットのような声になります。自然な声をダウンロードするには、iPadの「設定」で「声」を検索してください。完了するとここに表示されます。"
+            "value" : "このiPadには%@のスクリーンリーダー用の声しかないため、返信はロエージェントのような声になります。自然な声をダウンロードするには、iPadの「設定」で「声」を検索してください。完了するとここに表示されます。"
           }
         },
         "ko" : {
@@ -482,13 +482,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这台 iPad 只有%@的屏幕阅读器声音，所以回复听起来像机器人。要下载自然的声音，请在 iPad 的“设置”中搜索“声音”，下载完成后会显示在这里。"
+            "value" : "这台 iPad 只有%@的屏幕阅读器声音，所以回复听起来像智能体。要下载自然的声音，请在 iPad 的“设置”中搜索“声音”，下载完成后会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這台 iPad 只有%@的螢幕閱讀器聲音，因此回覆聽起來像機器人。要下載自然的聲音，請在 iPad 的「設定」中搜尋「聲音」，完成後會顯示在這裡。"
+            "value" : "這台 iPad 只有%@的螢幕閱讀器聲音，因此回覆聽起來像智能體。要下載自然的聲音，請在 iPad 的「設定」中搜尋「聲音」，完成後會顯示在這裡。"
           }
         }
       }
@@ -528,7 +528,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このMacには%@のスクリーンリーダー用の声しかないため、返信はロボットのような声になります。自然な声をダウンロードするには、「システム設定」で「声」を検索してください。完了するとここに表示されます。"
+            "value" : "このMacには%@のスクリーンリーダー用の声しかないため、返信はロエージェントのような声になります。自然な声をダウンロードするには、「システム設定」で「声」を検索してください。完了するとここに表示されます。"
           }
         },
         "ko" : {
@@ -564,13 +564,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这台 Mac 只有%@的屏幕阅读器声音，所以回复听起来像机器人。要下载自然的声音，请在 “系统设置”中搜索“声音”，下载完成后会显示在这里。"
+            "value" : "这台 Mac 只有%@的屏幕阅读器声音，所以回复听起来像智能体。要下载自然的声音，请在 “系统设置”中搜索“声音”，下载完成后会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這台 Mac 只有%@的螢幕閱讀器聲音，因此回覆聽起來像機器人。要下載自然的聲音，請在 「系統設定」中搜尋「聲音」，完成後會顯示在這裡。"
+            "value" : "這台 Mac 只有%@的螢幕閱讀器聲音，因此回覆聽起來像智能體。要下載自然的聲音，請在 「系統設定」中搜尋「聲音」，完成後會顯示在這裡。"
           }
         }
       }
@@ -43992,31 +43992,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einen Bot anrufen"
+            "value" : "Einen Agent anrufen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Llamar a un bot"
+            "value" : "Llamar a un agente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appeler un bot"
+            "value" : "Appeler un agent"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telepon bot"
+            "value" : "Telepon agen"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiama un bot"
+            "value" : "Chiama un agente"
           }
         },
         "ja" : {
@@ -44040,7 +44040,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligar para um bot"
+            "value" : "Ligar para um agente"
           }
         },
         "ru" : {
@@ -44074,31 +44074,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listet deine Bots auf, um einen anzurufen"
+            "value" : "Listet deine Agenten auf, um einen anzurufen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra tus bots para llamar a uno"
+            "value" : "Muestra tus agentes para llamar a uno"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche vos bots pour en appeler un"
+            "value" : "Affiche vos agents pour en appeler un"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan bot Anda untuk menelepon salah satunya"
+            "value" : "Menampilkan agen Anda untuk menelepon salah satunya"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elenca i tuoi bot per chiamarne uno"
+            "value" : "Elenca i tuoi agente per chiamarne uno"
           }
         },
         "ja" : {
@@ -44122,7 +44122,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lista seus bots para ligar para um deles"
+            "value" : "Lista seus agentes para ligar para um deles"
           }
         },
         "ru" : {
@@ -47038,31 +47038,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie die anderen Bots"
+            "value" : "Wie die anderen Agenten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual que los demás bots"
+            "value" : "Igual que los demás agentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comme les autres bots"
+            "value" : "Comme les autres agents"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sama seperti bot lain"
+            "value" : "Sama seperti agen lain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come gli altri bot"
+            "value" : "Come gli altri agente"
           }
         },
         "ja" : {
@@ -47086,7 +47086,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Igual aos outros bots"
+            "value" : "Igual aos outros agentes"
           }
         },
         "ru" : {
@@ -47694,31 +47694,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Bot kann mit einem eigenen Ton klingeln. iOS gibt Apps nur seinen Standardklingelton frei, daher stammen die anderen von Conduit."
+            "value" : "Jeder Agent kann mit einem eigenen Ton klingeln. iOS gibt Apps nur seinen Standardklingelton frei, daher stammen die anderen von Conduit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada bot puede sonar con su propio tono. iOS solo comparte con las apps su tono predeterminado, así que los demás son de Conduit."
+            "value" : "Cada agente puede sonar con su propio tono. iOS solo comparte con las apps su tono predeterminado, así que los demás son de Conduit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque bot peut sonner avec son propre son. iOS ne partage avec les apps que sa sonnerie par défaut ; les autres sont donc celles de Conduit."
+            "value" : "Chaque agent peut sonner avec son propre son. iOS ne partage avec les apps que sa sonnerie par défaut ; les autres sont donc celles de Conduit."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setiap bot dapat berdering dengan nadanya sendiri. iOS hanya membagikan nada dering bawaannya ke aplikasi, jadi nada lainnya milik Conduit."
+            "value" : "Setiap agen dapat berdering dengan nadanya sendiri. iOS hanya membagikan nada dering bawaannya ke aplikasi, jadi nada lainnya milik Conduit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni bot può squillare con un suono tutto suo. iOS condivide con le app solo la suoneria predefinita, quindi le altre sono di Conduit."
+            "value" : "Ogni agente può squillare con un suono tutto suo. iOS condivide con le app solo la suoneria predefinita, quindi le altre sono di Conduit."
           }
         },
         "ja" : {
@@ -47736,13 +47736,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy bot może dzwonić własnym dźwiękiem. iOS udostępnia aplikacjom tylko domyślny dzwonek, więc pozostałe pochodzą z Conduit."
+            "value" : "Każdy agent może dzwonić własnym dźwiękiem. iOS udostępnia aplikacjom tylko domyślny dzwonek, więc pozostałe pochodzą z Conduit."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada bot pode tocar com seu próprio som. O iOS compartilha com os apps apenas o toque padrão, então os outros são do Conduit."
+            "value" : "Cada agente pode tocar com seu próprio som. O iOS compartilha com os apps apenas o toque padrão, então os outros são do Conduit."
           }
         },
         "ru" : {
@@ -47754,7 +47754,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her bot kendi sesiyle çalabilir. iOS uygulamalarla yalnızca varsayılan zil sesini paylaşır; diğerleri Conduit'in kendi sesleridir."
+            "value" : "Her ajan kendi sesiyle çalabilir. iOS uygulamalarla yalnızca varsayılan zil sesini paylaşır; diğerleri Conduit'in kendi sesleridir."
           }
         },
         "zh-Hans" : {
@@ -48842,31 +48842,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Watch listet deine Bots mit diesem zuerst: Tippe auf einen anderen, um ihn anzurufen."
+            "value" : "Die Watch listet deine Agenten mit diesem zuerst: Tippe auf einen anderen, um ihn anzurufen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Watch muestra tus bots con este primero: toca otro para llamarlo."
+            "value" : "El Watch muestra tus agentes con este primero: toca otro para llamarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Watch liste tes bots avec celui-ci en premier : touche-en un autre pour l'appeler."
+            "value" : "La Watch liste tes agents avec celui-ci en premier : touche-en un autre pour l'appeler."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Watch menampilkan bot Anda dengan yang ini di urutan pertama: ketuk bot lain untuk memanggilnya."
+            "value" : "Watch menampilkan agen Anda dengan yang ini di urutan pertama: ketuk agen lain untuk memanggilnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il Watch elenca i tuoi bot con questo per primo: tocca un altro per chiamarlo."
+            "value" : "Il Watch elenca i tuoi agente con questo per primo: tocca un altro per chiamarlo."
           }
         },
         "ja" : {
@@ -48890,7 +48890,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Watch lista seus bots com este primeiro: toque em outro para ligar para ele."
+            "value" : "O Watch lista seus agentes com este primeiro: toque em outro para ligar para ele."
           }
         },
         "ru" : {
@@ -48902,7 +48902,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Watch botlarınızı bu bot en üstte olacak şekilde listeler: başka birini aramak için ona dokunun."
+            "value" : "Watch ajanlarınızı bu ajan en üstte olacak şekilde listeler: başka birini aramak için ona dokunun."
           }
         },
         "zh-Hans" : {
@@ -49006,31 +49006,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Anruf, den du annimmst, startet über den Lautsprecher statt über die Hörmuschel, außer Kopfhörer oder ein Auto sind verbunden. Anrufe, die du in Conduit startest, nutzen schon den Lautsprecher. Für alle Bots, auf diesem iPhone."
+            "value" : "Ein Anruf, den du annimmst, startet über den Lautsprecher statt über die Hörmuschel, außer Kopfhörer oder ein Auto sind verbunden. Anrufe, die du in Conduit startest, nutzen schon den Lautsprecher. Für alle Agenten, auf diesem iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una llamada que contestas empieza por el altavoz en vez del auricular, salvo que haya auriculares o un coche conectados. Las llamadas que inicias en Conduit ya usan el altavoz. Para todos los bots, en este iPhone."
+            "value" : "Una llamada que contestas empieza por el altavoz en vez del auricular, salvo que haya auriculares o un coche conectados. Las llamadas que inicias en Conduit ya usan el altavoz. Para todos los agentes, en este iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un appel que vous prenez démarre sur le haut-parleur plutôt que sur l'écouteur, sauf si des écouteurs ou une voiture sont connectés. Les appels que vous lancez dans Conduit utilisent déjà le haut-parleur. Pour tous les bots, sur cet iPhone."
+            "value" : "Un appel que vous prenez démarre sur le haut-parleur plutôt que sur l'écouteur, sauf si des écouteurs ou une voiture sont connectés. Les appels que vous lancez dans Conduit utilisent déjà le haut-parleur. Pour tous les agents, sur cet iPhone."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Panggilan yang Anda jawab dimulai lewat speaker, bukan earpiece, kecuali headphone atau mobil tersambung. Panggilan yang Anda mulai di Conduit sudah memakai speaker. Untuk semua bot, di iPhone ini."
+            "value" : "Panggilan yang Anda jawab dimulai lewat speaker, bukan earpiece, kecuali headphone atau mobil tersambung. Panggilan yang Anda mulai di Conduit sudah memakai speaker. Untuk semua agen, di iPhone ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una chiamata a cui rispondi inizia in vivavoce invece che nell'auricolare, a meno che non siano collegati cuffie o un'auto. Le chiamate che avvii in Conduit usano già il vivavoce. Per tutti i bot, su questo iPhone."
+            "value" : "Una chiamata a cui rispondi inizia in vivavoce invece che nell'auricolare, a meno che non siano collegati cuffie o un'auto. Le chiamate che avvii in Conduit usano già il vivavoce. Per tutti i agente, su questo iPhone."
           }
         },
         "ja" : {
@@ -49054,7 +49054,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma chamada que você atende começa no alto-falante em vez do fone do aparelho, a menos que fones de ouvido ou um carro estejam conectados. As chamadas que você inicia no Conduit já usam o alto-falante. Para todos os bots, neste iPhone."
+            "value" : "Uma chamada que você atende começa no alto-falante em vez do fone do aparelho, a menos que fones de ouvido ou um carro estejam conectados. As chamadas que você inicia no Conduit já usam o alto-falante. Para todos os agentes, neste iPhone."
           }
         },
         "ru" : {
