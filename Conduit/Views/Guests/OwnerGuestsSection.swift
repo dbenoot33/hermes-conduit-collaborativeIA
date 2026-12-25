@@ -295,7 +295,7 @@ private struct GuestGrantsSection: View {
     private var stale: Set<String> { guest.staleBotIDs }
 
     var body: some View {
-        Section(AppLocalization.string("Bots")) {
+        Section(AppLocalization.string("Agents")) {
             GuestBotRows(checks: checks, bots: roster, stale: stale, selection: Binding(
                 get: { draft ?? guest.bots },
                 set: { ids in

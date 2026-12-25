@@ -2028,7 +2028,7 @@ struct BotRosterView: View {
             shareWithGuest: appState.servesGuests(onFarDashboard: dashboardID) && !bot.isHiddenByMeta ? {
                 guard let client = appState.guestsClient(onFarDashboard: dashboardID) else {
                     // Its kept connection went since the menu was drawn: say so, as every far action does.
-                    managementNotice = AppLocalization.string("Connect to Hermes to manage bots.")
+                    managementNotice = AppLocalization.string("Connect to Hermes to manage agents.")
                     return
                 }
                 guestShareTarget = GuestShareTarget(
