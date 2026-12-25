@@ -21,6 +21,7 @@ extension AppState {
     /// a reconnect begins; every step after it lands in this one.
     func beginConnectionTimeline(_ trigger: String) {
         keepConnectionTimelineInHistory()
+        launchTimelineAwaitsScreen = false
         connectionTimeline = ConnectionTimeline(trigger: trigger)
         // A call from Hermes races these (#449).
         HermesCallTrace.shared.note("Connection: \(trigger)")
@@ -31,6 +32,47 @@ extension AppState {
     func keepConnectionTimelineInHistory() {
         guard let connectionTimeline, connectionHistory.keep(connectionTimeline) else { return }
         connectionHistoryStore?.save(connectionHistory)
+    }
+
+    /// The process start a cold launch's timeline counts from, once per
+    /// launch: nil after the first take, under tests, or when the first
+    /// screen came up too long after the process started.
+    func takeLaunchStartForTimeline(now: Date = Date()) -> Date? {
+        defer { launchStartForTimeline = nil }
+        return ProcessLaunch.timelineStart(processStartedAt: launchStartForTimeline, now: now)
+    }
+
+    /// How UIKit launched this process. One begun in the background (a
+    /// push, the Watch, a place or Health data) keeps its sign-in's own
+    /// start, also when it is opened within the launch's 20 s.
+    func noteLaunchState(_ state: UIApplication.State) {
+        if state == .background {
+            launchStartForTimeline = nil
+            launchTimelineAwaitsScreen = false
+        }
+    }
+
+    /// A sign-in's timeline. A cold launch's waits for the app's first
+    /// screen (noteLaunchScreenUp), which decides whether it was a launch
+    /// someone waited through.
+    func beginSignInTimeline(_ trigger: String, coldLaunch: Bool) {
+        beginConnectionTimeline(trigger)
+        launchTimelineAwaitsScreen = coldLaunch && launchStartForTimeline != nil
+    }
+
+    /// The app's first screen is up. A cold launch whose screen came up
+    /// soon after the process started is one someone waited through: its
+    /// timeline then counts from the process start, so its chat ready time
+    /// is the whole launch, and it notes when the screen came up. A launch
+    /// in the background, which draws no screen, or one opened later stays
+    /// timed from its sign-in.
+    func noteLaunchScreenUp(now: Date = Date()) {
+        guard launchTimelineAwaitsScreen else { return }
+        launchTimelineAwaitsScreen = false
+        guard let launchStart = takeLaunchStartForTimeline(now: now),
+              connectionTimeline?.isRecording(at: now) == true else { return }
+        connectionTimeline?.countFromLaunch(launchStart)
+        noteConnectionStep("Screen up")
     }
 
     /// Starts a timeline only when none is still recording, so a reconnect
@@ -46,6 +88,7 @@ extension AppState {
     func noteConnectionStep(_ label: String, since startedAt: Date? = nil, error: Error? = nil) {
         connectionTimeline?.record(label, since: startedAt, error: error)
         HermesCallTrace.shared.note("Connection: \(label)", since: startedAt, error: error)
+        SendTrace.shared.note("Connection: \(label)", since: startedAt, error: error)
         // In the device console too, so a switch's steps and how long each
         // took can be timed from a log stream.
         let took = startedAt.map { " (\(Int(Date().timeIntervalSince($0) * 1_000)) ms)" } ?? ""
@@ -216,6 +259,8 @@ extension AppState {
         // the extension set the number since: set it again even if unchanged.
         appIconBadgeShown = nil
         scheduleAppIconBadgeRefresh()
+        // A dashboards list the store refused earlier is written again (issue 4710).
+        if phase == .active { retryUnsavedDashboardRegistry() }
         if phase != .active {
             responseHapticConclusionTask?.cancel()
             responseHapticConclusionTask = nil
@@ -268,6 +313,8 @@ extension AppState {
             LocationSharingController.shared.appBecameActive()
             Task { await runPhoneSync(reason: .foreground) }
             Task { await syncPresentedScreens(everyProfile: true) }
+            // Composer drafts and stars edited while away, or on another device.
+            scheduleSharedChatSync()
             // An invite that came while Conduit was away, its push missed,
             // and a room that started meanwhile.
             Task { await refreshLinkedRoomsOnForeground() }
@@ -379,11 +426,12 @@ extension AppState {
                             self.settleReconciliation(token)
                             return
                         }
+                        var groupSignedIn = false
                         if let owed = self.owedPostConnectBootstrap, owed.client === client {
                             lifecycleLog.notice(
                                 "Foreground refresh: post-connect bootstrap owed (connect interrupted by scene deactivation) → full sync"
                             )
-                            await self.runOwedPostConnectBootstrap(
+                            groupSignedIn = await self.runOwedPostConnectBootstrap(
                                 owed,
                                 reconciliationToken: token,
                                 automaticWorkToken: automaticWorkToken,
@@ -399,8 +447,12 @@ extension AppState {
                             )
                         }
                         // Back on screen over the socket that held: the
-                        // rest of the group, let go while away, again.
-                        self.connectOtherCombinedDashboards()
+                        // rest of the group, let go while away, again; an
+                        // owed bootstrap signed most in once its chat opened,
+                        // so this pass leaves one waiting on its retry.
+                        self.connectOtherCombinedDashboards(
+                            leavingWaitingRetries: groupSignedIn
+                        )
                     } catch {
                         guard self.scenePhaseAttemptIsCurrent(sceneAttemptID) else {
                             self.settleReconciliation(token)
@@ -559,6 +611,7 @@ extension AppState {
             // until those writes land. Never block the main thread on those
             // queues here (see SessionPresentationCache.waitForPendingWrites).
             flushPendingPresentationCache()
+            keepOpenRoomOnPhone()
             // The Chats list as it shows now, for the next cold launch.
             recordSavedChatList()
             keepConnectionTimelineInHistory()

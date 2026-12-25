@@ -15,7 +15,13 @@ import UIKit
 import UniformTypeIdentifiers
 
 struct V2TopBar<Trailing: View, LowerLeading: View>: View {
-    @EnvironmentObject private var appState: AppState
+    /// AppState read through its tab's updates (`V2ShownUpdates`), which
+    /// hold its changes back while another tab or a chat covers the bar:
+    /// each tab keeps its bar loaded, and a hidden one redrew its profiles
+    /// on every publish of a turn (Gridania, 2026-12-16). Chats, Tasks and
+    /// Settings each give theirs.
+    @EnvironmentObject private var updates: V2ShownUpdates
+    private var appState: AppState { updates.appState }
     @State private var showProfileManager = false
     @State private var showAllProfilesChooser = false
     /// Settings > Appearance > Avatar shape's tip (AvatarShapeTip).
@@ -28,6 +34,12 @@ struct V2TopBar<Trailing: View, LowerLeading: View>: View {
     /// Chats: an All chip leads the profiles, for every profile's chats in
     /// one list.
     private var leadsWithAllChip = false
+    /// Tasks: another dashboard's face shows its Tasks in place.
+    private var showsTasksInPlace = false
+    /// Chats: another dashboard's face narrows All to its chats in place.
+    /// Off while the list shows Projects, which lists the dashboard on
+    /// screen's projects alone: there the face switches to its dashboard.
+    private var showsFarChatsInPlace = true
 
     init(@ViewBuilder lowerLeading: () -> LowerLeading,
          @ViewBuilder trailing: @escaping (_ stacked: Bool) -> Trailing) {
@@ -110,6 +122,8 @@ struct V2TopBar<Trailing: View, LowerLeading: View>: View {
             scrolls: scrolls,
             unread: unread,
             showsAllChip: leadsWithAllChip && appState.allProfilesChatsAvailable,
+            showsTasksInPlace: showsTasksInPlace,
+            showsFarChatsInPlace: showsFarChatsInPlace,
             onManage: { showProfileManager = true },
             onChooseAll: { showAllProfilesChooser = true }
         )
@@ -129,10 +143,21 @@ extension V2TopBar where Trailing == EmptyView, LowerLeading == EmptyView {
 }
 
 extension V2TopBar {
-    /// The Chats bar: an All chip before the profiles.
-    func withAllProfilesChip() -> Self {
+    /// The Chats bar: an All chip before the profiles. With `farChatsInPlace`
+    /// off (Projects), another dashboard's face switches there rather than
+    /// narrowing All in place.
+    func withAllProfilesChip(farChatsInPlace: Bool = true) -> Self {
         var bar = self
         bar.leadsWithAllChip = true
+        bar.showsFarChatsInPlace = farChatsInPlace
+        return bar
+    }
+
+    /// The Tasks bar: another combined dashboard's face shows its Board
+    /// and scheduled jobs in place, no switch.
+    func showingFarTasksInPlace() -> Self {
+        var bar = self
+        bar.showsTasksInPlace = true
         return bar
     }
 }
@@ -252,8 +277,14 @@ struct V2LegacyEdgeBar<Bar: View>: ViewModifier {
 /// row and two. Current only draws one chip instead, so there is no row to
 /// keep still: a long name truncates rather than reserving the width.
 struct V2ProfileStrip: View {
-    @AppStorage(V2SessionsBarPreferences.Profiles.key) private var profilesPreference = V2SessionsBarPreferences.Profiles.defaultValue
-    @EnvironmentObject private var appState: AppState
+    /// Its tab's updates, as the bar's (`V2TopBar`); the Profiles setting is
+    /// read through them too, since an `@AppStorage` view redraws on every
+    /// write to the defaults, whatever its key. Its tab lists the key.
+    @EnvironmentObject private var updates: V2ShownUpdates
+    private var appState: AppState { updates.appState }
+    private var profilesPreference: V2SessionsBarPreferences.Profiles {
+        V2SessionsBarControls.resolve(defaults: updates.defaults).profiles
+    }
     @Environment(\.v2Shell) private var shell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -266,6 +297,13 @@ struct V2ProfileStrip: View {
     let unread: Set<String>
     /// The All chip first (Chats, with two or more profiles).
     var showsAllChip = false
+    /// Tasks: another dashboard's face shows its Tasks in place
+    /// (`AppState.focusTasksOnFarProfile`) rather than switching there.
+    var showsTasksInPlace = false
+    /// Chats: another dashboard's face narrows All to its chats in place
+    /// (`AppState.focusChatsOnFarProfile`). Off on Projects, which lists
+    /// only the dashboard on screen's projects: the face switches there.
+    var showsFarChatsInPlace = true
     let onManage: () -> Void
     /// A tap on the selected All chip: which profiles it shows.
     var onChooseAll: () -> Void = {}
@@ -275,8 +313,9 @@ struct V2ProfileStrip: View {
     /// A chip's Overview, from its menu (issue 3524): the overview Bots
     /// Home's Info opens, a profile and its bot being one in Hermes.
     @State private var overview: ProfileChipOverview?
-    /// Edit Bot from that overview, opened once it has closed.
-    @State private var editAfterOverview: BotProfile?
+    /// Edit Bot from that overview, opened once it has closed. Another combined dashboard's bot also switches
+    /// there first.
+    @State private var editAfterOverview: PendingOverviewEdit?
     @State private var editedBot: BotEditorSheet.Mode?
     @State private var editBotWarning: String?
     @State private var pendingEditBotWarning: String?
@@ -290,7 +329,14 @@ struct V2ProfileStrip: View {
     /// chip, so only there does All stand in for the profile chips; Tasks and
     /// Settings keep the active profile's chip.
     private var allSelected: Bool {
-        showsAllChip && appState.isAllProfilesChatsOn
+        showsAllChip && appState.isAllProfilesChatsOn && farFocus == nil
+    }
+
+    /// Another dashboard's profile Chats is narrowed to, or Tasks shows,
+    /// in place: its chip is the selected one. Settings switches there.
+    private var farFocus: ChatsFarProfileFocus? {
+        if showsAllChip { return showsFarChatsInPlace ? appState.chatsFarProfileInEffect : nil }
+        return showsTasksInPlace ? appState.tasksFarProfileInEffect : nil
     }
 
     private let pictureSize: CGFloat = 34
@@ -325,9 +371,16 @@ struct V2ProfileStrip: View {
     var body: some View {
         rows
             .sheet(item: $overview, onDismiss: {
-                if let bot = editAfterOverview {
-                    editAfterOverview = nil
-                    editedBot = .edit(bot)
+                guard let next = editAfterOverview else { return }
+                editAfterOverview = nil
+                if let far = next.dashboardID {
+                    // Another combined dashboard's bot's editor opens once the switch there has landed.
+                    Task { @MainActor in
+                        guard let onScreen = await appState.switchToCombinedDashboardAndFindBot(next.bot, in: far) else { return }
+                        editedBot = .edit(onScreen)
+                    }
+                } else {
+                    editedBot = .edit(next.bot)
                 }
             }) { item in
                 overviewSheet(item)
@@ -337,7 +390,7 @@ struct V2ProfileStrip: View {
                 editBotWarning = pendingEditBotWarning
                 pendingEditBotWarning = nil
             }) { mode in
-                BotEditorSheet(mode: mode) { _, warning, _ in pendingEditBotWarning = warning }
+                BotEditorSheet(mode: mode) { _, warning, _, _ in pendingEditBotWarning = warning }
                     .environmentObject(appState)
             }
             .alert(AppLocalization.string("Edit Agent"), isPresented: Binding(
@@ -404,7 +457,8 @@ struct V2ProfileStrip: View {
 
     /// The selected profile's chip: in a group, keyed by its dashboard too.
     private func selectedChipID(_ order: RowOrder) -> String {
-        order.group.isEmpty ? appState.activeProfile
+        if !order.group.isEmpty, let farFocus { return farFocus.chipID }
+        return order.group.isEmpty ? appState.activeProfile
             : CombinedBotsHomeOrder.key(appState.activeDashboardID, appState.activeProfile)
     }
 
@@ -437,7 +491,7 @@ struct V2ProfileStrip: View {
                     if item.isOther, let dashboardID = item.dashboardID {
                         otherChip(item.profile, in: dashboardID, avatar: avatars[item.id], order: order)
                             .modifier(dragging(item.id, order: order, picture: ProfileAvatarView(
-                                profile: item.profile, displayName: item.profile, url: avatars[item.id],
+                                profile: item.profile, displayName: appState.sessionsBotName(item.profile, on: dashboardID), url: avatars[item.id],
                                 size: pictureSize, dashboardID: dashboardID
                             )))
                             .id(item.id)
@@ -452,6 +506,7 @@ struct V2ProfileStrip: View {
         .padding(.vertical, 2)
         .animation(ConduitMotion.overshoot(reduceMotion: reduceMotion), value: appState.activeProfile)
         .animation(ConduitMotion.overshoot(reduceMotion: reduceMotion), value: allSelected)
+        .animation(ConduitMotion.overshoot(reduceMotion: reduceMotion), value: farFocus)
     }
 
     // MARK: - Arranging the row and a chip's Overview (issue 3524)
@@ -580,15 +635,19 @@ struct V2ProfileStrip: View {
     private func overviewSheet(_ item: ProfileChipOverview) -> some View {
         let far = item.dashboardID
         let bot = item.bot
+        // Edit Bot for another combined dashboard's bot opens on its own dashboard (the switch happens once the
+        // overview has closed, then its editor opens there) and is offered on its own kept connection, as its
+        // menu is; this dashboard's bot's on this one's.
+        let canEdit = far.map { appState.canManageCombinedBot(bot, in: $0) }
+            ?? (appState.botModePhase == .available && appState.isConnected)
         return BotOverviewSheet(
             work: appState.workStore(for: far),
             needsYou: appState.needsYou,
             profile: bot.name,
             farDashboardID: far,
-            // Edit Bot is its own dashboard's (Settings stay per instance).
-            onEdit: far == nil && appState.botModePhase == .available && appState.isConnected
+            onEdit: canEdit
                 ? { (edited: BotProfile) in
-                    editAfterOverview = edited
+                    editAfterOverview = PendingOverviewEdit(bot: edited, dashboardID: far)
                     overview = nil
                 } : nil,
             onChat: {
@@ -625,7 +684,9 @@ struct V2ProfileStrip: View {
     private var widestNameSlack: CGFloat {
         let names = profiles.map { appState.profileDisplayName($0) } + (showsAllChip ? [Self.allTitle] : [])
         let widest = names.map(nameWidth).max() ?? 0
-        let selected = allSelected ? Self.allTitle : appState.profileDisplayName(appState.activeProfile)
+        let selected = allSelected ? Self.allTitle
+            : farFocus.map { appState.sessionsBotName($0.profile, on: $0.dashboardID) }
+                ?? appState.profileDisplayName(appState.activeProfile)
         return max(0, widest - nameWidth(selected)) + 4
     }
 
@@ -667,20 +728,44 @@ struct V2ProfileStrip: View {
         return urls
     }
 
-    /// Counts far picks across every strip (Chats, Tasks, Settings).
-    @MainActor private static var farPickGeneration = 0
+    /// Counts picks across every strip (Chats, Tasks, Settings): a far
+    /// face, one of this dashboard's, or All. A switch started for an
+    /// earlier pick (the strip's own far switch, or Projects' over a far
+    /// narrowing) stops before it commits.
+    @MainActor static var farPickGeneration = 0
 
     /// Another combined dashboard's profile: its picture, dimmed as an
-    /// unselected chip, with the dashboard's badge and what waits there. A
-    /// tap switches to that dashboard (through its kept connection), then
-    /// to the profile, as a pick on one dashboard does.
+    /// unselected chip, with the dashboard's badge and what waits there. On
+    /// Chats a tap narrows All to that profile's chats there, in place with
+    /// no switch, while that dashboard is kept connected
+    /// (`focusChatsOnFarProfile`), its chip then the selected one with its
+    /// name; otherwise (and on Projects, Tasks and Settings) it switches to that
+    /// dashboard (through its kept connection), then to the profile, as a
+    /// pick on one dashboard does.
     private func otherChip(_ profile: String, in dashboardID: UUID, avatar: URL?, order: RowOrder) -> some View {
         let waiting = (needsYou.otherDashboards[dashboardID] ?? [])
             .filter { appState.profilesMatch($0.profile, profile) }.count
         let dashboardName = appState.combinedDashboardBadge(dashboardID)?.name ?? ""
         let items = menuItems(profile, key: CombinedBotsHomeOrder.key(dashboardID, profile), in: dashboardID, order: order)
+        let isSelected = farFocus == ChatsFarProfileFocus(dashboardID: dashboardID, profile: profile)
+        // Named as its own dashboard names it (its saved and roster names).
+        let name = appState.sessionsBotName(profile, on: dashboardID)
         return Button {
             Haptics.selection()
+            // Chats: in place, no switch. The last tap wins over a pick
+            // kept for after a running switch, as All's does.
+            let chatsInPlace = showsAllChip && showsFarChatsInPlace
+            if chatsInPlace || showsTasksInPlace {
+                Self.farPickGeneration += 1
+                if isSelected { return }
+                let inPlace = chatsInPlace
+                    ? appState.focusChatsOnFarProfile(profile, in: dashboardID)
+                    : appState.focusTasksOnFarProfile(profile, in: dashboardID)
+                if inPlace {
+                    shell.dropQueuedProfilePick()
+                    return
+                }
+            }
             // Of two far picks in a row, from any tab's strip, only the
             // last switches: an earlier one whose list read ends later
             // would otherwise land on its dashboard after it.
@@ -702,37 +787,72 @@ struct V2ProfileStrip: View {
                 }
             }
         } label: {
-            ProfileAvatarView(profile: profile, displayName: profile, url: avatar, size: pictureSize, dashboardID: dashboardID)
-                .opacity(0.62)
-                .overlay(alignment: .bottomTrailing) {
-                    CombinedDashboardBadge(dashboardID: dashboardID, size: 14)
-                        .offset(x: 2, y: 2)
-                        .accessibilityHidden(true)
-                }
-                .overlay(alignment: .topTrailing) {
-                    if waiting > 0 {
-                        NeedsYouCountBadge(count: waiting)
-                            .offset(x: 5, y: -4)
-                            .transition(.opacity)
+            HStack(spacing: 7) {
+                ProfileAvatarView(profile: profile, displayName: name, url: avatar, size: pictureSize, dashboardID: dashboardID)
+                    .opacity(isSelected ? 1 : 0.62)
+                    .overlay {
+                        BotFaceShape()
+                            .strokeBorder(Color.conduitAccent, lineWidth: 1.5)
+                            .opacity(isSelected ? 1 : 0)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        CombinedDashboardBadge(dashboardID: dashboardID, size: 14)
+                            .offset(x: 2, y: 2)
                             .accessibilityHidden(true)
                     }
+                    .overlay(alignment: .topTrailing) {
+                        if waiting > 0 {
+                            NeedsYouCountBadge(count: waiting)
+                                .offset(x: 5, y: -4)
+                                .transition(.opacity)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                if isSelected {
+                    Text(name)
+                        .scaledFont(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .transition(.opacity.combined(with: .scale(scale: 0.7, anchor: .leading)))
                 }
-                .padding(3)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+            }
+            .padding(.leading, 3)
+            .padding(.trailing, isSelected ? 12 : 3)
+            .padding(.vertical, 3)
+            .background {
+                if isSelected {
+                    Color.clear
+                        .conduitGlassControl(cornerRadius: pillRadius, interactive: false)
+                        .matchedGeometryEffect(id: "selectedProfile", in: selection)
+                }
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
         .modifier(DashboardSwitchMenu(enabled: false, profileItems: items))
         .accessibilityActions { menuActions(items) }
         .accessibilityIdentifier("v2.profile.\(dashboardID.uuidString).\(profile)")
-        .accessibilityLabel(AppLocalization.string("\(profile) profile", table: .chat))
+        .accessibilityLabel(AppLocalization.string("\(name) profile", table: .chat))
         .accessibilityValue(Self.spokenValue(waiting: waiting, also: dashboardName.isEmpty ? nil : dashboardName))
-        .accessibilityHint(AppLocalization.string("Switches to that dashboard and this profile", table: .chat))
+        // The face already shown: a tap does nothing, so no hint.
+        .accessibilityHint(isSelected ? "" : farChipHint(in: dashboardID))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// What a far chip's tap does: shows that profile in place while its
+    /// dashboard is kept connected (Chats, Tasks), else switches there.
+    private func farChipHint(in dashboardID: UUID) -> String {
+        let inPlace = appState.runtime(for: dashboardID)?.isConnected == true
+        if inPlace, showsAllChip, showsFarChatsInPlace { return AppLocalization.string("Shows this profile's chats", table: .chat) }
+        if inPlace, showsTasksInPlace { return AppLocalization.string("Shows this profile's tasks", table: .chat) }
+        return AppLocalization.string("Switches to that dashboard and this profile", table: .chat)
     }
 
     private func chip(_ profile: String, unread: Bool, badge: UUID? = nil, order: RowOrder) -> some View {
         let name = appState.profileDisplayName(profile)
-        let isSelected = !allSelected && profile == appState.activeProfile
+        let isSelected = !allSelected && farFocus == nil && profile == appState.activeProfile
         let waiting = needsYou.count(for: profile, matches: appState.profilesMatch)
         // One chip stands for the active profile, so its gold dot means
         // another profile's unread chats: say which, rather than sounding
@@ -742,10 +862,27 @@ struct V2ProfileStrip: View {
             : nil
         let items = menuItems(profile, key: badge.map { CombinedBotsHomeOrder.key($0, profile) } ?? profile, order: order)
         return Button {
+            // The newer pick: a far switch still on its way stops.
+            Self.farPickGeneration += 1
             // While a switch runs, every chip is a pick the shell keeps for
             // when it ends (`V2QueuedProfilePick`), the one on screen too.
             let switching = appState.isProfileSwitching || shell.isPickingProfile
-            if currentOnly {
+            if farFocus != nil, !switching, showsTasksInPlace {
+                // Back from a far profile's Tasks to one here.
+                Haptics.selection()
+                appState.clearTasksFarProfile()
+                if profile != appState.activeProfile { shell.pickProfile(profile) }
+            } else if farFocus != nil, !switching {
+                // Back from a far profile to one here: All narrowed to it,
+                // as a pick from All does.
+                Haptics.selection()
+                if profile == appState.activeProfile {
+                    appState.setAllProfilesChatsOn(false)
+                } else {
+                    appState.clearChatsFarProfile()
+                    shell.pickProfileLeavingAll(profile)
+                }
+            } else if currentOnly {
                 // The one chip is the active profile: a tap while a switch
                 // runs is kept like any other, and otherwise it opens the
                 // profiles list, which switches as well as manages.
@@ -765,9 +902,14 @@ struct V2ProfileStrip: View {
                 // a call only once the user accepts, so Cancel leaves the
                 // list as it was (V2Shell.pickProfile). A pick while a
                 // switch runs is only kept for later and asks nothing, so
-                // All goes off now, as before.
-                if allSelected, switching {
+                // All goes off now, as before, and a far profile's
+                // narrowing with it.
+                if allSelected || (farFocus != nil && showsAllChip), switching {
                     appState.setAllProfilesChatsOn(false)
+                    shell.pickProfile(profile)
+                } else if farFocus != nil, switching {
+                    // Tasks: back to this dashboard's, the pick kept.
+                    appState.clearTasksFarProfile()
                     shell.pickProfile(profile)
                 } else if allSelected {
                     shell.pickProfileLeavingAll(profile)
@@ -874,7 +1016,8 @@ struct V2ProfileStrip: View {
         return Button {
             Haptics.selection()
             // The last tap wins: a profile kept for after a running switch
-            // no longer goes.
+            // no longer goes, nor a far switch still on its way.
+            Self.farPickGeneration += 1
             shell.dropQueuedProfilePick()
             if isSelected {
                 onChooseAll()
@@ -975,7 +1118,9 @@ struct V2ProfileStrip: View {
 /// Settings (#288 in the notifier repo). Only with two or more saved; the
 /// Profiles sheet lists them too.
 private struct DashboardSwitchMenu: ViewModifier {
-    @EnvironmentObject private var appState: AppState
+    /// The strip's updates, as the strip.
+    @EnvironmentObject private var updates: V2ShownUpdates
+    private var appState: AppState { updates.appState }
     @Environment(\.layoutDirection) private var layoutDirection
     let enabled: Bool
     /// A profile chip's own items (issue 3524), above the saved dashboards.
@@ -1264,4 +1409,11 @@ extension V2ProfileStrip {
                         matches: (String, String) -> Bool) -> Int {
         profiles.reduce(0) { $0 + needsYou.count(for: $1, matches: matches) }
     }
+}
+
+/// Edit Bot tapped in a chip's overview, opened once it has closed; on another combined dashboard `dashboardID`
+/// is that dashboard, which the app switches to first (the editor is the dashboard on screen's).
+private struct PendingOverviewEdit {
+    let bot: BotProfile
+    let dashboardID: UUID?
 }

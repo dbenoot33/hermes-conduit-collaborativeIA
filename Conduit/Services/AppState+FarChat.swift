@@ -70,8 +70,34 @@ extension AppState {
         }
         let roster = (combinedDashboardBots[dashboardID]?.bots ?? [])
             + (keptDashboardRuntimes[dashboardID]?.runtime.botRoster ?? [])
+        // An exact name beats a case-folded one: two bots can differ only in
+        // case (linkedBot/farBotChatPushed take the exact name first).
         if let bot = roster.first(where: { $0.name == profile }) { return bot.displayLabel }
+        if let bot = roster.first(where: { $0.name.caseInsensitiveCompare(profile) == .orderedSame }) { return bot.displayLabel }
+        // Old sessions can still carry the profile key from before a Hermes
+        // profile rename; its previous_names names the renamed bot. A previous
+        // name two bots share doesn't name either one.
+        let renamed = roster.filter { bot in
+            bot.previousNames.contains { $0.caseInsensitiveCompare(profile) == .orderedSame }
+        }
+        // The Bots Home roster and the kept runtime's roster can both hold the
+        // same bot; count distinct bot names, not how many sources listed it.
+        let renamedNames = Set(renamed.map(\.name))
+        if renamedNames.count == 1, let name = renamedNames.first, let bot = roster.first(where: { $0.name == name }) {
+            return bot.displayLabel
+        }
         return String(profile.prefix(1)).uppercased() + String(profile.dropFirst())
+    }
+
+    /// The name a Sessions list row, profile section or chip gives `profile`
+    /// on `dashboardID`: another combined dashboard's bots are named by that
+    /// dashboard's own roster (key `planner` can have title "Riri"), while this
+    /// dashboard's profiles keep `profileDisplayName`.
+    func sessionsBotName(_ profile: String, on dashboardID: UUID?) -> String {
+        if let dashboardID, dashboardID != dashboardIDOnScreen {
+            return farBotName(profile, on: dashboardID)
+        }
+        return profileDisplayName(profile)
     }
 
     /// Whether `dashboardID`'s bots' hosts can have a Bot's Screen, as read
@@ -111,7 +137,7 @@ extension AppState {
     /// (`Reconnecting…` rather than `Disconnected`): connecting now or between
     /// the first few quiet retries.
     var chatIsRecoveringConnection: Bool {
-        guard let farDashboardID = farChatDashboardID else { return isRecoveringConnection }
+        guard let farDashboardID = farChatDashboardID else { return showsRecoveringConnection }
         guard networkPathUsable else { return false }
         if combinedDashboardStatus(farDashboardID) == .connecting { return true }
         guard combinedDashboardTrouble[farDashboardID] == .down,
@@ -129,12 +155,20 @@ extension AppState {
         return combinedDashboardStatus(farDashboardID) == .signInNeeded
     }
 
+    /// The far chat's sign-in wait as shown: with no network the header,
+    /// its icon and the menu dot say that instead, steadily.
+    var chatShowsSignInNeeded: Bool {
+        networkPathUsable && chatNeedsSignIn
+    }
+
     /// The chat header's word for a connection that isn't up: a far chat
     /// whose dashboard waits for a sign-in says so, as its Saved Dashboards
     /// row does, rather than "Disconnected" (issue 3211).
     var chatDisconnectedWord: String {
         if chatIsRecoveringConnection { return AppLocalization.string("Reconnecting…") }
-        if chatNeedsSignIn { return CombinedDashboardStatus.signInNeeded.label }
+        // No network: what's wrong, steadily, rather than the dashboard.
+        if !networkPathUsable { return AppLocalization.string("No network connection") }
+        if chatShowsSignInNeeded { return CombinedDashboardStatus.signInNeeded.label }
         return AppLocalization.string("Disconnected")
     }
 
@@ -297,6 +331,39 @@ extension AppState {
         }
     }
 
+    /// Whose name the inbound rows on screen take (InboundDMAuthor). A saved
+    /// copy standing in for an opening chat reads it from the copy's own
+    /// listed row, and only this label does: the title menu's row stays nil
+    /// for a copy, so Rename and Delete never act on a chat matched here.
+    var chatOnScreenInboundDMAuthor: String? {
+        guard farChat != nil else { return inboundDMAuthorInScope }
+        switch chatRuntimeRoute {
+        case .inScope: return inboundDMAuthorInScope
+        case .far(let runtime): return act(onRuntime: runtime, { inboundDMAuthorInScope })
+        case .unreachable: return nil
+        }
+    }
+
+    private var inboundDMAuthorInScope: String? {
+        guard let copy = offlineChatPresentation else {
+            return (farChat == nil ? activeChatSessionSummary : uncachedActiveChatSessionSummary(includingCronRuns: false))?
+                .inboundDMAuthor
+        }
+        // The copy's stored id alone: Hermes can hand a runtime alias it
+        // kept to another chat, whose writer this isn't.
+        guard copy.dashboardID == activeDashboardID, profilesMatch(copy.profile, activeProfile),
+              let durable = copy.composerSessionID else { return nil }
+        // A row's own stored id wins over its `id`, which can be a runtime's.
+        func isCopy(_ row: SessionSummary) -> Bool { (row.storedSessionId ?? row.id) == durable }
+        var rows = activeProfileSessions.filter(isCopy)
+        if rows.isEmpty, let saved = savedChatListForActiveScope {
+            // Offline from launch, only the saved list has the row; once live
+            // rows are in, only the pinned ones it still shows count.
+            rows = (saved.keptPinnedRows ?? saved.list.sessions).filter(isCopy)
+        }
+        return rows.count == 1 ? rows[0].inboundDMAuthor : nil
+    }
+
     /// Runs a chat action (Rename, Delete) for another combined
     /// dashboard's row on that dashboard's runtime, with the row as its
     /// own list has it. Nil for this dashboard's row, so the caller goes on;
@@ -349,12 +416,19 @@ extension AppState {
     }
 
     /// Those models as last read for the chat on screen's dashboard and
-    /// profile, kept on the phone.
+    /// profile, kept on the phone: a Bot Chat's are its bot's, or the
+    /// profile in use's until its own were read, without the reasoning
+    /// levels that profile declares.
     func keptChatModelProviders() -> [ProviderInfo] {
-        switch chatRuntimeRoute {
-        case .inScope: return keptModelProviders()
-        case .far(let runtime): return act(onRuntime: runtime) { keptModelProviders() }
-        case .unreachable: return []
+        onChatRuntimeValue(unreachable: []) {
+            let profile = chatOnScreenRunsIn
+            let kept = keptAnswer(KeptRoute.providerQuotas, profile: profile) ?? keptAnswer(KeptRoute.modelOptions, profile: profile)
+            if let kept { return Self.modelProviders(in: kept) }
+            return keptModelProviders().map { row in
+                var row = row
+                row.reasoningCapabilities = [:]
+                return row
+            }
         }
     }
 
@@ -475,6 +549,61 @@ extension AppState {
         }
     }
 
+    /// A bot New Bot just made on another combined dashboard in place: its
+    /// Bot Chat opens there in place, and the bot introduces itself as a
+    /// new bot on screen does (`openNewBotChat`) when it can reach a model.
+    func openNewFarBotChat(named name: String, in dashboardID: UUID, introduces: Bool) {
+        guard let runtime = farBotChatRuntime(in: dashboardID),
+              let bot = runtime.botRoster.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
+            // Made, but its dashboard's roster doesn't list it here (the
+            // kept connection dropped, or the read after the write failed):
+            // Bots Home says so rather than staying silent.
+            botsListNotice = AppLocalization.string("Could not open \(name)'s Bot Chat.")
+            return
+        }
+        beginOpeningBotChat(bot.name, label: bot.displayLabel)
+        ensureKeptPluginReport(for: dashboardID)
+        widgetLaunchCoordinator.supersede()
+        let writes = errorMessageWrites
+        let epoch = botRosterEpoch
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let outcome = await self.actAcrossAwaits(onRuntime: runtime) { await self.openBotChatOutcome(for: bot) }
+            // A server switch retired the list's marks with the rest of Bot
+            // Mode's state: this open has no mark left to end, and a newer
+            // open may have one under the same name (`openBotChatFromList`).
+            guard epoch == self.botRosterEpoch else { return }
+            let pushed = self.botChatMarks[bot.name]?.pushed ?? false
+            if outcome == .failed {
+                // The bot is made; Bots Home comes back and says why its
+                // chat didn't open, as a far portrait's tap does
+                // (`openCombinedBotInPlace`), before the open's hold ends,
+                // so the chat under the list isn't marked seen meanwhile.
+                // The list it was opened from comes back, as `openBotChatFromList`'s does.
+                if pushed || self.showSidebar { self.showSidebar = true }
+                if let error = self.errorMessage, self.errorMessageWrites != writes {
+                    self.botsListNotice = error
+                    self.errorMessage = nil
+                } else {
+                    self.botsListNotice = AppLocalization.string("Could not open \(bot.displayLabel)'s Bot Chat.")
+                }
+            }
+            // The open's done, landed or not: the list's hold on it ends.
+            self.endOpeningBotChat(bot.name)
+            // Back or another chat took over, or it failed: nothing more.
+            guard outcome == .opened else { return }
+            guard introduces, self.farChat?.dashboardID == dashboardID else { return }
+            // Still its new chat, empty and idle, read on its own dashboard.
+            let fresh = self.act(onRuntime: runtime) {
+                guard let sessionId = self.activeSessionId else { return false }
+                return self.botChatSessionProfiles[sessionId]?.caseInsensitiveCompare(bot.name) == .orderedSame
+                    && self.messages.isEmpty && !self.turnState.isRunning
+            }
+            guard fresh else { return }
+            _ = await self.submitComposer(text: AppLocalization.string("Hey, tell me about yourself!"))
+        }
+    }
+
     /// Another combined dashboard's kept runtime a Bot Chat of its opens on
     /// in place: kept connected, not the dashboard on screen.
     func farBotChatRuntime(in dashboardID: UUID) -> DashboardRuntime? {
@@ -587,16 +716,23 @@ extension AppState {
     /// The chats followed on `dashboardID` (the one open in place, ones
     /// left mid-reply) were never noted on its kept client when they were
     /// on its own profile: a client on another profile taking its socket
-    /// names their profile for them.
+    /// names their profile for them. One already noted for another profile (a
+    /// voice job's) keeps it, under every id of its chat.
     func noteFollowedChatProfiles(of dashboardID: UUID, on next: HermesClient) {
         if let farChat, farChat.dashboardID == dashboardID {
+            let ids = Array(offlineChatIdentities() ?? []) + [activeSessionId].compactMap { $0 }
             // A far Bot Chat's requests name its bot's profile, as its open
             // scoped them, not the workspace profile it opened on.
-            let profile = farBotChatProfile(in: dashboardID) ?? farChat.profile
-            next.noteSessionProfile(profile, for: (offlineChatIdentities() ?? []).map(Optional.some) + [activeSessionId])
+            if let bot = farBotChatProfile(in: dashboardID) {
+                next.noteSessionProfile(bot, for: ids)
+            } else {
+                // The id it's open as first, then its others.
+                let own = ([activeSessionId].compactMap { $0 } + ids.sorted()).lazy.compactMap { next.sessionProfile(for: $0) }.first
+                next.noteSessionProfile(own ?? farChat.profile, for: ids.filter { next.sessionProfile(for: $0) == nil })
+            }
         }
         for chat in backgroundChats where chat.dashboardID == dashboardID {
-            next.noteSessionProfile(chat.profile, for: chat.sessionIDs.map(Optional.some))
+            next.noteSessionProfile(keptChatRunsIn(chat), for: chat.sessionIDs.filter { next.sessionProfile(for: $0) == nil }.map(Optional.some))
         }
     }
 

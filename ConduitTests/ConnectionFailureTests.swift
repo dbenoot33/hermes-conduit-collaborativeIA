@@ -398,15 +398,30 @@ final class ConnectionFailureTests: XCTestCase {
         // Even a 401 at the ticket stage: the password was already accepted,
         // so credentials guidance would be wrong. 429 stays distinct too —
         // the ticket endpoint is not the rate-limited login endpoint.
-        for status in [401, 429, 500, 502] {
-            let presentation = ConnectionFailurePresentation.presenting(
-                ConnectionFailureClassifier.classify(
-                    AuthClientError.ticketFailed(status: status, detail: "HTTP \(status)")
-                )
-            )
+        // The detail says 503 on purpose: the typed status decides, never the words.
+        let statuses: [Int?] = [nil, 200, 401, 403, 429, 499, 600]
+        for status in statuses {
+            let failure = ConnectionFailureClassifier.classify(AuthClientError.ticketFailed(status: status, detail: "HTTP 503"))
+            XCTAssertEqual(failure, .sessionTicketFailure)
+            XCTAssertFalse(AppState.failureOpensAnotherCombinedDashboard(failure))
+            let presentation = ConnectionFailurePresentation.presenting(failure)
             XCTAssertEqual(presentation.title, "Could not start the session")
             XCTAssertNotEqual(presentation.helpDestination, .credentials)
             XCTAssertFalse(presentation.message.lowercased().contains("username or password"))
+        }
+    }
+
+    @MainActor
+    func testTicketServerErrorsKeepOfflineChatAndAllowCombinedFailover() {
+        for status in [500, 502, 503, 599] {
+            let failure = ConnectionFailureClassifier.classify(AuthClientError.ticketFailed(status: status, detail: ""))
+            XCTAssertEqual(failure, .dashboardUnavailable)
+            XCTAssertTrue(AppState.failureKeepsOfflineChat(failure))
+            XCTAssertTrue(AppState.failureOpensAnotherCombinedDashboard(failure))
+            let presentation = ConnectionFailurePresentation.presenting(failure)
+            XCTAssertEqual(presentation.title, "Dashboard unavailable")
+            XCTAssertEqual(presentation.helpDestination, .dashboard)
+            XCTAssertFalse(presentation.message.lowercased().contains("password"))
         }
     }
 
@@ -521,6 +536,24 @@ final class ConnectionFailureTests: XCTestCase {
                 .unexpectedServerResponse
             )
         }
+    }
+
+    @MainActor
+    func testADashboardThatNeverAnsweredIsUnreachable() {
+        // Status 0 is a request that got no answer (the page's fetch and the
+        // native read both report a dead link that way), and notReady is a
+        // page that never loaded: the saved offline copy stays, and a
+        // combined group opens another dashboard (issue 4705).
+        for error in [DashboardTicketBridgeError.http(status: 0, detail: "Could not connect to the server."), .notReady] {
+            let failure = ConnectionFailureClassifier.classify(error)
+            XCTAssertEqual(failure, .unreachable)
+            XCTAssertTrue(AppState.failureKeepsOfflineChat(failure))
+            XCTAssertTrue(AppState.failureOpensAnotherCombinedDashboard(failure))
+        }
+        // A page parked on sign-in still asks for a sign-in.
+        XCTAssertEqual(ConnectionFailureClassifier.classify(DashboardTicketBridgeError.signInRequired), .loginRequired)
+        // An answer that came, just not one Conduit can use, stays unexpected.
+        XCTAssertEqual(ConnectionFailureClassifier.classify(DashboardTicketBridgeError.requestFailed("odd")), .unexpectedServerResponse)
     }
 
     func testProviderDiscoveryServerErrorClassifiesAsDashboardUnavailable() {

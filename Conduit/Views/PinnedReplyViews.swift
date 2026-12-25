@@ -43,7 +43,7 @@ struct ChatPinReplyAction: Equatable {
     /// pinned (a room, the saved copy, a chat with no id yet).
     @MainActor
     init?(message: ChatMessage, appState: AppState) {
-        guard message.role == .assistant, appState.canPinReplies else { return nil }
+        guard message.isAssistantReply, appState.canPinReplies else { return nil }
         let id = message.id
         self.init(
             messageID: id,
@@ -266,7 +266,7 @@ struct PinnedRepliesSheet: View {
         // kept until the sheet closes.
         let showsScope = keepsScope || (!openChat.isEmpty && openChat.count < all.count)
         let pins = showsScope && scope == .thisChat ? all.filter { openChat.contains($0.id) } : all
-        let sections = PinnedReplies.overview(pins, firstPins: openChat)
+        let sections = PinnedReplies.overview(pins, firstPins: openChat, sectionKey: { appState.pinnedReplySectionKey($0) })
         NavigationStack {
             ZStack {
                 ConduitBackdrop()

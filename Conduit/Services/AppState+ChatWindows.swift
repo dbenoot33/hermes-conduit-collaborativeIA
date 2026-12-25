@@ -21,7 +21,7 @@ extension AppState {
     /// pane's, the Work panel's workstream and each window's. Those chats stay followed with no reply
     /// running. Nil with none.
     var keptChatIDs: Set<String>? {
-        let all = windowChatIDs.reduce((besideChatIDs ?? []).union(workBeside?.ids ?? [])) { $0.union($1) }
+        let all = windowChatIDs.reduce((besideChatIDs ?? []).union(workBeside?.ids ?? []).union(studioRoom?.ids ?? [])) { $0.union($1) }
         return all.isEmpty ? nil : all
     }
 
@@ -41,6 +41,7 @@ extension AppState {
             if dashboardID == ownerDashboard && profile == ownerProfile { return true }
         }
         if isWorkBesideChat(dashboardID: dashboardID, profile: profile, answering: ids) { return true }
+        if isStudioRoomChat(dashboardID: dashboardID, profile: profile, answering: ids) { return true }
         return windowChatIDs.contains { windowIDs in
             guard !windowIDs.isDisjoint(with: ids) else { return false }
             let owner = windowOwner(forWindowIDs: windowIDs)
@@ -162,6 +163,7 @@ extension AppState {
     func closeKeptChats() {
         closeBesideChat()
         closeWorkBeside()
+        letGoOfStudioRoomChat()
         let windows = windowChatIDs
         let owners = windowChatOwners
         guard !windows.isEmpty || !owners.isEmpty else { return }
@@ -221,6 +223,12 @@ extension AppState {
     /// background only once every window is. With the main window alone,
     /// its own phase, as before.
     func noteScenePhase(_ phase: ScenePhase?, scene: String) {
+        // Any window leaving inactive (to active or the background, or going
+        // away) ends an unlock's hold, whether or not the merged phase
+        // changes: a chat window still inactive keeps it inactive across the
+        // main window's trip to the background and back, a later stretch
+        // the unlock never covered.
+        if phase != .inactive { biometricUnlockAwaitsActive = false }
         if let phase {
             windowScenePhases[scene] = phase
         } else {
@@ -245,6 +253,30 @@ extension AppState {
             return
         }
         windowScenePhases[scene] = phase
+        // A first frame already active ends an unlock's hold as a change does.
+        if phase != .inactive { biometricUnlockAwaitsActive = false }
+    }
+
+    /// A Face ID unlock just passed: while the scene isn't active yet (iOS
+    /// keeps it inactive for a moment after its prompt), the privacy shield
+    /// stays down. The phases counted before any was handled count too, so
+    /// an unlock in a scene already active arms nothing.
+    func noteBiometricUnlockPassed() {
+        let phase = mergedScenePhase ?? Self.mergedScenePhase(Array(windowScenePhases.values))
+        // Only the prompt's own inactive stretch (or a launch's, with no
+        // phase yet): an unlock landing while away holds nothing for the return.
+        guard phase == .inactive || phase == nil else { return }
+        biometricUnlockAwaitsActive = true
+        biometricUnlockHolds &+= 1
+        let hold = biometricUnlockHolds
+        let limit = biometricUnlockHoldLimit
+        // Bounded: the app switcher opened before the scene came back is
+        // inactive too, and isn't told apart from the prompt's ending.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000))
+            guard let self, self.biometricUnlockHolds == hold else { return }
+            self.biometricUnlockAwaitsActive = false
+        }
     }
 
     /// The most active of `phases`: active, then inactive, then background.

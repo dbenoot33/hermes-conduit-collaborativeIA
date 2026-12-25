@@ -18,6 +18,8 @@ import SwiftUI
 struct RichBoardLayout: View {
     let cards: [RichCard]
     var tabs = false
+    var floatingController: FloatingLiveCardController? = nil
+    var onFloatLiveCard: ((RichCard) -> Void)? = nil
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var selected = 0
@@ -30,8 +32,13 @@ struct RichBoardLayout: View {
                 }, selected: $selected)
                 // Keyed by the card, so a card's own state (a table's sort)
                 // never carries over to another in its place.
-                RichCardView(card: cards[min(selected, cards.count - 1)])
-                    .id(cards[min(selected, cards.count - 1)])
+                let shownCard = cards[min(selected, cards.count - 1)]
+                RichCardView(
+                    card: shownCard,
+                    floatingController: floatingController,
+                    onFloatLiveCard: onFloatLiveCard
+                )
+                .id(shownCard)
             }
             // A live update with fewer cards leaves the last one picked.
             .onChange(of: cards.count) { _, count in
@@ -42,11 +49,11 @@ struct RichBoardLayout: View {
                 ForEach(Array(Self.rows(cards, wide: sizeClass == .regular).enumerated()), id: \.offset) { _, row in
                     if row.count == 2 {
                         HStack(alignment: .top, spacing: 12) {
-                            RichCardView(card: row[0]).id(row[0])
-                            RichCardView(card: row[1]).id(row[1])
+                            RichCardView(card: row[0], floatingController: floatingController, onFloatLiveCard: onFloatLiveCard).id(row[0])
+                            RichCardView(card: row[1], floatingController: floatingController, onFloatLiveCard: onFloatLiveCard).id(row[1])
                         }
                     } else if let card = row.first {
-                        RichCardView(card: card).id(card)
+                        RichCardView(card: card, floatingController: floatingController, onFloatLiveCard: onFloatLiveCard).id(card)
                     }
                 }
             }
@@ -181,12 +188,6 @@ struct RichTableCard: View {
     /// name doesn't push the other columns off the card (issue 4315).
     static let headerMaxWidth: CGFloat = 160
 
-    @State private var sort: (column: Int, ascending: Bool)?
-    @State private var showsAll = false
-    /// Columns past either edge: that edge fades, so a table wider than the
-    /// card reads as one to scroll rather than one cut off (issue 4315).
-    @State private var hiddenEdges = HiddenEdges()
-
     struct HiddenEdges: Equatable {
         var leading = false
         var trailing = false
@@ -201,33 +202,53 @@ struct RichTableCard: View {
     var body: some View {
         if let table = card.table {
             RichInfoCardFrame(title: card.title, source: card.source) {
-                let rows = sort.map { table.sorted(by: $0.column, ascending: $0.ascending) } ?? table.rows
-                let shown = showsAll ? rows : Array(rows.prefix(Self.shownRows))
+                RichTableView(table: table)
+            }
+        }
+    }
+}
+
+/// The column a table is sorted by, and which way.
+struct RichTableSort: Equatable {
+    let column: Int
+    let ascending: Bool
+}
+
+/// A table's rows, sorted by the column its user taps: a table card's, and
+/// one inside a composed card.
+struct RichTableView: View {
+    let table: RichTable
+    /// Where it is in a composed card, for the card's picture.
+    var spot: [Int]? = nil
+
+    @State private var tapped: RichTableSort?
+    @State private var showsAll = false
+    /// Columns past either edge: that edge fades, so a table wider than the
+    /// card reads as one to scroll rather than one cut off (issue 4315).
+    @State private var hiddenEdges = RichTableCard.HiddenEdges()
+    /// In a card's picture nothing scrolls, so every row and column shows.
+    @Environment(\.cardPicture) private var picture
+    @Environment(\.drawnCard) private var drawnCard
+
+    private var isPicture: Bool { picture != nil }
+
+    private var sort: RichTableSort? {
+        if let picture { return spot.flatMap { picture.sorts[$0] } }
+        return tapped
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            let rows = sort.map { table.sorted(by: $0.column, ascending: $0.ascending) } ?? table.rows
+            let shown = showsAll || isPicture ? rows : Array(rows.prefix(RichTableCard.shownRows))
+            if isPicture {
+                grid(shown).fixedSize()
+            } else {
                 ScrollView(.horizontal, showsIndicators: true) {
-                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
-                        GridRow {
-                            ForEach(Array(table.columns.enumerated()), id: \.offset) { column, name in
-                                header(name, column: column, numeric: table.isNumeric(column))
-                            }
-                        }
-                        Divider()
-                        ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
-                            GridRow {
-                                ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
-                                    Text(verbatim: cell)
-                                        .scaledFont(.subheadline)
-                                        .monospacedDigit()
-                                        .foregroundStyle(cell == RichCardSchema.blankCell ? Color.secondary : Color.primary)
-                                        .frame(maxWidth: 220, alignment: table.isNumeric(column) ? .trailing : .leading)
-                                        .gridColumnAlignment(table.isNumeric(column) ? .trailing : .leading)
-                                }
-                            }
-                        }
-                    }
-                    .padding(.vertical, 2)
+                    grid(shown)
                 }
-                .onScrollGeometryChange(for: HiddenEdges.self) { geometry in
-                    HiddenEdges(
+                .onScrollGeometryChange(for: RichTableCard.HiddenEdges.self) { geometry in
+                    RichTableCard.HiddenEdges(
                         offset: geometry.contentOffset.x + geometry.contentInsets.leading,
                         visibleWidth: geometry.containerSize.width,
                         contentWidth: geometry.contentSize.width
@@ -236,17 +257,44 @@ struct RichTableCard: View {
                     hiddenEdges = edges
                 }
                 .mask { edgeFade }
-                if rows.count > Self.shownRows {
-                    Button(showsAll ? AppLocalization.string("Show fewer") : AppLocalization.string("Show all")) {
-                        showsAll.toggle()
+            }
+            if rows.count > RichTableCard.shownRows, !isPicture {
+                Button(showsAll ? AppLocalization.string("Show fewer") : AppLocalization.string("Show all")) {
+                    showsAll.toggle()
+                }
+                .scaledFont(.subheadline.weight(.semibold))
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.conduitAccent)
+                .frame(minHeight: 44)
+            }
+        }
+        .onChange(of: tapped, initial: true) { _, new in
+            if let spot { drawnCard?.sorts[spot] = new }
+        }
+    }
+
+    private func grid(_ shown: [[String]]) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+            GridRow {
+                ForEach(Array(table.columns.enumerated()), id: \.offset) { column, name in
+                    header(name, column: column, numeric: table.isNumeric(column))
+                }
+            }
+            Divider()
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
+                GridRow {
+                    ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
+                        Text(verbatim: cell)
+                            .scaledFont(.subheadline)
+                            .monospacedDigit()
+                            .foregroundStyle(cell == RichCardSchema.blankCell ? Color.secondary : Color.primary)
+                            .frame(maxWidth: 220, alignment: table.isNumeric(column) ? .trailing : .leading)
+                            .gridColumnAlignment(table.isNumeric(column) ? .trailing : .leading)
                     }
-                    .scaledFont(.subheadline.weight(.semibold))
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.conduitAccent)
-                    .frame(minHeight: 44)
                 }
             }
         }
+        .padding(.vertical, 2)
     }
 
     /// Opaque where the grid shows, fading over the last 24 points of an
@@ -265,10 +313,10 @@ struct RichTableCard: View {
     private func header(_ name: String, column: Int, numeric: Bool) -> some View {
         Button {
             if let current = sort, current.column == column {
-                sort = (column, !current.ascending)
+                tapped = RichTableSort(column: column, ascending: !current.ascending)
             } else {
                 // Numbers start biggest first, text from A.
-                sort = (column, !numeric)
+                tapped = RichTableSort(column: column, ascending: !numeric)
             }
         } label: {
             HStack(spacing: 3) {
@@ -284,7 +332,7 @@ struct RichTableCard: View {
             }
             .scaledFont(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
-            .frame(maxWidth: Self.headerMaxWidth, minHeight: 44, alignment: numeric ? .trailing : .leading)
+            .frame(maxWidth: RichTableCard.headerMaxWidth, minHeight: 44, alignment: numeric ? .trailing : .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

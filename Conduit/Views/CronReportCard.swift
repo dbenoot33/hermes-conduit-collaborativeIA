@@ -207,6 +207,7 @@ struct CronReportCard: View {
                                     { path in await resolver.dataURL(for: path) }
                                 }
                             )
+                                .environment(\.chatQuoteSourceID, disclosureID)
                                 .scaledFont(.subheadline)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else if !report.report.isEmpty {
@@ -240,5 +241,183 @@ struct CronReportCard: View {
         .accessibilityValue(expanded ? AppLocalization.string("Expanded") : AppLocalization.string("Collapsed"))
         .accessibilityHint(expanded ? AppLocalization.string("Shows less") : AppLocalization.string("Shows more"))
         .accessibilityIdentifier("cron.report")
+    }
+}
+
+
+/// A Conduit handoff note (notifier work_handoff.py, W13): another bot's chat
+/// handed the user's selected words or file to this Bot Chat, or this chat
+/// shows the receipt for one it handed on. Its first line names it in
+/// brackets; the rest is Markdown, with `@image:`/`@file:` reference lines
+/// drawn as `shown` (the same conversion a cron report's file uses).
+struct ConduitHandoffNote: Equatable {
+    let title: String
+    let body: String
+    let isReceipt: Bool
+    let ref: String?
+    let status: String?
+
+    private static let entryPrefix = "Conduit handoff from "
+    private static let entrySuffix = " · one-way, no reply asked for"
+    private static let receiptPrefix = "Conduit handoff receipt "
+    private static let statuses: Set<String> = ["queued", "delivered", "acknowledged", "failed"]
+
+    static func parse(_ text: String) -> ConduitHandoffNote? {
+        let text = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let lines = text.components(separatedBy: "\n")
+        guard let rawFirst = lines.first else { return nil }
+        let first = rawFirst.trimmingCharacters(in: .whitespaces)
+        guard first.hasPrefix("[Conduit handoff "), first.hasSuffix("]") else { return nil }
+        let title = String(first.dropFirst().dropLast())
+        let body = lines.dropFirst().joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        if title.hasPrefix(Self.entryPrefix), title.hasSuffix(Self.entrySuffix),
+           title.count > Self.entryPrefix.count + Self.entrySuffix.count {
+            return ConduitHandoffNote(title: title, body: body, isReceipt: false, ref: nil, status: nil)
+        }
+        guard title.hasPrefix(Self.receiptPrefix) else { return nil }
+        let rest = String(title.dropFirst(Self.receiptPrefix.count))
+        let parts = rest.components(separatedBy: " · ")
+        guard parts.count == 2 else { return nil }
+        let ref = String(parts[0])
+        guard ref.range(of: #"^H\d{1,6}$"#, options: .regularExpression) != nil else { return nil }
+        let tail = parts[1]
+        guard let split = tail.range(of: " for "), split.lowerBound > tail.startIndex else { return nil }
+        let status = String(tail[..<split.lowerBound])
+        guard Self.statuses.contains(status) else { return nil }
+        let bot = String(tail[split.upperBound...]).trimmingCharacters(in: .whitespaces)
+        guard !bot.isEmpty else { return nil }
+        return ConduitHandoffNote(title: title, body: body, isReceipt: true, ref: ref, status: status)
+    }
+
+    /// The body as the transcript draws it: reference lines become media tags
+    /// (CronBotChatReport's conversion, which leaves fenced code and math alone).
+    var shown: String { CronBotChatReport(job: "", report: body).shown }
+}
+
+/// A handoff note in a chat, as a card under the system rows: its first line
+/// names the handoff and its state; its body is Markdown, links tappable and a
+/// selected file drawn from its reference line.
+struct ConduitHandoffCard: View {
+    let note: ConduitHandoffNote
+    let gatewayResolver: GatewayMediaDataURLResolver?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: note.isReceipt ? "checkmark.circle" : "arrow.right.circle")
+                    .scaledFont(.caption.weight(.bold))
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityHidden(true)
+                Text(note.title)
+                    .scaledFont(.caption.weight(.bold))
+                    .foregroundStyle(Color.secondary)
+                    .lineLimit(2)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 4)
+            }
+            if !note.body.isEmpty {
+                MarkdownText(
+                    source: note.shown,
+                    gatewayMediaDataURL: gatewayResolver.map { resolver in
+                        { path in await resolver.dataURL(for: path) }
+                    }
+                )
+                    .scaledFont(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.secondary.opacity(0.08))
+        )
+        .frame(maxWidth: 560, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("handoff.note")
+    }
+}
+
+/// A finished workstream's result in its Bot Chat (`WorkResultNote`): which
+/// one, and what it found. A long one starts folded. Not a button: its links
+/// open.
+struct WorkResultCard: View {
+    let ref: String
+    let text: String
+    let timestamp: String
+    let gatewayResolver: GatewayMediaDataURLResolver?
+    /// The row's key in `disclosure`, so a rebuilt row stays open.
+    let disclosureID: String
+    @Environment(\.chatRowDisclosure) private var disclosure
+    /// Redraws the time when the App Language changes, past the row's gate.
+    @ObservedObject var appLanguage = AppLanguageStore.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var tapped: Bool?
+
+    /// Desktop folds at the same length (`RESULT_FOLDS_AT`).
+    static let foldsAt = 1500
+    private var long: Bool { text.count > Self.foldsAt }
+    private var expanded: Bool {
+        !long || (tapped ?? disclosure?.isExpanded(disclosureID, default: false) ?? false)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle")
+                    .scaledFont(.caption.weight(.bold))
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityHidden(true)
+                Text(AppLocalization.string("\(ref) finished"))
+                    .scaledFont(.caption.weight(.bold))
+                    .foregroundStyle(Color.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 4)
+                if long {
+                    Button {
+                        Haptics.selection()
+                        let opens = !expanded
+                        // Tells the scroller first, as every row that opens does.
+                        disclosure?.willToggle(disclosureID, to: opens)
+                        withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) { tapped = opens }
+                    } label: {
+                        Text(expanded ? AppLocalization.string("Show less") : AppLocalization.string("Show all"))
+                            .scaledFont(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            if expanded {
+                MarkdownText(
+                    source: text,
+                    gatewayMediaDataURL: gatewayResolver.map { resolver in
+                        { path in await resolver.dataURL(for: path) }
+                    }
+                )
+                    .scaledFont(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Text(BotWorkLook.rendered(text))
+                    .scaledFont(.subheadline)
+                    .foregroundStyle(Color.primary)
+                    .lineLimit(6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let time = MessageTimestampFormatter.displayString(for: timestamp) {
+                Text(time)
+                    .scaledFont(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.secondary.opacity(0.08))
+        )
+        .frame(maxWidth: 560, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("work.result")
     }
 }

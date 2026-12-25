@@ -675,9 +675,13 @@ extension VoiceConversationControllerTests {
         let bridge = GPTLiveDelegationBridge(supervisor: supervisor)
         _ = await bridge.handleDelegation(id: "del_1", request: "check the server")
 
-        let changed = await bridge.handleDelegation(id: "del_2", request: "Call me: call me: make it the staging server")
+        let changed = await bridge.handleDelegation(
+            id: "del_2", request: "Call me: call me: make it the staging server",
+            userWords: "Actually, make it the staging server and call me when it's done."
+        )
 
         XCTAssertEqual(jobs.redirects.map(\.0), ["rt-1"], "The change went into the running job")
+        XCTAssertEqual(jobs.redirects.map(\.1), ["(voice) Actually, make it the staging server and call me when it's done."])
         let notes = changed.filter { if case .sessionContext(let text, _, _, _) = $0 { return text.hasPrefix("[Call request:") }; return false }
         XCTAssertEqual(notes.count, 1, "Asked once: \(changed)")
         XCTAssertEqual(supervisor.jobs.first?.callsBackWhenDone, true)
@@ -841,6 +845,50 @@ extension VoiceConversationControllerTests {
         XCTAssertFalse(fenced.instructionBlock(delegation: false).contains("x</reason>"), "A reason can't close its fence")
     }
 
+    /// Issue 5271: Classic holds the host's calls back while it's in use, a
+    /// call begun before the plugin's report included (a CarPlay cold start),
+    /// and lets go in the background and at its end, so no call is held back
+    /// after it.
+    func testClassicHoldsCallPresenceOnlyWhileInUse() async throws {
+        let suite = "HermesCallsTests.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suite) else { return XCTFail("No test defaults") }
+        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        let appState = AppState(defaults: defaults, loadSavedConnection: false)
+        let held = HeldDashboardRequests(baseURL: "https://presence.example")
+        defer { held.shutdown() }
+        appState.installDashboardTicketBridgeForTesting(held.bridge)
+        func holds() throws -> [Int?] {
+            try held.requests(method: "PUT").filter { $0.path.hasSuffix("/calls/presence") }.map {
+                (try JSONSerialization.jsonObject(with: $0.body ?? Data()) as? [String: Any])?["hold_s"] as? Int
+            }
+        }
+        let controller = appState.voiceConversationController
+        defer { controller.stop() }
+
+        controller.beginVoiceTurn(sessionID: "session")
+        appState.syncHermesCallPresence()
+        XCTAssertNil(appState.hermesCallPresenceTask, "the host hasn't said it takes one")
+        appState.applyNotifierPluginReport(["ok": true, "version": "0.326.0", "capabilities": ["hermes-call-presence"]])
+        try await held.waitForRequests(1, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+        appState.syncHermesCallPresence()  // the same call: nothing more to say
+
+        // Kept open in the background: Hermes may ring.
+        controller.suspendRuntimeForLifecycle()
+        try await held.waitForRequests(2, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+
+        controller.stop()
+        controller.beginVoiceTurn(sessionID: "session")
+        try await held.waitForRequests(3, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+        controller.stop()
+        try await held.waitForRequests(4, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+        XCTAssertEqual(try holds(), [90, 0, 90, 0])
+        XCTAssertNil(appState.hermesCallPresenceTask)
+    }
+
     func testAnOlderCallSettingsReadNeverReplacesANewerSaveOrRead() async {
         let suite = "HermesCallsTests.\(UUID().uuidString)"
         guard let defaults = UserDefaults(suiteName: suite) else { return XCTFail("No test defaults") }
@@ -961,6 +1009,11 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(quiet?.payload["quiet_at_screen"] as? Bool, true)
         quiet?.quietAtScreen = false
         XCTAssertEqual(quiet?.payload["quiet_at_screen"] as? Bool, false, "turning it off is sent too")
+        XCTAssertNil(quiet?.payload["ring_near_expiry"], "a host without the setting refuses it")
+        var near = HermesCallSettings(json: ["enabled": true, "when_asked": true, "alerts": true, "ring_near_expiry": false, "min_gap_s": 120, "per_hour": 6, "per_day": 20])
+        XCTAssertEqual(near?.payload["ring_near_expiry"] as? Bool, false)
+        near?.ringNearExpiry = true
+        XCTAssertEqual(near?.payload["ring_near_expiry"] as? Bool, true)
     }
 
     func testARingingCallRingsOnlyWhenItCanBeAnswered() {
@@ -1814,6 +1867,33 @@ extension VoiceConversationControllerTests {
     /// dropped) may have reached the relay, which then forwarded the
     /// Watch's start to the iPhone: the Watch still fetches its handoff.
     /// One the relay refused (it forgot the ring) or never got is a failure.
+    func testARecoveryReadNeverHandsAStartTheWatchsLinkTook() {
+        // A stop push hands it even then: the link's answer may not have reached the Watch.
+        XCTAssertTrue(HermesNativeCalls.handsWatchStart(recovered: false, handedOff: false, startedOverLink: true))
+        XCTAssertFalse(HermesNativeCalls.handsWatchStart(recovered: true, handedOff: false, startedOverLink: true))
+        XCTAssertTrue(HermesNativeCalls.handsWatchStart(recovered: true, handedOff: false, startedOverLink: false))
+        // Handed once, whichever brought it.
+        XCTAssertFalse(HermesNativeCalls.handsWatchStart(recovered: false, handedOff: true, startedOverLink: false))
+        XCTAssertFalse(HermesNativeCalls.handsWatchStart(recovered: true, handedOff: true, startedOverLink: false))
+    }
+
+    func testTheRecoveryReadsLastAsLongAsTheRing() {
+        XCTAssertEqual(HermesRingSettler.followEvery * HermesRingSettler.followReads, HermesNativeCalls.unansweredAfter)
+    }
+
+    func testRingRecoveryStaysOnItsOwnCall() throws {
+        let id = String(repeating: "a", count: 22)
+        for source in ["computer", "watch"] {
+            let data = try JSONSerialization.data(withJSONObject: ["id": id, "settled": "answered", "by": source, "start": "c3RhcnQ"])
+            let value = try XCTUnwrap(HermesRingSettler.recovery(data, for: id, on: .phone))
+            XCTAssertEqual(value.by, .watch)
+            XCTAssertEqual(value.start, source == "watch" ? "c3RhcnQ" : nil)
+            XCTAssertNil(HermesRingSettler.recovery(data, for: "another", on: .phone))
+            let onWatch = HermesRingSettler.recovery(data, for: id, on: .watch)
+            XCTAssertEqual(onWatch?.by, source == "computer" ? .phone : nil)
+        }
+    }
+
     func testASettleThatGotNoAnswerMayStillHaveHandedTheCallOff() async throws {
         let ring = HermesRing(id: Self.ringID, token: Self.ringToken, url: try XCTUnwrap(URL(string: "https://push.example/v1/rings/\(Self.ringID)/settled")))
         let configuration = URLSessionConfiguration.ephemeral
@@ -2328,4 +2408,17 @@ private final class HermesRingSettleStubProtocol: URLProtocol {
         client?.urlProtocol(self, didFailWithError: Self.error ?? URLError(.badServerResponse))
     }
     override func stopLoading() {}
+}
+
+/// Issue 4822: a phone-answered call's voice waits for its ring's settle only
+/// when a Watch may have answered first.
+final class HermesRingSettleWaitTests: XCTestCase {
+    func testVoiceWaitsOnlyWhenAWatchCouldHaveAnsweredFirst() {
+        XCTAssertFalse(HermesRingSettleWait.awaitsSettle(watchSessionActivated: true, watchPaired: false),
+                       "no Watch paired: nothing answers first")
+        XCTAssertTrue(HermesRingSettleWait.awaitsSettle(watchSessionActivated: true, watchPaired: true))
+        XCTAssertTrue(HermesRingSettleWait.awaitsSettle(watchSessionActivated: false, watchPaired: false),
+                      "a cold launch's session isn't up yet: maybe paired")
+        XCTAssertTrue(HermesRingSettleWait.awaitsSettle(watchSessionActivated: false, watchPaired: true))
+    }
 }

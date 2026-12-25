@@ -101,6 +101,8 @@ final class FakeVoiceJobBackend {
     private(set) var kept: [(String?, String, String, Bool)] = []
     /// The call's chat each kept job named, as kept.
     private(set) var keptChats: [String?] = []
+    /// The call id each kept job named, as kept.
+    private(set) var keptCalls: [String?] = []
     /// The reply each kept job had already ended with, if any.
     private(set) var keptEndings: [String?] = []
     /// Chats that are workstreams', and what their calls sent there.
@@ -108,6 +110,8 @@ final class FakeVoiceJobBackend {
     var workstreamReply = VoiceWorkstreamSend(message: AppState.workstreamCallSent, passedOn: true)
     private(set) var workstreamSends: [(String, String)] = []
     private(set) var leftChats: [(String?, String)] = []
+    /// The call id each left chat named.
+    private(set) var leftCalls: [String?] = []
     var activeProfile: String? = "default"
     private(set) var submissions: [(String, String)] = []
     /// Each turn surface reported before a submit: session, text, whether a
@@ -146,6 +150,8 @@ final class FakeVoiceJobBackend {
     var botChat = false
     var severalPrompts = false
     var openMessages: [ChatMessage]?
+    /// Whether a Classic call runs in the chat.
+    var classicCallChat = false
     private(set) var threadSubmissions: [(String, String)] = []
     /// Follow-ups put into a running turn (#451): what each carried, and
     /// Hermes' answers to the next ones (taken in turn; none left means
@@ -190,17 +196,21 @@ final class FakeVoiceJobBackend {
                 return ("rt-\(self.created)", self.storedIDs ? "st-\(self.created)" : nil, madeOn)
             },
             setTitle: { [self] id, title in self.titles.append((id, title)) },
-            keepInRegistry: { [self] profile, id, title, _, fromWatch, chat, endedWith, _ in
+            keepInRegistry: { [self] profile, id, title, _, fromWatch, chat, endedWith, call in
                 self.kept.append((profile, id, title, fromWatch))
                 self.keptChats.append(chat)
                 self.keptEndings.append(endedWith)
+                self.keptCalls.append(call)
             },
             sendToCallWorkstream: { [self] thread, request in
                 guard self.workstreamChats.contains(thread.runtimeSessionID) else { return nil }
                 self.workstreamSends.append((thread.runtimeSessionID, request))
                 return self.workstreamReply
             },
-            callLeftChat: { [self] profile, chat, _ in self.leftChats.append((profile, chat)) },
+            callLeftChat: { [self] profile, chat, call in
+                self.leftChats.append((profile, chat))
+                self.leftCalls.append(call)
+            },
             activeProfile: { [self] in self.activeProfile },
             submit: { [self] id, text in
                 self.submissions.append((id, text))
@@ -285,6 +295,7 @@ final class FakeVoiceJobBackend {
             },
             latestThreadPrompt: { [self] _ in self.threadPrompt },
             isBotChat: { [self] _ in self.botChat },
+            isClassicCallChat: { [self] _ in self.classicCallChat },
             threadAwaitsSeveralPrompts: { [self] _ in self.severalPrompts },
             openThreadMessages: { [self] _ in self.openMessages }
         )
@@ -2553,6 +2564,109 @@ extension VoiceConversationControllerTests {
         XCTAssertTrue(supervisor.noteChatReport("W5: cache cleared.", sessionID: "rt-chat"), "the steer took no turn")
     }
 
+    /// Issue 5271: Classic says a turn Hermes started itself in any chat,
+    /// and stays quiet for one somebody typed, here or on another device.
+    func testClassicSaysATurnHermesStartedItselfInAnOrdinaryChat() {
+        func message(_ id: String, _ role: MessageRole, _ text: String, rowId: Int? = nil) -> ChatMessage {
+            var message = ChatMessage(id: id, role: role, content: text, rawContent: nil, timestamp: "", author: nil, attachments: nil)
+            message.rowId = rowId
+            return message
+        }
+        let (supervisor, fake) = makeThreadSupervisor()
+        supervisor.liveThread = nil
+        fake.classicCallChat = true
+        fake.openMessages = [message("q1", .user, "look into it", rowId: 1)]
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))  // the call's own request
+        fake.openMessages?.append(message("a1", .assistant, "A helper is on it.", rowId: 2))
+
+        // The helper finished: no message begins this turn. One typed while
+        // it runs has a turn of its own.
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.append(message("q2", .user, "thanks"))
+        XCTAssertTrue(supervisor.noteChatReport("The helper found it.", sessionID: "rt-chat"))
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("The helper found it."))
+        XCTAssertNil(supervisor.takePendingNotice(), "said once")
+        fake.openMessages?.append(message("a2", .assistant, "The helper found it.", rowId: 4))
+
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))  // the typed one's
+        XCTAssertFalse(supervisor.noteChatReport("You're welcome.", sessionID: "rt-chat"))
+        fake.openMessages?.append(message("a3", .assistant, "You're welcome.", rowId: 6))
+
+        // Another device's message is only drawn once its turn runs.
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.append(message("q3", .user, "from the desktop", rowId: 7))
+        XCTAssertFalse(supervisor.noteChatReport("Hello, desktop.", sessionID: "rt-chat"))
+        XCTAssertNil(supervisor.takePendingNotice())
+        fake.openMessages?.append(message("a4", .assistant, "Hello, desktop.", rowId: 8))
+
+        // That message had its turn: the next one Hermes starts is said.
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        XCTAssertTrue(supervisor.noteChatReport("Another helper is done.", sessionID: "rt-chat"))
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("Another helper is done."))
+    }
+
+    /// #5277's review: Load earlier puts older messages above the ones a
+    /// turn started with, here with the same words. None of them is new.
+    func testLoadingEarlierMessagesKeepsABackgroundReplySpoken() {
+        func message(_ id: String, _ role: MessageRole, _ text: String, rowId: Int) -> ChatMessage {
+            var message = ChatMessage(id: id, role: role, content: text, rawContent: nil, timestamp: "", author: nil, attachments: nil)
+            message.rowId = rowId
+            return message
+        }
+        let (supervisor, fake) = makeThreadSupervisor()
+        supervisor.liveThread = nil
+        fake.classicCallChat = true
+        fake.openMessages = [message("q2", .user, "yes", rowId: 11), message("a2", .assistant, "Started.", rowId: 12)]
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.insert(contentsOf: [message("q1", .user, "yes", rowId: 1), message("a1", .assistant, "Ok.", rowId: 2)], at: 0)
+        XCTAssertTrue(supervisor.noteChatReport("The helper is done.", sessionID: "rt-chat"))
+
+        // Nor does the next turn take one of them for its prompt.
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        XCTAssertTrue(supervisor.noteChatReport("So is the other.", sessionID: "rt-chat"))
+        // A message from another device still keeps its reply quiet.
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.append(message("q3", .user, "yes", rowId: 15))
+        XCTAssertFalse(supervisor.noteChatReport("Hello.", sessionID: "rt-chat"))
+
+        // A page that holds only replies has a boundary too.
+        supervisor.classicCallPaused(ended: true)
+        fake.openMessages = [message("a9", .assistant, "Still at it.", rowId: 40)]
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.insert(message("q9", .user, "look into it", rowId: 30), at: 0)
+        XCTAssertTrue(supervisor.noteChatReport("The third is done.", sessionID: "rt-chat"))
+    }
+
+    /// Issue 5271: turns run unseen between two Classic calls, and what the
+    /// first never got to say isn't said in the second, maybe another chat.
+    func testAClassicCallsLeftoversNeverReachTheNextOne() {
+        func message(_ id: String, _ role: MessageRole, _ text: String) -> ChatMessage {
+            ChatMessage(id: id, role: role, content: text, rawContent: nil, timestamp: "", author: nil, attachments: nil)
+        }
+        let (supervisor, fake) = makeThreadSupervisor()
+        supervisor.liveThread = nil
+        fake.classicCallChat = true
+        fake.openMessages = [message("q1", .user, "one")]
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        fake.openMessages?.append(message("a1", .assistant, "One."))
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        XCTAssertTrue(supervisor.noteChatReport("Late news.", sessionID: "rt-chat"))
+
+        supervisor.classicCallPaused(ended: false)  // in the background: it still says it
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("Late news."))
+        XCTAssertTrue(supervisor.noteChatReport("Later news.", sessionID: "rt-chat"))
+        supervisor.classicCallPaused(ended: true)
+        XCTAssertNil(supervisor.takePendingNotice())
+
+        fake.openMessages? += [message("q2", .user, "two"), message("a2", .assistant, "Two.")]
+        supervisor.observe(.messageStart(sessionId: "rt-chat"))
+        XCTAssertTrue(supervisor.noteChatReport("New news.", sessionID: "rt-chat"), "an answered message began no turn")
+        // A live call that took over keeps its own.
+        supervisor.liveThread = VoiceThreadTarget(runtimeSessionID: "rt-chat", storedSessionID: nil, title: "")
+        supervisor.classicCallPaused(ended: true)
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("New news."))
+    }
+
     func testAReplayedCompletionIsNotedOnce() {
         let (supervisor, _) = makeThreadSupervisor()
         supervisor.observe(.messageComplete(sessionId: "rt-chat", messageId: "m1", content: "Done.", reasoning: nil))
@@ -2646,7 +2760,7 @@ extension VoiceConversationControllerTests {
         guard case .submit(let prompt, _)? = supervisor.takePendingNotice() else {
             return XCTFail("the reply goes back to the call")
         }
-        XCTAssertTrue(prompt.contains("Hermes replied in the chat"))
+        XCTAssertTrue(prompt.contains("The reply came in the chat"))
         XCTAssertTrue(prompt.contains("Build is green."))
     }
 
@@ -2872,6 +2986,53 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(cancelled, AppLocalization.string("There are no background jobs to cancel.", table: .voice))
         XCTAssertEqual(supervisor.jobs.first?.status, .starting)
         supervisor.reset()
+    }
+
+    func testStoredProgressIsReadOnRequestButNeverAnnouncedAsAResult() async throws {
+        let suite = "StoredProgress.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let app = AppState(defaults: defaults, loadSavedConnection: false)
+        app.activeSessionId = "rt-chat"
+        app.messages = MessageNormalizer.normalizeMessages([
+            .object(["role": .string("assistant"), "content": .string("Earlier answer")]),
+            .object(["role": .string("user"), "content": .string("check the build")]),
+            .object(["role": .string("assistant"), "content": .string(""),
+                     "display_commentary": .array([.string("Checking logs")])])
+        ])
+        let thread = try XCTUnwrap(app.liveVoiceThreadForOpenChat())
+        let read = await app.latestLiveVoiceThreadReply(thread)
+        XCTAssertEqual(read, .commentary("Checking logs", partial: false))
+        let fake = FakeVoiceJobBackend()
+        var backend = fake.backend
+        var reads = 0
+        backend.latestThreadReply = { target in
+            reads += 1
+            return await app.latestLiveVoiceThreadReply(target)
+        }
+        let supervisor = VoiceBackgroundJobSupervisor(backend: backend, pollInterval: .seconds(3_600),
+                                                       threadWaitInterval: .milliseconds(5))
+        supervisor.liveThread = thread
+        let explicit = await supervisor.lastThreadReply()
+        XCTAssertEqual(explicit, "Checking logs")
+        let beforePoll = reads
+        _ = supervisor.startThreadTurn(request: "check the build")
+        guard await waitFor({ supervisor.jobs.first?.status == .running }) else { return }
+        await supervisor.pollOnce()
+        await supervisor.pollOnce()
+        XCTAssertGreaterThan(reads, beforePoll)
+        XCTAssertEqual(supervisor.jobs.first?.status, .finished)
+        XCTAssertNil(supervisor.jobs.first?.result)
+
+        let call = HermesCallRequest(id: "ring", kind: .done, title: "Build", sessionIDs: ["rt-chat"])
+        let target = ConduitNotificationTarget(profile: nil, sessionId: "rt-chat", type: HermesCallRequest.type, call: call)
+        let watch = await app.watchHermesCallOpening(for: target)
+        XCTAssertNil(try XCTUnwrap(watch).result)
+        XCTAssertNil(app.phoneHermesCallOpening(for: call, thread: thread).result)
+        app.messages.append(ChatMessage(id: "final", role: .assistant, content: "Passed", timestamp: "2"))
+        let done = await app.watchHermesCallOpening(for: target)
+        XCTAssertEqual(done?.result, "Passed")
+        XCTAssertEqual(app.phoneHermesCallOpening(for: call, thread: thread).result, "Passed")
     }
 
     func testTheLastReplyIsReadWithoutANewTurn() async {
@@ -4048,7 +4209,7 @@ extension VoiceConversationControllerTests {
         XCTAssertTrue(GPTLiveConversationController.briefing(onWatch: false).contains("open it in Conduit."))
         XCTAssertEqual(WatchBridgeDelegation.statusContext([(number: 1, title: "Book a table", status: "running"),
                                                             (number: 3, title: "Clean", status: "needs_approval")]),
-                       "[Background jobs on Hermes: Job 1 (Book a table): running; Job 3 (Clean): needs_approval_on_the_watch.]")
+                       "[Background jobs: Job 1 (Book a table): running; Job 3 (Clean): needs_approval_on_the_watch.]")
         XCTAssertEqual(WatchBridgeDelegation.statusContext([]), "[Background jobs: none running.]")
         for request in ["Quick: what's on my calendar", "quickly, check the build", "Quick question, what time is it?", "quick"] {
             XCTAssertEqual(WatchBridgeDelegation.removingQuickMarker(request), VoiceThreadRouting.removingQuickMarker(request), request)
@@ -5249,6 +5410,17 @@ final class FakeVoiceBackgroundJobs: VoiceBackgroundJobHandling {
         pending.append(.speak(reply))
         return true
     }
+
+    /// Whether the turn under way is one Hermes started itself.
+    var hermesStartedTurn = false
+
+    func hermesStartedLatestTurn(in sessionIDs: Set<String>) -> Bool { hermesStartedTurn }
+}
+
+/// The open chat's turn, for a hand-back queued behind it.
+@MainActor
+private final class HandBackChat {
+    var isRunning = true
 }
 
 @MainActor
@@ -5256,7 +5428,8 @@ extension VoiceConversationControllerTests {
     private func makeJobController(
         transcript: String = "test",
         jobs: FakeVoiceBackgroundJobs?,
-        submitResult: Bool = true
+        submitResult: Bool = true,
+        queuesBehindRunningTurn: (@MainActor () -> Bool)? = nil
     ) -> (VoiceConversationController, MockCapture, MockGateway, SubmitSpy) {
         let capture = MockCapture(permissionGranted: true)
         let gateway = MockGateway(transcript: transcript, startsPlaybackOnOpen: true)
@@ -5271,6 +5444,7 @@ extension VoiceConversationControllerTests {
             gateway: gateway,
             submit: submitAction,
             interrupt: { true },
+            queuesBehindRunningTurn: queuesBehindRunningTurn,
             backgroundJobs: jobs
         )
         return (controller, capture, gateway, spy)
@@ -5353,6 +5527,149 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(jobs.reports.count, 2, "the same words again later are a new report")
     }
 
+    /// Issue 5271: with the real supervisor, a background agent's reply that
+    /// lands while the user talks waits for the next quiet moment, and is
+    /// said once.
+    func testClassicSaysABackgroundReplyOnceTheUserIsDone() async {
+        let fake = FakeVoiceJobBackend()
+        fake.classicCallChat = true
+        fake.openMessages = []
+        let supervisor = VoiceBackgroundJobSupervisor(backend: fake.backend, pollInterval: .seconds(3_600))
+        let gateway = MockGateway(transcript: "", startsPlaybackOnOpen: true)
+        let spy = SubmitSpy()
+        let controller = VoiceConversationController(
+            capture: MockCapture(permissionGranted: true), playback: MockPlayback(), gateway: gateway,
+            submit: { await spy.submit($0) }, interrupt: { true }, backgroundJobs: supervisor
+        )
+        defer { controller.stop() }
+        controller.beginVoiceTurn(sessionID: "session")
+        await controller.startListening()
+        let start = Date()
+        controller.ingestAudioLevel(0.1, at: start)
+
+        supervisor.observe(.messageStart(sessionId: "session"))
+        controller.receiveAssistantEvent(.started(sessionID: "session"))
+        controller.receiveAssistantEvent(.completed(sessionID: "session", content: "The helper is done."))
+        controller.receiveAssistantEvent(.completed(sessionID: "session", content: "The helper is done."))
+        XCTAssertNil(gateway.stream, "never over the user")
+
+        // Nothing was understood, so Classic listens again: the quiet moment.
+        controller.ingestAudioLevel(0, at: start.addingTimeInterval(1.3))
+        await gateway.waitUntilSpeechAppended(1)
+        XCTAssertEqual(gateway.stream?.appended, ["The helper is done."])
+        XCTAssertTrue(spy.texts.isEmpty)
+        XCTAssertNil(supervisor.takePendingNotice(), "nothing left to say again")
+    }
+
+    /// Issue 5278: words queued behind a turn Hermes started itself get
+    /// their own answer spoken; that turn's reply waits for a quiet moment.
+    func testWordsQueuedBehindATurnHermesStartedGetTheirOwnAnswer() async {
+        let done = VoiceAssistantEvent.completed(sessionID: "session", content: "The helper is done.")
+        let cases: [(Bool, VoiceAssistantEvent)] = [
+            (true, done), (true, .interrupted(sessionID: "session")),
+            (true, .failed(sessionID: "session", message: "Boom")), (false, done)
+        ]
+        for (queue, ends) in cases {
+            let fake = FakeVoiceJobBackend()
+            fake.classicCallChat = true
+            fake.openMessages = []
+            let supervisor = VoiceBackgroundJobSupervisor(backend: fake.backend, pollInterval: .seconds(3_600))
+            let gateway = MockGateway(transcript: "What time is it?", startsPlaybackOnOpen: true)
+            let spy = SubmitSpy()
+            let controller = VoiceConversationController(
+                capture: MockCapture(permissionGranted: true), playback: MockPlayback(), gateway: gateway,
+                submit: { text in
+                    var row = ChatMessage(id: "q", role: .user, content: text, rawContent: nil, timestamp: "", author: nil, attachments: nil)
+                    row.rowId = 9
+                    row.isQueuedPrompt = true
+                    fake.openMessages?.append(row)
+                    return await spy.submit(text)
+                },
+                interrupt: { true }, queuesBehindRunningTurn: { queue }, backgroundJobs: supervisor
+            )
+            defer { controller.stop() }
+            controller.beginVoiceTurn(sessionID: "session")
+            await controller.startListening()
+            supervisor.observe(.messageStart(sessionId: "session"))
+            controller.receiveAssistantEvent(.started(sessionID: "session"))
+            let start = Date()
+            controller.ingestAudioLevel(0.1, at: start)
+            controller.ingestAudioLevel(0, at: start.addingTimeInterval(1.3))
+            await spy.waitUntilSubmitted(1)
+            await drainPendingMainActorWork()
+
+            controller.receiveAssistantEvent(.delta(sessionID: "session", text: "The helper is done."))
+            controller.receiveAssistantEvent(ends)
+            guard queue else {
+                // The words went into that turn, or took its place: as before.
+                await gateway.waitUntilSpeechAppended(1)
+                XCTAssertEqual(gateway.stream?.appended, ["The helper is done."])
+                continue
+            }
+            XCTAssertNil(gateway.stream, "not the answer to the words")
+            XCTAssertEqual(controller.state, .thinking, "still waiting for it")
+
+            supervisor.observe(.messageStart(sessionId: "session"))
+            controller.receiveAssistantEvent(.started(sessionID: "session"))
+            controller.receiveAssistantEvent(.completed(sessionID: "session", content: "It is ten."))
+            await gateway.waitUntilSpeechAppended(1)
+            XCTAssertEqual(gateway.streams.first?.appended, ["It is ten."])
+            if case .completed = ends {
+                await gateway.waitUntilSpeechAppended(2)
+                XCTAssertEqual(gateway.streams.last?.appended, ["The helper is done."], "then the news, once it's quiet")
+            }
+            XCTAssertNil(supervisor.takePendingNotice())
+        }
+    }
+
+    /// #5277's review: a turn's completion sent twice is said once, but
+    /// another turn that ends with the same words is said too.
+    func testClassicSaysTwoBackgroundTurnsWithTheSameWords() {
+        let fake = FakeVoiceJobBackend()
+        fake.classicCallChat = true
+        fake.openMessages = []
+        let supervisor = VoiceBackgroundJobSupervisor(backend: fake.backend, pollInterval: .seconds(3_600))
+        let controller = VoiceConversationController(
+            capture: MockCapture(permissionGranted: true), playback: MockPlayback(), gateway: MockGateway(transcript: ""),
+            submit: { _ in true }, interrupt: { true }, backgroundJobs: supervisor
+        )
+        defer { controller.stop() }
+        controller.beginVoiceTurn(sessionID: "session")
+        for _ in 0..<2 {
+            supervisor.observe(.messageStart(sessionId: "session"))
+            controller.receiveAssistantEvent(.started(sessionID: "session"))
+            controller.receiveAssistantEvent(.completed(sessionID: "session", content: "Done."))
+            controller.receiveAssistantEvent(.completed(sessionID: "session", content: "Done."))
+        }
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("Done."))
+        XCTAssertEqual(supervisor.takePendingNotice(), .speak("Done."))
+        XCTAssertNil(supervisor.takePendingNotice())
+    }
+
+    /// Issue 5271: what holds the host's calls back. A conversation kept
+    /// open in the background isn't in use, and a repeated stop says nothing.
+    func testClassicTellsWhenItsUseChanges() {
+        var changes = 0
+        let controller = VoiceConversationController(
+            capture: MockCapture(permissionGranted: true), playback: MockPlayback(), gateway: MockGateway(transcript: ""),
+            submit: { _ in true }, interrupt: { true }, onUseChanged: { changes += 1 }
+        )
+        controller.stop()
+        XCTAssertEqual(changes, 0)
+        controller.beginVoiceTurn(sessionID: "session")
+        XCTAssertTrue(controller.isConversationInUse)
+        controller.beginVoiceTurn(sessionID: "session")
+        XCTAssertEqual(changes, 1)
+        controller.suspendRuntimeForLifecycle()
+        XCTAssertFalse(controller.isConversationInUse)
+        XCTAssertTrue(controller.hasConversationSession)
+        XCTAssertEqual(changes, 2)
+        controller.stop()
+        XCTAssertFalse(controller.isConversationInUse)
+        XCTAssertFalse(controller.hasConversationSession)
+        XCTAssertEqual(changes, 3)
+    }
+
     func testFailedHandBackSubmissionSpeaksTheFallback() async {
         let jobs = FakeVoiceBackgroundJobs()
         jobs.pending = [.submit(prompt: "HAND-BACK", fallback: "Open it in Conduit.")]
@@ -5384,6 +5701,27 @@ extension VoiceConversationControllerTests {
         // A reply that turns up after the release stays unowned.
         controller.receiveAssistantEvent(.started(sessionID: "session"))
         controller.receiveAssistantEvent(.delta(sessionID: "session", text: "Late."))
+        XCTAssertEqual(gateway.stream?.appended, ["Open it in Conduit."])
+    }
+
+    /// #5284's review: queued behind a turn Hermes started, a hand-back waits
+    /// for it, but not for good when that turn ends without telling the call.
+    func testAHandBackBehindATurnThatEndedUnheardIsReleased() async {
+        let jobs = FakeVoiceBackgroundJobs()
+        jobs.hermesStartedTurn = true
+        jobs.pending = [.submit(prompt: "HAND-BACK", fallback: "Open it in Conduit.")]
+        let chat = HandBackChat()
+        let (controller, _, gateway, spy) = makeJobController(jobs: jobs, queuesBehindRunningTurn: { chat.isRunning })
+        controller.backgroundHandBackStartTimeout = .milliseconds(50)
+
+        controller.beginVoiceTurn(sessionID: "session")
+        await controller.startListening()
+        await spy.waitUntilSubmitted(1)
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertNil(gateway.stream, "the turn ahead of it still runs")
+
+        chat.isRunning = false
+        await gateway.waitUntilSpeechAppended(1)
         XCTAssertEqual(gateway.stream?.appended, ["Open it in Conduit."])
     }
 

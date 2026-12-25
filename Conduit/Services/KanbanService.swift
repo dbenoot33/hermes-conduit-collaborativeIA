@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 @MainActor
@@ -24,6 +25,10 @@ protocol DashboardFileDownloading: AnyObject {
         maxBytes: Int,
         session: URLSession
     ) async throws -> DashboardDownloadedFile
+
+    /// The file as an asset that plays while it arrives (range requests);
+    /// nil when the route sends it only whole.
+    func streamedAsset(path: String, filename: String, session: URLSession) async throws -> AVURLAsset?
 }
 
 extension DashboardTicketBridge: DashboardFileDownloading {}
@@ -177,6 +182,17 @@ final class KanbanService {
         )
     }
 
+    /// A video or sound attachment playing as it arrives; nil for any
+    /// other file, or a Hermes that sends attachments only whole.
+    func streamAttachment(_ attachment: KanbanAttachment, board: String?) async throws -> AVURLAsset? {
+        let kind = GatewayMediaKind(path: attachment.filename)
+        guard kind == .video || kind == .audio, DashboardStreamLoader.playsOnPhone(attachment.filename),
+              let downloader = requester as? any DashboardFileDownloading else { return nil }
+        let path = try withBoard(Self.namespace + "/attachments/" + (try pathComponent(attachment.id)), slug: board)
+        return try await downloader.streamedAsset(path: path, filename: attachment.filename,
+                                                  session: DashboardBackgroundSession.shared)
+    }
+
     func fetchProfiles() async throws -> [KanbanProfile] {
         let response = try await decode(KanbanProfilesResponse.self, path: scoped(Self.namespace + "/profiles"), keptAs: KeptRoute.profiles)
         return response.profiles
@@ -202,6 +218,17 @@ final class KanbanService {
             path: scoped(Self.namespace + "/model-options"),
             keptAs: KeptRoute.modelOptions,
             keepsIf: { !Self.offerable($0).isEmpty }
+        ))
+    }
+
+    /// The models `profile` offers on the board's dashboard, with what
+    /// Hermes says of each: the roster above names them alone. `default` is
+    /// named too, as a dashboard can be started in another profile.
+    func fetchModelProviders(profile: String) async throws -> [ProviderInfo] {
+        AppState.modelProviders(in: try await request(
+            path: DashboardPath.withExplicitProfile(AppState.KeptRoute.modelOptions, profile: profile),
+            method: "GET",
+            body: nil
         ))
     }
 

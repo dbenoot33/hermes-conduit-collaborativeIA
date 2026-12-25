@@ -34,14 +34,6 @@ struct WorkBesideChat: Equatable {
     let openingID = UUID()
 }
 
-/// A workstream's Back beside the list was tapped: its Bot Chat opens with
-/// the Work list once it lands, within a few seconds (issue 3771). Held
-/// here: the Bot Chat can come as a new screen.
-struct BotChatOpensWithWork {
-    let profile: String
-    var at = Date()
-}
-
 extension AppState {
     /// The followed chat the Work panel draws; nil while it opens, or with
     /// none.
@@ -114,26 +106,54 @@ extension AppState {
     /// Work panel's, as a chat window reopens its chat
     /// (`reopenChatWindow`). A failure goes back to the list and says so.
     private func followWorkBeside(_ opening: WorkBesideChat, on runtime: DashboardRuntime) async {
-        let profile = opening.botProfile
-        let target = opening.item.sessionID
-        let resumed: SessionResumeResult
+        guard let chatDashboard = opening.owner?.dashboardID ?? dashboardIDOnScreen else {
+            if workBeside == opening { workBeside = nil }
+            return
+        }
         do {
-            resumed = try await actAcrossAwaits(onRuntime: runtime) { () async throws -> SessionResumeResult in
-                guard let client else { throw CancellationError() }
-                return try await resumeFollowedChat(target, using: client, profile: profile)
+            try await resumeAndFollow(
+                opening.item.sessionID,
+                title: opening.item.shownTitle,
+                dashboardID: chatDashboard,
+                profile: opening.owner?.profile ?? runtimeOnScreen.activeProfile,
+                botProfile: opening.botProfile,
+                on: runtime,
+                // Back, another workstream, or a switch while it resumed.
+                stillWanted: { [weak self] in self?.workBeside == opening }
+            ) { [weak self] ids in
+                var shown = opening
+                shown.ids = ids
+                shown.isOpening = false
+                self?.workBeside = shown
             }
         } catch {
             guard workBeside == opening else { return }
             workBeside = nil
             showChatOpenFailure(AppLocalization.string("Couldn't open that chat. Try again."))
-            return
         }
-        // Back, another workstream, or a switch while it resumed.
-        guard workBeside == opening else { return }
-        guard let chatDashboard = opening.owner?.dashboardID ?? dashboardIDOnScreen else {
-            workBeside = nil
-            return
+    }
+
+    /// Resumes `target` on `runtime` and follows it as a panel's copy (the
+    /// Work panel's workstream, the film chat in Studio's Room): `adopt`
+    /// names the panel's ids before the copy joins the followed chats, so
+    /// it's kept as one on show. Nothing is followed once `stillWanted`
+    /// says the panel moved on while it resumed. Throws the resume's
+    /// failure.
+    func resumeAndFollow(
+        _ target: String,
+        title: String,
+        dashboardID chatDashboard: UUID,
+        profile chatProfile: String,
+        botProfile profile: String,
+        on runtime: DashboardRuntime,
+        stillWanted: () -> Bool,
+        adopt: (Set<String>) -> Void
+    ) async throws {
+        let resumed: SessionResumeResult = try await actAcrossAwaits(onRuntime: runtime) { () async throws -> SessionResumeResult in
+            guard let client else { throw CancellationError() }
+            return try await resumeFollowedChat(target, using: client, profile: profile)
         }
+        guard stillWanted() else { return }
         let stored = resumed.storedSessionId ?? target
         runtime.conversationIdentityIndex.recordAuthoritative(
             runtimeID: resumed.sessionId,
@@ -146,16 +166,14 @@ extension AppState {
         let chat = BackgroundChat(
             sessionIDs: ids,
             durableSessionID: stored,
-            title: opening.item.shownTitle,
+            title: title,
             dashboardID: chatDashboard,
-            profile: opening.owner?.profile ?? runtimeOnScreen.activeProfile,
+            profile: chatProfile,
+            runsIn: profile,
             isBotChat: false,
             state: state
         )
-        var shown = opening
-        shown.ids = ids
-        shown.isOpening = false
-        workBeside = shown
+        adopt(ids)
         backgroundChats = BackgroundChat.adding(chat, to: currentBackgroundChats(), keeping: keptChatIDs)
         besideChatLive.moved(keeping: backgroundChats)
         await rereadFollowedTurn(resumed, seeded: state, on: runtime, profile: profile)
@@ -213,7 +231,7 @@ extension AppState {
     /// (`isPassingReopenFailure`), rather than either showing the chat as
     /// empty.
     func resumeFollowedChat(_ target: String, using client: HermesClient, profile: String) async throws -> SessionResumeResult {
-        let scope = profile == "default" ? nil : profile
+        let scope = Self.followedChatScope(profile, on: client)
         do {
             return try await openChatResumeSession(target, using: client, compact: false, profile: scope)
         } catch let refusal as RpcError where HermesClient.isResumeTooLongError(refusal) {
@@ -237,6 +255,13 @@ extension AppState {
         }
     }
 
+    /// The profile a followed chat's own requests name. "default" goes
+    /// unnamed only on a client that is on it: any other would send the
+    /// request to its own profile instead.
+    static func followedChatScope(_ profile: String, on client: HermesClient) -> String? {
+        profile == "default" && (client.profile ?? "default") == "default" ? nil : profile
+    }
+
     /// A copy seeded running from its resume reads its turn again once it's
     /// followed: an end (`messageComplete`, `sessionBusy(false)`) that came
     /// while it resumed, or while the compact fallback read its history,
@@ -250,9 +275,9 @@ extension AppState {
         profile: String
     ) async {
         guard state.turnState.isRunning else { return }
-        let scope = profile == "default" ? nil : profile
         let running: Bool? = try? await actAcrossAwaits(onRuntime: runtime) { () async throws -> Bool? in
             guard let client else { return nil }
+            let scope = Self.followedChatScope(profile, on: client)
             return try await client.sessionRunning(resumed.sessionId, profile: scope)
         }
         guard running == false, state.turnState.isRunning else { return }

@@ -30,9 +30,18 @@ enum KeychainHelper {
         /// Changes an existing item's accessibility class, which a data
         /// update never does.
         func setAccessibility(_ accessibility: CFString, for query: [String: Any]) -> Int32
+        /// errSecSuccess when an item matches, errSecItemNotFound when none
+        /// does, anything else when the Keychain couldn't be read just now.
+        func status(for query: [String: Any]) -> Int32
     }
 
     struct SystemKeychainBackend: Backend {
+        func status(for query: [String: Any]) -> Int32 {
+            var read = query
+            read[kSecMatchLimit as String] = kSecMatchLimitOne
+            return SecItemCopyMatching(read as CFDictionary, nil)
+        }
+
         func data(for query: [String: Any]) -> Data? {
             var read = query
             read[kSecReturnData as String] = true
@@ -111,9 +120,11 @@ enum KeychainHelper {
     private static let pendingServerSignOutsKey = "hermes-conduit.pending-server-sign-outs.v1"
     private static let pushRegistrationKey = "hermes-conduit.push-registration.v1"
     private static let customHeadersKey = "hermes-conduit.custom-headers.v1"
+    static let clientCertificatesKey = "hermes-conduit.client-certificates.v1"
     private static let healthSyncKeyAccount = "hermes-conduit.health-sync-key.v1"
     private static let phoneSyncKeyAccount = "hermes-conduit.phone-sync-key.v1"
     private static let shortcutInboxKeyAccount = "hermes-conduit.shortcut-inbox-key.v1"
+    private static let hermesCloudAccount = "hermes-conduit.hermes-cloud.v1"
     private static let service = "com.milim.conduit"
 
     static func saveConnection(_ conn: HermesConnection) {
@@ -186,10 +197,95 @@ enum KeychainHelper {
         save(data, account: customHeadersKey, accessibility: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly)
     }
 
+    /// Guest access (GuestAccessStore): every owner who shares bots with
+    /// this device, with this device's keys for each. Never synced: a
+    /// guest's keys stay on the device that joined.
+    static let guestAccessKey = "hermes-conduit.guest-access.v1"
+
+    /// What the saved guest records read as: none, their bytes, or an item the
+    /// Keychain couldn't read right now (locked, or a failed read). The last is
+    /// never treated as no records, so a save never overwrites records it couldn't see.
+    enum GuestAccessRead: Equatable {
+        case empty
+        case data(Data)
+        case unreadable
+    }
+
+    /// Notices whose guest record is gone, kept until GuestApp consumes them.
+    static let guestPendingNoticesKey = "hermes-conduit.guest-pending-notices.v1"
+
+    /// Bind reads, writes and deletes to the same backend for the lifetime of a guest store.
+    /// A late mailbox completion must not follow a test backend swap into the next store.
+    struct GuestStorage {
+        private let backend = KeychainHelper.backend
+
+        private func queries(_ account: String) -> [[String: Any]] {
+            [KeychainHelper.scopedQuery(account: account), KeychainHelper.legacyQuery(account: account)]
+        }
+
+        private func read(_ account: String) -> GuestAccessRead {
+            let keys = queries(account)
+            for query in keys {
+                if let data = backend.data(for: query) { return .data(data) }
+            }
+            return keys.allSatisfy { backend.status(for: $0) == errSecItemNotFound } ? .empty : .unreadable
+        }
+
+        private func clear(_ account: String) -> Bool {
+            let keys = queries(account)
+            for query in keys { backend.delete(query) }
+            return keys.allSatisfy { backend.status(for: $0) == errSecItemNotFound }
+        }
+
+        func readAccess() -> GuestAccessRead { read(KeychainHelper.guestAccessKey) }
+        func saveAccess(_ data: Data) -> Bool {
+            KeychainHelper.save(data, account: KeychainHelper.guestAccessKey, backend: backend)
+        }
+        func clearAccess() -> Bool { clear(KeychainHelper.guestAccessKey) }
+        func readNotices() -> GuestAccessRead { read(KeychainHelper.guestPendingNoticesKey) }
+        @discardableResult func saveNotices(_ data: Data) -> Bool {
+            KeychainHelper.save(data, account: KeychainHelper.guestPendingNoticesKey, backend: backend)
+        }
+        @discardableResult func clearNotices() -> Bool { clear(KeychainHelper.guestPendingNoticesKey) }
+    }
+
+    @discardableResult
+    static func saveGuestAccess(_ data: Data) -> Bool { GuestStorage().saveAccess(data) }
+    static func readGuestAccess() -> GuestAccessRead { GuestStorage().readAccess() }
+    @discardableResult
+    static func clearGuestAccess() -> Bool { GuestStorage().clearAccess() }
+
     static func loadCustomHeaders() -> [String: [CustomHeader]] {
         guard let data = load(account: customHeadersKey),
               let headers = try? JSONDecoder().decode([String: [CustomHeader]].self, from: data) else { return [:] }
         return headers
+    }
+
+    /// Client certificates (mTLS), keyed by secure server origin
+    /// (ClientCertificates.swift): each PKCS #12 file with its password.
+    /// Readable after first unlock like the extra headers, so background
+    /// reconnects pass a proxy that asks for one too.
+    /// Whether the certificates were written.
+    @discardableResult
+    static func saveClientCertificates(_ certificates: [String: StoredClientCertificate]) -> Bool {
+        guard !certificates.isEmpty else {
+            delete(account: clientCertificatesKey)
+            // A refused delete leaves the record: say so, as a refused write does.
+            return backend.status(for: scopedQuery(account: clientCertificatesKey)) == errSecItemNotFound
+        }
+        guard let data = try? JSONEncoder().encode(certificates) else { return false }
+        return save(data, account: clientCertificatesKey, accessibility: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly)
+    }
+
+    /// The saved certificates, an empty map when there are none, or nil when
+    /// the Keychain couldn't be read (or the record decoded): then the store
+    /// neither caches nor writes, so one edit never overwrites the others.
+    static func loadClientCertificates() -> [String: StoredClientCertificate]? {
+        if let data = load(account: clientCertificatesKey) {
+            return try? JSONDecoder().decode([String: StoredClientCertificate].self, from: data)
+        }
+        let scoped = backend.status(for: scopedQuery(account: clientCertificatesKey))
+        return scoped == errSecItemNotFound ? [:] : nil
     }
 
     /// The raw legacy global Cloudflare record (origin included), read only
@@ -279,23 +375,68 @@ enum KeychainHelper {
         delete(account: "\(shortcutInboxKeyAccount).\(scope)")
     }
 
+    // MARK: Hermes Cloud
+
+    /// The Nous Portal sign-in and the agent addresses it last listed
+    /// (HermesCloudPortal). This device only, readable after first unlock:
+    /// a background reconnect renews an agent's grant with it.
+    @discardableResult
+    static func saveHermesCloudState(_ data: Data) -> Bool {
+        save(data, account: hermesCloudAccount)
+    }
+
+    static func loadHermesCloudState() -> Data? {
+        load(account: hermesCloudAccount)
+    }
+
+    static func clearHermesCloudState() {
+        delete(account: hermesCloudAccount)
+    }
+
     // MARK: Dashboard registry (multi-server, #148)
 
     static let dashboardRegistryAccount = "hermes-conduit.dashboard-registry.v1"
 
-    static func saveDashboardRegistryData(_ data: Data) {
+    @discardableResult
+    static func saveDashboardRegistryData(_ data: Data) -> Bool {
         save(data, account: dashboardRegistryAccount)
+    }
+
+    static var dashboardRegistryIsAbsent: Bool {
+        backend.status(for: legacyQuery(account: dashboardRegistryAccount)) == errSecItemNotFound
     }
 
     static func loadDashboardRegistryData() -> Data? {
         load(account: dashboardRegistryAccount)
     }
 
-    /// Removes the registry record. Used by tests to reset cross-test
-    /// Keychain state; production never deletes the registry (migration
-    /// idempotency depends on its presence).
+    /// Removes the registry record and its set-aside copy. Used by tests to
+    /// reset cross-test Keychain state; production never deletes the
+    /// registry (migration idempotency depends on its presence).
     static func clearDashboardRegistry() {
         delete(account: dashboardRegistryAccount)
+        clearSetAsideDashboardRegistry()
+    }
+
+    /// A registry record this build couldn't read in full (a newer build's,
+    /// or damaged), kept for a build that can (issue 4706).
+    static let setAsideDashboardRegistryAccount = "hermes-conduit.dashboard-registry.v1.set-aside"
+
+    @discardableResult
+    static func saveSetAsideDashboardRegistryData(_ data: Data) -> Bool {
+        save(data, account: setAsideDashboardRegistryAccount)
+    }
+
+    static var setAsideDashboardRegistryIsAbsent: Bool {
+        backend.status(for: legacyQuery(account: setAsideDashboardRegistryAccount)) == errSecItemNotFound
+    }
+
+    static func loadSetAsideDashboardRegistryData() -> Data? {
+        load(account: setAsideDashboardRegistryAccount)
+    }
+
+    static func clearSetAsideDashboardRegistry() {
+        delete(account: setAsideDashboardRegistryAccount)
     }
 
     // MARK: Dashboard-scoped secure records (multi-server, #148)
@@ -311,9 +452,10 @@ enum KeychainHelper {
         "\(base).\(dashboardID.uuidString)"
     }
 
-    static func saveConnection(_ conn: HermesConnection, dashboardID: UUID) {
-        guard let data = try? JSONEncoder().encode(conn) else { return }
-        save(data, account: scopedAccount(key, dashboardID: dashboardID))
+    @discardableResult
+    static func saveConnection(_ conn: HermesConnection, dashboardID: UUID) -> Bool {
+        guard let data = try? JSONEncoder().encode(conn) else { return false }
+        return save(data, account: scopedAccount(key, dashboardID: dashboardID))
     }
 
     static func loadConnection(dashboardID: UUID) -> HermesConnection? {
@@ -355,7 +497,8 @@ enum KeychainHelper {
         delete(account: scopedAccount(nativeOAuthTokensKey, dashboardID: dashboardID))
     }
 
-    static func saveDashboardCookies(_ data: Data, dashboardID: UUID) {
+    @discardableResult
+    static func saveDashboardCookies(_ data: Data, dashboardID: UUID) -> Bool {
         save(data, account: scopedAccount(dashboardCookieKey, dashboardID: dashboardID))
     }
 
@@ -367,12 +510,16 @@ enum KeychainHelper {
         delete(account: scopedAccount(dashboardCookieKey, dashboardID: dashboardID))
     }
 
-    static func saveCredentials(_ credentials: DashboardCredentials, dashboardID: UUID) {
-        guard let data = try? JSONEncoder().encode(credentials) else { return }
+    /// Whether the Keychain took it (issue 4852: a caller that would undo
+    /// something on a failed write knows it failed).
+    @discardableResult
+    static func saveCredentials(_ credentials: DashboardCredentials, dashboardID: UUID) -> Bool {
+        guard let data = try? JSONEncoder().encode(credentials) else { return false }
         let account = scopedAccount(credentialsKey, dashboardID: dashboardID)
-        save(data, account: account, accessibility: credentialsAccessibility)
+        guard save(data, account: account, accessibility: credentialsAccessibility) else { return false }
         // Saved over an earlier build's password, the item kept its class.
         moveCredentialsAccessibility(account: account, force: true)
+        return true
     }
 
     static func loadCredentials(dashboardID: UUID) -> DashboardCredentials? {
@@ -420,13 +567,47 @@ enum KeychainHelper {
         return stored
     }
 
-    static func saveCloudflareKeychainRecord(_ record: CloudflareAccessKeychainRecord, dashboardID: UUID) {
-        guard let data = try? JSONEncoder().encode(record) else { return }
-        save(
+    /// Whether the Keychain took it (issue 4972: the migration keeps the old
+    /// record when the copy didn't land).
+    @discardableResult
+    static func saveCloudflareKeychainRecord(_ record: CloudflareAccessKeychainRecord, dashboardID: UUID) -> Bool {
+        guard let data = try? JSONEncoder().encode(record) else { return false }
+        return save(
             data,
             account: scopedAccount(cloudflareAccessKey, dashboardID: dashboardID),
             accessibility: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         )
+    }
+
+    /// Moves one dashboard's scoped records (ticket, cookie mirror, native
+    /// grant, password, Cloudflare token) to another: each goes only where
+    /// the other has none of its own, and leaves once the other has one
+    /// (issue 4710, a set-aside row skipped for one at its address).
+    @discardableResult
+    static func moveScopedRecords(from source: UUID, to target: UUID) -> Bool {
+        guard source != target else { return true }
+        var moved = true
+        let bases: [(String, CFString)] = [
+            (key, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
+            (dashboardCookieKey, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
+            (nativeOAuthTokensKey, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
+            (credentialsKey, credentialsAccessibility),
+            (cloudflareAccessKey, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly),
+        ]
+        for (base, accessibility) in bases {
+            let from = scopedAccount(base, dashboardID: source)
+            guard let data = load(account: from) else { continue }
+            let to = scopedAccount(base, dashboardID: target)
+            if load(account: to) == nil, !save(data, account: to, accessibility: accessibility) {
+                moved = false
+                continue
+            }
+            // A delete refused leaves a copy under an id no row has, which
+            // nothing reads; the move counts as done, so a retry can't copy
+            // it back over a later sign-out of the row kept.
+            delete(account: from)
+        }
+        return moved
     }
 
     /// Whether the record was written.
@@ -434,7 +615,8 @@ enum KeychainHelper {
     private static func save(
         _ data: Data,
         account: String,
-        accessibility: CFString = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        accessibility: CFString = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        backend: Backend = KeychainHelper.backend
     ) -> Bool {
         let query = scopedQuery(account: account)
         // Accessibility belongs to a Keychain item at creation. Including it
@@ -462,8 +644,46 @@ enum KeychainHelper {
     }
 
     static func clearConnection() {
-        delete(account: key)
-        delete(account: dashboardCookieKey)
+        retireLegacySession(keepingTicket: false, keepingCookies: false)
+    }
+
+    static func retireLegacySession(keepingTicket: Bool, keepingCookies: Bool) {
+        if !keepingTicket { delete(account: key) }
+        if !keepingCookies { delete(account: dashboardCookieKey) }
+    }
+
+    static var legacySignInRecordsAbsent: Bool {
+        backend.status(for: legacyQuery(account: credentialsKey)) == errSecItemNotFound
+            && backend.status(for: legacyQuery(account: cloudflareAccessKey)) == errSecItemNotFound
+    }
+
+    static func legacySessionIsAbsent(cookiesOnly: Bool) -> Bool {
+        (cookiesOnly || backend.status(for: legacyQuery(account: key)) == errSecItemNotFound)
+            && backend.status(for: legacyQuery(account: dashboardCookieKey)) == errSecItemNotFound
+    }
+
+    /// Only fill a missing slot. A read error isn't absence and a newer
+    /// scoped session wins even if it arrived between the check and insert.
+    static func retryLegacySession(_ pending: inout SavedDashboard.PendingLegacySession, dashboardID: UUID) {
+        func stillPending(_ base: String) -> Bool {
+            let target = scopedAccount(base, dashboardID: dashboardID)
+            // Omitting service matches both the current service and the
+            // historical account-only item that load(account:) also reads.
+            switch backend.status(for: legacyQuery(account: target)) {
+            case errSecSuccess: return false
+            case errSecItemNotFound: break
+            default: return true
+            }
+            guard let data = load(account: base) else {
+                return backend.status(for: legacyQuery(account: base)) != errSecItemNotFound
+            }
+            var insert = scopedQuery(account: target)
+            insert[kSecValueData as String] = data
+            insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            return backend.add(insert) != errSecSuccess
+        }
+        if pending.ticket { pending.ticket = stillPending(key) }
+        if pending.cookies { pending.cookies = stillPending(dashboardCookieKey) }
     }
 
     private static func delete(account: String) {
@@ -484,5 +704,12 @@ enum KeychainHelper {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrAccount as String: account
         ]
+    }
+}
+
+extension KeychainHelper.Backend {
+    /// Backends with no read errors of their own (the tests' in-memory ones).
+    func status(for query: [String: Any]) -> Int32 {
+        data(for: query) == nil ? errSecItemNotFound : errSecSuccess
     }
 }

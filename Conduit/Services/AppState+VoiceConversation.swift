@@ -31,6 +31,7 @@ extension AppState {
         // losing signal): the turn, and a yes or no in it, wait for the
         // connection rather than fail (#1060).
         await waitForTransportIfDropped()
+        guard !Task.isCancelled else { return false }
         // Classic joined a turn paused on an approval or question (a call
         // from Hermes, issue 2791): the words answer it as in Classic's own
         // answer window, a steer, and the turn's reply is the one this voice
@@ -50,6 +51,7 @@ extension AppState {
             // how it went.
             await answerWaitingBySpeech(transcript)
         }
+        guard !Task.isCancelled else { return false }
         // A scheduled run's call talks in a new chat: its first turn carries
         // the run's latest messages (issue 4376), put back if it didn't go.
         let runContext = classicCallRunContext
@@ -68,6 +70,14 @@ extension AppState {
         return sent
     }
 
+    /// Words `submitVoiceTranscript` sends now wait for a turn of their own
+    /// behind the running one. Not when they answer a card that turn waits
+    /// on, nor on a gateway without Queue, known once it refused them.
+    var voiceWordsQueueBehindRunningTurn: Bool {
+        turnState.isRunning && chatBusyInputMode == .queue && !openChatWaitsOnUserAnswer
+            && client?.refusesQueuedPrompts != true
+    }
+
     /// Speech while Hermes thinks: the words steer the running turn, as
     /// the composer's Steer does, whatever the composer's busy mode is.
     /// With no running turn the controller sends them as a new turn; a
@@ -77,7 +87,9 @@ extension AppState {
         // card waiting) answers it, and the turn goes on from there.
         // Mid-reconnect, wait for the chat to be back first (#1060).
         await waitForTransportIfDropped()
+        guard !Task.isCancelled else { return .failed }
         if await answerWaitingBySpeech(text) { return .steered }
+        guard !Task.isCancelled else { return .failed }
         switch turnState {
         case .running:
             return await steer(text, surfacesFailure: false) ? .steered : .failed
@@ -502,7 +514,10 @@ extension AppState {
     func refreshVoiceCapabilities() async {
         let profile = activeProfile
         guard isConnected, let bridge = dashboardTicketBridge else {
-            voiceCapabilitySnapshot = .unavailable
+            // A drop says nothing about the host's voice: the last answer
+            // stands until the reconnect's, so a reply played before that one
+            // is in isn't read in this iPhone's voice instead (issue 5291).
+            if !keepsVoiceThroughDrop { voiceCapabilitySnapshot = .unavailable }
             isVoiceEnabled = false
             voiceConversationController.setGateway(nil)
             refreshReadAloudGateway()
@@ -536,7 +551,11 @@ extension AppState {
             objectWillChange.send()
         }
         let capability = service.snapshot.capability
-        if voiceCapabilitySnapshot != capability { voiceCapabilitySnapshot = capability }
+        // Dropped again while it was read: no answer, so the last one stands.
+        if capability.isGatewayConnected || isConnected || !keepsVoiceThroughDrop {
+            if voiceCapabilitySnapshot != capability { voiceCapabilitySnapshot = capability }
+            voiceCapabilityProfile = profile
+        }
         var preferences = loadVoiceProfilePreferences(profile: profile)
         // PR #159 authority, enforced centrally: while the controller owns a
         // live Voice session for THIS profile, its live mute is
@@ -560,6 +579,7 @@ extension AppState {
         if voicePushToTalkEnabled != (preferences.pushToTalk ?? false) {
             voicePushToTalkEnabled = preferences.pushToTalk ?? false
         }
+        if voiceTurnPause != (preferences.turnPause ?? .standard) { voiceTurnPause = preferences.turnPause ?? .standard }
         if chatVoiceButtonOverride != preferences.chatVoiceButton { chatVoiceButtonOverride = preferences.chatVoiceButton }
         voiceConversationController.setProfilePreferences(preferences)
         // Voice settings shows this profile's unsaved calls, not the last one's.
@@ -686,6 +706,16 @@ extension AppState {
         return true
     }
 
+    /// How long a pause ends a turn in Classic voice (issue 5268). Applies
+    /// at once, also in an open conversation.
+    @discardableResult
+    func setVoiceTurnPause(_ pause: VoiceTurnPause) -> Bool {
+        guard isConnected else { return false }
+        updateActiveProfileVoicePreferences { $0.turnPause = pause == .standard ? nil : pause }
+        voiceTurnPause = pause
+        return true
+    }
+
     /// The mic in a chat's composer on this profile: nil
     /// follows the app's choice (Settings > Appearance).
     @discardableResult
@@ -796,11 +826,75 @@ extension AppState {
         case stop
     }
 
+    /// The live call screen currently presented on the phone, if any.
+    private var shownLiveVoiceScreen: VoiceCallEngine? {
+        showQwenLiveSheet ? .qwenLive
+            : showGeminiLiveSheet ? .geminiLive
+            : showGPTLiveSheet ? .gptLive
+            : showGrokLiveSheet ? .grokLive
+            : showLocalLiveSheet ? .localLive
+            : nil
+    }
+
+    /// The fallback to record when switching from the call currently on screen
+    /// to a third-party live mode that may stop on provider consent (#5185).
+    /// Switching from one unconsented consent panel to another keeps the
+    /// original prior mode instead of bouncing back to an unconsented provider.
+    private func consentFallbackForSwitch(
+        to choice: VoiceModeChoice,
+        handsFreeLocalLive: Bool
+    ) -> VoiceModeConsentFallback? {
+        guard !handsFreeLocalLive, let targetConsent = choice.liveConsentMode else { return nil }
+        if showVoiceSheet || voiceConversationController.hasLiveVoiceSession {
+            return VoiceModeConsentFallback(
+                choice: .classic,
+                handsFreeLocalLive: false,
+                awaitingMode: targetConsent,
+                profile: activeProfile,
+                dashboardID: activeDashboardID
+            )
+        }
+        guard let shownLiveScreen = shownLiveVoiceScreen else { return nil }
+        if shownLiveScreen == .localLive {
+            let localAgent = callRunsLocalLiveAgent
+            return VoiceModeConsentFallback(
+                choice: localAgent ? .local : .classic,
+                handsFreeLocalLive: !localAgent,
+                awaitingMode: targetConsent,
+                profile: activeProfile,
+                dashboardID: activeDashboardID,
+                microphoneMuted: isLiveVoiceMicrophoneMuted(.localLive)
+            )
+        }
+        if awaitingConsent(for: shownLiveScreen) != nil {
+            guard let existing = voiceModeConsentFallback,
+                  existing.awaitingMode == shownLiveScreen.liveVoiceModeName,
+                  existing.profile == activeProfile,
+                  existing.dashboardID == activeDashboardID else { return nil }
+            return VoiceModeConsentFallback(
+                choice: existing.choice,
+                handsFreeLocalLive: existing.handsFreeLocalLive,
+                awaitingMode: targetConsent,
+                profile: existing.profile,
+                dashboardID: existing.dashboardID,
+                microphoneMuted: existing.microphoneMuted
+            )
+        }
+        return VoiceModeConsentFallback(
+            choice: VoiceModeChoice(engine: shownLiveScreen),
+            handsFreeLocalLive: false,
+            awaitingMode: targetConsent,
+            profile: activeProfile,
+            dashboardID: activeDashboardID,
+            microphoneMuted: isLiveVoiceMicrophoneMuted(shownLiveScreen)
+        )
+    }
+
     /// The first half of a mode switch: the call hangs up, the mode is
     /// saved, and its screen slides away. A second pick meanwhile is
     /// dropped: two switches interleaving could save one mode and open
     /// another. A pick on the new mode's screen is a switch of its own.
-    private func handOffVoiceMode(to choice: VoiceModeChoice) async -> VoiceModeHandoff {
+    private func handOffVoiceMode(to choice: VoiceModeChoice, handsFreeLocalLive: Bool = false) async -> VoiceModeHandoff {
         guard !isSwitchingVoiceMode else { return .stop }
         isSwitchingVoiceMode = true
         defer {
@@ -816,16 +910,16 @@ extension AppState {
             liveThread: voiceBackgroundJobSupervisor.liveThread, localLiveOwnChat: localLiveOwnChat,
             isDeleted: { [voiceBackgroundJobSupervisor] in voiceBackgroundJobSupervisor.isDeletedChat($0) }
         )
-        let shownLiveScreen: VoiceCallEngine? = showQwenLiveSheet ? .qwenLive
-            : showGeminiLiveSheet ? .geminiLive
-            : showGPTLiveSheet ? .gptLive
-            : showGrokLiveSheet ? .grokLive
-            : showLocalLiveSheet ? .localLive
-            : nil
+        let shownLiveScreen = shownLiveVoiceScreen
         voiceModeSwitchDismissing = shownLiveScreen
         if classicWasOpen || voiceConversationController.hasLiveVoiceSession { closeVoiceConversation() }
         endLiveVoiceCall()
-        applyVoiceMode(choice)
+        if handsFreeLocalLive {
+            setLocalLiveAgent(false)
+            setLocalLiveEnabled(true)
+        } else {
+            applyVoiceMode(choice)
+        }
         guard isConnected else {
             errorMessage = AppLocalization.string("Reconnect to Hermes to start voice.")
             return .stop
@@ -854,7 +948,11 @@ extension AppState {
     /// profile's mode, as Settings > Voice > Voice mode saves it, and the
     /// call hangs up and starts again in the new mode, in the chat it was
     /// working in.
-    func switchVoiceMode(to choice: VoiceModeChoice) async {
+    func switchVoiceMode(
+        to choice: VoiceModeChoice,
+        handsFreeLocalLive: Bool = false,
+        startsMuted: Bool = false
+    ) async {
         // A long chat's call keeps that chat as its home in the new mode
         // (notifier issue 1247): its requests go on in the side chat they
         // ran in, the chat still the call's home (Eric, 2026-12-13).
@@ -862,6 +960,7 @@ extension AppState {
         // (issue 4376): a Classic one whose first words haven't gone yet
         // takes the run as its home again, and the run's latest messages,
         // still unsent, go with the new mode's first request.
+        let nextConsentFallback = consentFallbackForSwitch(to: choice, handsFreeLocalLive: handsFreeLocalLive)
         let supervisor = voiceBackgroundJobSupervisor
         let unsentClassicRunContext = classicCallRunContext
         let unsentClassicRun = unsentClassicRunContext == nil ? nil : classicCallRun
@@ -869,7 +968,13 @@ extension AppState {
         let unsentLiveRunContext = supervisor.sideChatHomeTakesNoTurns ? supervisor.sideChatContext : nil
         var home = unsentClassicRun ?? supervisor.sideChatHome
         var homeTakesNoTurns = unsentClassicRun != nil || supervisor.sideChatHomeTakesNoTurns
-        guard case .proceed(let handedThread) = await handOffVoiceMode(to: choice) else { return }
+        guard case .proceed(let handedThread) = await handOffVoiceMode(to: choice, handsFreeLocalLive: handsFreeLocalLive) else {
+            if !isSwitchingVoiceMode {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
+            return
+        }
         // Its first request already made the call's own chat: the new mode
         // goes on there, the run no longer its home.
         if homeTakesNoTurns, unsentClassicRun == nil, let handedThread, handedThread != home {
@@ -878,7 +983,8 @@ extension AppState {
         }
         let homeLeft: VoiceThreadTarget? = home.flatMap { voiceBackgroundJobSupervisor.isDeletedChat($0) ? nil : $0 }
         let thread = home == nil ? handedThread : homeLeft
-        if let thread, home != nil, choice.engine != nil {
+        let targetEngine: VoiceCallEngine? = handsFreeLocalLive ? .localLive : choice.engine
+        if let thread, home != nil, targetEngine != nil {
             voiceBackgroundJobSupervisor.pendingSideChat = thread
             voiceBackgroundJobSupervisor.pendingSideChatTakesNoTurns = homeTakesNoTurns
             // The side chat the call already runs in goes on in the new mode
@@ -897,12 +1003,34 @@ extension AppState {
             }
         }
         defer { voiceBackgroundJobSupervisor.pendingSideChat = nil }
-        switch choice.engine {
-        case .geminiLive: openGeminiLiveConversation(attachingTo: home == nil ? thread : nil)
-        case .qwenLive: openQwenLiveConversation(attachingTo: home == nil ? thread : nil)
-        case .gptLive: openGPTLiveConversation(attachingTo: home == nil ? thread : nil)
-        case .grokLive: openGrokLiveConversation(attachingTo: home == nil ? thread : nil)
-        case .localLive: openLocalLiveConversation(attachingTo: home == nil ? thread : nil)
+        voiceModeConsentFallback = nextConsentFallback
+        consentFallbackStartsMutedEngine = startsMuted ? targetEngine : nil
+        switch targetEngine {
+        case .geminiLive:
+            if !openGeminiLiveConversation(attachingTo: home == nil ? thread : nil) {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
+        case .qwenLive:
+            if !openQwenLiveConversation(attachingTo: home == nil ? thread : nil) {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
+        case .gptLive:
+            if !openGPTLiveConversation(attachingTo: home == nil ? thread : nil) {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
+        case .grokLive:
+            if !openGrokLiveConversation(attachingTo: home == nil ? thread : nil) {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
+        case .localLive:
+            if !openLocalLiveConversation(attachingTo: home == nil ? thread : nil) {
+                voiceModeConsentFallback = nil
+                consentFallbackStartsMutedEngine = nil
+            }
         case nil:
             // Classic voice talks in the open chat: the call's chat opens
             // first. A call with no chat, or one in a Bot Chat off screen,
@@ -913,7 +1041,7 @@ extension AppState {
                 switch await openSessionOutcome(thread.storedSessionID ?? thread.runtimeSessionID) {
                 case .opened: inChat = true
                 case .superseded: return
-                case .failed:
+                case .failed, .restoreFailed:
                     showChatOpenFailure(AppLocalization.string("Couldn't open that chat for voice."))
                     return
                 }
@@ -936,7 +1064,9 @@ extension AppState {
                 }
             }
             // Hermes dropped while the chat opened: say so, not nothing.
-            if !started, !isVoiceInUse, errorMessage == nil {
+            // Connected, it was the user opening another chat meanwhile,
+            // which needs no word (`staysInOpenChat`).
+            if !started, !isVoiceInUse, errorMessage == nil, !isConnected {
                 errorMessage = AppLocalization.string("Reconnect to Hermes to start voice.")
             }
         }
@@ -1059,7 +1189,8 @@ extension AppState {
             startsFreshConversation: intent.startsFreshConversation,
             widgetLease: widgetLease,
             yieldsToACall: intent.source == .screenQuestion,
-            joinsTurnWaitingOnUser: intent.source == .hermesCall
+            joinsTurnWaitingOnUser: intent.source == .hermesCall,
+            staysInOpenChat: intent.source == .composer && !intent.startsFreshConversation
         )
         guard widgetLease?.isCurrent != false else { return false }
         switch outcome {
@@ -1102,6 +1233,27 @@ extension AppState {
     /// conversation (capability unavailable, no session, no gateway, session
     /// creation failed, turn conflict): the message must be surfaced and NO
     /// Voice presentation attached.
+    /// Whether the chat a voice start was asked in is still the one on
+    /// screen: by its draft keys, or by the stored identity the list gave
+    /// it before and after when both are listed (a new runtime id is the
+    /// same chat).
+    /// Owners are compared only within one dashboard and profile: another
+    /// profile's list can carry the same stored id for another chat, and
+    /// the draft keys keep their own rules there (a Bot Chat's included).
+    nonisolated static func isSameChatStillOnScreen(
+        before: ComposerDraftKey, ownerBefore: String?,
+        now: ComposerDraftKey, ownerNow: String?,
+        sameKeys: Bool
+    ) -> Bool {
+        // Either says it's the same chat: the list's owner (a new runtime
+        // id, the old one dropped) or the draft keys (a row that gained its
+        // stored id meanwhile, whose owner moved from its runtime id).
+        if sameKeys { return true }
+        guard before.dashboard == now.dashboard, before.profile == now.profile,
+              let ownerBefore, let ownerNow else { return false }
+        return ownerBefore == ownerNow
+    }
+
     enum VoiceConversationPrepareOutcome: Equatable {
         case deferred
         case handled
@@ -1125,12 +1277,20 @@ extension AppState {
     /// turn is paused on the approval or question the call is about. That
     /// turn writes nothing until the user answers, so Classic joins it
     /// rather than refusing it as a reply still running (issue 2791).
+    ///
+    /// `staysInOpenChat`: voice from the chat's own call button is for the
+    /// chat it was tapped in. When the user, or a notification's route,
+    /// opens another chat while the capabilities refresh, it starts nothing
+    /// (`.deferred`) rather than talking in the chat now on screen (#4799);
+    /// the same chat under a new runtime id still starts (#4800,
+    /// `isSameChatStillOnScreen`).
     func prepareVoiceConversation(
         profile: String?,
         startsFreshConversation: Bool,
         widgetLease: WidgetLaunchLease? = nil,
         yieldsToACall: Bool = false,
-        joinsTurnWaitingOnUser: Bool = false
+        joinsTurnWaitingOnUser: Bool = false,
+        staysInOpenChat: Bool = false
     ) async -> VoiceConversationPrepareOutcome {
         // The classic conversation (e.g. CarPlay) takes over from Gemini
         // Live: the two voice modes never run at once.
@@ -1173,6 +1333,11 @@ extension AppState {
         }
         let joinsWaitingTurn = joinsTurnWaitingOnUser && !startsFreshConversation && openChatWaitsOnUserAnswer
         let joinedChat = activeSessionId
+        let navigation = chatNavigationGeneration
+        let chatOnScreen = durableComposerDraftKeyOnScreen
+        // The chat's stored identity now: a listing during the refresh may
+        // name it under a new runtime id and drop the old one.
+        let chatOwnerOnScreen = composerDraftOwner(for: chatOnScreen)
         if turnState.isRunning, !joinsWaitingTurn {
             guard startsFreshConversation else {
                 errorMessage = AppLocalization.string("Stop the current response before starting voice in this conversation.")
@@ -1184,6 +1349,15 @@ extension AppState {
         await refreshVoiceCapabilities()
         voiceStartRefreshEndedForTesting?()
         guard widgetLease?.isCurrent != false else { return .deferred }
+        // The user (or a notification's route, which moves no navigation)
+        // opened another chat meanwhile: the tap was for the one it was
+        // made in. The same chat under a new id is still that chat.
+        if staysInOpenChat, (chatNavigationGeneration != navigation
+            || !Self.isSameChatStillOnScreen(
+                before: chatOnScreen, ownerBefore: chatOwnerOnScreen,
+                now: durableComposerDraftKeyOnScreen, ownerNow: composerDraftOwner(for: durableComposerDraftKeyOnScreen),
+                sameKeys: composerDraftKeysAreSameChat(chatOnScreen, durableComposerDraftKeyOnScreen)
+            )) { return .deferred }
         // The card answered elsewhere (or another chat opened) during the
         // refresh: the turn writes again, and a running reply refuses
         // Classic as above.
@@ -1645,7 +1819,7 @@ extension AppState {
     }
 
     /// `gateway` is the server to read for when it isn't the connection's.
-    private func voicePreferencesKey(profile: String, gateway: String? = nil) -> String {
+    func voicePreferencesKey(profile: String, gateway: String? = nil) -> String {
         let server = (gateway ?? connection?.baseUrl)?.lowercased() ?? "disconnected"
         return "conduit.voice.preferences.v1.\(server).\(profile)"
     }
@@ -1694,6 +1868,7 @@ extension AppState {
     /// `speakingAs`: a room bot's or a Bot Chat's profile, so Hermes reads
     /// its message with that profile's own voice. Nil is the active profile.
     private func assignReadAloudGateway(speakingAs profile: String? = nil) {
+        readAloudGatewayKeptThroughDrop = false
         readAloudSpeaker = profile.map { ($0, activeProfile) }
         if let factory = readAloudGatewayFactoryForTesting {
             messageReadAloudController.setGateway(factory(profile ?? activeProfile))
@@ -1703,14 +1878,34 @@ extension AppState {
         readAloudGatewayBridge = dashboardTicketBridge
     }
 
+    /// Only the connection is gone: the same dashboard and profile as the
+    /// voice answer in hand, which comes back with it.
+    private var keepsVoiceThroughDrop: Bool {
+        !isConnected && connection != nil && dashboardTicketBridge != nil && voiceCapabilityProfile == activeProfile
+    }
+
     func refreshReadAloudGateway(rebuild: Bool = false) {
         if readAloudCapabilityUnavailableReason != nil {
+            // The speech Hermes already sent plays on through a drop, and one
+            // still arriving comes over its own request, not the chat's
+            // socket. A new tap waits for the connection (issue 5291).
+            if keepsVoiceThroughDrop, readAloudGatewayIsCurrent {
+                readAloudGatewayKeptThroughDrop = true
+                return
+            }
             messageReadAloudController.setGateway(nil)
             readAloudGatewayBridge = nil
             readAloudSpeaker = nil
             return
         }
-        guard rebuild || !readAloudGatewayIsCurrent else { return }
+        let reconnected = readAloudGatewayKeptThroughDrop
+        readAloudGatewayKeptThroughDrop = false
+        guard rebuild || !readAloudGatewayIsCurrent else {
+            // Hermes gets another try after a reconnect, as a new gateway
+            // gives it: what failed may have been the connection.
+            if reconnected { (messageReadAloudController.gateway as? HermesVoiceGateway)?.letHermesSpeakAgain() }
+            return
+        }
         assignReadAloudGateway()
     }
 
@@ -1738,8 +1933,15 @@ extension AppState {
     }
 
     func saveVoiceProfilePreferences(_ preferences: VoiceProfilePreferences, profile: String) {
+        persistVoiceProfilePreferences(preferences, profile: profile, gateway: nil)
+    }
+
+    func persistVoiceProfilePreferences(_ preferences: VoiceProfilePreferences, profile: String, gateway: String?) {
         guard let data = try? JSONEncoder().encode(preferences) else { return }
-        defaults.set(data, forKey: voicePreferencesKey(profile: profile))
+        let key = voicePreferencesKey(profile: profile, gateway: gateway)
+        let disabled = watchMemoryStart.record(loadVoiceProfilePreferences(profile: profile, gateway: gateway), preferences, key: key)
+        defaults.set(data, forKey: key)
+        for owner in disabled { watchMemoryOutbox.disable(key: owner) }
     }
 
     /// The active profile's Voice preferences as stored, for the

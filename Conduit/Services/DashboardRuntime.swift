@@ -19,6 +19,10 @@ import UIKit
 enum RuntimeScope {
     @TaskLocal static var runtime: DashboardRuntime?
     @TaskLocal static var dashboardID: UUID?
+    /// Another dashboard's profile shown in place with a bot state of its
+    /// own (`FarBotScope`, Tasks): its jobs and its profile while work runs
+    /// on that dashboard's runtime.
+    @TaskLocal static var bot: FarBotScope?
 }
 
 /// One dashboard's live state.
@@ -202,6 +206,9 @@ final class DashboardRuntime: ObservableObject {
     /// Name to the generation its in-flight fetch serves, so a newer
     /// generation can start its own fetch instead of being deduped away.
     var botAvatarFetchInflight: [String: Int] = [:]
+    /// Each bot's picture revision as the plugin last gave it ("" for none),
+    /// so a picture changed on the host is read again (desktop issue 2086).
+    @Published var botPictureRevisions: [String: String] = [:]
     /// Hermes' `sessions.changed` waiting for its catalog read, and the
     /// wait for one held back by the quiet-read wait (5 s, up to 60 s).
     var catalogChangeSignal: CatalogChangeSignal = CatalogChangeSignal()
@@ -375,6 +382,8 @@ final class DashboardRuntime: ObservableObject {
     /// ask has been logged since one went through.
     var lastVisibleAskedAt: [String: Date] = [:]
     var lastVisibleFailureLogged: Bool = false
+    /// Asks again about the chats the host said are running.
+    var lastVisibleRecheck: Task<Void, Never>?
     /// Each listed chat's newest shown message for the Chats list's second
     /// line (issue 3717), and for each kind of read (the Chats list's for a
     /// profile, a Bots list row's for a bot): whether one is in flight, when
@@ -431,6 +440,9 @@ final class DashboardRuntime: ObservableObject {
     /// newer one, but still lands when a newer request failed.
     var notifierPluginStatusGeneration: Int = 0
     var notifierPluginStatusAcceptedGeneration: Int = 0
+    /// The newest status request made before this host last answered a
+    /// change of its channel: its answer may hold the channel from before.
+    var notifierPluginChannelToldGeneration: Int = 0
     @Published var modelVisibility: ModelVisibility = ModelVisibility()
     /// The model sheet's pinned and recent models, for the active dashboard.
     @Published var modelQuickPicks: ModelQuickPicks = ModelQuickPicks()
@@ -439,6 +451,16 @@ final class DashboardRuntime: ObservableObject {
     /// by command name: `fast` → normal, fast, ultrafast, …
     @Published var slashSubcommands: [String: [String]] = AppState.conduitSlashSubcommands
     var lastSlashCatalogPayload: AnyCodable?
+    /// The profile whose catalog `slashCommands` holds, nil for the
+    /// built-in commands alone; and the one the last read asked for.
+    var slashCatalogOwner: String?
+    var slashCatalogAskedOwner: String?
+    /// Each profile's last catalog read on this runtime, as Hermes sent it
+    /// and as suggested: a chat beside the open one suggests its own
+    /// profile's, and a chat that opens shows its profile's at once while
+    /// its own read goes (issue 4808).
+    var slashCatalogPayloads: [String: AnyCodable] = [:]
+    var slashCommandsByOwner: [String: [SlashCommand]] = [:]
     /// Whether Hermes can generate pictures, as last asked
     /// (`refreshPictureGeneration`).
     @Published var canGeneratePictures: Bool = false
@@ -545,6 +567,10 @@ final class DashboardRuntime: ObservableObject {
         slashCommands = other.slashCommands
         slashSubcommands = other.slashSubcommands
         lastSlashCatalogPayload = other.lastSlashCatalogPayload
+        slashCatalogOwner = other.slashCatalogOwner
+        slashCatalogAskedOwner = other.slashCatalogAskedOwner
+        slashCatalogPayloads = other.slashCatalogPayloads
+        slashCommandsByOwner = other.slashCommandsByOwner
         canGeneratePictures = other.canGeneratePictures
         conversationIdentityIndex.replaceAll(with: other.conversationIdentityIndex)
         chatReadState = other.chatReadState

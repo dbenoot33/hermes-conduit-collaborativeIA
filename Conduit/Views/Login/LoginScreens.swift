@@ -95,10 +95,17 @@ struct LoginAddressStep: View {
                 }
                 .disabled(!flow.canContinue)
                 .accessibilityIdentifier("\(prefix).connect")
+                // The other way in, right under Continue: someone with no
+                // Hermes of their own joins a bot shared with them.
+                if context == .firstLaunch {
+                    GuestJoinEntry()
+                        .padding(.top, 10)
+                }
                 LoginHelpLink(identifier: "\(prefix).connection-setup") {
                     focusedField = nil
                     flow.connectionSetupDestination = .start
                 }
+                .padding(.top, context == .firstLaunch ? 8 : 0)
                 if context == .firstLaunch {
                     LoginDiagnosticsLink(identifier: "\(prefix).diagnostics") {
                         focusedField = nil
@@ -150,10 +157,22 @@ struct LoginAddressStep: View {
                         .fixedSize(horizontal: true, vertical: false)
                     addressScanCodeButton
                         .fixedSize(horizontal: true, vertical: false)
+                    addressHermesCloudButton
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        addressPasteButton
+                            .fixedSize(horizontal: true, vertical: false)
+                        addressScanCodeButton
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    addressHermesCloudButton
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     addressPasteButton
                     addressScanCodeButton
+                    addressHermesCloudButton
                 }
             }
             .padding(.top, 2)
@@ -192,6 +211,23 @@ struct LoginAddressStep: View {
         .tint(.conduitAccent)
         .disabled(flow.isWorking)
         .accessibilityIdentifier("\(prefix).scan")
+    }
+
+    private var addressHermesCloudButton: some View {
+        // The agents Nous runs for this account, with no address to type.
+        Button {
+            Haptics.selection()
+            focusedField = nil
+            flow.showsHermesCloud = true
+        } label: {
+            Label(AppLocalization.string("Hermes Cloud", table: .connection), systemImage: "cloud")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .tint(.conduitAccent)
+        .disabled(flow.isWorking)
+        .accessibilityIdentifier("\(prefix).hermes-cloud")
     }
 
     private var addressLabel: String {
@@ -294,7 +330,39 @@ struct LoginAddressStep: View {
             .foregroundStyle(.primary)
             .disabled(flow.address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityIdentifier("\(prefix).extra-headers")
+            Button {
+                focusedField = nil
+                flow.clientCertificateRequest = LoginExtraHeadersRequest(
+                    serverURL: LoginAddress.bestGuess(flow.address)
+                )
+            } label: {
+                HStack {
+                    Text(AppLocalization.string("Client certificate"))
+                        .scaledFont(.callout.weight(.semibold))
+                    Spacer()
+                    if let subject = clientCertificateSubject {
+                        Text(verbatim: subject)
+                            .lineLimit(1)
+                            .foregroundStyle(.secondary)
+                    }
+                    Image(systemName: "chevron.right")
+                        .scaledFont(.footnote.weight(.semibold))
+                        .foregroundStyle(.conduitTertiary)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
+            .disabled(flow.address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityIdentifier("\(prefix).client-certificate")
         }
+    }
+
+    /// Who the client certificate saved for the address typed so far names.
+    private var clientCertificateSubject: String? {
+        _ = flow.extraHeadersRevision
+        return ClientCertificateStore.shared.summary(forServerURL: LoginAddress.bestGuess(flow.address))?.subject
     }
 
     /// Valid extra headers saved for the address typed so far.
@@ -672,6 +740,14 @@ struct LoginDashboardsScreen: View {
                     }
                 }
                 .settingsCard()
+                if appState.savedDashboardsUnsaved {
+                    // A removal the store refused keeps the row (issue 4710).
+                    Label(AppLocalization.string("Conduit couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to Conduit.", table: .connection),
+                          systemImage: "exclamationmark.triangle.fill")
+                        .scaledFont(.footnote)
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("login.dashboards-unsaved")
+                }
             }
             if mayOpenSignInPage {
                 PrivateSignInPageToggle(identifier: "login.dashboards.private-sign-in")
@@ -857,23 +933,15 @@ struct LoginHeader: View {
 
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
-    @Environment(\.colorScheme) private var colorScheme
     let style: Style
 
     var body: some View {
         let iconSize: CGFloat = style == .firstLaunch ? 84 : 64
         VStack(spacing: style == .firstLaunch ? 14 : 12) {
-            Image(iconAssetName)
-                .resizable()
-                .scaledToFill()
-                .frame(width: iconSize, height: iconSize)
-                .clipShape(RoundedRectangle(cornerRadius: iconSize * 0.24, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: iconSize * 0.24, style: .continuous)
-                        .strokeBorder(Color.conduitAccent.opacity(0.28), lineWidth: 1)
-                }
-                .shadow(color: .black.opacity(0.18), radius: 5, y: 4)
-                .accessibilityHidden(true)
+            ConduitAppIconArtwork(
+                assetName: appState.appIconChoice.previewAssetName,
+                size: iconSize
+            )
             VStack(spacing: 4) {
                 switch style {
                 case .firstLaunch:
@@ -895,17 +963,6 @@ struct LoginHeader: View {
             .accessibilityAddTraits(.isHeader)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private var iconAssetName: String {
-        switch appState.themePreference {
-        case .light:
-            return AppIconChoice.light.previewAssetName
-        case .dark:
-            return AppIconChoice.dark.previewAssetName
-        case .system:
-            return colorScheme == .dark ? AppIconChoice.dark.previewAssetName : AppIconChoice.light.previewAssetName
-        }
     }
 }
 
@@ -1381,6 +1438,11 @@ struct LoginFlowPresentations: ViewModifier {
                     flow.extraHeadersRevision += 1
                 }
             }
+            .sheet(item: $flow.clientCertificateRequest) { request in
+                ClientCertificateSheet(serverURL: request.serverURL) {
+                    flow.extraHeadersRevision += 1
+                }
+            }
             .sheet(item: $flow.nativeOAuthRequest) { request in
                 NativeOAuthSignInSheet(
                     baseURL: request.baseURL,
@@ -1401,6 +1463,11 @@ struct LoginFlowPresentations: ViewModifier {
             .sheet(isPresented: $flow.showsDiagnostics) {
                 GatewayDiagnosticsSheet(placement: .signIn)
                     .environmentObject(appState)
+            }
+            .sheet(isPresented: $flow.showsHermesCloud, onDismiss: { flow.hermesCloudDismissed() }) {
+                HermesCloudSheet { url in
+                    flow.pickedHermesCloudAgent(at: url)
+                }
             }
             .sheet(isPresented: $flow.showsScanner, onDismiss: { flow.scannerDismissed() }) {
                 DashboardCodeScannerSheet { text in
@@ -1490,5 +1557,53 @@ struct AddDashboardSheet: View {
         // Cancel leaves nothing behind: a browser or single sign-on attempt
         // saves its dashboard before anyone signs in.
         .onDisappear { flow.discardUnfinishedDashboards() }
+    }
+}
+
+/// "or" between two ways in.
+struct LoginOrDivider: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Rectangle().fill(.secondary.opacity(0.35)).frame(height: 1)
+            Text(AppLocalization.string("or"))
+                .scaledFont(.footnote)
+                .foregroundStyle(.secondary)
+            Rectangle().fill(.secondary.opacity(0.35)).frame(height: 1)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The first screen's way in for someone with no Hermes: Join as guest, right
+/// under Continue (Welcome mockup).
+struct GuestJoinEntry: View {
+    @ObservedObject var appLanguage = AppLanguageStore.shared
+    @State private var joining = false
+
+    var body: some View {
+        VStack(spacing: 6) {
+            LoginOrDivider()
+                .padding(.bottom, 4)
+            Button {
+                joining = true
+            } label: {
+                Label(AppLocalization.string("Join as guest"), systemImage: "person.badge.plus")
+                    .scaledFont(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            }
+            .buttonStyle(.bordered)
+            .tint(.conduitAccent)
+            .accessibilityIdentifier("login.join-as-guest")
+            // Short: the sheet says how (scan, open or paste), and the first screen is already tall.
+            Text(AppLocalization.string("Someone shared a bot with you? You don't need a Hermes of your own."))
+                .scaledFont(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .sheet(isPresented: $joining) {
+            GuestJoinView()
+        }
     }
 }

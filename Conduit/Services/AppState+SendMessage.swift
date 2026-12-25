@@ -76,7 +76,9 @@ extension AppState {
         messages.removeAll { $0.id == optimisticRowID }
         guard let recovered = await recoverComposerSubmission(using: context),
               isCurrentComposerSubmission(recovered),
-              chatSyncErrorMessage == nil else {
+              chatSyncErrorMessage == nil,
+              // A restore that failed under the pill puts no line up.
+              !openChatOpenFailed else {
             // The resume didn't take: the refusal shows, as any failed send
             // does, unless the person has left the chat meanwhile. It takes
             // the place of the resume's own "Failed to restore" line on
@@ -101,6 +103,7 @@ extension AppState {
         attachments: [Attachment] = [],
         context: ComposerSubmissionContext? = nil,
         queued: Bool = false,
+        preservesRunningTurn: Bool = false,
         afterReplacingLostChat: Bool = false,
         afterResumingStoredChat: Bool = false,
         voiceTurn: Bool = false,
@@ -111,16 +114,26 @@ extension AppState {
         if let done = await onChatRuntime(unreachable: false, {
             await self.sendMessage(
                 text, attachments: attachments, context: context, queued: queued,
+                preservesRunningTurn: preservesRunningTurn,
                 afterReplacingLostChat: afterReplacingLostChat, afterResumingStoredChat: afterResumingStoredChat,
                 voiceTurn: voiceTurn, turnSurface: turnSurface
             )
         }) { return done }
         let submissionContext = context ?? composerSubmissionContext()
-        guard isCurrentComposerSubmission(submissionContext) else { return false }
-        guard let client, let sessionId = activeSessionId else { return false }
+        guard isCurrentComposerSubmission(submissionContext) else {
+            SendTrace.shared.noteSend("Held: another chat is on screen now")
+            return false
+        }
+        guard let client, let sessionId = activeSessionId else {
+            SendTrace.shared.noteSend(client == nil ? "Held: no connection" : "Held: no chat open")
+            return false
+        }
         // A rewind counting this chat's turns (rewindLastTurns): a message
         // now would be the turn it takes back.
-        guard !isRewindingTurns else { return false }
+        guard !isRewindingTurns else {
+            SendTrace.shared.noteSend("Held: the chat is rewinding turns")
+            return false
+        }
         // A scheduled-job Inbox run still executing is read-only on Hermes
         // (`cron_session_read_only`) until it finishes and can be continued.
         // The cached list can be behind a finish whose `sessions.changed` or
@@ -142,7 +155,11 @@ extension AppState {
             showSendFailure(HermesClient.QueueUnsupportedError.attachmentsMessage)
             return false
         }
-        let joinsRunningTurn = queued && turnState.isRunning
+        let joinsRunningTurn = (queued || preservesRunningTurn) && turnState.isRunning
+        // Compaction can outlast the running flag. Capture it before staging
+        // or reconnecting; another turn can be busy by the time we check.
+        let requiresPromptProof = queued || preservesRunningTurn || isCompressingActiveSession
+            || attachments.contains { VoiceMessage.isVoiceMessageFile($0.name) }
         continueOpenConnections(beforeSendingIn: sessionId)
         cancelChatResumeRestoration()
         if !joinsRunningTurn { resetResponseHapticTurn() }
@@ -207,7 +224,10 @@ extension AppState {
         if errorMessage != nil { errorMessage = nil }
         sendFailureShown = nil
         messages.append(userMessage)
-        requestChatScrollToLatest()
+        // Not sent again after a lost runtime (its first try left already),
+        // nor one on its way to the queue's dock.
+        let leavesComposer = SentBubbleDeparture.isUnderWay && !afterReplacingLostChat && !(queued && turnState.isRunning)
+        requestChatScrollToLatest(leavingComposer: leavesComposer ? userMessage.id : nil)
         cacheMessagePresentation(for: [sessionId])
         if !joinsRunningTurn { clearStreamingText() }
         // This send begins a turn of its own (none running, so never a
@@ -223,11 +243,16 @@ extension AppState {
         // Images this send staged, taken back if it fails (stageAttachments).
         var stagedImagePaths: [String] = []
         var fileReferences: [String] = []
+        let stagingStartedAt = Date()
         do {
             (fileReferences, stagedImagePaths) = try await stageAttachments(
                 attachments, client: client, sessionId: sessionId
             ) { isCurrentComposerSubmission(submissionContext) }
+            if !attachments.isEmpty {
+                SendTrace.shared.noteSend(attachments.count == 1 ? "1 file sent up" : "\(attachments.count) files sent up", since: stagingStartedAt)
+            }
         } catch {
+            SendTrace.shared.noteSend("Files", since: stagingStartedAt, error: error)
             guard isCurrentComposerSubmission(submissionContext) else { return false }
             if sendsIntoEmptyNewChat, HermesClient.isSessionNotFoundError(error) {
                 return await resendInPlaceOfLostEmptyChat(
@@ -253,14 +278,18 @@ extension AppState {
 
         // The bubble keeps the typed text; Hermes gets the files' references
         // ahead of it.
-        let promptText = Self.promptText(outboundText, fileReferences: fileReferences)
+        var promptText = Self.promptText(outboundText, fileReferences: fileReferences)
+        // A voice message Hermes writes out and sends itself (issue 5291)
+        // takes along where it was sent from: its words aren't here yet.
+        let unwrittenVoice = attachments.first { $0.voiceSeconds != nil }
         // Where in Conduit this was sent from, for its turn's line (#888).
         let surfaceReportedOn = activeDashboardID
-        let surfaceReport = reportTurnSurface(
-            turnSurface ?? messageTurnSurface(spoken: voiceTurn),
-            runtimeSessionID: sessionId,
-            text: promptText
-        )
+        let reportSurface = { (text: String) in
+            self.reportTurnSurface(
+                turnSurface ?? self.messageTurnSurface(spoken: voiceTurn), runtimeSessionID: sessionId, text: text
+            )
+        }
+        var surfaceReport = unwrittenVoice == nil ? reportSurface(promptText) : nil
         await locationShare?.value
         await surfaceReport?.value
         // Events that arrive while prompt.submit is in flight are held for
@@ -271,9 +300,45 @@ extension AppState {
         // Taken before the send waits: a lifecycle edge that lands while
         // it's in flight is newer than anything the receipt says.
         let preSendRevision = shownChat.turnLifecycleEvidence.revision
+        let promptSentAt = Date()
+        let receipt = HermesClient.PromptReceipt()
         do {
+            var arrived: VoiceMessageArrival.Sent?
+            if let voice = unwrittenVoice, let seconds = voice.voiceSeconds {
+                arrived = try await sendVoiceMessageOnArrival(
+                    seconds: seconds, reference: fileReferences.first, sessionID: sessionId, client: client,
+                    busy: chatBusyInputMode
+                )
+                let written: String
+                if let arrived {
+                    written = arrived.bubbleText
+                    receipt.noteAdmission(arrived.admissionID)
+                } else {
+                    // Hermes didn't send it: it goes from here, as a message
+                    // to a Hermes that can't write it out does.
+                    // Without all of its words, what was heard as it was
+                    // recorded goes; another Hermes never gets its audio.
+                    let words = activeDashboardID == surfaceReportedOn && activeProfile == submissionContext.profile
+                        ? await transcribeVoiceMessage(atAttachment: voice) : ""
+                    written = VoiceMessage.promptText(
+                        duration: seconds, transcript: words.isEmpty ? voice.voiceHeard ?? "" : words, complete: !words.isEmpty
+                    )
+                    promptText = Self.promptText(written, fileReferences: fileReferences)
+                    surfaceReport = activeDashboardID == surfaceReportedOn ? reportSurface(promptText) : nil
+                    await surfaceReport?.value
+                }
+                if !written.isEmpty, let row = messages.firstIndex(where: { $0.id == userMessage.id }) {
+                    messages[row].content = written
+                    if arrived?.tookWordsAlone == true { messages[row].attachments = nil }
+                }
+            }
             let outcome: PromptSubmissionOutcome
-            if queued, let sendQueuedPrompt = chatResumeLifecycleOperations.sendQueuedPrompt {
+            if let arrived {
+                // The authority names a turn's place in line, not whether it
+                // waits: only one behind a running turn is held.
+                outcome = arrived.outcome == .queued && client.speaksSessionAuthority && !joinsRunningTurn
+                    ? .accepted : arrived.outcome
+            } else if queued, let sendQueuedPrompt = chatResumeLifecycleOperations.sendQueuedPrompt {
                 outcome = try await sendQueuedPrompt(client, sessionId, promptText)
             } else if let sendPrompt = chatResumeLifecycleOperations.sendPrompt {
                 outcome = try await sendPrompt(client, sessionId, promptText)
@@ -282,7 +347,7 @@ extension AppState {
                     sessionId, text: promptText, surface: surface,
                     voiceTurn: voiceTurn,
                     queued: queued,
-                    titlePreview: PastedText.titlePreview(in: attachments)
+                    titlePreview: PastedText.titlePreview(in: attachments), receipt: receipt
                 )
             }
             // The gateway accepted the prompt. A session handoff may have
@@ -294,6 +359,7 @@ extension AppState {
             lifecycleLog.notice(
                 "prompt.submit outcome=\(Self.promptOutcomeLogValue(outcome), privacy: .public) session=\(sessionId, privacy: .private(mask: .hash))"
             )
+            SendTrace.shared.noteSend("Hermes took the message: \(Self.promptOutcomeLogValue(outcome))", since: promptSentAt)
             if chatTakeoverMatches(sessionId) {
                 dismissChatTakeover()
             }
@@ -326,7 +392,7 @@ extension AppState {
                 }
                 switch outcome {
                 case .accepted:
-                    if client.speaksSessionAuthority, let admission = HermesClient.admittedAdmissionID(for: sessionId) {
+                    if client.speaksSessionAuthority, let admission = receipt.admissionID {
                         noteOwnSend(admissionID: admission, rowID: userMessage.id)
                         // A queue push that came before this reply already
                         // listed it: read that list again now it's known as ours.
@@ -344,7 +410,7 @@ extension AppState {
                            let queueChat = authorityQueue.sessionID,
                            queueChat == sessionId || knownSessionIDs(for: sessionId).contains(queueChat) {
                             shownChat.locallyOwnedInFlightTurn = nil
-                            moveQueuedSendToDock(rowID: userMessage.id, sessionID: sessionId)
+                            moveQueuedSendToDock(rowID: userMessage.id, admissionID: admission)
                             idleIfHeldByLostTurn()
                             break
                         }
@@ -386,14 +452,22 @@ extension AppState {
                         expectedUserTurnIncrement: 0,
                         allowTrailingRowsWithoutNewUserBoundary: true
                     )
-                    // On the session authority it waits in the chat's queue,
-                    // where the dock above the composer shows it.
-                    if client.speaksSessionAuthority {
-                        moveQueuedSendToDock(rowID: userMessage.id, sessionID: sessionId)
-                    } else if HermesClient.admittedAdmissionID(for: sessionId) != nil {
+                    // A receipt can beat the queue push. Keep the bubble visible
+                    // until the dock has this admission, not just a busy chat.
+                    if client.speaksSessionAuthority, let admission = receipt.admissionID {
+                        noteOwnSend(admissionID: admission, rowID: userMessage.id)
+                        if authorityQueueIsOpenChat(authorityQueue.sessionID) {
+                            adoptOwnQueuedSends(authorityQueue.rows)
+                        }
+                    } else if let admission = receipt.admissionID {
                         // `hermes dashboard` forwarded it behind a turn the
                         // gateway runs: it waits in the dock (Eric, 2026-11-27).
-                        holdForwardedSend(rowID: userMessage.id, text: userMessage.content, sessionID: sessionId)
+                        holdForwardedSend(
+                            admissionID: admission, rowID: userMessage.id,
+                            // A voice message's row has its words by now.
+                            text: messages.first { $0.id == userMessage.id }?.content ?? userMessage.content,
+                            sessionID: sessionId
+                        )
                     }
                 case .redirected:
                     // Hermes replaces/corrects the current live model request;
@@ -434,6 +508,7 @@ extension AppState {
             }
             return true
         } catch {
+            SendTrace.shared.noteSend("Message", since: promptSentAt, error: error)
             // No turn of it is coming: the same words sent from another
             // client there mustn't take its line.
             if surfaceReport != nil {
@@ -490,7 +565,9 @@ extension AppState {
                     // the persisted user row is shown.
                     submittedText: promptText,
                     submissionContext: submissionContext,
-                    optimisticRowID: userMessage.id
+                    optimisticRowID: userMessage.id,
+                    submissionID: receipt.submissionID,
+                    requiresPromptProof: requiresPromptProof
                 )
                 // Ordering guard for the recovery STATE stamps: the recovery
                 // captured the lifecycle revision at its registry
@@ -674,6 +751,9 @@ extension AppState {
                     noteChatOwnedElsewhere(
                         refusal, sessionID: sessionId, knownSessionIDs: submissionSessionIDs, refusedText: text
                     )
+                } else if error is VoiceMessageArrival.UnconfirmedError {
+                    // It may have gone, so it doesn't say it failed.
+                    showSendFailure(error.localizedDescription)
                 } else {
                     showSendFailure(AppLocalization.string("Failed to send: \(UserFacingError.message(for: error))"))
                 }
@@ -874,10 +954,20 @@ extension AppState {
     ///   `.unresolved`.
     static func classifyAmbiguousSubmission(
         registryLiveness: AmbiguousRegistryLiveness,
-        transcript: SubmittedTurnEvidence
+        transcript: SubmittedTurnEvidence,
+        joinsRunningTurn: Bool = false
     ) -> AmbiguousPromptResolution {
         switch registryLiveness {
         case .committedBusy:
+            if joinsRunningTurn {
+                // An earlier turn was already running when this prompt went
+                // out, so a `working`/`waiting` registry row alone cannot
+                // prove THIS submission was accepted.
+                switch transcript {
+                case .present: return .acceptedRunning
+                case .absent, .indeterminate: return .unresolved
+                }
+            }
             // Ignoring `transcript` here is the contract: a working/waiting
             // row settles the acceptance question on the registry alone.
             return .acceptedRunning
@@ -901,7 +991,9 @@ extension AppState {
         baseline: PromptTranscriptBaseline,
         submittedText: String,
         submissionContext: ComposerSubmissionContext,
-        optimisticRowID: String? = nil
+        optimisticRowID: String? = nil,
+        submissionID: String?,
+        requiresPromptProof: Bool
     ) async -> (resolution: AmbiguousPromptResolution, reconnected: Bool, lifecycleEvidence: TurnLifecycleEvidence) {
         var reconnected = false
         var probeClient = client
@@ -930,7 +1022,8 @@ extension AppState {
         // The session authority names every message it holds by the id it
         // was sent with: one its queue lists was taken, whatever the
         // registry or the transcript can show yet.
-        if let held = await heldInAuthorityQueue(
+        if let submissionID, let held = await heldInAuthorityQueue(
+            submissionID: submissionID, context: submissionContext,
             requestedSessionID: requestedSessionID,
             // The chat's own profile: a Bot Chat's queue is under its bot's.
             profile: presentationProfile(for: requestedSessionID),
@@ -941,6 +1034,9 @@ extension AppState {
         }
         // The alias set was captured from the ORIGINAL submission before any
         // await; it is never re-derived from the mutable active session here.
+        guard isCurrentOrAliasedComposerSubmission(submissionContext) else {
+            return (.unresolved, reconnected, lifecycleEvidence)
+        }
         let evidenceProfile = activeProfile
         let evidenceServerIdentity = defaults.string(forKey: Self.chatResumeServerIdentityKey)
         let rows: [LiveSessionStatus]
@@ -982,21 +1078,27 @@ extension AppState {
             // turn may have completed and been reaped. Verify durably below.
             registryLiveness = .absent
         }
-        // A committed-busy row classifies on the registry alone; the bounded
-        // durable verifier is only consulted when liveness alone cannot
-        // classify.
-        let transcript: SubmittedTurnEvidence = registryLiveness == .committedBusy
-            ? .indeterminate
-            : await verifySubmittedTurnInTranscript(
+        // A committed-busy row classifies on the registry alone unless an
+        // earlier turn was already running when this submission went out
+        // (`joinsRunningTurn`), in which case the live row may still be that
+        // earlier turn and requires submission-specific evidence.
+        let needsTranscriptVerification = registryLiveness != .committedBusy || requiresPromptProof
+        let transcript: SubmittedTurnEvidence = needsTranscriptVerification
+            ? await verifySubmittedTurnInTranscript(
                 requestedSessionID: requestedSessionID,
                 profile: submissionContext.profile,
                 baseline: baseline,
                 submittedText: submittedText
             )
+            : .indeterminate
+        if case .present = transcript, let submissionID {
+            HermesClient.forgetUnansweredSubmission(submissionID, for: requestedSessionID)
+        }
         return (
             Self.classifyAmbiguousSubmission(
                 registryLiveness: registryLiveness,
-                transcript: transcript
+                transcript: transcript,
+                joinsRunningTurn: requiresPromptProof
             ),
             reconnected,
             lifecycleEvidence
@@ -1010,15 +1112,17 @@ extension AppState {
     /// list it (not taken, or already done: the transcript decides) or the
     /// server keeps none.
     private func heldInAuthorityQueue(
+        submissionID: String, context: ComposerSubmissionContext,
         requestedSessionID: String,
         profile: String,
         client: HermesClient,
         optimisticRowID: String?
     ) async -> AmbiguousPromptResolution? {
         guard client.speaksSessionAuthority,
-              let submissionID = HermesClient.unansweredSubmissionID(for: requestedSessionID),
               let rows = try? await client.queuedPrompts(requestedSessionID, profile: profile),
+              self.client === client, isCurrentOrAliasedComposerSubmission(context),
               let row = rows.first(where: { $0.inputID == submissionID }) else { return nil }
+        HermesClient.forgetUnansweredSubmission(submissionID, for: requestedSessionID)
         switch row.status {
         case .queued, .unknown:
             // Waiting, or cut off: the dock shows it (a cut-off one on its
@@ -1043,7 +1147,6 @@ extension AppState {
             return .acceptedRunning
         case .terminal:
             // Settled: the same words sent again are a new message.
-            HermesClient.forgetUnansweredSubmission(submissionID, for: requestedSessionID)
             return nil
         }
     }
@@ -1195,6 +1298,12 @@ extension AppState {
     /// staged (left staged, they would ride on the chat's next message: a
     /// Queue's, or on the session authority any send's); a
     /// CancellationError once `isCurrent` says the send was superseded.
+    /// An audio file or video goes as a clip (`attachMedia`), held for the
+    /// prompt as a picture is, so a model that hears or watches it (GPT-6.3
+    /// Astra, Hermes 1.0.4) gets the clip itself. A recorded voice message
+    /// (`VoiceMessage.isVoiceMessageFile`), whose words the prompt already
+    /// carries, goes as a file from every path, as Hermes keeps a voice note
+    /// on speech to text.
     func stageAttachments(
         _ attachments: [Attachment], client: HermesClient, sessionId: String,
         isCurrent: () -> Bool
@@ -1217,6 +1326,10 @@ extension AppState {
         let attachFile: @MainActor (HermesClient, String, String, String) async throws -> String? =
             chatResumeLifecycleOperations.attachFileData ?? { client, session, dataUrl, name in
                 try await client.attachFile(session, dataUrl: dataUrl, name: name)
+            }
+        let attachMedia: @MainActor (HermesClient, String, String, String) async throws -> String? =
+            chatResumeLifecycleOperations.attachMediaBytes ?? { client, session, base64, filename in
+                try await client.attachMedia(session, base64: base64, filename: filename)
             }
         var fileReferences: [String] = []
         do {
@@ -1252,8 +1365,28 @@ extension AppState {
                     let dataUrl = await AttachmentHelper.toDataUrl(attachment)
                     guard isCurrent() else { throw CancellationError() }
                     guard !dataUrl.isEmpty else { throw AttachmentError.unreadableFile(attachment.name) }
-                    stagedAsFile = true
-                    fileReference = try await attachFile(client, sessionId, dataUrl, attachment.name)
+                    var stagedClip = false
+                    if !VoiceMessage.isVoiceMessageFile(attachment.name),
+                       HermesClient.isNativeClip(filename: attachment.name),
+                       let comma = dataUrl.firstIndex(of: ",") {
+                        do {
+                            let base64 = String(dataUrl[dataUrl.index(after: comma)...])
+                            if let stagedPath = try await attachMedia(client, sessionId, base64, attachment.name) {
+                                stagedImagePaths.append(stagedPath)
+                            }
+                            stagedClip = true
+                        } catch let error where HermesClient.isNativeClipRefusal(error) {
+                            // A Hermes before 1.0.4, or a file it doesn't
+                            // read as audio or video: it goes as a file.
+                            guard isCurrent() else { throw CancellationError() }
+                        }
+                    }
+                    if stagedClip {
+                        fileReference = nil
+                    } else {
+                        stagedAsFile = true
+                        fileReference = try await attachFile(client, sessionId, dataUrl, attachment.name)
+                    }
                 }
                 guard isCurrent() else { throw CancellationError() }
                 if let fileReference {

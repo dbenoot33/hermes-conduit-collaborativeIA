@@ -2,6 +2,25 @@ import XCTest
 @testable import Conduit
 
 @MainActor
+extension XCTestCase {
+    /// Fulfilled when a new bridge starts its first page load. That load
+    /// begins after the bridge's cookie restore and clears whatever the page
+    /// settled on before it, so a test that puts the page in a state by hand
+    /// (a sign-in landing, an ended page process) waits for this first. In
+    /// the app every such state comes from the page, so none precedes its
+    /// load. Call it straight after making the bridge: the load can start as
+    /// soon as the test waits for anything.
+    func firstLoadStarted(of bridge: DashboardTicketBridge) -> XCTestExpectation {
+        let started = expectation(description: "the bridge's first page load started")
+        started.assertForOverFulfill = false
+        bridge.onPageEvent = { event in
+            if event == "Dashboard page loading" { started.fulfill() }
+        }
+        return started
+    }
+}
+
+@MainActor
 final class DashboardTicketBridgeTests: XCTestCase {
 
     func testInvalidatingPendingRequestsResumesThemWithNotReady() async {
@@ -85,6 +104,8 @@ final class DashboardTicketBridgeTests: XCTestCase {
             readinessPollInterval: .milliseconds(10)
         )
         bridge.webViewCanRun = { true }
+        let firstLoad = firstLoadStarted(of: bridge)
+        await fulfillment(of: [firstLoad], timeout: 30)
         bridge.webViewWebContentProcessDidTerminate(bridge.webView)
         XCTAssertTrue(bridge.isLoadFailed)
 
@@ -189,6 +210,8 @@ final class DashboardTicketBridgeTests: XCTestCase {
             readinessPollInterval: .milliseconds(10)
         )
 
+        let firstLoad = firstLoadStarted(of: bridge)
+        await fulfillment(of: [firstLoad], timeout: 30)
         bridge.webViewWebContentProcessDidTerminate(bridge.webView)
         XCTAssertTrue(bridge.isLoadFailed, "Termination must make the bridge reloadable")
 
@@ -423,6 +446,74 @@ extension DashboardTicketBridgeTests {
         }
     }
 
+    /// A page bridge ready for a read through the page, its answers held in
+    /// `requests` for the test to give.
+    private func readyPageBridge(_ requests: DashboardTicketBridgePendingRequests) async -> DashboardTicketBridge {
+        let bridge = DashboardTicketBridge(
+            baseURL: "http://127.0.0.1:1",
+            pendingRequests: requests,
+            readinessPollAttempts: 0,
+            readinessPollInterval: .milliseconds(1)
+        )
+        bridge.webViewCanRun = { true }
+        bridge.holdsPageRequestsForTesting = true
+        for _ in 0..<80 where !bridge.isLoadFailed {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        bridge.simulateLandingForTesting(.ready)
+        return bridge
+    }
+
+    /// The page's request `id`, once it is waiting for its answer.
+    private func pageRequest(_ requests: DashboardTicketBridgePendingRequests, id: Int) async throws
+        -> DashboardTicketBridgePendingRequests.Continuation {
+        var answer: DashboardTicketBridgePendingRequests.Continuation?
+        for _ in 0..<400 where answer == nil {
+            answer = requests.removeValue(for: id)
+            if answer == nil { try await Task.sleep(for: .milliseconds(5)) }
+        }
+        return try XCTUnwrap(answer, "page request \(id) was never sent")
+    }
+
+    /// A read the page's fetch drops with "TypeError: Load failed" (issue
+    /// 4845's status 0) goes through the page a second time, and that
+    /// answer reaches the caller (issue 4857).
+    func testAReadThePageDropsIsAskedAgainThroughThePage() async throws {
+        let requests = DashboardTicketBridgePendingRequests()
+        let bridge = await readyPageBridge(requests)
+        let result = Task { try await bridge.requestJSON(path: "/api/sessions") }
+
+        try await pageRequest(requests, id: 1)
+            .resume(throwing: DashboardTicketBridgeError.http(status: 0, detail: "TypeError: Load failed"))
+        try await pageRequest(requests, id: 2).resume(returning: ["sessions": ["again"]])
+
+        let answer = try await result.value
+        XCTAssertEqual(answer["sessions"] as? [String], ["again"], "the second page answer is the caller's")
+        XCTAssertNil(requests.removeValue(for: 3), "asked twice, no more")
+    }
+
+    /// A read dropped twice tells its caller the second failure, in the
+    /// page's own words, after two page requests only.
+    func testAReadThePageDropsTwiceHearsTheSecondFailure() async throws {
+        let requests = DashboardTicketBridgePendingRequests()
+        let bridge = await readyPageBridge(requests)
+        let result = Task { try await bridge.requestJSON(path: "/api/sessions") }
+
+        try await pageRequest(requests, id: 1)
+            .resume(throwing: DashboardTicketBridgeError.http(status: 0, detail: "TypeError: Load failed"))
+        try await pageRequest(requests, id: 2)
+            .resume(throwing: DashboardTicketBridgeError.http(status: 0, detail: "TypeError: Load failed again"))
+
+        do {
+            _ = try await result.value
+            XCTFail("a read dropped twice must fail")
+        } catch DashboardTicketBridgeError.http(let status, let detail) {
+            XCTAssertEqual(status, 0)
+            XCTAssertEqual(detail, "TypeError: Load failed again", "the second failure reaches the caller")
+        }
+        XCTAssertNil(requests.removeValue(for: 3), "asked twice, no more")
+    }
+
     /// A change the page sent before a switch keeps waiting for its answer:
     /// the caller learns the old dashboard accepted it. A read waiting at
     /// the switch hears unreadiness at once.
@@ -477,6 +568,112 @@ extension DashboardTicketBridgeTests {
             XCTFail("an answer for an invalidated bridge must not reach its caller")
         } catch DashboardTicketBridgeError.answeredAfterSwitch {
             // expected
+        }
+    }
+
+    /// An acceptAfterSwitch write gets the accepted 2xx body after a switch so
+    /// its caller can check ok itself (here ok true).
+    func testAnAcceptedAnswerAfterInvalidationReachesAnAcceptAfterSwitchWrite() async throws {
+        let requests = DashboardTicketBridgePendingRequests()
+        let bridge = await readyPageBridge(requests)
+        let write = Task {
+            try await bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                         timeoutMilliseconds: 12_000, readsOnly: false,
+                                         acceptAfterSwitch: true)
+        }
+        let answer = try await pageRequest(requests, id: 1)
+        bridge.invalidate()
+        answer.resume(returning: ["ok": true])
+        let result = try await write.value
+        XCTAssertEqual(result["ok"] as? Bool, true)
+    }
+
+    /// The same path carries ok false to the caller instead of calling it ended.
+    func testAnUnacceptedAnswerAfterInvalidationReachesAnAcceptAfterSwitchWrite() async throws {
+        let requests = DashboardTicketBridgePendingRequests()
+        let bridge = await readyPageBridge(requests)
+        let write = Task {
+            try await bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                         timeoutMilliseconds: 12_000, readsOnly: false,
+                                         acceptAfterSwitch: true)
+        }
+        let answer = try await pageRequest(requests, id: 1)
+        bridge.invalidate()
+        answer.resume(returning: ["ok": false])
+        let result = try await write.value
+        XCTAssertEqual(result["ok"] as? Bool, false)
+    }
+
+    /// A 404 that lands after invalidation still says the shell is gone through
+    /// the page too, for an acceptAfterSwitch write.
+    func testALate404ThroughThePageAfterInvalidationReachesAnAcceptAfterSwitchWrite() async throws {
+        let requests = DashboardTicketBridgePendingRequests()
+        let bridge = await readyPageBridge(requests)
+        let write = Task {
+            try await bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                         timeoutMilliseconds: 12_000, readsOnly: false,
+                                         acceptAfterSwitch: true)
+        }
+        let answer = try await pageRequest(requests, id: 1)
+        bridge.invalidate()
+        answer.resume(throwing: DashboardTicketBridgeError.http(status: 404, detail: "Terminal not found"))
+        do {
+            _ = try await write.value
+            XCTFail("a late 404 is not an accepted answer")
+        } catch DashboardTicketBridgeError.http(let status, _) {
+            XCTAssertEqual(status, 404)
+        }
+    }
+
+    /// A write without the page keeps the accepted 2xx body after a switch, so
+    /// its caller checks ok itself (here ok true).
+    func testAnAcceptedAnswerWithoutThePageReachesAnAcceptAfterSwitchWrite() async throws {
+        let held = HeldDashboardRequests(baseURL: "https://late-\(UUID().uuidString.lowercased()).invalid")
+        let write = Task {
+            try await held.bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                              timeoutMilliseconds: 12_000, readsOnly: false,
+                                              acceptAfterSwitch: true)
+        }
+        try await held.waitForRequests(1)
+        held.bridge.invalidate()
+        try await held.answer(["ok": true])
+        let result = try await write.value
+        XCTAssertEqual(result["ok"] as? Bool, true)
+    }
+
+    /// The same path without the page carries ok false to the caller instead of
+    /// calling it ended.
+    func testAnUnacceptedAnswerWithoutThePageReachesAnAcceptAfterSwitchWrite() async throws {
+        let held = HeldDashboardRequests(baseURL: "https://late-\(UUID().uuidString.lowercased()).invalid")
+        let write = Task {
+            try await held.bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                              timeoutMilliseconds: 12_000, readsOnly: false,
+                                              acceptAfterSwitch: true)
+        }
+        try await held.waitForRequests(1)
+        held.bridge.invalidate()
+        try await held.answer(["ok": false])
+        let result = try await write.value
+        XCTAssertEqual(result["ok"] as? Bool, false)
+    }
+
+    /// A 404 that lands after invalidation still says the shell is gone to an
+    /// acceptAfterSwitch write.
+    func testALate404AfterInvalidationReachesAnAcceptAfterSwitchWrite() async throws {
+        let held = HeldDashboardRequests(baseURL: "https://late-\(UUID().uuidString.lowercased()).invalid")
+        let write = Task {
+            try await held.bridge.requestJSON(path: "/api/sessions/s", method: "DELETE",
+                                              timeoutMilliseconds: 12_000, readsOnly: false,
+                                              acceptAfterSwitch: true)
+        }
+        try await held.waitForRequests(1)
+        held.bridge.invalidate()
+        try await held.answer(["detail": "Terminal not found"], status: 404)
+        do {
+            _ = try await write.value
+            XCTFail("a late 404 is not an accepted answer")
+        } catch DashboardTicketBridgeError.http(let status, _) {
+            XCTAssertEqual(status, 404)
         }
     }
 

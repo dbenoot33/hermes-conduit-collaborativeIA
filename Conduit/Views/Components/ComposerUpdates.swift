@@ -27,6 +27,8 @@ struct ComposerInputs: Equatable {
     let errorMessage: String?
     let isConnected: Bool
     let hasConnection: Bool
+    /// The notice says No network connection while the phone has no path.
+    let networkPathUsable: Bool
     let lastConnectionFailure: ConnectionFailure?
     let showsConnectionRepair: Bool
     let isCompressing: Bool
@@ -37,6 +39,7 @@ struct ComposerInputs: Equatable {
     /// A Bot Chat on its way covers the chat: Return doesn't send from it.
     let botChatComing: Bool
     let runtime: RuntimeState
+    let composerModel: String
     let isWritingReasoningEffort: Bool
     let activeAgents: Int
     let showModelPicker: Bool
@@ -64,6 +67,8 @@ struct ComposerInputs: Equatable {
     let chatVoiceButtonOverride: String?
     /// The ring's plan-limits dot and its line (issue 3847).
     let planAlert: PlanAlertShown?
+    /// The reasoning menu's levels: the ones the chat's model takes.
+    let reasoningLevels: [ReasoningEffortLevel]
 
     /// `chat` is the chat it writes to (ComposerChat.swift); the rest is
     /// the app's.
@@ -88,6 +93,7 @@ struct ComposerInputs: Equatable {
         errorMessage = appState.errorMessage
         isConnected = chat.chatIsConnected
         hasConnection = appState.connection != nil
+        networkPathUsable = appState.networkPathUsable
         lastConnectionFailure = appState.lastConnectionFailure
         showsConnectionRepair = appState.showsConnectionRepair
         isCompressing = chat.isCompressingActiveSession
@@ -97,6 +103,8 @@ struct ComposerInputs: Equatable {
         hasRoomSurface = appState.activeRoomSurface != nil
         botChatComing = appState.botChatComingOverAnother != nil
         runtime = chat.chatRuntimeState
+        composerModel = chat === appState
+            ? appState.composerModelChoice?.model ?? chat.chatRuntimeState.model : chat.chatRuntimeState.model
         isWritingReasoningEffort = appState.isWritingReasoningEffort
         activeAgents = appState.activeAgents
         showModelPicker = appState.showModelPicker
@@ -123,6 +131,7 @@ struct ComposerInputs: Equatable {
         isPreparingVoiceResume = appState.isPreparingVoiceResume
         chatVoiceButtonOverride = appState.chatVoiceButtonOverride
         planAlert = chat.planAlertOnScreen
+        reasoningLevels = chat.reasoningLevelsOnScreen
     }
 }
 

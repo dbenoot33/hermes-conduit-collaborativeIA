@@ -7,10 +7,11 @@
 //  checklists, lists, progress and callouts) are defined once, in hermes-conduit-notifier's
 //  cards/card-schema.json. This app ships a byte-identical copy
 //  (card-schema.json beside this file); scripts/check-card-schema.py fails
-//  CI when it differs from the plugin's main. Only the rules name a card's
-//  fields: the live models' show_on_screen parameter is built from the
-//  copy, and normalizing walks it, the same way the plugin's card_schema.py
-//  does. Both run the plugin's cards/card-vectors.json (RichCardSchemaTests):
+//  CI when it was never the plugin's, and warns when it's only behind the
+//  plugin's main. Only the rules name a card's fields: the live models'
+//  show_on_screen parameter is built from the copy, and normalizing walks
+//  it, the same way the plugin's card_schema.py does. Both run the
+//  plugin's cards/card-vectors.json (RichCardSchemaTests):
 //
 //  - a table's cells and column names are made text first, so each keeps
 //    its place (prepared);
@@ -28,8 +29,8 @@
 //    its type's own; a route only on a map whose places all survived,
 //    naming places in the list, from one to another; a place card keeps
 //    its first place; a place's or person's photo needs an https url; a
-//    chart keeps the series that fit its labels (one,
-//    never negative, for a pie); a forecast needs a source and something
+//    chart keeps the series that fit its labels, as many as its kind draws
+//    (one, never negative, for a pie); a forecast needs a source and something
 //    to show, and drops a day whose low is above its high; a comparison
 //    recommends one option at most; media needs a source and https links,
 //    and an image has no duration or artwork; a contact keeps only a phone and an email
@@ -41,6 +42,11 @@
 //    is kept on the first card of a set that has it.
 //  - a diff line (format line) keeps its spaces: never trimmed. The plugin
 //    reads a patch into those lines; the app only ever sees them read.
+//  - a card's code (format code) keeps its line breaks and tabs, drops the
+//    hidden characters, is never trimmed, and is invalid past maxLength.
+//  - card code (an interactive card's state, code, bind and on, run
+//    buttons, slider, stepper and segmented fields, nested sections) follows
+//    the plugin's rules for it, so both sides keep the same card.
 //
 
 import Foundation
@@ -150,7 +156,7 @@ struct RichCardSchema {
         return text
     }
 
-    func normalizeCards(_ value: Any?) -> [[String: Any]] {
+    func normalizeCards(_ value: Any?, allowFrames: Bool = true) -> [[String: Any]] {
         guard let list = value as? [Any] else { return [] }
         var cards: [[String: Any]] = []
         var live: Set<String> = []
@@ -159,6 +165,10 @@ struct RichCardSchema {
             guard var card = normalizeCard(raw) else { continue }
             if let name = card["live"] as? String, !live.insert(name).inserted {
                 card["live"] = nil
+                card["frames"] = nil
+            }
+            if !allowFrames {
+                card["frames"] = nil
             }
             cards.append(card)
         }
@@ -180,10 +190,30 @@ struct RichCardSchema {
     /// A table's cells and column names as text, so a number, a blank or a
     /// null keeps its place in the row (the plugin's _prepared): a string
     /// stays as it is (an empty one is a dash), a number becomes its digits,
-    /// anything else is a dash.
+    /// anything else is a dash. A media card's shorthand string or item
+    /// `media` path is expanded into an image item.
     static func prepared(_ raw: Any) -> Any {
-        guard var object = raw as? [String: Any], (object["type"] as? String).map({ cleanText($0).lowercased() }) == "table",
-              var table = object["table"] as? [String: Any] else { return raw }
+        guard var object = raw as? [String: Any],
+              let kind = (object["type"] as? String).map({ cleanText($0).lowercased() }) else { return raw }
+        if kind == "media" {
+            return preparedMedia(object)
+        }
+        if kind == "composed", let sections = object["sections"] as? [Any] {
+            // A table among its elements, as a table card's.
+            object["sections"] = sections.map { section -> Any in
+                guard var section = section as? [String: Any], let items = section["items"] as? [Any] else { return section }
+                section["items"] = items.map { item -> Any in (item as? [String: Any]).map(withCells) ?? item }
+                return section
+            }
+            return object
+        }
+        return kind == "table" ? withCells(object) : raw
+    }
+
+    /// A table's cells as texts, numbers as they'd be written.
+    private static func withCells(_ raw: [String: Any]) -> [String: Any] {
+        guard var table = raw["table"] as? [String: Any] else { return raw }
+        var object = raw
         if let columns = table["columns"] as? [Any] {
             table["columns"] = columns.map(cell)
         }
@@ -192,6 +222,36 @@ struct RichCardSchema {
         }
         object["table"] = table
         return object
+    }
+
+    /// Expands shorthand local-image forms on a media card (the plugin's
+    /// `_prepared_media`).
+    private static func preparedMedia(_ raw: [String: Any]) -> [String: Any] {
+        if let mediaString = raw["media"] as? String {
+            var copy = raw
+            copy["media"] = [["kind": "image", "url": mediaString]]
+            return copy
+        }
+        guard let list = raw["media"] as? [Any] else { return raw }
+        var expanded: [Any] = []
+        var changed = false
+        for item in list {
+            if let mediaString = item as? String {
+                expanded.append(["kind": "image", "url": mediaString])
+                changed = true
+            } else if var dict = item as? [String: Any], dict["url"] == nil, let mediaString = dict["media"] as? String {
+                dict["url"] = mediaString
+                if dict["kind"] == nil { dict["kind"] = "image" }
+                expanded.append(dict)
+                changed = true
+            } else {
+                expanded.append(item)
+            }
+        }
+        guard changed else { return raw }
+        var copy = raw
+        copy["media"] = expanded
+        return copy
     }
 
     static func cell(_ value: Any) -> Any {
@@ -243,6 +303,13 @@ struct RichCardSchema {
         case "string":
             guard let raw = value as? String else { return .invalid }
             let limit = schema["maxLength"] as? Int
+            if schema["format"] as? String == "code" {
+                // A card's code keeps its line breaks and tabs: never trimmed.
+                let code = cleanCode(raw)
+                guard !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .invalid }
+                if let limit, code.unicodeScalars.count > limit { return .invalid }
+                return .valid(code)
+            }
             if schema["format"] as? String == "line" {
                 // A line of code or text keeps its spaces: never trimmed.
                 let line = cleanLine(raw)
@@ -255,6 +322,15 @@ struct RichCardSchema {
             if schema["format"] as? String == "uri" {
                 guard isURI(text), limit.map({ text.unicodeScalars.count <= $0 }) ?? true else { return .invalid }
                 return .valid(text)
+            }
+            if schema["format"] as? String == "media-uri" {
+                if isURI(text), limit.map({ text.unicodeScalars.count <= $0 }) ?? true {
+                    return .valid(text)
+                }
+                if let local = normalizeLocalMedia(text, limit: limit) {
+                    return .valid(local)
+                }
+                return .invalid
             }
             var cut = text
             if let limit, text.unicodeScalars.count > limit {
@@ -303,10 +379,23 @@ struct RichCardSchema {
         cleaned(text, hidden: nil).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// What a text field shows: its line breaks and the spaces at its ends
+    /// stay, as its user types them (the card runtime's cleanTyped).
+    static func cleanTyped(_ text: String) -> String {
+        cleaned(text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n"),
+                hidden: nil, keeping: ["\n"])
+    }
+
     /// Control characters become spaces; a hidden one becomes U+FFFD, so a
     /// line of code shows where one was and a copied patch doesn't hide it.
     static func cleanLine(_ text: String) -> String {
         cleaned(text, hidden: "\u{FFFD}")
+    }
+
+    /// A card's code: line breaks and tabs stay, other control characters
+    /// become spaces and hidden ones are dropped (the plugin's _clean_code).
+    static func cleanCode(_ text: String) -> String {
+        cleaned(text.replacingOccurrences(of: "\r\n", with: "\n"), hidden: nil, keeping: ["\n", "\t"])
     }
 
     /// A board's Markdown fallback (issue 1867): a hidden character becomes
@@ -358,10 +447,10 @@ struct RichCardSchema {
     private static let typeFields: [String: [String]] = [
         "map": ["places", "route"], "place": ["places"], "places": ["places"], "stats": ["stats"],
         "chart": ["chart"], "weather": ["weather"], "comparison": ["options"], "steps": ["steps", "needs"],
-        "media": ["media"], "contact": ["people"], "status": ["status"], "table": ["table"],
+        "media": ["media", "frames"], "contact": ["people"], "status": ["status"], "table": ["table"],
         "timeline": ["timeline"], "checklist": ["checklist"], "list": ["list", "ranked"],
         "progress": ["progress"], "callout": ["callout"], "diff": ["diff"], "review": ["review"],
-        "composed": ["sections"],
+        "composed": ["sections", "frames", "state", "code"],
     ]
 
     /// The cards about places; every other type can name a source.
@@ -383,6 +472,57 @@ struct RichCardSchema {
         return matches(phonePattern, text) && (3...20).contains(digits)
     }
 
+    /// Allowed extensions for gateway-local card images (matching the plugin's
+    /// `MEDIA_IMAGE_EXTENSIONS` and safe for UIImage decode; SVG excluded).
+    static let mediaImageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico"]
+    private static let localMediaBanned = CharacterSet(charactersIn: "\"'`\\<>{}")
+
+    private static func isWindowsDrivePath(_ path: String) -> Bool {
+        let scalars = Array(path.unicodeScalars.prefix(3))
+        guard scalars.count == 3 else { return false }
+        let drive = scalars[0].value
+        let isLetter = (65...90).contains(drive) || (97...122).contains(drive)
+        return isLetter && scalars[1] == ":" && (scalars[2] == "/" || scalars[2] == "\\")
+    }
+
+    /// A gateway-local image reference (`MEDIA:/path/shot.png`, POSIX
+    /// absolute/`~/` path, Windows `~\` home-relative path, or Windows
+    /// drive-letter path with an allowed image extension) normalized to
+    /// `MEDIA:<posix-path>`, or nil when it isn't one (the plugin's
+    /// `normalize_local_media`).
+    static func normalizeLocalMedia(_ text: String, limit: Int? = nil) -> String? {
+        var rawPath: String
+        if text.prefix(6).lowercased() == "media:" {
+            rawPath = String(text.dropFirst(6).drop { $0 == " " || $0 == "\t" })
+        } else {
+            rawPath = text
+        }
+        if isWindowsDrivePath(rawPath) || rawPath.hasPrefix("~\\") {
+            rawPath = rawPath.replacingOccurrences(of: "\\", with: "/")
+        } else if !(rawPath.hasPrefix("/") || rawPath.hasPrefix("~/")) {
+            return nil
+        }
+        guard !rawPath.unicodeScalars.contains(where: { localMediaBanned.contains($0) }) else { return nil }
+        let segments = rawPath.split(separator: "/", omittingEmptySubsequences: false)
+        guard !segments.contains("..") else { return nil }
+        guard let basename = segments.last, let dot = basename.lastIndex(of: "."), dot > basename.startIndex else { return nil }
+        let ext = basename[basename.index(after: dot)...].lowercased()
+        guard mediaImageExtensions.contains(ext) else { return nil }
+        let normalized = "MEDIA:\(rawPath)"
+        if let limit, normalized.unicodeScalars.count > limit { return nil }
+        return normalized
+    }
+
+    static func isLocalMedia(_ value: Any?) -> Bool {
+        guard let text = value as? String, text.hasPrefix("MEDIA:") else { return false }
+        return normalizeLocalMedia(text) == text
+    }
+
+    static func localMediaPath(_ value: String) -> String? {
+        guard isLocalMedia(value) else { return nil }
+        return String(value.dropFirst(6))
+    }
+
     private static func isHTTPS(_ value: Any?) -> Bool {
         (value as? String).map { $0.prefix(8).lowercased() == "https://" } ?? false
     }
@@ -401,6 +541,13 @@ struct RichCardSchema {
         // Buttons and fields are checked over the whole card (ids, the one
         // primary), sections first, then the foot's actions.
         var controls = Controls()
+        // State first, so a field's value bind can name only a value the card has.
+        if let state = card["state"] as? [[String: Any]] {
+            let kept = stateRules(state)
+            card["state"] = kept.isEmpty ? nil : kept
+        }
+        controls.states = Set((card["state"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String })
+        controls.hasCode = card["code"] != nil
         if type == "composed" {
             let sections = composedRules(card["sections"] as? [[String: Any]] ?? [], controls: &controls)
             guard !sections.isEmpty else { return nil }
@@ -409,6 +556,21 @@ struct RichCardSchema {
         if let given = card["actions"] as? [[String: Any]] {
             let actions = given.compactMap { buttonRules($0, controls: &controls) }
             card["actions"] = actions.isEmpty ? nil : actions
+        }
+        if controls.code, card["code"] == nil {
+            // With no code, no function runs: an on and a run button go, and
+            // a bind stays only when there is state for it to read.
+            card = withoutHandlers(card)
+            if card["state"] == nil { card = withoutBinds(card) }
+            if type == "composed", (card["sections"] as? [[String: Any]] ?? []).isEmpty { return nil }
+        }
+        if let givenFrames = card["frames"] as? [[String: Any]] {
+            if card["live"] == nil {
+                card["frames"] = nil
+            } else {
+                let localFrames = givenFrames.filter { isLocalMedia($0["url"]) }
+                card["frames"] = localFrames.isEmpty ? nil : localFrames
+            }
         }
         switch type {
         case "map", "place", "places":
@@ -438,8 +600,10 @@ struct RichCardSchema {
             }
         case "media":
             guard card["source"] != nil else { return nil }
-            // The phone loads media over https only.
-            let media = (card["media"] as? [[String: Any]] ?? []).filter { isHTTPS($0["url"]) }
+            // The phone loads media over https, or gateway-local images through the gateway.
+            let media = (card["media"] as? [[String: Any]] ?? []).filter { item in
+                isHTTPS(item["url"]) || ((item["kind"] as? String) == "image" && isLocalMedia(item["url"]))
+            }
             guard !media.isEmpty else { return nil }
             card["media"] = media.map { item in
                 var item = item
@@ -447,6 +611,7 @@ struct RichCardSchema {
                     item["artwork"] = nil
                 }
                 if item["kind"] as? String == "image" { item["duration"] = nil }
+                if !isLocalMedia(item["url"]) { item["mtime"] = nil }
                 return item
             }
         case "contact":
@@ -462,11 +627,7 @@ struct RichCardSchema {
                 return person
             }
         case "table":
-            var table = card["table"] as? [String: Any] ?? [:]
-            let width = (table["columns"] as? [Any])?.count ?? 0
-            let rows = (table["rows"] as? [[Any]] ?? []).filter { $0.count == width }
-            guard !rows.isEmpty else { return nil }
-            table["rows"] = rows
+            guard let table = tableRules(card["table"] as? [String: Any] ?? [:]) else { return nil }
             card["table"] = table
         case "checklist":
             var seen: Set<String> = []
@@ -502,19 +663,43 @@ struct RichCardSchema {
     /// Each element kind's own fields, and those it needs (the plugin's
     /// _ELEMENT_FIELDS and _ELEMENT_NEEDS).
     private static let elementFields: [String: Set<String>] = [
-        "text": ["text", "role", "tone"], "metric": ["value", "label", "change", "tone"],
-        "badge": ["text", "tone"], "icon": ["symbol", "tone"], "image": ["url", "label"],
-        "progress": ["progress", "label", "tone"], "divider": [],
-        "field": ["id", "input", "label", "value", "lines", "options", "min", "max", "placeholder"],
-        "button": ["label", "action", "id", "target", "symbol", "style", "confirm"],
+        "text": ["text", "role", "tone", "bind"], "metric": ["value", "label", "change", "tone", "bind"],
+        "badge": ["text", "tone", "bind"], "icon": ["symbol", "tone", "bind"], "image": ["url", "label", "mtime", "bind"],
+        "progress": ["progress", "label", "tone", "bind"], "divider": [],
+        "field": ["id", "input", "label", "value", "lines", "options", "min", "max", "step", "placeholder", "on", "bind"],
+        "button": ["label", "action", "id", "target", "symbol", "style", "confirm", "on", "bind"],
+        "chart": ["chart", "label", "bind"], "table": ["table", "label", "bind"],
     ]
+    /// What each element kind's bind may set (the plugin's _BIND_TARGETS).
+    /// An image's url and an open button's target never follow state.
+    private static let bindTargets: [String: Set<String>] = [
+        "text": ["text", "tone"], "metric": ["value", "label", "change", "tone"], "badge": ["text", "tone"],
+        "icon": ["tone"], "image": ["label"], "progress": ["progress", "label", "tone"],
+        "field": ["value"], "button": ["label", "target"],
+        "chart": ["labels", "values", "label"], "table": ["rows", "label"],
+    ]
+    static let maxSectionDepth = 3
+    private static let jsNamePattern = try! NSRegularExpression(pattern: #"^[A-Za-z_$][A-Za-z0-9_$]*$"#)
+    /// JavaScript's reserved words and the names the card runtime gives the
+    /// code (the plugin's _JS_RESERVED).
+    private static let jsReserved: Set<String> = [
+        "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else",
+        "enum", "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof",
+        "new", "null", "return", "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void",
+        "while", "with", "yield", "let", "static", "implements", "interface", "package", "private", "protected",
+        "public", "await", "async", "arguments", "eval", "undefined", "NaN", "Infinity", "globalThis", "self",
+        "state", "derive", "value", "__proto__",
+    ]
+    private static let stateValueKeys = ["number", "text", "on", "numbers", "texts"]
     private static let elementNeeds: [String: [String]] = [
         "text": ["text"], "metric": ["value"], "badge": ["text"], "icon": ["symbol"], "image": ["url"],
         "progress": ["progress"], "divider": [], "field": ["id", "input"], "button": ["label", "action"],
+        "chart": ["chart"], "table": ["table"],
     ]
     /// Which field fits which input.
-    private static let fieldExtras: [String: String] = [
-        "lines": "text", "placeholder": "text", "options": "choice", "min": "number", "max": "number",
+    private static let fieldExtras: [String: Set<String>] = [
+        "lines": ["text"], "placeholder": ["text"], "options": ["choice", "segmented"],
+        "min": ["number", "slider", "stepper"], "max": ["number", "slider", "stepper"], "step": ["slider", "stepper"],
     ]
     static let maxFields = 6
     private static let secretParts = ["password", "passcode", "secret", "token", "apikey", "onetime", "privatekey",
@@ -546,6 +731,12 @@ struct RichCardSchema {
         var fields: Set<String> = []
         var taps: Set<String> = []
         var primary = false
+        /// Whether a bind, an on or a run button is there, for the code check.
+        var code = false
+        /// Whether the card has code a run button can call, and the names of
+        /// its state values a field's value can bind to.
+        var hasCode = false
+        var states: Set<String> = []
     }
 
     /// Whether a field's id, label or placeholder asks for a secret (the
@@ -607,13 +798,134 @@ struct RichCardSchema {
     }
 
     private static func composedRules(_ sections: [[String: Any]], controls: inout Controls) -> [[String: Any]] {
-        sections.compactMap { section in
-            let items = (section["items"] as? [[String: Any]] ?? []).compactMap { elementRules($0, controls: &controls) }
-            guard !items.isEmpty else { return nil }
-            var section = section
-            section["items"] = items
-            return section
+        var depths: [String: Int] = [:]
+        var layouts: [String: String] = [:]
+        var placed: [[String: Any]] = []
+        for given in sections {
+            var section = given
+            if section["columns"] != nil, section["layout"] as? String != "grid" { section["columns"] = nil }
+            var depth = 1
+            if let parent = section["in"] as? String {
+                if let parentDepth = depths[parent], parentDepth < maxSectionDepth {
+                    depth = parentDepth + 1
+                } else {
+                    section["in"] = nil
+                }
+            }
+            if section["label"] != nil, layouts[section["in"] as? String ?? ""] != "tabs" { section["label"] = nil }
+            if let id = section["id"] as? String {
+                if depths[id] != nil {
+                    section["id"] = nil
+                } else {
+                    depths[id] = depth
+                    layouts[id] = section["layout"] as? String ?? "column"
+                }
+            }
+            section["items"] = (section["items"] as? [[String: Any]] ?? []).compactMap { elementRules($0, controls: &controls) }
+            placed.append(section)
         }
+        return pruned(placed)
+    }
+
+    /// The sections without those with nothing of their own and nothing
+    /// inside them, from the last up, so emptied children empty their
+    /// parents too (the plugin's _pruned).
+    private static func pruned(_ sections: [[String: Any]]) -> [[String: Any]] {
+        var holding: Set<String> = []
+        var kept: [[String: Any]] = []
+        for section in sections.reversed() {
+            let items = section["items"] as? [[String: Any]] ?? []
+            if !items.isEmpty || (section["id"] as? String).map(holding.contains) == true {
+                if let parent = section["in"] as? String { holding.insert(parent) }
+                kept.append(section)
+            }
+        }
+        return kept.reversed()
+    }
+
+    static func isJSName(_ value: Any?) -> Bool {
+        guard let name = value as? String else { return false }
+        return matches(jsNamePattern, name) && !jsReserved.contains(name)
+    }
+
+    /// Each state value keeps its name and exactly one value (the plugin's _state_rules).
+    private static func stateRules(_ state: [[String: Any]]) -> [[String: Any]] {
+        var kept: [[String: Any]] = []
+        var names: Set<String> = []
+        for entry in state {
+            guard let name = entry["name"] as? String, isJSName(name), !names.contains(name) else { continue }
+            let values = stateValueKeys.filter { entry[$0] != nil }
+            guard values.count == 1, let key = values.first, let value = entry[key] else { continue }
+            names.insert(name)
+            kept.append(["name": name, key: value])
+        }
+        return kept
+    }
+
+    /// The element with the binds that set a value it has, once each (the plugin's _bind_rules).
+    private static func bindRules(_ element: [String: Any], targets: Set<String>, controls: inout Controls) -> [String: Any] {
+        var element = element
+        var binds: [[String: Any]] = []
+        for bind in element["bind"] as? [[String: Any]] ?? [] {
+            guard let to = bind["to"] as? String, targets.contains(to),
+                  !binds.contains(where: { $0["to"] as? String == to }) else { continue }
+            if element["kind"] as? String == "field", to == "value" {
+                guard let name = bind["expr"] as? String, controls.states.contains(name) else { continue }
+            }
+            binds.append(bind)
+        }
+        element["bind"] = binds.isEmpty ? nil : binds
+        if !binds.isEmpty { controls.code = true }
+        return element
+    }
+
+    /// The card with no on and no run button: what's left when no code runs.
+    private static func withoutHandlers(_ card: [String: Any]) -> [String: Any] {
+        var card = card
+        if let actions = card["actions"] as? [[String: Any]] {
+            let kept = actions.filter { $0["action"] as? String != "run" }
+            card["actions"] = kept.isEmpty ? nil : kept
+        }
+        if let sections = card["sections"] as? [[String: Any]] {
+            card["sections"] = pruned(sections.map { section in
+                var section = section
+                section["items"] = (section["items"] as? [[String: Any]] ?? []).compactMap { element -> [String: Any]? in
+                    if element["kind"] as? String == "button", element["action"] as? String == "run" { return nil }
+                    var element = element
+                    element["on"] = nil
+                    return element
+                }
+                return section
+            })
+        }
+        return card
+    }
+
+    /// The card with no bind: what's left with no state or code to follow.
+    private static func withoutBinds(_ card: [String: Any]) -> [String: Any] {
+        var card = card
+        if let actions = card["actions"] as? [[String: Any]] {
+            card["actions"] = actions.map { button in
+                var button = button
+                button["bind"] = nil
+                return button
+            }
+        }
+        if let sections = card["sections"] as? [[String: Any]] {
+            card["sections"] = pruned(sections.map { section in
+                var section = section
+                section["items"] = (section["items"] as? [[String: Any]] ?? []).compactMap { element -> [String: Any]? in
+                    // A table with no rows stood only for the ones its bind would bring.
+                    if element["kind"] as? String == "table",
+                       ((element["table"] as? [String: Any])?["rows"] as? [Any])?.isEmpty != false { return nil }
+                    var element = element
+                    element["bind"] = nil
+                    return element
+                }
+                return section
+            })
+        }
+        return card
     }
 
     private static func elementRules(_ element: [String: Any], controls: inout Controls) -> [String: Any]? {
@@ -622,13 +934,32 @@ struct RichCardSchema {
         for key in elementNeeds[kind] ?? [] where element[key] == nil { return nil }
         switch kind {
         case "image":
-            return isHTTPS(element["url"]) ? element : nil
+            var image = element
+            if isHTTPS(element["url"]) {
+                image["mtime"] = nil
+            } else if !isLocalMedia(element["url"]) {
+                return nil
+            }
+            guard image["bind"] != nil else { return image }
+            return bindRules(image, targets: bindTargets["image"] ?? [], controls: &controls)
         case "field":
-            return fieldRules(element, controls: &controls)
+            guard var field = fieldRules(element, controls: &controls) else { return nil }
+            if field["on"] != nil {
+                if isJSName(field["on"]) { controls.code = true } else { field["on"] = nil }
+            }
+            return bindRules(field, targets: bindTargets["field"] ?? [], controls: &controls)
         case "button":
             return buttonRules(element, controls: &controls)
+        case "chart", "table":
+            guard let given = element[kind] as? [String: Any],
+                  let data = kind == "chart" ? chartRules(given) : tableRules(given, allowsNone: bindsRows(element)) else { return nil }
+            var element = element
+            element[kind] = data
+            guard element["bind"] != nil else { return element }
+            return bindRules(element, targets: bindTargets[kind] ?? [], controls: &controls)
         default:
-            return element
+            guard element["bind"] != nil else { return element }
+            return bindRules(element, targets: bindTargets[kind] ?? [], controls: &controls)
         }
     }
 
@@ -639,8 +970,9 @@ struct RichCardSchema {
         }
         if controls.fields.contains(id) || controls.fields.count == maxFields { return nil }
         var field = field
-        for (key, fits) in fieldExtras where fits != input { field[key] = nil }
-        if input == "choice" {
+        for (key, fits) in fieldExtras where !fits.contains(input) { field[key] = nil }
+        if let step = field["step"] as? NSNumber, step.doubleValue == 0 { field["step"] = nil }
+        if input == "choice" || input == "segmented" {
             // One of each, compared without regard to case: the picker
             // names its rows by their text.
             var options: [String] = []
@@ -663,13 +995,13 @@ struct RichCardSchema {
 
     private static func fieldValue(_ value: String, field: [String: Any]) -> String? {
         switch field["input"] as? String {
-        case "choice":
+        case "choice", "segmented":
             return (field["options"] as? [String] ?? []).first { $0.lowercased() == value.lowercased() }
         case "toggle":
             return ["on", "off"].contains(value.lowercased()) ? value.lowercased() : nil
         case "date":
             return isRealDate(value) ? value : nil
-        case "number":
+        case "number", "slider", "stepper":
             guard matches(numberPattern, value), let number = Double(value) else { return nil }
             if let low = (field["min"] as? NSNumber)?.doubleValue, number < low { return nil }
             if let high = (field["max"] as? NSNumber)?.doubleValue, number > high { return nil }
@@ -684,7 +1016,13 @@ struct RichCardSchema {
     private static func buttonRules(_ button: [String: Any], controls: inout Controls) -> [String: Any]? {
         guard let action = button["action"] as? String else { return nil }
         var button = button
-        if action == "tap" {
+        if action != "run" { button["on"] = nil }
+        if action == "run" {
+            // A run button with no code goes before the primary is counted.
+            guard isJSName(button["on"]), controls.hasCode else { return nil }
+            for key in ["target", "id", "confirm"] { button[key] = nil }
+            controls.code = true
+        } else if action == "tap" {
             guard let id = button["id"] as? String, isPlainMessage(button["label"] as? String ?? "") else { return nil }
             button["target"] = nil
             guard !controls.taps.contains(id) else { return nil }
@@ -694,6 +1032,10 @@ struct RichCardSchema {
             button["id"] = nil
             if action == "open", !isOpenable(target) { return nil }
             if action == "send", !isPlainMessage(target) { return nil }
+        }
+        if button["bind"] != nil {
+            button = bindRules(button, targets: action == "send" || action == "copy" ? ["label", "target"] : ["label"],
+                               controls: &controls)
         }
         if button["style"] as? String == "primary" {
             if controls.primary { button["style"] = "plain" }
@@ -854,13 +1196,45 @@ struct RichCardSchema {
         card["route"] = route
     }
 
-    /// The series that fit the labels: one, never negative, for a pie.
+    /// A filter can match nothing: a table whose rows follow the state keeps
+    /// its place with none.
+    private static func bindsRows(_ element: [String: Any]) -> Bool {
+        (element["bind"] as? [[String: Any]] ?? []).contains { $0["to"] as? String == "rows" }
+    }
+
+    /// The rows with one cell per column; nil with none, unless `allowsNone`.
+    private static func tableRules(_ table: [String: Any], allowsNone: Bool = false) -> [String: Any]? {
+        let width = (table["columns"] as? [Any])?.count ?? 0
+        let rows = (table["rows"] as? [[Any]] ?? []).filter { $0.count == width }
+        guard allowsNone || !rows.isEmpty else { return nil }
+        var table = table
+        table["rows"] = rows
+        return table
+    }
+
+    /// Four series at most, but a heatmap's twelve rows (the plugin's
+    /// MAX_CHART_SERIES).
+    static let maxChartSeries = 4
+
+    /// The series that fit the labels, as many as the kind draws: one for a
+    /// pie, a donut, a waterfall and a histogram, never negative but for a
+    /// waterfall's changes; two at least for scatter and range.
     private static func chartRules(_ chart: [String: Any]) -> [String: Any]? {
         let count = (chart["labels"] as? [Any])?.count ?? 0
         var series = (chart["series"] as? [[String: Any]] ?? []).filter { ($0["values"] as? [Any])?.count == count }
-        if chart["kind"] as? String == "pie" {
+        let kind = (chart["kind"] as? String).flatMap(RichChart.Kind.init(rawValue:))
+        switch kind {
+        case .range:
+            series = series.count < 2 ? [] : Array(series.prefix(2))
+        case .scatter:
+            series = series.count < 2 ? [] : Array(series.prefix(maxChartSeries))
+        case .heatmap:
+            break
+        case let kind where kind?.isSingle != true:
+            series = Array(series.prefix(maxChartSeries))
+        default:
             series = Array(series.prefix(1))
-            if let values = series.first?["values"] as? [Any], values.contains(where: { (($0 as? NSNumber)?.doubleValue ?? 0) < 0 }) {
+            if kind != .waterfall, let values = series.first?["values"] as? [Any], values.contains(where: { (($0 as? NSNumber)?.doubleValue ?? 0) < 0 }) {
                 series = []
             }
         }
@@ -885,6 +1259,11 @@ struct RichCardSchema {
         var live = card
         var properties = live["properties"] as? [String: Any] ?? [:]
         for type in Self.notLiveTypes { properties[type] = nil }
+        properties["frames"] = nil
+        // Card code isn't run on the call screen yet: no state, code, binds,
+        // ons, run buttons or nested sections for a live model.
+        properties["state"] = nil
+        properties["code"] = nil
         if var kind = properties["type"] as? [String: Any], let kinds = kind["enum"] as? [String] {
             kind["enum"] = kinds.filter { !Self.notLiveTypes.contains($0) }
             properties["type"] = kind
@@ -901,12 +1280,24 @@ struct RichCardSchema {
            var element = Self.openAndCopyOnly(items["items"]) as? [String: Any],
            var elementProperties = element["properties"] as? [String: Any],
            var kind = elementProperties["kind"] as? [String: Any], let kinds = kind["enum"] as? [String] {
-            kind["enum"] = kinds.filter { $0 != "field" }
+            // Charts and tables have their own cards there.
+            kind["enum"] = kinds.filter { !["field", "chart", "table"].contains($0) }
             elementProperties["kind"] = kind
-            for key in ["input", "lines", "options", "min", "max", "placeholder", "id"] { elementProperties[key] = nil }
+            // Its words name only the kinds left.
+            element["description"] = "One element. text: text with a role and tone. metric: a big value with a label. badge: a short tag. "
+                + "icon: an SF Symbol. image: a picture. progress: a bar from 0 to 1. divider: a line. button: an action."
+            for key in ["chart", "table", "input", "lines", "options", "min", "max", "step", "placeholder", "id", "on", "bind"] {
+                elementProperties[key] = nil
+            }
             element["properties"] = elementProperties
             items["items"] = element
             sectionProperties["items"] = items
+            for key in ["id", "in", "columns", "label"] { sectionProperties[key] = nil }
+            if var layout = sectionProperties["layout"] as? [String: Any], let layouts = layout["enum"] as? [String] {
+                layout["enum"] = layouts.filter { $0 == "column" || $0 == "row" }
+                layout["description"] = "column (the default) stacks its elements; row puts them side by side."
+                sectionProperties["layout"] = layout
+            }
             section["properties"] = sectionProperties
             sections["items"] = section
             properties["sections"] = sections
@@ -931,6 +1322,8 @@ struct RichCardSchema {
         properties["action"] = action
         properties["id"] = nil
         properties["confirm"] = nil
+        properties["on"] = nil
+        properties["bind"] = nil
         button["properties"] = properties
         return button
     }

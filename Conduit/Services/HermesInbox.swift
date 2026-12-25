@@ -22,8 +22,17 @@ struct HermesInboxItem: Identifiable, Equatable, Sendable {
     /// True while the run session is still executing (`ended_at == nil` and not continued).
     /// Hermes refuses writes (`cron_session_read_only`) until the run finishes.
     let running: Bool
+    /// The profile whose store listed it, when All profiles reads several
+    /// (issue 4615); nil for the one in use when only it is read.
+    var profile: String? = nil
+    /// Another combined dashboard's run, listed through its kept connection
+    /// beside the screen's while All shows that dashboard's chats; nil for
+    /// the dashboard on screen's.
+    var dashboardID: UUID? = nil
 
-    var id: String { sessionID }
+    /// Unique across the dashboards listed: one session id can name runs on
+    /// two of them.
+    var id: String { dashboardID.map { "\($0.uuidString)|\(sessionID)" } ?? sessionID }
 
     var displayName: String {
         let trimmed = jobName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -32,8 +41,96 @@ struct HermesInboxItem: Identifiable, Equatable, Sendable {
         return fallback.isEmpty ? sessionID : fallback
     }
 
+    /// The preview as the rows draw it: plain text.
     var trimmedPreview: String {
-        preview.trimmingCharacters(in: .whitespacesAndNewlines)
+        Self.plainPreview(preview)
+    }
+
+    /// Hermes sends the start of the report's Markdown with every run of
+    /// whitespace, line breaks too, turned into one space (cron/inbox.py), so
+    /// block markers sit in the middle of the line. Those come off here; bold
+    /// marks go through the same stripper as a task's rows. What's in code
+    /// stays as written (`2**3`). A feed report's row uses this too
+    /// (FeedReport.rowPreview), and the desktop has the same rules and test
+    /// cases (inboxPreview.ts).
+    static func plainPreview(_ raw: String) -> String {
+        outsideCode(raw.trimmingCharacters(in: .whitespacesAndNewlines), change: plainProse)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `text`, on one line, with `change` made to its prose only. What's in
+    /// code is held aside meanwhile and put back as it was, a backtick or a
+    /// pipe in it too (issue 5350): just the backticks around it go, or its
+    /// fence and language.
+    private static func outsideCode(_ text: String, change: (String) -> String) -> String {
+        var code: [String] = []
+        func putBack(_ text: String) -> String {
+            replacing(heldCode, in: text) { index in
+                Int(index).flatMap { code.indices.contains($0) ? code[$0] : nil } ?? ""
+            }
+        }
+        func hold(_ regex: NSRegularExpression?, in text: String) -> String {
+            replacing(regex, in: text) { inside in
+                // A block inside a span is part of the span's text.
+                let whole = putBack(inside)
+                code.append(whole)
+                return "\u{E000}\(code.count - 1)\u{E001}"
+            }
+        }
+        var prose = text.replacingOccurrences(of: #"[\x{E000}\x{E001}]"#, with: "", options: .regularExpression)
+        prose = hold(fencedBlock, in: prose)
+        prose = hold(codeSpan, in: prose)
+        return putBack(change(prose.replacingOccurrences(of: "`", with: "")))
+    }
+
+    /// Closed by a fence at least as long as the one that opened it; a block
+    /// the preview cut short runs to the end. The last group is the code.
+    private static let fencedBlock = try? NSRegularExpression(
+        pattern: #"(?<!\S)((`|~)\2{2,})[^ `]*(?!\S) *(.*?) *(?:(?<!\S)\1\2*(?!\S)|$)"#
+    )
+    /// Closed by as many backticks as opened it, so fewer inside are its
+    /// text. The last group is the code.
+    private static let codeSpan = try? NSRegularExpression(pattern: "(?<!`)(`+)(?!`)(.*?)(?<!`)\\1(?!`)")
+    /// Where `outsideCode` held a piece of code, by its place in the list.
+    private static let heldCode = try? NSRegularExpression(pattern: #"\x{E000}([0-9]+)\x{E001}"#)
+
+    /// Each match of `regex` replaced by what `replacement` makes of its
+    /// last group.
+    private static func replacing(
+        _ regex: NSRegularExpression?,
+        in text: String,
+        with replacement: (String) -> String
+    ) -> String {
+        guard let regex else { return text }
+        let source = text as NSString
+        var result = ""
+        var end = 0
+        for match in regex.matches(in: text, range: NSRange(location: 0, length: source.length)) {
+            result += source.substring(with: NSRange(location: end, length: match.range.location - end))
+            result += replacement(source.substring(with: match.range(at: match.numberOfRanges - 1)))
+            end = NSMaxRange(match.range)
+        }
+        return result + source.substring(from: end)
+    }
+
+    /// `plainPreview`'s rules for text with no code in it.
+    private static func plainProse(_ prose: String) -> String {
+        func strip(_ text: String, _ pattern: String, _ template: String = "") -> String {
+            text.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
+        }
+        // Headings: any at the start, "##" and deeper further in ("# 4" stays).
+        var text = strip(prose, "^ *(?:#{1,6} |> |[-*+] )+")
+        text = strip(text, "(?<![^ ])#{2,6} ")
+        text = strip(text, "!?\\[([^\\]]*)\\]\\([^()\\s]*\\)", "$1")
+        // A table, known by its dashed row: its pipes become separators.
+        let dashes = "\\|(?: ?(?::-+:?|-+:|-{2,}) ?\\|)+"
+        if text.range(of: dashes, options: .regularExpression) != nil {
+            text = strip(text, dashes)
+            text = strip(text, " *\\|(?: *\\|)* *", " · ")
+            text = text.trimmingCharacters(in: CharacterSet(charactersIn: " ·"))
+        }
+        text = strip(text, " {2,}", " ")
+        return KanbanFullTextFormatter.plainPreview(text)
     }
 
     static func decode(from dict: [String: Any]) -> HermesInboxItem? {
@@ -93,6 +190,85 @@ struct HermesInboxListResponse: Equatable, Sendable {
     }
 }
 
+extension HermesInboxListResponse {
+    /// Several profiles' lists as one (All profiles, issue 4615): newest
+    /// first, each run tagged with the profile that listed it, the unread
+    /// counts added.
+    static func merging(_ lists: [(profile: String, response: HermesInboxListResponse)]) -> HermesInboxListResponse {
+        var items: [HermesInboxItem] = []
+        for (profile, response) in lists {
+            items += response.items.map { item in
+                var tagged = item
+                tagged.profile = profile
+                return tagged
+            }
+        }
+        // Same-second runs keep one order whichever profile answered first.
+        items.sort {
+            if $0.deliveredAt != $1.deliveredAt { return $0.deliveredAt > $1.deliveredAt }
+            if ($0.profile ?? "") != ($1.profile ?? "") { return ($0.profile ?? "") < ($1.profile ?? "") }
+            return $0.sessionID < $1.sessionID
+        }
+        // A count no profile could hold saturates rather than traps (CodeRabbit on #4738).
+        let unread = lists.reduce(0) { sum, list in
+            let (total, overflow) = sum.addingReportingOverflow(list.response.unreadCount)
+            return overflow ? Int.max : total
+        }
+        return HermesInboxListResponse(items: items, unreadCount: unread)
+    }
+}
+
+extension HermesInboxListResponse {
+    /// The screen's list with the other combined dashboards' beside it,
+    /// each run tagged with its dashboard and profile, newest first, the
+    /// unread counts added. `kept`: the runs a dashboard showed last whose
+    /// list couldn't be read now, kept as they were rather than dropped.
+    func addingFar(
+        _ lists: [(dashboard: UUID, profile: String, response: HermesInboxListResponse)],
+        kept: [HermesInboxItem] = []
+    ) -> HermesInboxListResponse {
+        guard !lists.isEmpty || !kept.isEmpty else { return self }
+        var items = self.items
+        var unread = unreadCount
+        func add(_ count: Int) {
+            let (total, overflow) = unread.addingReportingOverflow(count)
+            unread = overflow ? Int.max : total
+        }
+        // A run already listed (one Hermes saved twice, read through both
+        // addresses) is listed once, the first time, so a read or open of
+        // it never reaches the other copy's dashboard (Greptile on #4844).
+        var listed = Set(items.map(\.sessionID))
+        for list in lists {
+            var droppedUnread = 0
+            for item in list.response.items {
+                guard listed.insert(item.sessionID).inserted else {
+                    if item.unread { droppedUnread += 1 }
+                    continue
+                }
+                var tagged = item
+                tagged.profile = list.profile
+                tagged.dashboardID = list.dashboard
+                items.append(tagged)
+            }
+            add(max(0, list.response.unreadCount - droppedUnread))
+        }
+        // A kept run stands only where no list read now has it: the screen's
+        // and a live far list's copy win over a down twin's last one (GLM
+        // and DeepSeek on #4844).
+        let keptShown = kept.filter { listed.insert($0.sessionID).inserted }
+        items += keptShown
+        add(keptShown.filter(\.unread).count)
+        items.sort {
+            if $0.deliveredAt != $1.deliveredAt { return $0.deliveredAt > $1.deliveredAt }
+            let lhs = $0.dashboardID?.uuidString ?? "", rhs = $1.dashboardID?.uuidString ?? ""
+            if lhs != rhs { return lhs < rhs }
+            if ($0.profile ?? "") != ($1.profile ?? "") { return ($0.profile ?? "") < ($1.profile ?? "") }
+            return $0.sessionID < $1.sessionID
+        }
+        return HermesInboxListResponse(items: items, unreadCount: unread)
+    }
+}
+
 /// Identifies one optimistic read/unread write, so answers for overlapping
 /// toggles on the same session can't settle each other.
 struct HermesInboxWriteToken: Equatable, Sendable {
@@ -146,8 +322,19 @@ struct HermesInboxState: Equatable {
     private var nextWriteTokenID: Int = 0
 
     static func scopeKey(dashboardID: UUID?, profile: String) -> String {
-        let normalizedProfile = profile.trimmingCharacters(in: .whitespacesAndNewlines)
-        return "\(dashboardID?.uuidString ?? "")\u{0000}\(normalizedProfile.isEmpty ? "default" : normalizedProfile)"
+        scopeKey(dashboardID: dashboardID, profiles: [profile])
+    }
+
+    /// The scope of the profiles read together (All profiles, issue 4615):
+    /// the same set in any order is one scope, so a switch between two of
+    /// them keeps the rows.
+    static func scopeKey(dashboardID: UUID?, profiles: [String]) -> String {
+        let names = Set(profiles.map { profile -> String in
+            let trimmed = profile.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? "default" : trimmed.lowercased()
+        })
+        let listed = names.isEmpty ? "default" : names.sorted().joined(separator: "\u{0001}")
+        return "\(dashboardID?.uuidString ?? "")\u{0000}\(listed)"
     }
 
     /// Switches to a new `(dashboard, profile)` scope, dropping cached items
@@ -197,7 +384,7 @@ struct HermesInboxState: Equatable {
             guard let index = copy.items.firstIndex(where: { $0.sessionID == sessionID }),
                   copy.items[index].unread != baseline else { continue }
             copy.items[index].unread = baseline
-            copy.unreadCount = max(0, copy.unreadCount + (baseline ? 1 : -1))
+            copy.unreadCount = Self.stepped(copy.unreadCount, up: baseline)
         }
         copy.pendingWrites = [:]
         copy.pendingBaselines = [:]
@@ -223,7 +410,7 @@ struct HermesInboxState: Equatable {
                     pendingBaselines.removeValue(forKey: item.sessionID)
                     pendingWriteTokens.removeValue(forKey: item.sessionID)
                 } else {
-                    adjustedUnread += desiredUnread ? 1 : -1
+                    adjustedUnread = Self.stepped(adjustedUnread, up: desiredUnread)
                     item.unread = desiredUnread
                 }
             }
@@ -288,7 +475,7 @@ struct HermesInboxState: Equatable {
         nextWriteTokenID &+= 1
         let token = HermesInboxWriteToken(id: nextWriteTokenID)
         items[index].unread = desiredUnread
-        unreadCount = max(0, unreadCount + (desiredUnread ? 1 : -1))
+        unreadCount = Self.stepped(unreadCount, up: desiredUnread)
         pendingWrites[sessionID] = desiredUnread
         pendingWriteTokens[sessionID] = token
         return token
@@ -331,9 +518,16 @@ struct HermesInboxState: Equatable {
         // Count only the change the row actually shows: the chain may have
         // left it on the value being restored already.
         if items[index].unread != baseline {
-            unreadCount = max(0, unreadCount + (baseline ? 1 : -1))
+            unreadCount = Self.stepped(unreadCount, up: baseline)
             items[index].unread = baseline
         }
+    }
+
+    /// A count one up or one down: never below zero, and a count already at
+    /// `Int.max` (a sum across profiles that overflowed) stays there.
+    static func stepped(_ count: Int, up: Bool) -> Int {
+        if up { return count == .max ? .max : count + 1 }
+        return max(0, count - 1)
     }
 
     /// Puts one row on `unread` as the server reported it, counting only a
@@ -342,7 +536,7 @@ struct HermesInboxState: Equatable {
         guard let index = items.firstIndex(where: { $0.sessionID == sessionID }),
               items[index].unread != unread else { return }
         items[index].unread = unread
-        unreadCount = max(0, unreadCount + (unread ? 1 : -1))
+        unreadCount = Self.stepped(unreadCount, up: unread)
     }
 
     /// True if `sessionID` is a known Inbox item that is still running on the server.

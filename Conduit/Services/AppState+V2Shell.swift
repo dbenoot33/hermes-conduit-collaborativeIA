@@ -75,6 +75,8 @@ extension AppState {
             ? allProfilesCatalog.sessions : []
         for session in sessions + others {
             guard unread.count < profiles.count else { break }
+            // A Private guest's chat is theirs, not a profile's unread dot.
+            guard !isGuestPrivateRow(session) else { continue }
             guard let owner = session.profile else { continue }
             let matched: [String]
             if let known = profilesByOwner[owner] {
@@ -84,7 +86,9 @@ extension AppState {
                 profilesByOwner[owner] = matched
             }
             for profile in matched where !unread.contains(profile) {
-                if chatReadState.isUnread(session, profile: profile) { unread.insert(profile) }
+                if chatReadState.isUnread(session, profile: profile, turnRunning: isTurnStillWriting(session)) {
+                    unread.insert(profile)
+                }
             }
         }
         return unread

@@ -206,7 +206,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 대시보드의 호스트가 플러그인을 최신 상태로 유지하므로 Conduit는 여기서 업데이트를 요청하지 않습니다. 이 선택은 다른 대시보드에 적용됩니다."
+            "value" : "이 대시보드의 호스트가 플러그인을 최신 상태로 유지하므로 CollaborativeIA는 여기서 업데이트를 요청하지 않습니다. 이 선택은 다른 대시보드에 적용됩니다."
           }
         },
         "pl" : {
@@ -1483,6 +1483,94 @@
         }
       }
     },
+    "Conduit asks you to update only to the stable plugin version." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA bittet dich nur um das Update auf die stabile Plugin-Version."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA asks you to update only to the stable plugin version."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA solo te pide actualizar a la versión estable del plugin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA ne vous propose de mettre à jour que vers la version stable du plugin."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA hanya meminta Anda memperbarui ke versi plugin stabil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA ti chiede di aggiornare solo alla versione stabile del plugin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA がアップデートを促すのは、プラグインの安定版だけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA은 플러그인 안정 버전으로만 업데이트를 요청합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA prosi tylko o aktualizację do stabilnej wersji wtyczki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O CollaborativeIA só pede para você atualizar para a versão estável do plugin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA просит обновиться только до стабильной версии плагина."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA yalnızca eklentinin kararlı sürümüne güncellemenizi ister."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA 只会提醒你更新到插件的稳定版。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA 只會提醒你更新到外掛的穩定版。"
+          }
+        }
+      }
+    },
     "Conduit asks you to update only when a plugin version is marked stable, or this app needs a newer one. You can still update here any time." : {
       "localizations" : {
         "de" : {
@@ -1530,7 +1618,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플러그인 버전이 안정 버전으로 지정되었거나 이 앱에 더 새로운 버전이 필요할 때만 Conduit이 업데이트를 요청합니다. 여기에서는 언제든지 업데이트할 수 있습니다."
+            "value" : "플러그인 버전이 안정 버전으로 지정되었거나 이 앱에 더 새로운 버전이 필요할 때만 CollaborativeIA이 업데이트를 요청합니다. 여기에서는 언제든지 업데이트할 수 있습니다."
           }
         },
         "pl" : {
@@ -1618,7 +1706,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 플러그인 버전이 나올 때마다 Conduit이 업데이트를 요청합니다."
+            "value" : "새 플러그인 버전이 나올 때마다 CollaborativeIA이 업데이트를 요청합니다."
           }
         },
         "pl" : {
@@ -1700,7 +1788,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지난번에 Conduit가 예기치 않게 종료되었습니다"
+            "value" : "지난번에 CollaborativeIA가 예기치 않게 종료되었습니다"
           }
         },
         "pl" : {
@@ -1782,7 +1870,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지난번에 Conduit가 멈췄습니다"
+            "value" : "지난번에 CollaborativeIA가 멈췄습니다"
           }
         },
         "pl" : {
@@ -1858,7 +1946,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグイン %@ が利用可能です"
+            "value" : "CollaborativeIAプラグイン %@ が利用可能です"
           }
         },
         "ko" : {
@@ -1940,7 +2028,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグイン %@ の準備ができました"
+            "value" : "CollaborativeIAプラグイン %@ の準備ができました"
           }
         },
         "ko" : {
@@ -2268,7 +2356,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグインをアップデートできませんでした"
+            "value" : "CollaborativeIAプラグインをアップデートできませんでした"
           }
         },
         "ko" : {
@@ -4289,6 +4377,182 @@
         }
       }
     },
+    "On this dashboard, Hermes' own nightly plugin update brings the newest version." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Dashboard bringt Hermes' eigenes nächtliches Plugin-Update die neueste Version."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this dashboard, Hermes' own nightly plugin update brings the newest version."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este panel, la actualización nocturna de plugins de Hermes instala la versión más reciente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ce tableau de bord, la mise à jour nocturne des plugins par Hermes installe la version la plus récente."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di dasbor ini, pembaruan plugin malam hari dari Hermes memasang versi terbaru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questa dashboard, l'aggiornamento notturno dei plugin di Hermes installa la versione più recente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダッシュボードでは、Hermes 自身の夜間プラグインアップデートが最新バージョンをインストールします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대시보드에서는 Hermes의 야간 플러그인 업데이트가 최신 버전을 설치합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym pulpicie nocna aktualizacja wtyczek w Hermes instaluje najnowszą wersję."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste painel, a atualização noturna de plugins do Hermes instala a versão mais recente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой панели ночное обновление плагинов Hermes устанавливает новейшую версию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu panoda Hermes'in gecelik eklenti güncellemesi en yeni sürümü yükler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此仪表板上，Hermes 自身的夜间插件更新会安装最新版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此儀表板上，Hermes 自身的夜間外掛更新會安裝最新版本。"
+          }
+        }
+      }
+    },
+    "On this dashboard, Hermes' own nightly plugin update stops at %@ until you update Conduit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Dashboard bleibt Hermes' eigenes nächtliches Plugin-Update bei %@, bis du CollaborativeIA aktualisierst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this dashboard, Hermes' own nightly plugin update stops at %@ until you update CollaborativeIA."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este panel, la actualización nocturna de plugins de Hermes se detiene en %@ hasta que actualices CollaborativeIA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ce tableau de bord, la mise à jour nocturne des plugins par Hermes s'arrête à %@ jusqu'à ce que vous mettiez CollaborativeIA à jour."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di dasbor ini, pembaruan plugin malam hari dari Hermes berhenti di %@ sampai Anda memperbarui CollaborativeIA."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questa dashboard, l'aggiornamento notturno dei plugin di Hermes si ferma a %@ finché non aggiorni CollaborativeIA."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このダッシュボードでは、Hermes 自身の夜間プラグインアップデートは、CollaborativeIA をアップデートするまで %@ で止まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대시보드에서는 CollaborativeIA을 업데이트할 때까지 Hermes의 야간 플러그인 업데이트가 %@에서 멈춥니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym pulpicie nocna aktualizacja wtyczek w Hermes zatrzymuje się na %@, dopóki nie zaktualizujesz CollaborativeIA."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste painel, a atualização noturna de plugins do Hermes para em %@ até você atualizar o CollaborativeIA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой панели ночное обновление плагинов Hermes останавливается на %@, пока вы не обновите CollaborativeIA."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu panoda Hermes'in gecelik eklenti güncellemesi, siz CollaborativeIA'i güncelleyene kadar %@ sürümünde kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此仪表板上，Hermes 自身的夜间插件更新会停在 %@，直到你更新 CollaborativeIA。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此儀表板上，Hermes 自身的夜間外掛更新會停在 %@，直到你更新 CollaborativeIA。"
+          }
+        }
+      }
+    },
     "Pairing from Conduit" : {
       "localizations" : {
         "de" : {
@@ -4324,13 +4588,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitからのペアリング"
+            "value" : "CollaborativeIAからのペアリング"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 페어링"
+            "value" : "CollaborativeIA에서 페어링"
           }
         },
         "pl" : {
@@ -5724,13 +5988,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タップしてConduitでもう一度お試しください。"
+            "value" : "タップしてCollaborativeIAでもう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭하여 Conduit에서 다시 시도하세요."
+            "value" : "탭하여 CollaborativeIA에서 다시 시도하세요."
           }
         },
         "pl" : {
@@ -5888,13 +6152,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この回答は長すぎて通知カードから送信できません。Conduitでチャットを開いて、そこで回答してください。"
+            "value" : "この回答は長すぎて通知カードから送信できません。CollaborativeIAでチャットを開いて、そこで回答してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 답변은 알림 카드에서 보내기에는 너무 길어요. Conduit에서 채팅을 열고 그곳에서 답하세요."
+            "value" : "이 답변은 알림 카드에서 보내기에는 너무 길어요. CollaborativeIA에서 채팅을 열고 그곳에서 답하세요."
           }
         },
         "pl" : {
@@ -5970,7 +6234,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグインは最新です"
+            "value" : "CollaborativeIAプラグインは最新です"
           }
         },
         "ko" : {
@@ -6544,7 +6808,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プッシュリレーはこのビルドのConduitに送信できません。リレーのAPNs設定を確認してください。"
+            "value" : "プッシュリレーはこのビルドのCollaborativeIAに送信できません。リレーのAPNs設定を確認してください。"
           }
         },
         "ko" : {
@@ -7118,13 +7382,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このHermesはConduitからプラグインをアップデートできません"
+            "value" : "このHermesはCollaborativeIAからプラグインをアップデートできません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Hermes는 Conduit에서 플러그인을 업데이트할 수 없습니다"
+            "value" : "이 Hermes는 CollaborativeIA에서 플러그인을 업데이트할 수 없습니다"
           }
         },
         "pl" : {
@@ -7200,13 +7464,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このダッシュボードのプラグイン（バージョン%@）はワンタップアップデートより前のものです。「手動で行う」の手順をホストで一度実行してください。以降はConduitがアップデートします。"
+            "value" : "このダッシュボードのプラグイン（バージョン%@）はワンタップアップデートより前のものです。「手動で行う」の手順をホストで一度実行してください。以降はCollaborativeIAがアップデートします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 대시보드의 플러그인(버전 %@)은 원탭 업데이트 이전 버전입니다. 호스트에서 '직접 하기'의 단계를 한 번 실행하세요. 그 후에는 Conduit가 업데이트합니다."
+            "value" : "이 대시보드의 플러그인(버전 %@)은 원탭 업데이트 이전 버전입니다. 호스트에서 '직접 하기'의 단계를 한 번 실행하세요. 그 후에는 CollaborativeIA가 업데이트합니다."
           }
         },
         "pl" : {
@@ -7282,13 +7546,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このダッシュボードのプラグインがないか、ワンタップアップデートより前のものです。「手動で行う」の手順をホストで一度実行してください。以降はConduitがアップデートします。"
+            "value" : "このダッシュボードのプラグインがないか、ワンタップアップデートより前のものです。「手動で行う」の手順をホストで一度実行してください。以降はCollaborativeIAがアップデートします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 대시보드의 플러그인이 없거나 원탭 업데이트 이전 버전입니다. 호스트에서 '직접 하기'의 단계를 한 번 실행하세요. 그 후에는 Conduit가 업데이트합니다."
+            "value" : "이 대시보드의 플러그인이 없거나 원탭 업데이트 이전 버전입니다. 호스트에서 '직접 하기'의 단계를 한 번 실행하세요. 그 후에는 CollaborativeIA가 업데이트합니다."
           }
         },
         "pl" : {
@@ -7862,7 +8126,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグインをアップデートしますか?"
+            "value" : "CollaborativeIAプラグインをアップデートしますか?"
           }
         },
         "ko" : {
@@ -8108,13 +8372,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitからのアップデート"
+            "value" : "CollaborativeIAからのアップデート"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 업데이트"
+            "value" : "CollaborativeIA에서 업데이트"
           }
         },
         "pl" : {
@@ -8874,13 +9138,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答が受け付けられませんでした。Conduitでチャットを開いて、そこで回答してください。"
+            "value" : "回答が受け付けられませんでした。CollaborativeIAでチャットを開いて、そこで回答してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "답변이 받아들여지지 않았어요. Conduit에서 채팅을 열고 그곳에서 답하세요."
+            "value" : "답변이 받아들여지지 않았어요. CollaborativeIA에서 채팅을 열고 그곳에서 답하세요."
           }
         },
         "pl" : {
@@ -8917,6 +9181,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的回答未被接受。請在 CollaborativeIA 中打開該聊天，並在那裡回答。"
+          }
+        }
+      }
+    },
+    "Your own edits to the plugin conflicted with the update, so Hermes kept them in a git stash on the host." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Änderungen am Plugin standen im Konflikt mit dem Update, daher hat Hermes sie auf dem Host in einem Git-Stash aufbewahrt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propios cambios en el plugin chocaban con la actualización, así que Hermes los guardó en un git stash en el host."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos propres modifications du plugin entraient en conflit avec la mise à jour : Hermes les a donc conservées dans un git stash sur l’hôte."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perubahan Anda sendiri pada plugin bertentangan dengan pembaruan, jadi Hermes menyimpannya di git stash pada host."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue modifiche al plugin erano in conflitto con l’aggiornamento, quindi Hermes le ha conservate in un git stash sull’host."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラグインへのご自身の変更がアップデートと競合したため、Hermes はホスト上の git stash に保管しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플러그인에 직접 한 수정이 업데이트와 충돌해서 Hermes가 호스트의 git stash에 보관했습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje własne zmiany we wtyczce kolidowały z aktualizacją, więc Hermes zachował je w git stash na hoście."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas próprias alterações no plugin entraram em conflito com a atualização, então o Hermes as guardou em um git stash no host."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши собственные правки плагина конфликтовали с обновлением, поэтому Hermes сохранил их в git stash на хосте."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklentide yaptığınız kendi değişiklikler güncellemeyle çakıştı, bu yüzden Hermes onları ana makinede bir git stash içinde sakladı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你对插件的修改与此次更新冲突，因此 Hermes 已将其保存在主机上的 git stash 中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你對外掛的修改與這次更新衝突，因此 Hermes 已將其保存在主機上的 git stash 中。"
           }
         }
       }
@@ -9173,94 +9519,6 @@
         }
       }
     },
-    "Conduit doesn't ask you to update. New versions, security fixes included, wait here until you update. An update you start still asks for its restart." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA bittet dich nicht um Updates. Neue Versionen, auch mit Sicherheitskorrekturen, warten hier, bis du aktualisierst. Ein Update, das du startest, fragt trotzdem nach seinem Neustart."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA doesn't ask you to update. New versions, security fixes included, wait here until you update. An update you start still asks for its restart."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA no te pide actualizar. Las versiones nuevas, incluidas las correcciones de seguridad, esperan aquí hasta que actualices. Una actualización que inicies sigue pidiendo su reinicio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA ne vous demande pas de mettre à jour. Les nouvelles versions, correctifs de sécurité compris, attendent ici jusqu’à votre mise à jour. Une mise à jour que vous lancez demande toujours son redémarrage."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA tidak meminta Anda memperbarui. Versi baru, termasuk perbaikan keamanan, menunggu di sini sampai Anda memperbarui. Pembaruan yang Anda mulai tetap meminta untuk dimulai ulang."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA non ti chiede di aggiornare. Le nuove versioni, correzioni di sicurezza comprese, aspettano qui finché non aggiorni. Un aggiornamento che avvii chiede comunque il suo riavvio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA はアップデートを求めません。セキュリティ修正を含む新しいバージョンは、アップデートするまでここで待機します。開始したアップデートは、引き続き再起動を求めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conduit가 업데이트를 요청하지 않습니다. 보안 수정을 포함한 새 버전은 업데이트할 때까지 여기에서 기다립니다. 직접 시작한 업데이트는 여전히 재시작을 요청합니다."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA nie prosi o aktualizację. Nowe wersje, również z poprawkami bezpieczeństwa, czekają tutaj, aż je zaktualizujesz. Aktualizacja, którą rozpoczniesz, nadal poprosi o ponowne uruchomienie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O CollaborativeIA não pede para atualizar. Versões novas, incluindo correções de segurança, ficam aqui até você atualizar. Uma atualização que você iniciar ainda pede a reinicialização."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA не просит обновиться. Новые версии, включая исправления безопасности, ждут здесь, пока вы не обновите. Обновление, которое вы запустили, всё равно попросит перезапуск."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA güncellemenizi istemez. Güvenlik düzeltmeleri dahil yeni sürümler, siz güncelleyene kadar burada bekler. Başlattığınız bir güncelleme yine de yeniden başlatma ister."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA 不会请你更新。新版本（包括安全修复）会在这里等你更新。你开始的更新仍会请你重启。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CollaborativeIA 不會請你更新。新版本（包括安全性修正）會在這裡等你更新。你開始的更新仍會請你重新啟動。"
-          }
-        }
-      }
-    },
     "A workstream that a Hermes restart stops stays interrupted instead of picking up again, because the plugin couldn't find how this Hermes stops its turns." : {
       "localizations" : {
         "de" : {
@@ -9466,7 +9724,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플러그인이 이 호스트에서 이 버전의 Conduit이 알지 못하는 제한을 보고했습니다(%@)."
+            "value" : "플러그인이 이 호스트에서 이 버전의 CollaborativeIA이 알지 못하는 제한을 보고했습니다(%@)."
           }
         },
         "pl" : {
@@ -9542,13 +9800,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この回答はまだ非公開で送信できません。ConduitでこのHermesに再接続してから、もう一度回答してください。"
+            "value" : "この回答はまだ非公開で送信できません。CollaborativeIAでこのHermesに再接続してから、もう一度回答してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 답변은 아직 비공개로 보낼 수 없어요. Conduit에서 이 Hermes에 다시 연결한 다음 다시 답하세요."
+            "value" : "이 답변은 아직 비공개로 보낼 수 없어요. CollaborativeIA에서 이 Hermes에 다시 연결한 다음 다시 답하세요."
           }
         },
         "pl" : {
@@ -10122,7 +10380,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "호스트에서 업데이트가 시작되지 않아 Conduit가 기다리기를 멈췄어요. 다시 시도하세요."
+            "value" : "호스트에서 업데이트가 시작되지 않아 CollaborativeIA가 기다리기를 멈췄어요. 다시 시도하세요."
           }
         },
         "pl" : {
@@ -11264,13 +11522,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ConduitはHermesに時間内に接続できませんでした。タップしてチャットで回答します。"
+            "value" : "CollaborativeIAはHermesに時間内に接続できませんでした。タップしてチャットで回答します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit가 제시간에 Hermes에 연결하지 못했습니다. 탭하여 채팅에서 응답합니다."
+            "value" : "CollaborativeIA가 제시간에 Hermes에 연결하지 못했습니다. 탭하여 채팅에서 응답합니다."
           }
         },
         "pl" : {
@@ -11346,13 +11604,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitは通知から回答できませんでした。タップしてチャットで回答します。"
+            "value" : "CollaborativeIAは通知から回答できませんでした。タップしてチャットで回答します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit가 알림에서 응답하지 못했습니다. 탭하여 채팅에서 응답합니다."
+            "value" : "CollaborativeIA가 알림에서 응답하지 못했습니다. 탭하여 채팅에서 응답합니다."
           }
         },
         "pl" : {
@@ -11389,6 +11647,252 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CollaborativeIA 無法從通知中回答。點一下以在聊天中回答。"
+          }
+        }
+      }
+    },
+    "Conduit doesn't ask you to update, even for security fixes. An update you start still asks for its restart." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA bittet dich nicht um Updates, auch nicht bei Sicherheitskorrekturen. Ein Update, das du startest, fragt trotzdem nach seinem Neustart."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA no te pide actualizar, ni siquiera para correcciones de seguridad. Una actualización que inicies sigue pidiendo su reinicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA ne vous demande pas de mettre à jour, même pour les correctifs de sécurité. Une mise à jour que vous lancez demande toujours son redémarrage."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA tidak meminta Anda memperbarui, bahkan untuk perbaikan keamanan. Pembaruan yang Anda mulai tetap meminta untuk dimulai ulang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA non ti chiede di aggiornare, nemmeno per le correzioni di sicurezza. Un aggiornamento che avvii chiede comunque il suo riavvio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA は、セキュリティ修正であってもアップデートを求めません。開始したアップデートは、引き続き再起動を求めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA가 보안 수정이 있어도 업데이트를 요청하지 않습니다. 직접 시작한 업데이트는 여전히 재시작을 요청합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA nie prosi o aktualizację, nawet z poprawkami bezpieczeństwa. Aktualizacja, którą rozpoczniesz, nadal poprosi o ponowne uruchomienie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O CollaborativeIA não pede para atualizar, nem para correções de segurança. Uma atualização que você iniciar ainda pede a reinicialização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA не просит обновиться, даже ради исправлений безопасности. Обновление, которое вы запустили, всё равно попросит перезапуск."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA, güvenlik düzeltmeleri için bile güncellemenizi istemez. Başlattığınız bir güncelleme yine de yeniden başlatma ister."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA 不会请你更新，即使有安全修复。你开始的更新仍会请你重启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CollaborativeIA 不會請你更新，即使有安全性修正。你開始的更新仍會請你重新啟動。"
+          }
+        }
+      }
+    },
+    "This choice is only about Conduit's notices. Hermes may also update its plugins by itself, to the newest version. To turn that off, run hermes plugins auto-update off on the dashboard's host." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Auswahl betrifft nur die Hinweise von CollaborativeIA. Hermes aktualisiert seine Plugins eventuell auch selbst auf die neueste Version. Um das auszuschalten, führe hermes plugins auto-update off auf dem Host des Dashboards aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta opción solo afecta a los avisos de CollaborativeIA. Hermes también puede actualizar sus plugins por su cuenta a la versión más nueva. Para desactivarlo, ejecuta hermes plugins auto-update off en el host del panel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce choix ne concerne que les avis de CollaborativeIA. Hermes peut aussi mettre à jour ses plugins de lui-même, vers la version la plus récente. Pour désactiver cela, lancez hermes plugins auto-update off sur l’hôte du tableau de bord."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilihan ini hanya untuk pemberitahuan CollaborativeIA. Hermes juga dapat memperbarui pluginnya sendiri ke versi terbaru. Untuk mematikannya, jalankan hermes plugins auto-update off di host dasbor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa scelta riguarda solo gli avvisi di CollaborativeIA. Hermes può anche aggiornare i suoi plugin da solo, alla versione più recente. Per disattivarlo, esegui hermes plugins auto-update off sull’host della dashboard."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この選択は CollaborativeIA のお知らせだけに関するものです。Hermes が自動でプラグインを最新バージョンにアップデートすることもあります。オフにするには、ダッシュボードのホストで hermes plugins auto-update off を実行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 선택은 CollaborativeIA의 알림에만 적용됩니다. Hermes가 스스로 플러그인을 최신 버전으로 업데이트할 수도 있습니다. 이를 끄려면 대시보드 호스트에서 hermes plugins auto-update off를 실행하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten wybór dotyczy tylko powiadomień CollaborativeIA. Hermes może też sam aktualizować swoje wtyczki do najnowszej wersji. Aby to wyłączyć, uruchom hermes plugins auto-update off na hoście pulpitu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta escolha vale só para os avisos do CollaborativeIA. O Hermes também pode atualizar os plugins sozinho, para a versão mais nova. Para desativar isso, execute hermes plugins auto-update off no host do painel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот выбор касается только уведомлений CollaborativeIA. Hermes может и сам обновлять свои плагины до новейшей версии. Чтобы отключить это, выполните hermes plugins auto-update off на хосте панели."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu seçim yalnızca CollaborativeIA bildirimleriyle ilgilidir. Hermes, eklentilerini kendiliğinden de en yeni sürüme güncelleyebilir. Bunu kapatmak için panonun ana makinesinde hermes plugins auto-update off komutunu çalıştırın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此选项只影响 CollaborativeIA 的提醒。Hermes 也可能自行将插件更新到最新版本。要关闭此功能，请在仪表盘所在主机上运行 hermes plugins auto-update off。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此選項只影響 CollaborativeIA 的提醒。Hermes 也可能自行將外掛更新到最新版本。若要關閉此功能，請在儀表板所在主機上執行 hermes plugins auto-update off。"
+          }
+        }
+      }
+    },
+    "With the latest Conduit plugin, an approval asked in a chat from a source turned off here waits 45 seconds for your answer there before it notifies." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem neuesten CollaborativeIA-Plugin wartet eine Freigabe, um die in einem Chat aus einer hier ausgeschalteten Quelle gebeten wird, 45 Sekunden auf deine Antwort dort, bevor sie eine Mitteilung sendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la última versión del plugin de CollaborativeIA, una aprobación pedida en un chat de un origen desactivado aquí espera 45 segundos tu respuesta allí antes de enviar una notificación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec la dernière version du plugin CollaborativeIA, une approbation demandée dans un chat d’une source désactivée ici attend votre réponse là-bas pendant 45 secondes avant d’envoyer une notification."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan plugin CollaborativeIA terbaru, persetujuan yang diminta di chat dari sumber yang dimatikan di sini menunggu jawabanmu di sana selama 45 detik sebelum mengirim notifikasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con l’ultima versione del plugin CollaborativeIA, un’approvazione chiesta in una chat da un’origine disattivata qui aspetta lì la tua risposta per 45 secondi prima di inviare una notifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新の CollaborativeIA プラグインでは、ここでオフにした送信元のチャットで求められた承認は、通知を送る前に、そこでの回答を45秒間待ちます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 CollaborativeIA 플러그인에서는 여기서 끈 출처의 채팅에서 요청된 승인이 알림을 보내기 전에 그곳에서의 답변을 45초 동안 기다려요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z najnowszą wtyczką CollaborativeIA prośba o zgodę w czacie ze źródła wyłączonego tutaj czeka tam 45 sekund na Twoją odpowiedź, zanim wyśle powiadomienie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o plugin mais recente do CollaborativeIA, uma aprovação pedida em um chat de uma origem desativada aqui espera 45 segundos pela sua resposta lá antes de enviar uma notificação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С последним плагином CollaborativeIA запрос на одобрение в чате из выключенного здесь источника 45 секунд ждёт вашего ответа там и только потом присылает уведомление."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En son CollaborativeIA eklentisiyle, burada kapatılan bir kaynağın sohbetinde istenen onay, bildirim göndermeden önce oradaki yanıtını 45 saniye bekler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用最新的 CollaborativeIA 插件时，在此处已关闭来源的聊天中发出的审批请求，会先在那里等你回应 45 秒，然后才发送通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用最新的 CollaborativeIA 外掛時，在此處已關閉來源的聊天中發出的核准要求，會先在那裡等你回應 45 秒，然後才傳送通知。"
           }
         }
       }

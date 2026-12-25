@@ -27,6 +27,7 @@ final class FakeGPTLiveClient: GPTLiveSessionProviding {
     private(set) var histories: [[[String: Any]]] = []
     private(set) var voices: [String?] = []
     private(set) var briefings: [String?] = []
+    var onSessionRequest: (() -> Void)?
     private(set) var greetings: [String?] = []
     private(set) var callOpenings: [Bool] = []
 
@@ -35,6 +36,7 @@ final class FakeGPTLiveClient: GPTLiveSessionProviding {
     func createSession(offer: String, history: [[String: Any]], voice: String?, briefing: String?, greeting: String?, callOpening: Bool) async throws -> GPTLiveSessionAnswer {
         offers.append(offer)
         briefings.append(briefing)
+        onSessionRequest?()
         greetings.append(greeting)
         callOpenings.append(callOpening)
         voices.append(voice)
@@ -51,6 +53,7 @@ final class FakeGPTLivePeer: GPTLivePeer {
     var onConnected: (@MainActor () -> Void)?
     var onAudioPaused: (@MainActor (Bool) -> Void)?
     var offerError: Error?
+    var beforeOfferReturns: (() -> Void)?
     var channelOpen = true
     /// Sends fail once this many have gone out (nil: never).
     var sendsBeforeFailure: Int?
@@ -64,6 +67,7 @@ final class FakeGPTLivePeer: GPTLivePeer {
     func makeOffer() async throws -> String {
         microphoneEnabledAtOffer = microphoneEnabled
         if let offerError { throw offerError }
+        beforeOfferReturns?()
         return "v=0 offer"
     }
 
@@ -95,6 +99,7 @@ final class FakeGPTLiveSessionControl: GPTLiveSessionControlling {
     var voiceNote: String?
     var briefingApplied = false
     var briefingRest: String?
+    var voiceInstructions: String?
     var greetingApplied = false
     var billing: GPTLiveBilling = .subscription
     var dialect: GPTLiveProtocol.Dialect = .frameless
@@ -308,6 +313,16 @@ extension HermesVoiceGatewayTimeoutTests {
         let unapplied = try await client.createSession(offer: "v=0 offer", history: [])
         XCTAssertNil(unapplied.briefingRest, "No rest without a briefing in the session: it all goes after the start")
 
+        // Issue 4846: the profile's voice instructions, handed back when the session didn't take the briefing.
+        reply = .success([
+            "ok": true, "auth": "subscription", "session": ["id": "rtc_abc"], "events": "ga",
+            "transport": ["type": "webrtc", "sdp": "v=0 answer"], "briefing_applied": false,
+            "voice_instructions": "<voice_instructions>\nCall me Captain.\n</voice_instructions>",
+        ])
+        let handedBack = try await client.createSession(offer: "v=0 offer", history: [])
+        XCTAssertEqual(handedBack.voiceInstructions, "<voice_instructions>\nCall me Captain.\n</voice_instructions>")
+        XCTAssertNil(part.voiceInstructions, "an older plugin, or a session that took them, sends none")
+
         let detail = "GPT-Live session was rejected (HTTP 403); check the Codex sign-in and the account's voice access. No API fallback was used."
         reply = .failure(DashboardTicketBridgeError.http(status: 502, detail: detail))
         do {
@@ -431,6 +446,25 @@ extension HermesVoiceGatewayTimeoutTests {
         XCTAssertEqual(GPTLiveVoice.all.first { $0.name == "cove" }?.label.hasPrefix("Cove · "), true)
     }
 
+    /// Desktop issue 2301: a voice made in the user's OpenAI account is named
+    /// by its ID, kept and sent as it is.
+    func testGPTLiveTakesACustomVoiceByItsID() throws {
+        let id = "voice_AbC-123_x"
+        XCTAssertTrue(GPTLiveVoice.isCustom(id))
+        for other in ["cove", "", "voice_", "Voice_abc", "voice_a b", "voice_abc\n", "voice_" + String(repeating: "a", count: 65)] {
+            XCTAssertFalse(GPTLiveVoice.isCustom(other), "\(other) isn't a custom voice's ID")
+        }
+        XCTAssertEqual(GPTLiveVoice.displayName(id), id, "an ID is shown as it is")
+        XCTAssertEqual(GPTLiveVoice.displayName("cove"), "Cove")
+        XCTAssertNil(GPTLiveSession.voiceNote(requested: id, applied: id))
+        var preferences = VoiceProfilePreferences()
+        preferences.gptLiveVoice = id
+        preferences.gptLiveAPIVoice = id
+        let kept = try JSONDecoder().decode(VoiceProfilePreferences.self, from: JSONEncoder().encode(preferences))
+        XCTAssertEqual(kept.gptLiveVoice, id)
+        XCTAssertEqual(kept.gptLiveAPIVoice, id)
+    }
+
     func testGPTLiveOffersChatGPTsKoreanVoicesAndNamesAChosenVoiceWhenACallNeverStarts() {
         // Issue 2388: Codex's endpoint started calls with these IDs (a made-up one never connected).
         for name in ["haetsal", "hanul"] {
@@ -477,6 +511,96 @@ extension HermesVoiceGatewayTimeoutTests {
         }
         XCTAssertEqual(session.state, .dropped)
         XCTAssertTrue(peer.closed)
+    }
+
+    func testPartialBriefingAfterRevocationKeepsOnlyProvenClosingText() async throws {
+        let app = AppState(defaults: makeScratchDefaults("GPTPartialConsent"), loadSavedConnection: false)
+        app.activeProfile = "work"
+        for seededLanguage in [false, true] {
+            app.setGPTLiveMemoryEnabled(true)
+            app.gptLivePersonality = "SEEDED_PERSONA"
+            app.gptLiveMemoryContext = GeminiLiveMemoryContext(text: "PRIVATE_TEST_FACT", canRecall: true)
+            let closing = app.currentGPTLiveBriefing.closing
+            let language = try XCTUnwrap(closing.range(of: "\nLanguage: ", options: .backwards))
+            let rest = seededLanguage
+                ? String(closing[..<language.lowerBound].suffix(24)).trimmingCharacters(in: .whitespacesAndNewlines)
+                : String(closing[language.lowerBound...])
+            XCTAssertFalse(rest.isEmpty)
+            let client = FakeGPTLiveClient()
+            client.answerResult = .success(GPTLiveSessionAnswer(sessionID: "rtc_1", sdp: "v=0 answer",
+                briefingApplied: true, briefingRest: rest))
+            client.onSessionRequest = { app.setGPTLiveMemoryEnabled(false) }
+            let peer = FakeGPTLivePeer()
+            let session = GPTLiveSession(client: client, currentBriefing: { app.currentGPTLiveBriefing }, makePeer: { peer })
+            session.start()
+            defer { session.stop() }
+            await settle(until: { !peer.acceptedAnswers.isEmpty })
+            let posted = try XCTUnwrap(client.briefings.first ?? nil)
+            XCTAssertTrue(posted.contains("PRIVATE_TEST_FACT"))
+            XCTAssertEqual(session.briefingRest, rest)
+            XCTAssertFalse(session.briefingRestRebuilt)
+        }
+    }
+
+    /// A question listed while the request was on its way sits before the
+    /// part the host left over, whose text still matches. Once memory is
+    /// revoked the rules go whole, so the question's id isn't lost, and the
+    /// call trace can tell them from the host's rest (issue 5161).
+    func testAQuestionListedDuringTheRequestIsKeptWhenMemoryIsRevoked() async throws {
+        let rest = "[Call style: warm.]"
+        let before = "[Rules.]" + rest
+        let after = "[Rules.][Question q7 is waiting.]" + rest
+        let posted = UUID()
+        for (closing, revoked, expected, rebuilt) in [
+            (after, true, after, true), (before, true, rest, false), (after, false, rest, false),
+        ] {
+            var current: GPTLiveSession.Briefing = ("PRIVATE_TEST_FACT" + before, before, posted)
+            let client = FakeGPTLiveClient()
+            client.answerResult = .success(GPTLiveSessionAnswer(sessionID: "rtc_1", sdp: "v=0 answer",
+                briefingApplied: true, briefingRest: rest))
+            client.onSessionRequest = { current = (closing, closing, revoked ? UUID() : posted) }
+            let peer = FakeGPTLivePeer()
+            let session = GPTLiveSession(client: client, currentBriefing: { current }, makePeer: { peer })
+            session.start()
+            defer { session.stop() }
+            await settle(until: { !peer.acceptedAnswers.isEmpty })
+            XCTAssertEqual(session.briefingRest, expected)
+            XCTAssertEqual(session.briefingRestRebuilt, rebuilt)
+        }
+    }
+
+    func testGPTLiveOfferAndReconnectKeepRulesButDropRevokedMemory() async throws {
+        let app = AppState(defaults: makeScratchDefaults("GPTOfferConsent"), loadSavedConnection: false)
+        app.activeProfile = "work"
+        for duringPost in [false, true] {
+            app.setGPTLiveMemoryEnabled(true)
+            app.gptLiveMemoryContext = GeminiLiveMemoryContext(text: "PRIVATE_TEST_FACT", canRecall: true)
+            XCTAssertTrue(app.gptLiveBriefing().contains("PRIVATE_TEST_FACT"))
+            let client = FakeGPTLiveClient()
+            let peer = FakeGPTLivePeer()
+            if duringPost {
+                client.answerResult = .success(GPTLiveSessionAnswer(sessionID: "rtc_1", sdp: "v=0 answer",
+                    briefingApplied: true, briefingRest: "PRIVATE_TEST_FACT"))
+                client.onSessionRequest = { app.setGPTLiveMemoryEnabled(false) }
+            } else {
+                peer.beforeOfferReturns = { app.setGPTLiveMemoryEnabled(false) }
+            }
+            let session = GPTLiveSession(client: client, currentBriefing: { app.currentGPTLiveBriefing },
+                                         makePeer: { peer }, holdsAudio: duringPost)
+            session.start()
+            defer { session.stop() }
+            await settle()
+            let posted = try XCTUnwrap(client.briefings.first ?? nil)
+            XCTAssertEqual(posted.contains("PRIVATE_TEST_FACT"), duringPost)
+            let next = try XCTUnwrap(duringPost ? session.briefingRest : posted)
+            XCTAssertFalse(next.contains("PRIVATE_TEST_FACT"))
+            XCTAssertTrue(next.contains(GPTLiveConversationController.jobApprovalRule))
+            XCTAssertTrue(next.hasSuffix(LiveVoiceLanguage.rule(language: LiveVoiceLanguage.current)))
+            let ga = app.gptLiveBriefing(dialect: .ga)
+            XCTAssertFalse(ga.contains("PRIVATE_TEST_FACT"))
+            XCTAssertTrue(ga.contains(GPTLiveConversationController.jobApprovalRule))
+            XCTAssertTrue(ga.hasSuffix(LiveVoiceLanguage.rule(language: LiveVoiceLanguage.current)))
+        }
     }
 
     func testGPTLiveSessionOffersTheBriefingAndVoiceAndKeepsWhatTheHostAnswered() async {
@@ -1147,6 +1271,7 @@ extension VoiceConversationControllerTests {
         headsetMute: HeadsetMicrophoneMute? = nil,
         openingPrompt: String? = nil,
         openingRecoveryLine: String? = nil,
+        briefing: String = "[rules]",
         speakLine: @escaping @MainActor (String) async -> Void = { _ in },
         clock: @escaping () -> Date
     ) -> (GPTLiveConversationController, FakeGPTLiveSessionControl, VoiceBackgroundJobSupervisor, FakeVoiceJobBackend) {
@@ -1157,7 +1282,7 @@ extension VoiceConversationControllerTests {
         let controller = GPTLiveConversationController(
             makeSession: { _ in session },
             availability: { try await client.availability() },
-            briefing: { "[rules]" },
+            briefing: { briefing },
             openingPrompt: { openingPrompt },
             openingRecoveryLine: { openingRecoveryLine },
             speakLine: speakLine,
@@ -1605,6 +1730,27 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(session.appended.dropFirst().first?.text, "[greet]")
         XCTAssertTrue(LiveCallTrace.shared.steps.contains { $0.hasSuffix("Rest of the briefing sent after the start: 24 characters (1 piece, commentary)") })
         controller.stop()
+    }
+
+    func testGPTLiveSendsTheProfilesVoiceInstructionsWithABriefingTheHostDidntTake() async {
+        let (controller, session, _, _) = makeGPTController(briefing: "[rules]\nLanguage: speak English.", clock: Date.init)
+        session.voiceInstructions = "<voice_instructions>\nCall me Captain.\n</voice_instructions>"
+        await controller.start()
+        session.becomeReady()
+        let sent = session.appended.filter { $0.channel == .instructions }.map(\.text).joined()
+        XCTAssertTrue(sent.contains("<voice_instructions>\nCall me Captain.\n</voice_instructions>"), "Issue 4846: they reach the model on the GA endpoint")
+        XCTAssertTrue(sent.contains("</voice_instructions>\nLanguage: speak English."), "the language rule still ends the briefing")
+        controller.stop()
+    }
+
+    func testVoiceInstructionsGoBeforeTheLanguageRule() {
+        XCTAssertEqual(GPTLiveProtocol.briefing("[Rules]\nLanguage: speak German.", withVoiceInstructions: "<v>\nX\n</v>"),
+                       "[Rules]\n<v>\nX\n</v>\nLanguage: speak German.")
+        XCTAssertEqual(GPTLiveProtocol.briefing("[Rules]", withVoiceInstructions: " <v>X</v> "), "[Rules]\n<v>X</v>")
+        XCTAssertEqual(GPTLiveProtocol.briefing("\nLanguage: speak German.", withVoiceInstructions: "<v>X</v>"), "<v>X</v>\nLanguage: speak German.",
+                       "a rule at the very start still ends it")
+        XCTAssertEqual(GPTLiveProtocol.briefing("[Rules]", withVoiceInstructions: nil), "[Rules]")
+        XCTAssertEqual(GPTLiveProtocol.briefing("[Rules]", withVoiceInstructions: "  "), "[Rules]")
     }
 
     func testGPTLiveTracesABriefingAndOpeningThatCouldNotBeSent() async {
@@ -2554,6 +2700,31 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(system.muted, false)
     }
 
+    /// Desktop issue 2041's review: the note that a request went is quiet,
+    /// so a model that says nothing after its own acknowledgement leaves no
+    /// turn open, and the result still reaches it.
+    func testGPTLiveSilenceAfterTheStartedNoteDoesNotHoldTheResult() async {
+        var current = Date(timeIntervalSince1970: 1_000)
+        let (controller, session, supervisor, fake) = makeGPTController(clock: { current })
+        await controller.start()
+        session.becomeReady()
+        session.onEvent?(.turnDone(role: "user", transcript: "Can you check whether the build passed?"))
+        session.onEvent?(.outputTranscript("I'll check."))
+        session.onEvent?(.turnDone(role: "assistant", transcript: "I'll check."))
+        session.onEvent?(.delegation(id: "del_1", text: "Check whether the build passed."))
+        await settle(40)
+        XCTAssertEqual(fake.submissions.count, 1)
+        XCTAssertFalse(session.speakable.contains { $0.delegationID == "del_1" }, "nothing asks it to speak again")
+
+        // No assistant turn follows the started note.
+        current += GPTLiveConversationController.userQuietInterval + 0.5
+        supervisor.observe(.messageComplete(sessionId: "rt-1", messageId: nil, content: "The build passed.", reasoning: nil))
+        controller.deliverPendingJobUpdates()
+        controller.flushPendingContextIfIdle()
+        XCTAssertTrue(session.speakable.contains { $0.delegationID == "del_1" && $0.text.contains("The build passed.") }, "\(session.speakable)")
+        controller.stop()
+    }
+
     func testGPTLiveDelegationWithoutTextHandsHermesTheUsersWords() async {
         var current = Date(timeIntervalSince1970: 1_000)
         let (controller, session, supervisor, fake) = makeGPTController(clock: { current })
@@ -2612,9 +2783,17 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(fake.submissions.count, 1)
         XCTAssertTrue(fake.submissions[0].1.contains("Find me a ramen place near the office that's open after nine, um, on Friday."))
 
-        // The model's own words still win when they say something new.
-        let parts = controller.delegationRequest(itemText: "Check the ramen place's Friday hours")
-        XCTAssertTrue(parts.request.hasPrefix("Check the ramen place's Friday hours"))
+        // The request builder can still represent a model-only request, but
+        // the controller must not admit it as another turn or a correction.
+        let summary = "Check the ramen place's Friday hours"
+        let parts = controller.delegationRequest(itemText: summary)
+        XCTAssertTrue(parts.request.hasPrefix(summary))
+        XCTAssertTrue(parts.userWords.isEmpty)
+        session.onEvent?(.delegation(id: "del_2", text: summary))
+        await settle(40)
+        XCTAssertEqual(fake.submissions.count, 1)
+        XCTAssertTrue(fake.redirects.isEmpty)
+        XCTAssertTrue(fake.steers.isEmpty)
         controller.stop()
     }
 
@@ -2732,6 +2911,100 @@ extension VoiceConversationControllerTests {
         controller.checkSendClaim()
         await settle(40)
         XCTAssertEqual(fake.created, 1, "the model's own delegation took the words")
+        controller.stop()
+    }
+
+    /// Issue 5324: "I've created the note" with no delegation isn't a send
+    /// Conduit may make itself, so the model is told nothing ran.
+    func testGPTLiveClaimingWorkItNeverDelegatedIsToldNothingRan() async {
+        var current = Date(timeIntervalSince1970: 1_000)
+        let (controller, session, _, fake) = makeGPTController(clock: { current })
+        await controller.start()
+        session.becomeReady()
+        for (request, claim) in [("Create an Obsidian note with the dimensions.", "I've created the Obsidian note."),
+                                 ("Make it forty centimetres high.", "Got it, I'll update it.")] {
+            let told = session.speakable.filter { $0.text == LiveWorkClaim.delegationNote }.count
+            session.onEvent?(.turnDone(role: "user", transcript: request))
+            session.onEvent?(.turnDone(role: "assistant", transcript: claim))
+            controller.flushPendingContextIfIdle()
+            XCTAssertEqual(session.speakable.filter { $0.text == LiveWorkClaim.delegationNote }.count, told, "the model may still delegate")
+            current += 20
+            controller.flushPendingContextIfIdle()
+            controller.flushPendingContextIfIdle()
+            XCTAssertEqual(session.speakable.filter { $0.text == LiveWorkClaim.delegationNote }.count, told + 1, claim)
+            session.onEvent?(.turnDone(role: "assistant", transcript: "Sorry, that isn't done yet."))
+            current += 20
+        }
+        await settle(40)
+        XCTAssertEqual(fake.created, 0, "Conduit sends nothing on a guess")
+        controller.stop()
+    }
+
+    func testGPTLiveHearsNothingOfAClaimWhenItDelegated() async {
+        var current = Date(timeIntervalSince1970: 1_000)
+        let (controller, session, _, _) = makeGPTController(clock: { current })
+        await controller.start()
+        session.becomeReady()
+        session.onEvent?(.turnDone(role: "user", transcript: "Create an Obsidian note with the dimensions."))
+        session.onEvent?(.turnDone(role: "assistant", transcript: "Got it, I'll create it."))
+        session.onEvent?(.delegation(id: "del_1", text: "Create an Obsidian note with the dimensions."))
+        await settle(40)
+        current += 20
+        controller.flushPendingContextIfIdle()
+        XCTAssertFalse(session.appended.contains { $0.text == LiveWorkClaim.delegationNote })
+        controller.stop()
+    }
+
+    /// The tracker's own reading of a lookup's marker matches what routes it.
+    func testLookupsKnownToTheClaimCheckAreTheOnesTheBridgeRoutes() {
+        let forms = ["Look up: weather", "lookup: weather", "Look-up: weather", "Find chat: trip", "Find my chats: trip", "Find my chat: budget", "Open chats: 2", "Find the chat: trip",
+                     "Open chat: 2", "Open chat 2", "Open my chat 2", "Open conversation: 2", "Read chat: 2", "Find the note", "Create a note", "Job 2: blue"]
+        for form in forms {
+            let routed = GPTLiveDelegationBridge.lookUpMarker(in: form) != nil || VoiceChatToolText.findChatMarker(in: form) != nil
+                || VoiceChatToolText.openChatMarker(in: form) != nil
+            XCTAssertEqual(LiveWorkClaim.isLookup(delegation: form), routed, form)
+        }
+    }
+
+    /// "Phone Add:" adds the event itself, at once: "I've added it" is true,
+    /// and a note that nothing ran would have it added twice. A read of the
+    /// calendar adds nothing.
+    func testGPTLivePhoneToolThatActsSettlesTheRequestAndAReadDoesNot() async {
+        for (name, marker, told) in [("phone_add", "Phone Add: {}", 0), ("conduit_calendar", "Calendar: {}", 1)] {
+            var current = Date(timeIntervalSince1970: 1_000)
+            let (controller, session, supervisor, _) = makeGPTController(clock: { current })
+            supervisor.hostTools = [VoiceHostTool(name: name, description: "", parameters: [:], key: "phone")]
+            await controller.start()
+            session.becomeReady()
+            session.onEvent?(.turnDone(role: "user", transcript: "Add a dentist appointment on Tuesday."))
+            session.onEvent?(.delegation(id: "del_1", text: marker))
+            await settle(40)
+            session.onEvent?(.turnDone(role: "assistant", transcript: "I've added the dentist appointment."))
+            for _ in 0..<3 {
+                current += 20
+                controller.flushPendingContextIfIdle()
+            }
+            XCTAssertEqual(session.speakable.filter { $0.text == LiveWorkClaim.delegationNote }.count, told, name)
+            controller.stop()
+        }
+    }
+
+    /// A lookup delegated meanwhile isn't the note the model says it made.
+    func testGPTLiveLookupDoesNotTakeTheClaimBack() async {
+        var current = Date(timeIntervalSince1970: 1_000)
+        let (controller, session, _, _) = makeGPTController(clock: { current })
+        await controller.start()
+        session.becomeReady()
+        session.onEvent?(.turnDone(role: "user", transcript: "Create a note with the dimensions."))
+        session.onEvent?(.turnDone(role: "assistant", transcript: "I've created the note."))
+        session.onEvent?(.delegation(id: "del_1", text: "Look up: weather in Boston"))
+        await settle(40)
+        for _ in 0..<3 {
+            current += 20
+            controller.flushPendingContextIfIdle()
+            session.onEvent?(.turnDone(role: "assistant", transcript: "Here's the weather."))
+        }
+        XCTAssertEqual(session.speakable.filter { $0.text == LiveWorkClaim.delegationNote }.count, 1)
         controller.stop()
     }
 
@@ -2977,6 +3250,17 @@ extension VoiceConversationControllerTests {
             XCTAssertFalse(briefing.contains("what Hermes found or did"))
         }
         XCTAssertFalse(GPTLiveDelegationBridge.workingInChat.contains("Hermes"))
+        // Once a request went, the voice says nothing more after its own
+        // acknowledgement, or a few words in the first person, never that
+        // it's on its way (desktop issue 2041).
+        let started = GPTLiveDelegationBridge.startedSay
+        XCTAssertTrue(started.contains("If you already acknowledged it, say nothing more now."))
+        XCTAssertTrue(started.contains("in the first person"))
+        XCTAssertTrue(GPTLiveDelegationBridge.sentToChat.contains(started))
+        XCTAssertFalse(GPTLiveDelegationBridge.sentToChat.replacingOccurrences(of: started, with: "").contains("on its way"))
+        // A thread turn can wait behind the chat's current one: never "started".
+        XCTAssertFalse(GPTLiveDelegationBridge.sentToChat.contains("has started"))
+        XCTAssertTrue(GPTLiveDelegationBridge.changeSay.contains("is on its way"))
         // The Watch's twins, and the note before a result that waited.
         XCTAssertFalse(WatchBridgeDelegation.working(title: "Check the build").contains("Hermes"))
         XCTAssertFalse(WatchBridgeDelegation.working(title: "Check the build", number: 2).contains("Hermes"))
@@ -3026,8 +3310,10 @@ extension VoiceConversationControllerTests {
         XCTAssertTrue(said.hasPrefix(GPTLiveConversationController.resultAfterUserNote), said)
         XCTAssertTrue(said.contains("The build passed."), said)
         XCTAssertEqual(controller.pendingContextCountForTesting, 0)
-        XCTAssertNil(supervisor.takePendingNotice(), "Delivered once, on the delegation")
+        XCTAssertNil(supervisor.takePendingNotice(), "The delegation still holds the only claim")
         controller.stop()
+        XCTAssertNotNil(supervisor.takePendingNotice(), "No matching output followed the append")
+        XCTAssertNil(supervisor.takePendingNotice(), "The claim is returned just once")
     }
 
     func testGPTLiveJobResultTheModelLetsPassIsSentOnceMoreAndStaysListedUntilSaid() async {
@@ -3058,14 +3344,42 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(session.speakable.last?.text, result)
         XCTAssertEqual(supervisor.listedJobs.count, 1)
 
-        // Silent again: no third try, and it counts as told.
+        // Silent again: no third try. It remains untold until matched or handed back.
         current += GPTLiveConversationController.outcomeSpeechGrace
         controller.confirmResultsSaidForTesting()
         controller.flushPendingContextIfIdle()
         XCTAssertEqual(session.speakable.count, 2)
-        XCTAssertTrue(supervisor.listedJobs.isEmpty)
+        XCTAssertEqual(supervisor.listedJobs.count, 1)
         XCTAssertNil(supervisor.takePendingNotice())
         controller.stop()
+        XCTAssertNotNil(supervisor.takePendingNotice())
+    }
+
+    func testMutedLongAnswerKeepsItsTurnUntilTheFinalEvenAfterGraceExpires() async {
+        var current = Date(timeIntervalSince1970: 1_000)
+        let (controller, session, supervisor, _) = makeGPTController(clock: { current })
+        await controller.start()
+        defer { controller.stop() }
+        session.becomeReady()
+        session.onEvent?(.turnDone(role: "user", transcript: "Check the server."))
+        session.onEvent?(.delegation(id: "del_1", text: ""))
+        await settle(40)
+        current += 3
+        supervisor.observe(.messageComplete(sessionId: "rt-1", messageId: nil, content: "All green.", reasoning: nil))
+        controller.deliverPendingJobUpdates()
+        controller.flushPendingContextIfIdle()
+        session.onEvent?(.outputTranscript("The server"))
+        controller.setSpeakerMuted(true)
+        controller.setSpeakerMuted(false)
+        current += GPTLiveConversationController.outcomeSpeechGrace
+        controller.confirmResultsSaidForTesting()
+        controller.flushPendingContextIfIdle()
+        XCTAssertFalse(controller.isConversationIdle)
+        XCTAssertEqual(session.speakable.count, 1)
+        session.onEvent?(.turnDone(role: "assistant", transcript: "The server is all green."))
+        current += 3
+        controller.flushPendingContextIfIdle()
+        XCTAssertEqual(session.speakable.count, 2, "Only after the interrupted output actually ended")
     }
 
     func testGPTLiveJobResultTheModelSaysIsToldWithoutAResend() async {
@@ -3263,7 +3577,7 @@ extension VoiceConversationControllerTests {
         await settle(40)
         session.onEvent?(.turnDone(role: "user", transcript: "Check my emails."))
         session.onEvent?(.turnDone(role: "assistant", transcript: "Sure, checking."))
-        // Done first: while it runs, an untagged request would go into it.
+        // Complete it first to exercise the handled boundary after the job ends.
         await waitForFollowUpState { supervisor.jobs.first?.status == .running }
         supervisor.observe(.messageComplete(sessionId: "rt-1", messageId: nil, content: "Two new emails.", reasoning: nil))
         session.onEvent?(.turnDone(role: "user", transcript: "What's in the news?"))
@@ -3515,7 +3829,7 @@ extension VoiceConversationControllerTests {
         XCTAssertTrue(result.contains("Booked for Alex."))
 
         // Once it's over, the user hears the words weren't passed on.
-        let late = await bridge.handleDelegation(id: "del_3", request: "Job 1: and Sam too")
+        let late = await bridge.handleDelegation(id: "del_3", request: "Job 1: and Sam too", userWords: "Make it Sam too")
         guard case .delegationReply("del_3", _, .speakable)? = late.first else {
             return XCTFail("\(late)")
         }
@@ -3526,7 +3840,13 @@ extension VoiceConversationControllerTests {
         let (supervisor, fake, bridge) = makeGPTJobs()
         _ = await bridge.handleDelegation(id: "del_1", request: "book a table for Sam")
 
-        _ = await bridge.handleDelegation(id: "del_2", request: "Add to job 1: also ask for a quiet table", userWords: "also ask for a quiet table")
+        let addition = "Add to job 1: also ask for a quiet table"
+        _ = await bridge.handleDelegation(id: "model_only", request: addition)
+        XCTAssertTrue(fake.steers.isEmpty, "An addition also requires the user's words")
+        XCTAssertTrue(fake.redirects.isEmpty)
+        XCTAssertEqual(supervisor.jobs.count, 1)
+
+        _ = await bridge.handleDelegation(id: "del_2", request: addition, userWords: "also ask for a quiet table")
         XCTAssertEqual(fake.steers.map(\.0), ["rt-1"])
         XCTAssertEqual(fake.steers.map(\.1), ["(voice) also ask for a quiet table"])
         XCTAssertTrue(fake.redirects.isEmpty)
@@ -3539,20 +3859,29 @@ extension VoiceConversationControllerTests {
 
     func testGPTLiveDelegationNamingNoKnownJobIsNewWork() async {
         let (_, fake, bridge) = makeGPTJobs()
-        _ = await bridge.handleDelegation(id: "del_1", request: "Job 4: check the weather in Rome")
+        _ = await bridge.handleDelegation(id: "del_1", request: "Job 4: check the weather in Rome", userWords: "check the weather in Rome")
         XCTAssertEqual(fake.created, 1)
         let prompt = fake.submissions.first?.1 ?? ""
         XCTAssertTrue(prompt.hasSuffix("check the weather in Rome"), prompt)
         XCTAssertFalse(prompt.contains("Job 4"), prompt)
         XCTAssertTrue(fake.redirects.isEmpty)
 
-        // Without the user's words, the delegation's own are passed on,
-        // never the conversation added for context.
-        _ = await bridge.handleDelegation(
-            id: "del_2",
-            request: "Job 1: make it Milan" + GPTLiveConversationController.delegationContextMarker + "User: weather?\n"
-        )
-        XCTAssertEqual(fake.redirects.map(\.1), ["(voice) make it Milan"])
+        // Neither the model nor the conversation added for context is a
+        // fresh user instruction to redirect the running job.
+        let request = "Job 1: make it Milan" + GPTLiveConversationController.delegationContextMarker + "User: weather?\n"
+        let refused = await bridge.handleDelegation(id: "del_2", request: request)
+        guard case .delegationReply("del_2", WatchBridgeDelegation.changeNotSent, .commentary)? = refused.first else {
+            return XCTFail("A model-only change must ask for clarification")
+        }
+        XCTAssertTrue(fake.redirects.isEmpty)
+        XCTAssertTrue(fake.steers.isEmpty)
+        XCTAssertEqual(fake.created, 1)
+
+        // The same model text with a real correction is actionable. No
+        // context or model paraphrase belongs in the redirect.
+        _ = await bridge.handleDelegation(id: "del_3", request: request, userWords: "Actually, make it Milan.")
+        XCTAssertEqual(fake.redirects.map(\.0), ["rt-1"])
+        XCTAssertEqual(fake.redirects.map(\.1), ["(voice) Actually, make it Milan."])
         XCTAssertEqual(fake.created, 1)
     }
 
@@ -3570,7 +3899,7 @@ extension VoiceConversationControllerTests {
         XCTAssertFalse(updates.contains { if case .delegationReply(_, _, .speakable) = $0 { return true }; return false }, "\(updates)")
     }
 
-    func testGPTLiveDelegationWhileTheCallsChatRequestRunsGoesIntoIt() async {
+    func testGPTLiveExplicitCorrectionWhileTheCallsChatRequestRunsGoesIntoIt() async {
         let fake = FakeVoiceJobBackend()
         let supervisor = VoiceBackgroundJobSupervisor(backend: fake.backend, pollInterval: .seconds(3_600), threadWaitInterval: .milliseconds(5))
         supervisor.liveThread = VoiceThreadTarget(runtimeSessionID: "rt-chat", storedSessionID: "st-chat", title: "Build")
@@ -3579,13 +3908,13 @@ extension VoiceConversationControllerTests {
         await waitForFollowUpState { supervisor.jobs.first?.status == .running }
         XCTAssertEqual(supervisor.jobs.first?.status, .running)
 
-        let followUp = await bridge.handleDelegation(id: "del_2", request: "make it Rome", userWords: "no wait, Rome")
+        let followUp = await bridge.handleDelegation(id: "del_2", request: "make it Rome", userWords: "no wait, make it Rome")
 
         guard case .delegationReply("del_2", _, .commentary)? = followUp.first, followUp.count == 1 else {
             return XCTFail("\(followUp)")
         }
         XCTAssertEqual(fake.redirects.map(\.0), ["rt-chat"])
-        XCTAssertEqual(fake.redirects.map(\.1), ["(voice) no wait, Rome"])
+        XCTAssertEqual(fake.redirects.map(\.1), ["(voice) no wait, make it Rome"])
         XCTAssertEqual(fake.threadSubmissions.count, 1)
 
         // Background work is still its own job.
@@ -4670,8 +4999,9 @@ extension VoiceConversationControllerTests {
         XCTAssertTrue(fake.submissions.first?.1.hasSuffix("book a table for Sam") == true, "a bare yes adds nothing")
         // The delegation that waited hears the answer went on this one.
         XCTAssertEqual(sent.first, .delegationReply(delegationID: "del_2", text: GPTLiveDelegationBridge.answerOnLaterDelegation, channel: .commentary))
-        guard case .delegationReply("del_3", let sentText, .speakable)? = sent.dropFirst().first else { return XCTFail("\(sent)") }
+        guard case .delegationReply("del_3", let sentText, .commentary)? = sent.dropFirst().first else { return XCTFail("\(sent)") }
         XCTAssertTrue(sentText.hasPrefix(GPTLiveDelegationBridge.sentPrefix), "the model hears it went, and only now: \(sentText)")
+        XCTAssertTrue(sentText.contains(GPTLiveDelegationBridge.startedSay), sentText)
         XCTAssertTrue(GPTLiveDelegationBridge.isStatus(sentText))
 
         // The same yes delegated again right after: no second request.
@@ -4705,7 +5035,7 @@ extension VoiceConversationControllerTests {
         let prompt = fake.submissions.first?.1 ?? ""
         XCTAssertTrue(prompt.hasSuffix("What's next to work on? Send it"), prompt)
         XCTAssertFalse(prompt.contains("the user said"), "a bare yes adds nothing: \(prompt)")
-        guard case .delegationReply("del_2", let text, .speakable)? = sent.first, text.hasPrefix(GPTLiveDelegationBridge.sentPrefix) else {
+        guard case .delegationReply("del_2", let text, .commentary)? = sent.first, text.hasPrefix(GPTLiveDelegationBridge.sentPrefix) else {
             return XCTFail("\(sent)")
         }
 
@@ -5254,6 +5584,12 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(fake.created, 0, "held for the user's OK")
         session.onEvent?(.turnDone(role: "assistant", transcript: "I'll ask Hermes to book a table for Sam. Send it?"))
 
+        // A model-only rewrite while waiting must not replace the draft
+        // that the upcoming yes authorizes.
+        session.onEvent?(.delegation(id: "rewrite", text: "Book a table for Alex."))
+        await waitForFollowUpState { session.appended.contains { $0.delegationID == "rewrite" } }
+        XCTAssertEqual(session.appended.first { $0.delegationID == "rewrite" }?.text, GPTLiveDelegationBridge.waitingForAnswer)
+        XCTAssertEqual(fake.created, 0)
         session.onEvent?(.delegation(id: "del_2", text: ""))
         await waitForFollowUpState { session.appended.contains { $0.delegationID == "del_2" } }
         XCTAssertEqual(session.appended.last { $0.delegationID == "del_2" }?.text, GPTLiveDelegationBridge.waitingForAnswer)
@@ -5262,12 +5598,16 @@ extension VoiceConversationControllerTests {
         session.onEvent?(.turnDone(role: "user", transcript: "Yes."))
         await waitForFollowUpState { fake.created == 1 }
         XCTAssertEqual(fake.created, 1)
-        XCTAssertTrue(fake.submissions.first?.1.contains("Book a table for Sam.") == true)
+        let sent = fake.submissions.first?.1 ?? ""
+        let request = sent.components(separatedBy: GPTLiveConversationController.delegationContextMarker).first ?? sent
+        XCTAssertTrue(request.contains("Book a table for Sam."))
+        XCTAssertFalse(request.contains("Alex"))
 
         // Its words are spoken for: a delegation on them is no new request.
         session.onEvent?(.delegation(id: "del_3", text: ""))
         await waitForFollowUpState { session.appended.contains { $0.delegationID == "del_3" } }
-        XCTAssertEqual(session.appended.last { $0.delegationID == "del_3" }?.text, GPTLiveDelegationBridge.alreadySent)
+        XCTAssertEqual(session.appended.last { $0.delegationID == "del_3" }?.text,
+                       "No new user input. Do not repeat a previous request or claim a new send.")
         XCTAssertEqual(fake.created, 1)
         controller.stop()
     }
@@ -5401,7 +5741,7 @@ extension VoiceConversationControllerTests {
         _ = await empty.handleDelegation(id: "del_1", request: "book a table for Sam", userWords: "book a table for Sam")
         empty.modelFinishedTurn()
         let none = await empty.handleDelegation(id: "del_2", request: "Read back: the last reply", userWords: "No, read me the last reply")
-        let nothingYet = GPTLiveDelegationBridge.relay("Hermes hasn't replied in this chat yet. " + GPTLiveDelegationBridge.droppedBesideReadBack)
+        let nothingYet = GPTLiveDelegationBridge.relay(GPTLiveDelegationBridge.noReplyYet + " " + GPTLiveDelegationBridge.droppedBesideReadBack)
         guard case .delegationReply("del_2", nothingYet, .speakable)? = none.last else {
             return XCTFail("\(none)")
         }
@@ -5468,9 +5808,10 @@ extension VoiceConversationControllerTests {
         XCTAssertEqual(fake.redirects.map(\.0), ["rt-1"])
         XCTAssertEqual(fake.redirects.map(\.1), ["(voice) cancel that"])
         XCTAssertEqual(fake.created, 1, "into the job, not a second one")
-        guard case .delegationReply("del_3", let sentText, .speakable)? = sent.first else { return XCTFail("\(sent)") }
+        guard case .delegationReply("del_3", let sentText, .commentary)? = sent.first else { return XCTFail("\(sent)") }
         XCTAssertTrue(sentText.hasPrefix(GPTLiveDelegationBridge.sentPrefix), sentText)
         XCTAssertTrue(sentText.contains("job 1"), sentText)
+        XCTAssertTrue(sentText.contains(GPTLiveDelegationBridge.changeSay), sentText)
 
         // Separate work, said in the answer: a new job instead.
         _ = await bridge.handleDelegation(id: "del_4", request: "check the news", userWords: "check the news")
@@ -5743,7 +6084,7 @@ extension VoiceConversationControllerTests {
         let sent = await bridge.deliver(yes)
         XCTAssertEqual(fake.created, 1)
         XCTAssertTrue(fake.submissions.first?.1.hasSuffix("book a table for Sam") == true, fake.submissions.first?.1 ?? "")
-        guard case .delegationReply("del_1", let sentText, .speakable)? = sent.first, sentText.hasPrefix(GPTLiveDelegationBridge.sentPrefix) else {
+        guard case .delegationReply("del_1", let sentText, .commentary)? = sent.first, sentText.hasPrefix(GPTLiveDelegationBridge.sentPrefix) else {
             return XCTFail("\(sent)")
         }
         // GPT-Live delegating on the same yes afterwards sends nothing more.

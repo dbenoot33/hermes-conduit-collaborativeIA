@@ -287,7 +287,7 @@ final class WorkspaceExplorer: ObservableObject {
                 continue
             }
             guard let data = try? await Task.detached(priority: .userInitiated, operation: { try Data(contentsOf: url) }).value else {
-                failure = AppLocalization.string("This file couldn't be opened.", table: .chat)
+                failure = AppLocalization.string("This file couldn't be opened.")
                 continue
             }
             guard data.count <= Self.maxUploadBytes else {
@@ -700,6 +700,7 @@ final class WorkspaceExplorer: ObservableObject {
             return nil
         } catch {
             guard isCurrent(ticket, owner, scope.profile) else { return nil }
+            if error is CancellationError { return error }
             // The host stopped waiting (504), but the change may still land
             // there: the folders are read again, so what shows is what the
             // host has rather than a guess to repeat (notifier issue 834).
@@ -878,6 +879,25 @@ final class WorkspaceExplorer: ObservableObject {
         if preview != text { preview = text }
         previewError = nil
         keepPreview(text, for: entry)
+    }
+
+    /// The file as the host has it now, after a save that failed without a
+    /// refusal (issue 5372): its folder's date first, so it's never newer
+    /// than the text. Nil when either can't be read, or not whole.
+    func onHost(_ path: String) async -> (entry: WorkspaceEntry, text: String)? {
+        guard let appState, let scope, let parent = AppState.parentWorkspacePath(path) else { return nil }
+        let ticket = generation
+        let far = self.far
+        let owner = appState.workspaceRuntimeOwner(far)
+        let base = AppState.normalizedWorkspacePath(scope.root)
+        let folder = AppState.normalizedWorkspacePath(parent) == base ? scope.root : parent
+        guard let listing = try? await appState.workspaceFilesClient(profile: scope.profile, far: far)
+                  .list(root: scope.root, path: folder),
+              let entry = listing.entries.first(where: { $0.path == path }),
+              isCurrent(ticket, owner, scope.profile),
+              let read = try? await appState.readWorkspaceText(path, profile: scope.profile, far: far),
+              isCurrent(ticket, owner, scope.profile), !read.binary, !read.truncated else { return nil }
+        return (entry, read.text)
     }
 
     /// Whether `path`'s text is kept for its tab. Readable for tests.

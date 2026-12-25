@@ -171,10 +171,11 @@ struct NeedsYouItem: Identifiable, Equatable {
     }
 
     /// One of the list's `questions` (notifier 0.189.0+); nil when it isn't
-    /// open or names no chat to open.
+    /// open or names no chat to open. The last clause keeps an older
+    /// plugin's kept clarify (no "words"), answered in its chat.
     init?(question row: [String: Any], profile: String) {
         guard let asked = BotWorkCoordination.Item(row: row), asked.kind == .proposal,
-              asked.canAnswer || (asked.answersInWords && asked.status == "open") else { return nil }
+              asked.canAnswer || asked.canAnswerInOwnWords || (asked.answersInWords && asked.status == "open") else { return nil }
         let ids = (row["session_ids"] as? [String] ?? [])
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -263,6 +264,8 @@ final class NeedsYouStore: ObservableObject {
     private var otherReadProfiles: [UUID: Set<String>] = [:]
     private var otherSeen: Set<String> = []
     private var reading = false
+    /// Whether a read pass is out (one asked for now joins it).
+    var isReading: Bool { reading }
     private var readAgain = false
     /// Questions whose card Hermes drew itself: the row's copy stays out of
     /// the chat for good, even once Hermes' card is answered and the list,
@@ -577,6 +580,8 @@ final class NeedsYouStore: ObservableObject {
 @MainActor
 final class ReadCoalescer {
     private var reading = false
+    /// Whether a read pass is out (one asked for now joins it).
+    var isReading: Bool { reading }
     private var readAgain = false
 
     func coalescing(_ read: @escaping @MainActor () async -> Void) async {

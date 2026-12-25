@@ -47,16 +47,21 @@ extension AppState {
     /// Saves the Chats list as it shows now, for the next launch or switch
     /// to this profile. Only a list Hermes sent since the saved files were
     /// last wiped is saved, and only while signed in: a list still in memory
-    /// from before a sign-in failure may be another account's.
+    /// from before a sign-in failure may be another account's. A row kept
+    /// from the last saved list while the older chats load is saved again
+    /// only when the phone's own pins name it: saved on the list's word, or
+    /// on the flag Hermes sent when that list was read, a chat gone from
+    /// Hermes would stay pinned in it (issues 5286, 5305).
     func recordSavedChatList() {
         guard connection != nil, !showLogin,
               let dashboardID = activeDashboardID,
               savableChatListScope == WidgetWorkspaceID(dashboardID: dashboardID, profile: activeProfile),
               !isShowingSavedChatList else { return }
+        let live = Set(activeProfileSessions.map(\.id))
         let list = SavedChatList.capture(
-            sessions: listedSessions,
+            sessions: listedSessions.filter { live.contains($0.id) || isInThePhonesPins($0) },
             cronSessions: activeProfileCronSessions,
-            isPinned: isSessionPinned,
+            isPinned: isPinnedWithoutTheSavedList,
             voiceTags: voiceSessionTagsByKey[voiceHistoryKey(profile: activeProfile)] ?? [:],
             projects: projects,
             supportsProjects: supportsProjects
@@ -167,7 +172,7 @@ extension AppState {
                 releaseChatListHold()
                 return
             }
-            Task { @MainActor [weak self] in await self?.routeLinkedSession(session.id, toProfile: owner) }
+            Task { @MainActor [weak self] in await self?.routeLinkedSession(session.id, toProfile: owner, listedRow: session) }
             return
         }
         guard isShowingSavedChatList, let dashboardID = activeDashboardID else {
@@ -339,7 +344,7 @@ extension AppState {
         let transcript: OfflineCachedTranscript
     }
 
-    private static func keptBotChatCopyKey(dashboardID: UUID, bot: String) -> String {
+    static func keptBotChatCopyKey(dashboardID: UUID, bot: String) -> String {
         "\(dashboardID.uuidString)|\(bot)"
     }
 
@@ -608,9 +613,31 @@ extension AppState {
         if let active = activeSessionId, outgoingBotChatCopyOwner?.sessionID != active {
             outgoingBotChatCopyOwner = (active, botChatCopyOwner(openAs: active))
         }
+        let normalized = sessionIDs.compactMap(ChatScrollIdentityNormalization.sessionID)
+        // A compressed Bot Chat's reply push may name an older runtime/root
+        // while the confirmed lookup opens the tip, with no catalog row to
+        // supply the lineage root. Carry the confirmed ids into this tap's
+        // landing set so the tip still opens at the reply (issue 4299).
+        if isOpeningNotificationSession, !notificationReplyLandingIDs.isEmpty,
+           !Set(normalized).isDisjoint(with: notificationReplyLandingIDs) {
+            notificationReplyLandingIDs.formUnion(normalized)
+        }
+        // Far Bot Chat opens also use beginNotificationOpenAttempt. Leave
+        // the enclosing far route’s seed intact for its defer to clear.
         for sessionID in sessionIDs {
             noteBotChatSession(sessionID, profile: bot.name, label: bot.displayLabel)
         }
+    }
+
+    /// The copy kept of `bot`'s Bot Chat on this dashboard. From the phone
+    /// when memory doesn't hold it: memory was full with another
+    /// dashboard's, or the read of this dashboard's copies was cut short by
+    /// a removal.
+    func keptBotChatCopy(of bot: String) -> KeptBotChatCopy? {
+        guard let dashboardID = activeDashboardID, let bot = ChatResumeStore.rpcProfileName(bot) else { return nil }
+        return keptBotChatCopies[Self.keptBotChatCopyKey(dashboardID: dashboardID, bot: bot)]
+            ?? offlineChatCache.loadBotChatCopy(dashboardID: dashboardID, bot: bot)
+                .flatMap { addKeptBotChatCopy($0, dashboardID: dashboardID, opening: true) }
     }
 
     /// `presentSavedCopyWhileOpening` for a Bot Chat: its kept copy, when
@@ -620,12 +647,7 @@ extension AppState {
         // Spelled as the registry spells the bot the copy was kept for.
         guard let dashboardID = activeDashboardID,
               let bot = ChatResumeStore.rpcProfileName(bot),
-              // From the phone when memory doesn't hold it: memory was full
-              // with another dashboard's, or the read of this dashboard's
-              // copies was cut short by a removal.
-              let kept = keptBotChatCopies[Self.keptBotChatCopyKey(dashboardID: dashboardID, bot: bot)]
-                ?? offlineChatCache.loadBotChatCopy(dashboardID: dashboardID, bot: bot)
-                    .flatMap({ addKeptBotChatCopy($0, dashboardID: dashboardID, opening: true) }),
+              let kept = keptBotChatCopy(of: bot),
               kept.sessionIDs.contains(sessionID) else { return }
         // Under the id it opens as, the Bot Chat's own: the one it was kept
         // under was that run's runtime id, and words typed while it opens
@@ -673,10 +695,14 @@ extension AppState {
 
     /// Opens the chat picked in the saved list. An open that fails takes its
     /// copy down too, so a read-only chat doesn't stay up with nothing on
-    /// its way.
+    /// its way, unless Hermes couldn't be reached: the reconnect brings it.
     func openChatPickedFromSavedList(_ sessionID: String) {
         requestOpenSession(sessionID) { [weak self] _ in
-            guard let self, self.offlineChatPresentation?.isPickedChat == true else { return }
+            // A restore that failed for now keeps the copy: its rows are
+            // what the pill and its Retry sit over.
+            guard let self, !self.openChatOpenFailureCanBeRetried,
+                  let copy = self.offlineChatPresentation,
+                  copy.isPickedChat, !copy.waitsForHermes else { return }
             self.dismissOfflineChatPresentation()
         }
     }
@@ -704,15 +730,32 @@ extension AppState {
     var chatPickedFromSavedListIDForTesting: String? { chatPickedFromSavedList?.rowID }
 #endif
 
+    /// How often this dashboard's saved chats were wiped this run, alone or
+    /// with every other's.
+    func savedChatWipeCount(of dashboardID: UUID) -> Int {
+        savedChatWipes &+ savedChatWipesByDashboard[dashboardID, default: 0]
+    }
+
     func wipeOfflineChatCache(dashboardID: UUID?) {
         if let dashboardID {
+            savedChatWipesByDashboard[dashboardID, default: 0] &+= 1
             offlineChatCache.removeDashboard(dashboardID)
             keptBotChatCopies = keptBotChatCopies.filter { !$0.key.hasPrefix("\(dashboardID.uuidString)|") }
         } else {
+            savedChatWipes &+= 1
             offlineChatCache.removeAll()
             keptBotChatCopies.removeAll()
         }
+        // Another combined dashboard's bots drawn from the copies just
+        // removed go with them; ones read this run stay.
+        dropKeptCopyCombinedDashboardBots(dashboardID: dashboardID)
+        // So does the copy Studio's Room draws while its chat opens.
+        forgetStudioRoomSavedCopy(dashboardID: dashboardID)
         forgetLeftBackfilledTranscripts(dashboardID: dashboardID)
+        // The ring's quota read for it goes too, with when it was asked: the
+        // next sign-in may be another account, so its first ring reads anew.
+        planLimits = planLimits.filter { dashboardID != nil && $0.key.dashboardID != dashboardID }
+        narrowedReasoning = narrowedReasoning.filter { dashboardID != nil && $0.key.dashboardID != dashboardID }
         // Chat pictures kept on the phone go with the chats. Their files are
         // named by a hash, so they cannot be told apart by server.
         TranscriptImageCache.purge()
@@ -768,6 +811,15 @@ extension AppState {
         message.role == .system && message.id.hasPrefix("slash-")
     }
 
+    /// Drops other combined dashboards' bots that were drawn from kept
+    /// copies (one dashboard's, or every one's when `dashboardID` is nil);
+    /// ones read this run stay.
+    func dropKeptCopyCombinedDashboardBots(dashboardID: UUID?) {
+        combinedDashboardBots = combinedDashboardBots.filter {
+            (dashboardID != nil && $0.key != dashboardID) || !combinedDashboardBotsAreKeptCopy($0.key)
+        }
+    }
+
     /// Settings' Delete Saved Chats: every dashboard's saved Chats lists,
     /// conversation copies, kept pictures, the chats' command notes and the
     /// answers its screens last showed, on this phone. The chat in use and its picture reads carry
@@ -776,13 +828,25 @@ extension AppState {
         // Pending messages are the user's words, including those parked
         // on other dashboards. Keep their files rather than rewriting only
         // the messages currently loaded in memory.
+        savedChatWipes &+= 1
         offlineChatCache.removeSavedChats()
         keptBotChatCopies.removeAll()
+        // Other combined dashboards' bots drawn from the rosters just removed
+        // go with them; ones read this run stay.
+        dropKeptCopyCombinedDashboardBots(dashboardID: nil)
+        // So does the copy Studio's Room draws while its chat opens.
+        forgetStudioRoomSavedCopy(dashboardID: nil)
+        // The ring's quota copied from them goes too; when each was asked
+        // stays, so a read still on its way and the next one keep their
+        // order and pace (a live read puts the quota back).
+        planLimits = planLimits.mapValues { PlanLimitsRead(quotas: nil, askedAt: $0.askedAt) }
         // Chats followed after they were left stop being followed, so their
         // reply's end saves no copy, and none of their notes, again.
         forgetLeftBackfilledTranscripts(dashboardID: nil)
         TranscriptImageCache.purge()
         TranscriptPictureMemory.forgetAll()
+        // The Artifacts page's thumbnails kept on the phone too.
+        ArtifactThumbnailCache.purge()
         HTMLPreviewDocuments.shared.removeAll()
         // The summaries describing runs of steps go with the chats.
         forgetStepSummaries(scopePrefix: nil)
@@ -795,13 +859,18 @@ extension AppState {
         }
         if connection == nil, let copy = offlineChatPresentation {
             // Until this launch's sign-in goes through, the copy is what keeps
-            // the app and its Retry up: it stays, with nothing saved in it.
-            offlineChatPresentation = OfflineChatPresentation(
+            // the app and its Retry up: it stays, with nothing saved in it,
+            // still the chat picked or waiting for Hermes (issue 5287).
+            var emptied = OfflineChatPresentation(
                 dashboardID: copy.dashboardID,
                 profile: copy.profile,
                 snapshot: OfflineChatSnapshot(lastSessionID: nil, sessions: [], transcripts: []),
-                displayedTranscript: nil
+                displayedTranscript: nil,
+                picked: copy.picked
             )
+            emptied.isBackgroundReply = copy.isBackgroundReply
+            emptied.waitsForHermes = copy.waitsForHermes
+            offlineChatPresentation = emptied
         } else {
             dismissOfflineChatPresentation()
         }
@@ -891,21 +960,45 @@ extension AppState {
         setSessionStarred(session, starred: !isSessionStarred(session), profile: profile)
     }
 
-    func setSessionStarred(_ session: SessionSummary, starred: Bool, profile: String) {
+    func setSessionStarred(_ session: SessionSummary, starred: Bool, profile: String,
+                           now: Double = Date().timeIntervalSince1970 * 1000) {
         var stars = sessionStars
-        stars.set(session, starred: starred, profile: profile)
-        guard stars != sessionStars else { return }
+        stars.set(session, starred: starred, profile: profile, now: now)
+        guard !stars.hasSameRecords(as: sessionStars) else { return }
         sessionStars = stars
         stars.save(to: defaults, scope: dashboardListsScope)
+        scheduleSharedChatSync()
     }
 
     // MARK: - Read state (#454)
 
     func isSessionUnread(_ session: SessionSummary) -> Bool {
+        isSessionUnread(session, holding: isTurnStillWriting(session))
+    }
+
+    /// Whether there is anything unseen at all, a running turn's held dot
+    /// included: for a caller that would act on the chat being read.
+    func hasUnseenActivity(_ session: SessionSummary) -> Bool {
+        isSessionUnread(session, holding: false)
+    }
+
+    private func isSessionUnread(_ session: SessionSummary, holding: Bool) -> Bool {
         // Another combined dashboard's row: Hermes' flag there. This
         // dashboard's read state is its own chats', whatever id they share.
         if let far = farMarksDashboard(session) { return isFarSessionUnread(session, in: far) }
-        return chatReadState.isUnread(session, profile: rowProfile(session))
+        return chatReadState.isUnread(session, profile: rowProfile(session),
+                                      turnRunning: holding)
+    }
+
+    /// Whether the row's unread state waits for its turn to end, by the live
+    /// registry or the host's last answer. A chat waiting on the user doesn't
+    /// wait. Only where the host can leave a running turn's rows out: the
+    /// profile in use on a plugin with `last-visible-running`.
+    func isTurnStillWriting(_ session: SessionSummary) -> Bool {
+        guard pluginHoldsRunningTurns, !isOtherProfileRow(session) else { return false }
+        let status = sessionLiveStatus(session)
+        guard status != .needsInput else { return false }
+        return status == .working || chatReadState.isRunningAtHost(session, profile: activeProfile)
     }
 
     /// Whether a turn is running in the conversation or it waits on the user.
@@ -1068,6 +1161,12 @@ extension AppState {
         return capabilities.contains("last-visible")
     }
 
+    /// The plugin can leave a running turn's rows out of that answer.
+    var pluginHoldsRunningTurns: Bool {
+        guard case .reported(_, let capabilities) = notifierPlugin.state else { return false }
+        return capabilities.contains("last-visible-running")
+    }
+
     func refreshLastVisibleIfNeeded() async {
         guard isSceneActive, let bridge = dashboardTicketBridge else { return }
         guard pluginAnswersLastVisible else { return }
@@ -1076,7 +1175,11 @@ extension AppState {
         // At most once a desktop-views interval per profile, so a chat the
         // host can't answer for isn't asked about on every poll.
         if let last = lastVisibleAskedAt[profile], now.timeIntervalSince(last) < Self.desktopViewsInterval { return }
-        let asking = Array(chatReadState.needsLastVisible(readStateSessions, profile: profile).prefix(Self.lastVisibleBatch))
+        let working = pluginHoldsRunningTurns
+            ? Set(readStateSessions.filter { sessionLiveStatus($0) == .working }.map(ChatReadState.durableID(for:)))
+            : []
+        let asking = Array(chatReadState.needsLastVisible(readStateSessions, profile: profile, working: working)
+            .prefix(Self.lastVisibleBatch))
         guard !asking.isEmpty else { return }
         lastVisibleAskedAt[profile] = now
         // Hermes stores a chat's rows under its stored id; a compressed
@@ -1087,26 +1190,56 @@ extension AppState {
             byStoredID[session.storedSessionId ?? session.id] = LastVisibleAsk(
                 durableID: ChatReadState.durableID(for: session), count: count, activity: session.lastActivityAt)
         }
+        let asked = Set(byStoredID.values.map(\.durableID))
         let path = DashboardPath.withProfile(
             "/api/plugins/conduit_push/sessions/last-visible", profile: profile,
             parameter: notifierPlugin.dashboardProfileParameter)
         let response: [String: Any]
         do {
-            response = try await bridge.requestJSON(path: path, method: "POST", body: ["ids": Array(byStoredID.keys)])
+            response = try await bridge.requestJSON(
+                path: path, method: "POST", body: ["ids": Array(byStoredID.keys), "hold_running": true])
         } catch {
             // The chats stay unread by their count, as before; the next poll asks again.
             if !lastVisibleFailureLogged {
                 lastVisibleFailureLogged = true
                 sessionCatalogLog.debug("Last visible read failed: \(LogRedaction.describing(error), privacy: .public)")
             }
+            // Nor does an older answer keep holding a chat whose turn may be over.
+            guard bridge === dashboardTicketBridge else { return }
+            updateChatReadState { $0.forgetHostRunning(asked, profile: profile) }
             return
         }
         lastVisibleFailureLogged = false
-        guard isSceneActive, bridge === dashboardTicketBridge, profile == activeProfile,
-              let values = Self.lastVisibleValues(from: response, asked: byStoredID), !values.isEmpty
-        else { return }
-        updateChatReadState { $0.recordLastVisible(values, profile: profile) }
-        observeChatReadState()
+        guard isSceneActive, bridge === dashboardTicketBridge, profile == activeProfile else { return }
+        let values = Self.lastVisibleValues(from: response, asked: byStoredID) ?? [:]
+        let running = Self.lastVisibleRunning(from: response, asked: byStoredID)
+        updateChatReadState {
+            if !values.isEmpty { $0.recordLastVisible(values, profile: profile, running: running) }
+            $0.forgetHostRunning(asked.subtracting(values.keys).subtracting(running), profile: profile)
+        }
+        if !values.isEmpty { observeChatReadState() }
+        scheduleHostRunningRecheck()
+    }
+
+    /// A chat the host said is running is asked about again on its own: the
+    /// list's poll slows down and stops off screen, and that answer is what
+    /// lights the dot of a turn that ended, and counts it on the app icon.
+    private func scheduleHostRunningRecheck() {
+        lastVisibleRecheck?.cancel()
+        lastVisibleRecheck = nil
+        let profile = activeProfile
+        guard pluginHoldsRunningTurns,
+              readStateSessions.contains(where: { chatReadState.isRunningAtHost($0, profile: profile) }) else { return }
+        let wait = PollCadence.stretched(Self.desktopViewsInterval, by: deviceConditions())
+        let runtime = shownRuntime
+        lastVisibleRecheck = Task { [weak self, weak runtime] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, !Task.isCancelled, self.shownRuntime === runtime else { return }
+            self.lastVisibleRecheck = nil
+            await self.refreshLastVisibleIfNeeded()
+            // Not asked (the list's poll just did, or Conduit is off screen): try again.
+            if self.lastVisibleRecheck == nil { self.scheduleHostRunningRecheck() }
+        }
     }
 
     /// The most chats one last-visible read asks about (the plugin's cap).
@@ -1136,6 +1269,16 @@ extension AppState {
             }
         }
         return values
+    }
+
+    /// The chats the plugin's `last-visible` reply says still have a turn
+    /// running, by durable id; none from a plugin that doesn't say.
+    nonisolated static func lastVisibleRunning(
+        from response: [String: Any],
+        asked: [String: LastVisibleAsk]
+    ) -> Set<String> {
+        guard let running = response["running"] as? [String] else { return [] }
+        return Set(running.compactMap { asked[$0]?.durableID })
     }
 
     func resetDesktopViews(host: String?) {
@@ -1247,6 +1390,9 @@ extension AppState {
            let key = chatReadLedgerKeyInScope {
             defaults.set(data, forKey: key)
         }
+        // Another dashboard's read state (a far room or Bot Chat read in
+        // place) isn't one the badge watches (issue 4349).
+        if ledgerChanged, shownRuntime !== runtimeOnScreen { scheduleAppIconBadgeRefresh() }
     }
 
     /// Where the ledger in scope is saved: its dashboard's own key. The
@@ -1326,9 +1472,13 @@ extension AppState {
         let listed = readStateSessions
         var seenThrough = Set<String>()
         let followsRewinds = pluginAnswersLastVisible
+        let turnsOpen = pluginHoldsRunningTurns
+            ? Set(listed.filter { sessionLiveStatus($0) != nil || chatReadState.isRunningAtHost($0, profile: profile) }
+                .map(ChatReadState.durableID(for:)))
+            : nil
         let now = chatReadStateNow()
         updateChatReadState {
-            seenThrough = $0.observe(listed, profile: profile, followsRewinds: followsRewinds, now: now)
+            seenThrough = $0.observe(listed, profile: profile, followsRewinds: followsRewinds, turnsOpen: turnsOpen, now: now)
         }
         clearHermesFlagsSeenHere(listed.filter { seenThrough.contains(ChatReadState.durableID(for: $0)) }, profile: profile)
         noteActiveChatSeen(respectingMarks: true)

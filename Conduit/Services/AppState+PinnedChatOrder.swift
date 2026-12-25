@@ -244,7 +244,8 @@ extension AppState {
             write: { [weak self] value in
                 guard let self else { return }
                 self.setPinnedChatOrder(value as? [String] ?? [], profile: self.activeProfile)
-            }
+            },
+            merge: .appendHostNames
         )
     }
 }
@@ -307,14 +308,7 @@ extension AppState {
             let kept = (pinnedSessionIDsByProfile[owner] ?? []).contains { ids.contains($0) }
             return session.isPinned ?? kept
         }
-        if pinnedSessionIDs.contains(where: { ids.contains($0) }) { return true }
-        // Hermes' flag on this row can stand in for a pin a read left out of
-        // the phone's list (a read that never reconciled, or a row another
-        // dashboard handed us). It cannot repaint a value one of our writes
-        // is still waiting to land (issue 4081).
-        if session.isPinned == true,
-           let host = dashboardTicketBridge?.baseURL,
-           sessionPinSync.canTrustHostPinnedFlag(for: session, profile: owner, host: host) { return true }
+        if isPinnedWithoutTheSavedList(session) { return true }
         guard let saved = savedChatListForActiveScope else { return false }
         // A kept row is listed only because it is pinned.
         if saved.isKeptRow(session) { return true }
@@ -322,6 +316,28 @@ extension AppState {
         // arrive with its list; the saved list keeps its own meanwhile.
         guard pinnedSessionIDs.isEmpty, saved.isShowingSavedRows else { return false }
         return saved.showedAsPinned(session)
+    }
+
+    /// Whether the phone's own pins or Hermes' flag pin a row of the
+    /// profile in use, with no word from the saved Chats list: what that
+    /// list is saved by, so a pin it alone remembers isn't saved into it
+    /// again (issue 5286).
+    func isPinnedWithoutTheSavedList(_ session: SessionSummary) -> Bool {
+        if isInThePhonesPins(session) { return true }
+        // Hermes' flag on this row can stand in for a pin a read left out of
+        // the phone's list (a read that never reconciled, or a row another
+        // dashboard handed us). It cannot repaint a value one of our writes
+        // is still waiting to land (issue 4081).
+        guard session.isPinned == true, let host = dashboardTicketBridge?.baseURL else { return false }
+        return sessionPinSync.canTrustHostPinnedFlag(for: session, profile: rowProfile(session), host: host)
+    }
+
+    /// Whether the phone's own list of pins names the row, under any of its
+    /// ids. The one word a row kept from the saved list is saved again on:
+    /// its flag was read with that list, not with the live one.
+    func isInThePhonesPins(_ session: SessionSummary) -> Bool {
+        let ids = SessionPinSync.pinIDs(for: session)
+        return pinnedSessionIDs.contains { ids.contains($0) }
     }
 
     func toggleSessionPinned(_ session: SessionSummary) {
@@ -802,6 +818,7 @@ extension AppState {
         }
         for key in [
             SessionStars.storageKey(scope: scope),
+            SessionStars.tombstoneStorageKey(scope: scope),
             PinnedChatOrder.storageKey(scope: scope),
             PinnedChatOrder.mixedStorageKey(scope: scope),
             BotOrder.storageKey(scope: scope),
@@ -811,6 +828,7 @@ extension AppState {
             ChatCategories.storageKey(scope: scope),
             ProjectOrder.storageKey(scope: scope),
             Self.chatReadLedgerKey(scope: scope),
+            Self.owedSyncedKeysStorageKey(dashboardID),
         ] {
             defaults.removeObject(forKey: key)
         }

@@ -8,6 +8,167 @@
 import SwiftUI
 import UIKit
 
+/// Whether the app switcher must not see the scene's content. A sheet is above
+/// RootView's shield, so a sheet that can show a dashboard's content asks this
+/// itself; ScenePrivacyShieldWindow covers whatever is presented over it.
+enum ScenePrivacyShield {
+    static func isRequired(
+        scenePhase: ScenePhase,
+        showLogin: Bool,
+        showingContent: Bool,
+        requiresBiometricLock: Bool,
+        unlockAwaitsActive: Bool
+    ) -> Bool {
+        // The stretch iOS keeps the scene inactive after Conduit's own Face
+        // ID prompt passed isn't the app switcher: the unlocked app shows,
+        // for that stretch at most (`biometricUnlockHoldLimit`).
+        if scenePhase == .inactive, unlockAwaitsActive { return false }
+        return scenePhase != .active && !showLogin && showingContent && requiresBiometricLock
+    }
+}
+
+/// RootView's shield is under every sheet, and a page or slide deck opened
+/// over a sheet is under that sheet's own cover too. One window above every
+/// presentation covers them all for the app switcher, by RootView's ruling
+/// (issue 4964).
+@MainActor
+final class ScenePrivacyShieldWindow {
+    weak var scene: UIWindowScene?
+    private var window: UIWindow?
+
+    /// The scene RootView is drawn in, read from its own window.
+    struct SceneReader: UIViewRepresentable {
+        let shield: ScenePrivacyShieldWindow
+
+        func makeUIView(context: Context) -> Reader {
+            let view = Reader()
+            view.shield = shield
+            return view
+        }
+
+        func updateUIView(_ uiView: Reader, context: Context) {
+            uiView.shield = shield
+        }
+
+        final class Reader: UIView {
+            weak var shield: ScenePrivacyShieldWindow?
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                if let scene = window?.windowScene { shield?.scene = scene }
+            }
+        }
+    }
+
+    var isCovering: Bool { window?.isHidden == false }
+
+    func cover(_ shielded: Bool, colorScheme: ColorScheme?) {
+        guard shielded, let scene else {
+            window?.isHidden = true
+            return
+        }
+        let window: UIWindow
+        if let kept = self.window, kept.windowScene === scene {
+            window = kept
+        } else {
+            self.window?.isHidden = true
+            window = UIWindow(windowScene: scene)
+            // Above the sheets, alerts and menus; never made key, so focus and
+            // the keyboard stay where they were.
+            window.windowLevel = .alert + 1
+            window.backgroundColor = .clear
+            let host = UIHostingController(rootView: ScenePrivacyShieldCover())
+            host.view.backgroundColor = .clear
+            window.rootViewController = host
+            window.accessibilityElementsHidden = true
+            self.window = window
+        }
+        let style: UIUserInterfaceStyle = switch colorScheme {
+        case .dark: .dark
+        case .light: .light
+        default: .unspecified
+        }
+        window.overrideUserInterfaceStyle = style
+        window.isHidden = false
+    }
+}
+
+/// What the app switcher sees in place of a dashboard's content.
+struct ScenePrivacyShieldCover: View {
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .overlay(Color(.systemBackground).opacity(0.85))
+            Image(systemName: "lock.fill")
+                .scaledFont(.largeTitle)
+                .foregroundStyle(.secondary)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// A tapped guest invite (GuestApp.openLink): Join as guest on its card, over the guest app, sign-in or
+/// the full app, and over a sheet that's already up (sheetAboveAll). Its own modifier keeps RootView's
+/// chain small enough to type-check.
+struct GuestInviteLinkHost: ViewModifier {
+    @ObservedObject var appState: AppState
+    @ObservedObject var guestApp: GuestApp
+    let isPrimaryWindow: Bool
+
+    func body(content: Content) -> some View {
+        content.sheetAboveAll(item: Binding(get: { isPrimaryWindow ? guestApp.linkedInvite : nil },
+                                            // The sheet it showed over coming back (the one over it
+                                            // closed) is written too, so a tap of the closed one shows it again.
+                                            set: { if isPrimaryWindow { guestApp.linkedInvite = $0 } }),
+                              preferredColorScheme: appState.themePreference.colorScheme) { linked in
+            GuestJoinView(app: guestApp, invite: linked.text)
+                .environmentObject(appState)
+        }
+    }
+}
+
+/// A sheet is above RootView's shield. Observe the phase inside the sheet:
+/// sheetAboveAll can keep its original content in a separate hosting controller.
+struct NeedsYouWidgetSheet: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var appState: AppState
+    let requestID: UUID
+
+    static func showsContent(
+        requestID: UUID, presented: NeedsYouWidgetRequest?, scenePhase: ScenePhase,
+        requiresBiometricLock: Bool, unlockAwaitsActive: Bool
+    ) -> Bool {
+        // The binding goes nil on sign-out, even before the sheet finishes dismissing.
+        guard presented?.id == requestID else { return false }
+        return !ScenePrivacyShield.isRequired(
+            scenePhase: scenePhase, showLogin: false, showingContent: true,
+            requiresBiometricLock: requiresBiometricLock, unlockAwaitsActive: unlockAwaitsActive
+        )
+    }
+
+    var body: some View {
+        let visible = Self.showsContent(
+            requestID: requestID, presented: appState.presentedNeedsYouWidgetRequest, scenePhase: scenePhase,
+            requiresBiometricLock: appState.activeDashboardRequiresBiometricLock
+                || appState.floatingCardDashboardRequiresBiometricLock,
+            unlockAwaitsActive: appState.biometricUnlockAwaitsActive
+        )
+        Group {
+            if visible {
+                NeedsYouSheet(store: appState.needsYou)
+            } else {
+                Color(.systemBackground)
+                    .ignoresSafeArea()
+                    .overlay(Image(systemName: "lock.fill").scaledFont(.largeTitle).foregroundStyle(.secondary))
+                    .accessibilityHidden(true)
+            }
+        }
+        .animation(nil, value: visible)
+    }
+}
+
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
@@ -16,14 +177,26 @@ struct RootView: View {
     @Environment(\.supportsMultipleWindows) private var supportsMultipleWindows
     @State private var isPrimaryWindow = false
     @State private var showPrivacyShield = false
+    @State private var privacyShieldWindow = ScenePrivacyShieldWindow()
+    @ObservedObject private var guestApp = GuestApp.shared
+
+    /// The guest app shows when this device has guest access and no dashboard (GuestRootRoute).
+    private var guestRoute: GuestRootRoute {
+        GuestRootRoute.choose(hasDashboard: !appState.savedDashboardRegistry.dashboards.isEmpty,
+                              hasGuestAccess: guestApp.hasAccess, wantsOwnLogin: guestApp.wantsOwnLogin)
+    }
 
     static func shouldShowPrivacyShield(
         scenePhase: ScenePhase,
         showLogin: Bool,
         showingContent: Bool,
-        requiresBiometricLock: Bool
+        requiresBiometricLock: Bool,
+        unlockAwaitsActive: Bool = false
     ) -> Bool {
-        scenePhase != .active && !showLogin && showingContent && requiresBiometricLock
+        ScenePrivacyShield.isRequired(
+            scenePhase: scenePhase, showLogin: showLogin, showingContent: showingContent,
+            requiresBiometricLock: requiresBiometricLock, unlockAwaitsActive: unlockAwaitsActive
+        )
     }
 
     static func deferredUntilUnlocked<Value>(_ value: Value?, showLogin: Bool) -> Value? {
@@ -37,20 +210,34 @@ struct RootView: View {
             showLogin: appState.showLogin,
             showingContent: showingContent,
             requiresBiometricLock: appState.activeDashboardRequiresBiometricLock
+                || appState.floatingCardDashboardRequiresBiometricLock,
+            unlockAwaitsActive: appState.biometricUnlockAwaitsActive
         )
         if showPrivacyShield != shouldShield {
             showPrivacyShield = shouldShield
         }
+        privacyShieldWindow.cover(shouldShield, colorScheme: appState.themePreference.colorScheme)
     }
 
     var body: some View {
         ZStack {
             // A cold launch that could not reach the server yet still shows
             // the app shell over the read-only saved copy (#99).
-            if appState.showLogin
+            if guestRoute == .guestApp {
+                GuestRootView(app: guestApp)
+                    .transition(.opacity)
+            } else if appState.showLogin
                 || (appState.connection == nil && appState.offlineChatPresentation == nil) {
                 LoginView()
                     .transition(.opacity)
+                    .overlay(alignment: .topLeading) {
+                        // Guest settings' "Have your own Hermes?": the way back to the shared bots.
+                        if guestApp.hasAccess, guestApp.wantsOwnLogin {
+                            Button(AppLocalization.string("Shared bots", table: .rooms)) { guestApp.wantsOwnLogin = false }
+                                .padding(16)
+                                .accessibilityIdentifier("guest.back-to-shared")
+                        }
+                    }
             } else {
                 MainView()
                     .transition(.opacity)
@@ -64,19 +251,17 @@ struct RootView: View {
                     .accessibilityHidden(true)
             }
 
-            if showPrivacyShield {
-                ZStack {
-                    Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .overlay(Color(.systemBackground).opacity(0.85))
-                    Image(systemName: "lock.fill")
-                        .scaledFont(.largeTitle)
-                        .foregroundStyle(.secondary)
+            if !appState.showLogin && (appState.connection != nil || appState.offlineChatPresentation != nil) {
+                FloatingLiveCardOverlay(controller: appState.floatingLiveCard) { state in
+                    appState.openFloatingLiveCardChat(state)
                 }
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
+            }
+
+            if showPrivacyShield {
+                ScenePrivacyShieldCover()
             }
         }
+        .background(ScenePrivacyShieldWindow.SceneReader(shield: privacyShieldWindow).allowsHitTesting(false))
         .animation(.easeInOut(duration: 0.2), value: appState.showLogin)
         // A sign-in code link asks here, above both the sign-in screen and
         // the app, so it survives the sign-in screen giving way to the app
@@ -85,6 +270,17 @@ struct RootView: View {
         // unseen until it closes.
         .sheetAboveAll(item: $appState.pendingConnectLink, preferredColorScheme: appState.themePreference.colorScheme) { link in
             ConnectLinkSheet(link: link)
+                .environmentObject(appState)
+        }
+        // A widget tap opens the list, not an approval. Keep the intent
+        // until the primary window is connected and past sign-in; a drop
+        // that takes the sheet down brings it back on reconnect, and only
+        // the user's own dismissal (or sign-out) ends it.
+        .sheetAboveAll(item: Binding(
+            get: { isPrimaryWindow ? appState.presentedNeedsYouWidgetRequest : nil },
+            set: { if $0 == nil, appState.isConnected, !appState.showLogin { appState.needsYouWidgetRequest = nil } }
+        ), preferredColorScheme: appState.themePreference.colorScheme) { request in
+            NeedsYouWidgetSheet(requestID: request.id)
                 .environmentObject(appState)
         }
         // A Link invite, deferred while the sign-in screen is up so saved
@@ -117,6 +313,7 @@ struct RootView: View {
             RoomInviteSheet(invite: invite)
                 .environmentObject(appState)
         }
+        .modifier(LivePagesWidgetHost(appState: appState))
         // A feed's report whose notification was tapped.
         .sheetAboveAll(item: $appState.presentedFeedReport, preferredColorScheme: appState.themePreference.colorScheme) { row in
             V2FeedReportSheet(appState: appState, row: row)
@@ -209,6 +406,16 @@ struct RootView: View {
                 openWindow(id: V2ChatWindow.sceneID, value: key)
             }
         }
+        .modifier(GuestInviteLinkHost(appState: appState, guestApp: guestApp, isPrimaryWindow: isPrimaryWindow))
+        // A dashboard of one's own signed in: a later removal returns to the shared bots, not sign-in.
+        .onChange(of: appState.savedDashboardRegistry.dashboards.isEmpty, initial: true) { _, empty in
+            if !empty { guestApp.wantsOwnLogin = false }
+        }
+        // "Eric stopped sharing Furina": shown here, so it outlives the guest app the revoke ends.
+        .alert(item: Binding(get: { isPrimaryWindow ? guestApp.revokedNotice : nil },
+                             set: { if $0 == nil { guestApp.revokedNotice = nil } })) { notice in
+            Alert(title: Text(verbatim: notice.title), dismissButton: .default(Text(AppLocalization.string("OK"))))
+        }
         .onChange(of: scenePhase) { _, newPhase in
             updatePrivacyShield(for: newPhase)
             // Only the primary window drives the process-wide lifecycle: a
@@ -216,6 +423,7 @@ struct RootView: View {
             // conversation the primary window still presents. A chat
             // window's phase counts too (AppState.noteScenePhase).
             if isPrimaryWindow {
+                appState.floatingLiveCard.noteSceneActive(newPhase == .active)
                 appState.noteScenePhase(newPhase, scene: AppState.mainWindowScene)
             }
         }
@@ -223,6 +431,9 @@ struct RootView: View {
             updatePrivacyShield(for: scenePhase)
         }
         .onChange(of: appState.activeDashboardID) { _, _ in
+            updatePrivacyShield(for: scenePhase)
+        }
+        .onChange(of: appState.biometricUnlockAwaitsActive) { _, _ in
             updatePrivacyShield(for: scenePhase)
         }
         .onAppear {
@@ -311,7 +522,8 @@ struct MainView: View {
             hasSavedCopy: appState.offlineChatPresentation?.displayedTranscript != nil,
             projects: appState.projects,
             showsPulse: appState.showsPulseScreen,
-            showsInbox: appState.inboxScreenAvailability != .unsupported
+            showsInbox: appState.inboxScreenAvailability != .unsupported,
+            opensNewChat: appState.chatResumeCoordinator.opensNewChat
         )
     }
 
@@ -415,6 +627,10 @@ struct MainView: View {
             VoiceChatCallTranscriptSheet(call: call)
                 // A saved call's cards were kept by its chat's dashboard.
                 .environment(\.richCardHostDashboard, appState.richCardHostDashboard)
+                .environment(\.gatewayMediaFiles, appState.gatewayMediaResolver(
+                    forDashboard: appState.richCardHostDashboard,
+                    profile: appState.chatCallTranscriptProfile
+                ))
                 .foldAwareDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -1092,7 +1308,7 @@ struct ConnectionStatusIndicator: View {
             return .green
         } else if appState.hidesBriefReconnect {
             return .secondary
-        } else if appState.isRecoveringConnection {
+        } else if appState.showsRecoveringConnection {
             return .orange
         } else {
             return .red
@@ -1118,7 +1334,7 @@ struct ConnectionStatusIndicator: View {
         .animation(ConduitMotion.response, value: appState.isConnected)
         .accessibilityLabel(appState.isConnected
             ? AppLocalization.string("Gateway connected")
-            : (appState.isRecoveringConnection ? AppLocalization.string("Reconnecting…") : AppLocalization.string("Gateway disconnected")))
+            : (appState.showsRecoveringConnection ? AppLocalization.string("Reconnecting…") : AppLocalization.string("Gateway disconnected")))
     }
 }
 

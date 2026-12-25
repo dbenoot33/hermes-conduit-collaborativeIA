@@ -235,26 +235,26 @@ struct NeedsYouRow: View {
     }
 
     /// Whose wait it is: the profile's name here, or on another combined
-    /// dashboard its name with the profile (the names and pictures this
-    /// dashboard keeps are its own profiles').
+    /// dashboard its roster's bot name with the dashboard (the names and
+    /// pictures this dashboard keeps are its own profiles').
     @MainActor
     static func whose(_ item: NeedsYouItem, _ appState: AppState) -> String {
-        guard let dashboardID = item.dashboardID, dashboardID != appState.activeDashboardID else {
+        guard let dashboardID = item.dashboardID, dashboardID != appState.dashboardIDOnScreen else {
             return appState.profileDisplayName(item.profile)
         }
         let dashboard = appState.combinedDashboardBadge(dashboardID)?.name ?? ""
-        guard !dashboard.isEmpty else { return item.profile }
-        return item.profile == "default" ? dashboard : "\(dashboard) · \(item.profile)"
+        guard !dashboard.isEmpty else { return appState.sessionsBotName(item.profile, on: dashboardID) }
+        return item.profile == "default" ? dashboard : "\(dashboard) · \(appState.sessionsBotName(item.profile, on: dashboardID))"
     }
 
     /// The profile's picture, or on another combined dashboard the one saved
     /// on this phone (else its starter face) with that dashboard's badge.
     @MainActor @ViewBuilder
     static func picture(_ item: NeedsYouItem, _ appState: AppState, size: CGFloat) -> some View {
-        if let dashboardID = item.dashboardID, dashboardID != appState.activeDashboardID {
+        if let dashboardID = item.dashboardID, dashboardID != appState.dashboardIDOnScreen {
             ProfileAvatarView(
                 profile: item.profile,
-                displayName: item.profile,
+                displayName: appState.sessionsBotName(item.profile, on: dashboardID),
                 url: appState.farAvatarURL(for: item.profile, on: dashboardID),
                 size: size,
                 dashboardID: dashboardID
@@ -389,15 +389,26 @@ struct ChatAskedQuestionBar: View {
                         .scaledFont(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
-                if question.answersInWords {
+                if question.answersInWords && !question.canAnswerInOwnWords {
                     Text(AppLocalization.string("Answer it below, in your own words.", table: .chat))
                         .scaledFont(.caption)
                         .foregroundStyle(.secondary)
-                } else {
+                } else if !question.answersInWords {
                     BotQuestionAnswerButtons(question: question) { given in
                         Task { await appState.actOnChatRuntime { await appState.answerBotQuestion(question, profile: item.profile, with: given) } }
                     }
                     .disabled(acting || !appState.chatIsConnected)
+                }
+                if question.canAnswerInOwnWords {
+                    BotQuestionOwnWordsField(question: question, disabled: acting || !appState.chatIsConnected) { text in
+                        var sent = false
+                        await appState.actOnChatRuntime {
+                            sent = await appState.answerBotQuestion(question, profile: item.profile, with: .words(text))
+                        }
+                        return sent
+                    }
+                    // A draft belongs to its question: the next one gets an empty field.
+                    .id("\(appState.farChatDashboardID?.uuidString ?? "")/\(item.profile)/\(question.id)")
                 }
                 if question.canDismiss {
                     BotQuestionDismissButton {

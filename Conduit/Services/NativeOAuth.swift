@@ -16,12 +16,29 @@ import Security
 import SwiftUI
 import UIKit
 
+/// Marks a request whose send-time checks passed, for accepted-after-switch handling.
+final class NativeOAuthSendMark: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var sent: Bool {
+        lock.lock(); defer { lock.unlock() }; return value
+    }
+    func markSent() {
+        lock.lock(); value = true; lock.unlock()
+    }
+}
+
 struct NativeOAuthTokenSet: Codable, Equatable {
     let accessToken: String
     let refreshToken: String
     let expiresAt: TimeInterval
     let provider: String
     let userID: String
+    /// The Hermes Cloud agent this grant was minted for (HermesCloudPortal),
+    /// renewed by asking the portal again rather than the dashboard. Only
+    /// Conduit sets it: a dashboard's own token answer never carries it
+    /// (`NativeOAuthAPIClient.tokenRequest` drops it).
+    var cloudAgent: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
@@ -29,6 +46,7 @@ struct NativeOAuthTokenSet: Codable, Equatable {
         case expiresAt = "expires_at"
         case provider
         case userID = "user_id"
+        case cloudAgent = "conduit_cloud_agent"
     }
 
     func needsRefresh(now: Date = Date(), skewSeconds: TimeInterval = 60) -> Bool {
@@ -314,15 +332,22 @@ final class NativeOAuthAPIClient {
     /// `session.bytes(for:)`, unless the client was invalidated.
     /// `beforeSend` runs on the main actor and the send after it doesn't, so
     /// a gate that closes in between (consent turned off mid-hop) still lets
-    /// that one request out. Its callers pass it only for reads (automatic
-    /// memory recall), whose answer the caller checks the gate on again
-    /// before using, so the window costs a read, never a write (issue 3938).
+    /// that one request out. Read callers pass it (automatic memory recall),
+    /// and their answer is checked against the gate again before use, so the
+    /// window costs a read, never a write (issue 3938). End's DELETE passes it
+    /// deliberately too: its send-time check authorizes that one write, and
+    /// the shell's End is not retried or accepted unless that check passed
+    /// (`DashboardCodeHost.end`, `NativeOAuthSendMark`).
     private func bytes(
         for request: URLRequest,
-        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil
+        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil,
+        sent: NativeOAuthSendMark? = nil
     ) async throws -> (URLSession.AsyncBytes, URLResponse) {
         try await beforeSend?()
         guard !isInvalidated else { throw URLError(.cancelled) }
+        // From here the request can reach the dashboard: a cancellation now
+        // is a post-send one (invalidation killed the task), not a pre-send stop.
+        sent?.markSent()
         let result = try await session.bytes(for: request)
         // A request that slipped in beside `invalidate()` missed its
         // getAllTasks sweep; cancel it here instead.
@@ -357,7 +382,8 @@ final class NativeOAuthAPIClient {
         // a 401 is then the route's own answer, with its detail, not a
         // sign-in that ran out.
         unauthorizedIsTheRoutesAnswer: Bool = false,
-        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil
+        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil,
+        sent: NativeOAuthSendMark? = nil
     ) async throws -> [String: Any] {
         var request = try endpointRequest(path: path)
         request.httpMethod = method
@@ -377,7 +403,7 @@ final class NativeOAuthAPIClient {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (bytes, response) = try await self.bytes(for: request, beforeSend: beforeSend)
+        let (bytes, response) = try await self.bytes(for: request, beforeSend: beforeSend, sent: sent)
         guard let http = response as? HTTPURLResponse else {
             throw DashboardTicketBridgeError.http(status: 0, detail: "No response from the dashboard.")
         }
@@ -401,18 +427,30 @@ final class NativeOAuthAPIClient {
             )
         }
         guard !data.isEmpty else { return [:] }
+        // Live Pages serves the document itself. Require the notifier's
+        // version marker too: a proxy's HTML sign-in page isn't a Live Page.
+        if method == "GET", http.url == request.url, http.mimeType?.lowercased() == "text/html",
+           let version = http.value(forHTTPHeaderField: "X-Conduit-Page-Version").flatMap(Int.init), version > 0,
+           PagesClient.isHTMLRoute(path, serving: version), let html = String(data: data, encoding: .utf8) {
+            return ["value": html]
+        }
         let value = try JSONSerialization.jsonObject(with: data)
         if let object = value as? [String: Any] { return object }
         if let array = value as? [Any] { return ["_array": array] }
         return ["value": value]
     }
 
-    func mintTicket(accessToken: String, asSessionToken: Bool = false) async throws -> String {
+    func mintTicket(
+        accessToken: String,
+        asSessionToken: Bool = false,
+        timeoutMilliseconds: Int = 12_000
+    ) async throws -> String {
         let response = try await requestJSON(
             path: "/api/auth/ws-ticket",
             method: "POST",
             accessToken: accessToken,
-            asSessionToken: asSessionToken
+            asSessionToken: asSessionToken,
+            timeoutMilliseconds: timeoutMilliseconds
         )
         guard let ticket = response["ticket"] as? String, !ticket.isEmpty else {
             throw DashboardTicketBridgeError.requestFailed(DashboardTicketBridgeError.noSessionTicketDetail)
@@ -444,10 +482,13 @@ final class NativeOAuthAPIClient {
         guard (200...299).contains(http.statusCode) else {
             throw NativeOAuthError.requestFailed(status: http.statusCode)
         }
-        guard let tokens = try? JSONDecoder().decode(NativeOAuthTokenSet.self, from: data),
+        guard var tokens = try? JSONDecoder().decode(NativeOAuthTokenSet.self, from: data),
               !tokens.accessToken.isEmpty else {
             throw NativeOAuthError.tokenResponseMalformed
         }
+        // Which Cloud agent a grant belongs to is Conduit's to say, never
+        // the dashboard's.
+        tokens.cloudAgent = nil
         return tokens
     }
 
@@ -539,6 +580,8 @@ final class NativeOAuthSession {
     private let dashboardID: UUID
     private let client: NativeOAuthAPIClient
     private let persistsToKeychain: Bool
+    /// Where a Hermes Cloud agent's grant is renewed (tests stand one in).
+    private let cloudPortal: HermesCloudPortal
     private var tokens: NativeOAuthTokenSet
     private var refreshTask: Task<NativeOAuthTokenSet, Error>?
     private var isInvalidated = false
@@ -552,18 +595,21 @@ final class NativeOAuthSession {
         self.tokens = tokens
         self.client = NativeOAuthAPIClient(baseURL: baseURL, cloudflareAccess: cloudflareAccess)
         self.persistsToKeychain = true
+        self.cloudPortal = .shared
     }
 
     init(
         tokens: NativeOAuthTokenSet,
         dashboardID: UUID,
         client: NativeOAuthAPIClient,
-        persistsToKeychain: Bool = true
+        persistsToKeychain: Bool = true,
+        cloudPortal: HermesCloudPortal? = nil
     ) {
         self.dashboardID = dashboardID
         self.tokens = tokens
         self.client = client
         self.persistsToKeychain = persistsToKeychain
+        self.cloudPortal = cloudPortal ?? .shared
     }
 
     /// The session's live grant, including any in-memory rotation performed
@@ -732,6 +778,11 @@ final class NativeOAuthSession {
         guard let candidate else { return false }
         var current = origin
         if candidate == current { return true }
+        // A Hermes Cloud agent's grant has no refresh token to chain by: a
+        // grant the portal minted again for the same agent is its renewal.
+        if let agent = origin.cloudAgent, candidate.cloudAgent == agent, candidate.isSameAccount(as: origin) {
+            return true
+        }
         var visited: Set<String> = []
         while !current.refreshToken.isEmpty,
               visited.insert(current.refreshToken).inserted,
@@ -776,9 +827,16 @@ final class NativeOAuthSession {
         encodedBody: Data? = nil,
         timeoutMilliseconds: Int = 12_000,
         maxResponseBytes: Int = DataURLLimits.maxJSONResponseBytes,
-        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil
+        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil,
+        // For a write whose caller checks the accepted 2xx answer's ok flag:
+        // returns the answer to that check after invalidation, and counts a
+        // post-send cancellation (the task was killed by invalidate()) as
+        // accepted only once the send-time authorization passed.
+        acceptAfterSwitch: Bool = false
     ) async throws -> [String: Any] {
         guard !isInvalidated else { throw CancellationError() }
+        let mark = NativeOAuthSendMark()
+        let authorized: @MainActor @Sendable () throws -> Void = { try beforeSend?() }
         if tokens.needsRefresh() { try await refresh() }
         let rejectedAccessToken = tokens.accessToken
         do {
@@ -791,9 +849,13 @@ final class NativeOAuthSession {
                 asSessionToken: tokens.isSessionToken,
                 timeoutMilliseconds: timeoutMilliseconds,
                 maxResponseBytes: maxResponseBytes,
-                beforeSend: beforeSend
+                beforeSend: authorized,
+                sent: mark
             )
-            guard !isInvalidated else { throw CancellationError() }
+            guard !isInvalidated else {
+                if acceptAfterSwitch { return response }
+                throw CancellationError()
+            }
             return response
         } catch DashboardTicketBridgeError.signInRequired {
             try await refresh(rejectedAccessToken: rejectedAccessToken)
@@ -829,17 +891,26 @@ final class NativeOAuthSession {
                     timeoutMilliseconds: timeoutMilliseconds,
                     maxResponseBytes: maxResponseBytes,
                     unauthorizedIsTheRoutesAnswer: !mintsTicket,
-                    beforeSend: beforeSend
+                    beforeSend: authorized,
+                    sent: mark
                 )
-                guard !isInvalidated else { throw CancellationError() }
+                guard !isInvalidated else {
+                    if acceptAfterSwitch { return response }
+                    throw CancellationError()
+                }
                 return response
             } catch DashboardTicketBridgeError.signInRequired {
                 if !isInvalidated { forgetStoredGrant(replayed) }
                 throw DashboardTicketBridgeError.signInRequired
             } catch let error as URLError where error.code == .cancelled && isInvalidated {
+                if acceptAfterSwitch, mark.sent { return ["ok": true] }
                 throw CancellationError()
             }
         } catch let error as URLError where error.code == .cancelled && isInvalidated {
+            if acceptAfterSwitch, mark.sent { return ["ok": true] }
+            throw CancellationError()
+        } catch is CancellationError {
+            if acceptAfterSwitch, mark.sent, isInvalidated { return ["ok": true] }
             throw CancellationError()
         }
     }
@@ -942,6 +1013,22 @@ final class NativeOAuthSession {
     /// it refused and signs the dashboard out (issue 4597). An answer the
     /// server gave, a refusal included, is never sent again.
     private func sendRefresh(_ current: NativeOAuthTokenSet) async throws -> NativeOAuthTokenSet {
+        if let agent = current.cloudAgent {
+            // A Hermes Cloud agent's grant has no refresh token: the portal
+            // mints a new one. A portal that no longer lets this sign-in
+            // reach the agent is a refused grant, like a dashboard's 401.
+            do {
+                return try await cloudPortal.agentGrant(agent: agent, dashboardURL: client.baseURL)
+            } catch let error as HermesCloudError where error.endsSignIn {
+                nativeOAuthLogger.notice("OAuth refresh: Hermes Cloud refused the agent grant")
+                throw NativeOAuthError.requestFailed(status: 401)
+            } catch HermesCloudError.cancelled {
+                // A portal sign-out or sign-in cut the renewal short: the
+                // request ends as cancelled, not with the portal's sign-in
+                // wording. The grant stays for the next try.
+                throw CancellationError()
+            }
+        }
         do {
             return try await client.refresh(current)
         } catch let error as URLError where error.code != .cancelled {
@@ -982,7 +1069,7 @@ final class NativeOAuthSession {
         case .unchanged:
             break
         }
-        guard !tokens.refreshToken.isEmpty else {
+        guard !tokens.refreshToken.isEmpty || tokens.cloudAgent != nil else {
             // A session token is kept through a 401 (issue 2481): Conduit
             // can't tell Hermes' refusal from a proxy's in front of it, the
             // token never rotates and the host's environment is the only
@@ -1497,10 +1584,36 @@ final class NativeOAuthLoginModel: ObservableObject {
     ) async throws -> NativeOAuthLoginResult {
         let client = NativeOAuthAPIClient(baseURL: baseURL, cloudflareAccess: cloudflareAccess)
         let ticket = try await client.mintTicket(accessToken: sessionToken, asSessionToken: true)
+        return try await keep(NativeOAuthTokenSet.sessionToken(sessionToken), ticket: ticket, dashboardID: dashboardID)
+    }
+
+    /// Signs in to one of this account's Hermes Cloud agents: the portal
+    /// mints the agent's grant (HermesCloudPortal.agentGrant), a ticket
+    /// minted with it proves the dashboard takes it, then it is kept as this
+    /// dashboard's sign-in. An agent asleep wakes for that first ticket, so
+    /// it gets a minute.
+    static func signIn(
+        cloudAgent: String,
+        baseURL: String,
+        cloudflareAccess: CloudflareAccessCredentials?,
+        dashboardID: UUID
+    ) async throws -> NativeOAuthLoginResult {
+        let tokens = try await HermesCloudPortal.shared.agentGrant(agent: cloudAgent, dashboardURL: baseURL)
+        let client = NativeOAuthAPIClient(baseURL: baseURL, cloudflareAccess: cloudflareAccess)
+        let ticket = try await client.mintTicket(accessToken: tokens.accessToken, timeoutMilliseconds: 60_000)
+        return try await keep(tokens, ticket: ticket, dashboardID: dashboardID)
+    }
+
+    /// Keeps a sign-in Hermes just took as this dashboard's, unless it was
+    /// cancelled meanwhile.
+    private static func keep(
+        _ tokens: NativeOAuthTokenSet,
+        ticket: String,
+        dashboardID: UUID
+    ) async throws -> NativeOAuthLoginResult {
         // A sign-in cancelled while Hermes checked the token keeps nothing.
         try await NativeOAuthSession.awaitInFlightRefreshes(dashboardID: dashboardID)
         try Task.checkCancellation()
-        let tokens = NativeOAuthTokenSet.sessionToken(sessionToken)
         let previousTokens = KeychainHelper.loadNativeOAuthTokens(dashboardID: dashboardID)
         KeychainHelper.saveNativeOAuthTokens(tokens, dashboardID: dashboardID)
         guard KeychainHelper.loadNativeOAuthTokens(dashboardID: dashboardID) == tokens else {
@@ -1545,8 +1658,11 @@ struct NativeOAuthSignInSheet: View {
     /// Whether Hermes takes its session token, asked only for a server with
     /// an `Authorization` extra header; nil until it answers.
     @State private var offersSessionToken: Bool? = nil
+    /// The Hermes Cloud agent the portal lists at this address, once asked
+    /// (only while signed in to Hermes Cloud); nil inside: none.
+    @State private var cloudAgent: String?? = nil
 
-    private enum Step { case checking, sessionToken, browser }
+    private enum Step: Equatable { case checkingCloud, cloud(String), checking, sessionToken, browser }
 
     /// The session token's form when that is the sign-in discovery found, or
     /// when a proxy in front of this server needs the `Authorization` header
@@ -1555,6 +1671,12 @@ struct NativeOAuthSignInSheet: View {
     /// as before.
     private var step: Step {
         if provider == NativeOAuthTokenSet.sessionTokenProvider { return .sessionToken }
+        // One of this account's Hermes Cloud agents: the portal mints its
+        // grant, with no browser.
+        if HermesCloudPortal.shared.signedIn {
+            guard let checked = cloudAgent else { return .checkingCloud }
+            if let agent = checked { return .cloud(agent) }
+        }
         guard CustomHeaderStore.shared.sendsAuthorization(toServerURL: baseURL) else { return .browser }
         switch offersSessionToken {
         case nil: return .checking
@@ -1565,6 +1687,31 @@ struct NativeOAuthSignInSheet: View {
 
     var body: some View {
         switch step {
+        case .checkingCloud:
+            progress(AppLocalization.string("Checking how this server signs in", table: .connection))
+                .task {
+                    cloudAgent = .some(await HermesCloudPortal.shared.agentListed(at: baseURL))
+                }
+        case .cloud(let agent):
+            progress(AppLocalization.string("Signing in with Hermes Cloud…", table: .connection))
+                .task {
+                    do {
+                        let result = try await NativeOAuthLoginModel.signIn(
+                            cloudAgent: agent,
+                            baseURL: baseURL,
+                            cloudflareAccess: cloudflareAccess,
+                            dashboardID: dashboardID
+                        )
+                        guard !Task.isCancelled else { return }
+                        onSuccess(result)
+                    } catch is CancellationError {
+                        return
+                    } catch {
+                        guard !Task.isCancelled else { return }
+                        onError(error)
+                    }
+                    dismiss()
+                }
         case .checking:
             NavigationStack {
                 ProgressView()
@@ -1598,6 +1745,18 @@ struct NativeOAuthSignInSheet: View {
             )
         case .browser:
             browserSignIn
+        }
+    }
+
+    private func progress(_ label: String) -> some View {
+        NavigationStack {
+            ProgressView()
+                .accessibilityLabel(label)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(AppLocalization.string("Cancel")) { dismiss() }
+                    }
+                }
         }
     }
 
@@ -1776,15 +1935,17 @@ struct SessionTokenSignInForm: View {
 
 /// Owns the operation until the representable is actually dismantled, not
 /// merely covered by the browser or its password UI.
+/// Generic over what the operation returns: a dashboard's sign-in or the
+/// Hermes Cloud portal's (HermesCloudPortal).
 @MainActor
-final class NativeOAuthPresentationTask {
+final class WebAuthenticationTask<Output> {
     private var task: Task<Void, Never>?
     private var started = false
     private var cancelled = false
 
     func start(
-        operation: @escaping @MainActor () async throws -> NativeOAuthLoginResult,
-        onSuccess: @escaping @MainActor (NativeOAuthLoginResult) -> Void,
+        operation: @escaping @MainActor () async throws -> Output,
+        onSuccess: @escaping @MainActor (Output) -> Void,
         onError: @escaping @MainActor (Error) -> Void
     ) {
         guard !started, !cancelled else { return }
@@ -1813,16 +1974,20 @@ final class NativeOAuthPresentationTask {
     deinit { task?.cancel() }
 }
 
-private struct WebAuthenticationView: UIViewControllerRepresentable {
+typealias NativeOAuthPresentationTask = WebAuthenticationTask<NativeOAuthLoginResult>
+
+/// The system browser for a loopback sign-in: a dashboard's (Hermes'
+/// brokered sign-in) or the Hermes Cloud portal's.
+struct WebAuthenticationView<Output>: UIViewControllerRepresentable {
     let url: URL?
     let privateSignIn: Bool
-    let operation: @MainActor () async throws -> NativeOAuthLoginResult
-    let onSuccess: @MainActor (NativeOAuthLoginResult) -> Void
+    let operation: @MainActor () async throws -> Output
+    let onSuccess: @MainActor (Output) -> Void
     let onError: @MainActor (Error) -> Void
     let onCancel: () -> Void
 
-    func makeCoordinator() -> NativeOAuthPresentationTask {
-        NativeOAuthPresentationTask()
+    func makeCoordinator() -> WebAuthenticationTask<Output> {
+        WebAuthenticationTask<Output>()
     }
 
     func makeUIViewController(context: Context) -> WebAuthenticationPresenterViewController {
@@ -1844,126 +2009,126 @@ private struct WebAuthenticationView: UIViewControllerRepresentable {
 
     static func dismantleUIViewController(
         _ controller: WebAuthenticationPresenterViewController,
-        coordinator: NativeOAuthPresentationTask
+        coordinator: WebAuthenticationTask<Output>
     ) {
         nativeOAuthLogger.notice("OAuth stage: sign-in view removed")
         coordinator.cancel()
         controller.closeBrowser()
     }
+}
 
-    /// Shows the authorize URL in an ASWebAuthenticationSession. By default it
-    /// is not ephemeral, so it keeps the identity provider's session (shared
-    /// with Safari where iOS allows) and its passkeys work, unlike the
-    /// sign-in WebView; NativeOAuthBrowserPreference.privateSignIn makes it
-    /// ephemeral for a fresh page with every sign-in method. Hermes only
-    /// accepts a loopback redirect, so the code still arrives through NativeOAuthLoopbackServer;
-    /// the session's callback scheme never matches, and Conduit closes the
-    /// browser itself once the callback arrives or the sign-in sheet goes away.
-    final class WebAuthenticationPresenterViewController: UIViewController,
-        ASWebAuthenticationPresentationContextProviding {
-        /// A scheme Hermes never redirects to, so the session only finishes
-        /// when the user cancels or Conduit closes it.
-        static let unusedCallbackScheme = "conduit-native-oauth-loopback"
+/// Shows the authorize URL in an ASWebAuthenticationSession. By default it
+/// is not ephemeral, so it keeps the identity provider's session (shared
+/// with Safari where iOS allows) and its passkeys work, unlike the
+/// sign-in WebView; NativeOAuthBrowserPreference.privateSignIn makes it
+/// ephemeral for a fresh page with every sign-in method. Hermes only
+/// accepts a loopback redirect, so the code still arrives through NativeOAuthLoopbackServer;
+/// the session's callback scheme never matches, and Conduit closes the
+/// browser itself once the callback arrives or the sign-in sheet goes away.
+final class WebAuthenticationPresenterViewController: UIViewController,
+    ASWebAuthenticationPresentationContextProviding {
+    /// A scheme Hermes never redirects to, so the session only finishes
+    /// when the user cancels or Conduit closes it.
+    static let unusedCallbackScheme = "conduit-native-oauth-loopback"
 
-        private var url: URL?
-        private let privateSignIn: Bool
-        private let onCancel: () -> Void
-        private let onFailure: (Error) -> Void
-        private var session: ASWebAuthenticationSession?
-        /// Set once the browser has closed for any reason (Conduit closed
-        /// it, the user cancelled, or it failed), so a late update or
-        /// appearance never opens a second one.
-        private var ended = false
+    private var url: URL?
+    private let privateSignIn: Bool
+    private let onCancel: () -> Void
+    private let onFailure: (Error) -> Void
+    private var session: ASWebAuthenticationSession?
+    /// Set once the browser has closed for any reason (Conduit closed
+    /// it, the user cancelled, or it failed), so a late update or
+    /// appearance never opens a second one.
+    private var ended = false
 
-        init(privateSignIn: Bool, onCancel: @escaping () -> Void, onFailure: @escaping (Error) -> Void) {
-            self.privateSignIn = privateSignIn
-            self.onCancel = onCancel
-            self.onFailure = onFailure
-            super.init(nibName: nil, bundle: nil)
+    init(privateSignIn: Bool, onCancel: @escaping () -> Void, onFailure: @escaping (Error) -> Void) {
+        self.privateSignIn = privateSignIn
+        self.onCancel = onCancel
+        self.onFailure = onFailure
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+        spinner.startAnimating()
+    }
+
+    func setAuthorizeURL(_ url: URL?) {
+        guard let url else {
+            // The model clears the URL once the loopback callback has
+            // arrived: the browser is no longer needed.
+            if self.url != nil { closeBrowser() }
+            return
         }
+        self.url = url
+        startSessionIfReady()
+    }
 
-        @available(*, unavailable)
-        required init?(coder: NSCoder) {
-            fatalError("init(coder:) has not been implemented")
-        }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        startSessionIfReady()
+    }
 
-        override func viewDidLoad() {
-            super.viewDidLoad()
-            view.backgroundColor = .systemBackground
-            let spinner = UIActivityIndicatorView(style: .large)
-            spinner.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(spinner)
-            NSLayoutConstraint.activate([
-                spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor)
-            ])
-            spinner.startAnimating()
-        }
+    func closeBrowser() {
+        ended = true
+        guard let session else { return }
+        session.cancel()
+        self.session = nil
+    }
 
-        func setAuthorizeURL(_ url: URL?) {
-            guard let url else {
-                // The model clears the URL once the loopback callback has
-                // arrived: the browser is no longer needed.
-                if self.url != nil { closeBrowser() }
-                return
-            }
-            self.url = url
-            startSessionIfReady()
-        }
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        view.window ?? ASPresentationAnchor()
+    }
 
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            startSessionIfReady()
-        }
-
-        func closeBrowser() {
-            ended = true
-            guard let session else { return }
-            session.cancel()
-            self.session = nil
-        }
-
-        func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-            view.window ?? ASPresentationAnchor()
-        }
-
-        private func startSessionIfReady() {
-            guard let url, viewIfLoaded?.window != nil, session == nil, !ended else { return }
-            let session = ASWebAuthenticationSession(
-                url: url,
-                callbackURLScheme: Self.unusedCallbackScheme
-            ) { [weak self] _, error in
-                DispatchQueue.main.async {
-                    guard let self, !self.ended else { return }
-                    self.ended = true
-                    self.session = nil
-                    if let error = error as? ASWebAuthenticationSessionError, error.code == .canceledLogin {
-                        self.onCancel()
-                    } else if let error {
-                        nativeOAuthLogger.error("OAuth stage: browser session failed: \(LogRedaction.message(error), privacy: .public)")
-                        self.onFailure(NativeOAuthError.browserFailed)
-                    } else {
-                        // Hermes never redirects to the session's callback
-                        // scheme, so an end without an error is the page
-                        // going away: treat it as the user closing it.
-                        self.onCancel()
-                    }
-                }
-            }
-            session.presentationContextProvider = self
-            session.prefersEphemeralWebBrowserSession = privateSignIn
-            self.session = session
-            if session.start() {
-                nativeOAuthLogger.notice("OAuth stage: browser session presented")
-            } else {
-                nativeOAuthLogger.error("OAuth stage: browser session did not start")
-                ended = true
+    private func startSessionIfReady() {
+        guard let url, viewIfLoaded?.window != nil, session == nil, !ended else { return }
+        let session = ASWebAuthenticationSession(
+            url: url,
+            callbackURLScheme: Self.unusedCallbackScheme
+        ) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self, !self.ended else { return }
+                self.ended = true
                 self.session = nil
-                // This can run inside SwiftUI's update pass (setAuthorizeURL),
-                // so report it on the next turn, as the completion does.
-                DispatchQueue.main.async { [onFailure] in
-                    onFailure(NativeOAuthError.browserFailed)
+                if let error = error as? ASWebAuthenticationSessionError, error.code == .canceledLogin {
+                    self.onCancel()
+                } else if let error {
+                    nativeOAuthLogger.error("OAuth stage: browser session failed: \(LogRedaction.message(error), privacy: .public)")
+                    self.onFailure(NativeOAuthError.browserFailed)
+                } else {
+                    // Hermes never redirects to the session's callback
+                    // scheme, so an end without an error is the page
+                    // going away: treat it as the user closing it.
+                    self.onCancel()
                 }
+            }
+        }
+        session.presentationContextProvider = self
+        session.prefersEphemeralWebBrowserSession = privateSignIn
+        self.session = session
+        if session.start() {
+            nativeOAuthLogger.notice("OAuth stage: browser session presented")
+        } else {
+            nativeOAuthLogger.error("OAuth stage: browser session did not start")
+            ended = true
+            self.session = nil
+            // This can run inside SwiftUI's update pass (setAuthorizeURL),
+            // so report it on the next turn, as the completion does.
+            DispatchQueue.main.async { [onFailure] in
+                onFailure(NativeOAuthError.browserFailed)
             }
         }
     }

@@ -8,6 +8,7 @@
 //  on a thread line. New chat here starts in the project's folder.
 //
 
+import Combine
 import SwiftUI
 
 struct V2ProjectPage: View {
@@ -16,7 +17,11 @@ struct V2ProjectPage: View {
     /// once a pop has slid, coalesced beside a chat.
     @StateObject private var updates: V2ShownUpdates
     private var appState: AppState { updates.appState }
-    @AppStorage(V2MainButtonPreference.key) private var mainButtonNewChat = V2MainButtonPreference.defaultValue
+    /// Read through `updates`, not `@AppStorage`, which would redraw the
+    /// covered page on every write to the defaults.
+    private var mainButtonNewChat: Bool {
+        updates.defaults.object(forKey: V2MainButtonPreference.key) as? Bool ?? V2MainButtonPreference.defaultValue
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.v2Shell) private var shell
     @Environment(\.v2OpenBeside) private var openBeside
@@ -29,6 +34,13 @@ struct V2ProjectPage: View {
     /// Pull-to-refresh and the page's own load can overlap; only the
     /// newest one writes back.
     @State private var reloadGeneration = 0
+    /// Bumped by a pull or the page's own 20 s read: the Pinned section reads its board again.
+    @State private var pinsRefresh = 0
+    @State private var pinActivity = ProjectPinActivity()
+    private var pinBoard: ProjectPinActivity.Board? {
+        guard appState.supportsProjectPins, let folder = ProjectPinsClient.folder(of: project) else { return nil }
+        return .init(dashboard: appState.activeDashboardID, folder: folder, profile: pageProfile)
+    }
     @State private var collapsedLanes: Set<String> = []
     /// The list scrolling, the last lane toggle, and the list's rebuilds,
     /// as the Chats list's sections keep them (issue 1583).
@@ -51,7 +63,7 @@ struct V2ProjectPage: View {
         self.project = project
         // Under All, a project only another profile has opens in that one.
         _owner = State(initialValue: project.listedProfile)
-        _updates = StateObject(wrappedValue: V2ShownUpdates(appState))
+        _updates = StateObject(wrappedValue: V2ShownUpdates(appState, defaultsKeys: [V2MainButtonPreference.key]))
     }
 
     /// What shows the page: its tab, and no chat pushed over it.
@@ -181,6 +193,13 @@ struct V2ProjectPage: View {
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
                 }
 
+                // The project's pinboard, which every new chat in its folder
+                // starts with (FEATURE_MAP "Project pinboard").
+                if let pinBoard {
+                    V2ProjectPins(appState: appState, board: pinBoard, activity: pinActivity, refresh: $pinsRefresh)
+                        .id(pinBoard)
+                }
+
                 if isLoading && detail == nil && lanes.isEmpty {
                     ProgressView("Loading conversations…")
                         .frame(maxWidth: .infinity, minHeight: 140)
@@ -233,8 +252,13 @@ struct V2ProjectPage: View {
             .modifier(V2SoftTopScrollEdge(isOn: true))
             .modifier(V2SectionListRecovery(moving: $listMoving, generation: $listGeneration))
             .id(listGeneration)
-            .refreshable { await reload(force: true) }
+            .refreshable {
+                pinsRefresh += 1
+                await reload(force: true)
+            }
         }
+        .modifier(ProjectPinLifecycle(appState: appState, activity: pinActivity, board: pinBoard,
+                                      shows: pageShows, refresh: $pinsRefresh))
         .navigationTitle(project.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -279,10 +303,12 @@ struct V2ProjectPage: View {
             }
             if missedReads {
                 missedReads = false
+                pinsRefresh += 1
                 await reload()
             }
             while true {
                 do { try await Task.sleep(for: .seconds(20)) } catch { return }
+                pinsRefresh += 1
                 await reload()
             }
         }

@@ -169,8 +169,16 @@ extension AppState {
         let previousSessions = sessions
         let previousCronSessions = cronSessions
         let previousArchivedSessions = archivedSessions
-        let previousProjects = projects
-        let previousSupportsProjects = supportsProjects
+        // The outgoing projects and whether they are Hermes' newest read,
+        // for a switch that rolls back (Projects' only project opens from
+        // nothing else): taken again, together, just before the list is
+        // cleared, so a read of the outgoing list that landed while the
+        // switch ran comes back with its own flags.
+        var previousProjects = projects
+        var previousSupportsProjects = supportsProjects
+        var previousProjectsSeeded = projectsSeededFromSavedList
+        var previousProjectsLoadFailed = projectsLoadFailed
+        var previousProjectsLastReadFailed = projectsLastReadFailed
         let previousTurnState = turnState
         isProfileSwitching = true
         defer { endProfileSwitch() }
@@ -250,6 +258,15 @@ extension AppState {
             previousOfflineChatPresentation = offlineChatPresentation
             previousTranscriptDashboardID = activeDashboardID
 
+            // A navigation that lent the switch its transition (a link's,
+            // a push's, a tap on another profile's chat in All) opens its
+            // own chat next: until then the chat view keeps saying it's
+            // opening, rather than showing this profile's last chat, which
+            // the switch puts up below (issue 4354's cover, Gridania
+            // 2026-12-17: Furina's Bot Chat showed for 2.6 s).
+            if let viewportTransitionGeneration {
+                holdChatScreenOpeningThroughSwitch(generation: viewportTransitionGeneration)
+            }
             markChatViewportReplacement()
             adoptedTarget = true
             connection = freshConnection
@@ -300,6 +317,11 @@ extension AppState {
             followChatBeingLeft(turnWasRunning: previousTurnState == .running)
             // Fence any residual deferred cache write scheduled under the
             // outgoing profile before identities and namespaces change over.
+            previousProjects = projects
+            previousSupportsProjects = supportsProjects
+            previousProjectsSeeded = projectsSeededFromSavedList
+            previousProjectsLoadFailed = projectsLoadFailed
+            previousProjectsLastReadFailed = projectsLastReadFailed
             setActiveProfile(target)
             sessions = []
             cronSessions = []
@@ -308,8 +330,8 @@ extension AppState {
             supportsProjects = false
             projectsLoading = false
             projectsLoadFailed = false
-            slashCommands = Self.builtInSlashCommands
-            slashSubcommands = Self.conduitSlashSubcommands
+            projectsLastReadFailed = false
+            resetSlashCatalog()
             restoreActiveSessionState(for: target)
             restorePinnedSessions(for: target)
             // The target's list as it showed last time, until its own lands.
@@ -418,8 +440,16 @@ extension AppState {
             sessions = previousSessions
             cronSessions = previousCronSessions
             archivedSessions = previousArchivedSessions
-            projects = previousProjects
-            supportsProjects = previousSupportsProjects
+            // Only once the list was cleared for the target: before that,
+            // the projects and their flags on screen are still the outgoing
+            // profile's own, a read landed meanwhile included.
+            if adoptedTarget {
+                projects = previousProjects
+                projectsSeededFromSavedList = previousProjectsSeeded
+                supportsProjects = previousSupportsProjects
+                projectsLoadFailed = previousProjectsLoadFailed
+                projectsLastReadFailed = previousProjectsLastReadFailed
+            }
             projectsLoading = false
             restoreActiveSessionState(for: previousProfile)
             restorePinnedSessions(for: previousProfile)
@@ -522,7 +552,11 @@ extension AppState {
             persistKnownProfiles(nextProfiles)
             // A bot that went takes its confirmations with it; a list of
             // only blank names says nothing about which went.
-            if names.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+            // The confirmations are the dashboard on screen's: another
+            // dashboard's list read in its scope (New Bot made there in
+            // place) leaves them alone. The glow picks and pinned replies
+            // below are the dashboard in scope's, so they go with its list.
+            if actingOnRuntimeOnScreen, names.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
                 presentedScreens.forget(profilesOtherThan: nextProfiles)
             }
             if !names.isEmpty, let dashboardID {
@@ -545,8 +579,12 @@ extension AppState {
             // valid fallback instead of leaving `activeProfile ∉ profiles` —
             // a state the profile picker cannot represent. The degraded and
             // empty-payload paths already union `activeProfile` in, so only
-            // this branch can need the correction.
-            if !names.isEmpty, !nextProfiles.contains(activeProfile) {
+            // this branch can need the correction. Only the dashboard on
+            // screen's: the re-home tears down the screen's voice and
+            // transcript, and another dashboard's list read in its scope
+            // (New Bot made there in place) re-homes when it's next read
+            // on screen.
+            if !names.isEmpty, actingOnRuntimeOnScreen, !nextProfiles.contains(activeProfile) {
                 // orderedProfiles always unions "default" into a non-empty
                 // names list, so the fallback is unconditionally "default";
                 // the contains-check stays as cheap defense-in-depth against
@@ -586,6 +624,9 @@ extension AppState {
     /// Caches the profile list and, when it changed, tells Siri so the
     /// "Start <profile> voice in Conduit" phrases can match the new names.
     private func persistKnownProfiles(_ names: [String]) {
+        // Read on another combined dashboard in place (a bot made there):
+        // Siri, the Watch and the saved list follow the one on screen.
+        guard actingOnRuntimeOnScreen else { return }
         // The other combined dashboards' follow the one on screen's.
         persistSiriCombinedProfiles()
         // The Watch's Home lists them too (sent only when its list changed).
@@ -703,8 +744,8 @@ extension AppState {
         supportsProjects = false
         projectsLoading = false
         projectsLoadFailed = false
-        slashCommands = Self.builtInSlashCommands
-        slashSubcommands = Self.conduitSlashSubcommands
+        projectsLastReadFailed = false
+        resetSlashCatalog()
         messages = []
         persistedTranscriptWindow = nil
         resetTranscriptLifecycleEvidence()

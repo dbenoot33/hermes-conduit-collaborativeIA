@@ -29,6 +29,9 @@ struct ChatResumeLifecycleOperations {
 
     var connectClient: (@MainActor (HermesClient) async throws -> Void)?
     var loadCatalog: (@MainActor (HermesClient, Bool) async throws -> [SessionSummary])?
+    /// `loadCatalog`'s rows are the newest page of a longer list, for a read
+    /// that leaves the older pages for later.
+    var catalogHasOlderPages = false
     /// Test seam for the newest chats read ahead of the list on Jump to
     /// latest activity (`newestChatsBeforeList`).
     var loadNewestChats: (@MainActor (HermesClient) async throws -> [SessionSummary])?
@@ -102,6 +105,9 @@ struct ChatResumeLifecycleOperations {
     /// (session id, data URL, name; returns the `@file:` reference).
     var attachImageBytes: (@MainActor (HermesClient, String, String, String) async throws -> Void)?
     var attachFileData: (@MainActor (HermesClient, String, String, String) async throws -> String?)?
+    /// `media.attach_bytes` (session id, base64, filename; returns the
+    /// staged path). Not an init parameter: tests set it on the value.
+    var attachMediaBytes: (@MainActor (HermesClient, String, String, String) async throws -> String?)?
     /// Foreground transport verification. Production calls the client's
     /// `ping` health check; tests substitute a controllable outcome.
     var verifyTransportHealth: (@MainActor (HermesClient) async throws -> Void)?

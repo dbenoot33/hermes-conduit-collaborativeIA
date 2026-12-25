@@ -102,8 +102,21 @@ extension WidgetLaunchLinkTests {
         XCTAssertEqual(HermesToolCategory(toolName: "conduit_calendar"), .phone)
         XCTAssertEqual(HermesToolCategory(toolName: "delegate_task"), .agents)
         XCTAssertEqual(HermesToolCategory(toolName: "something_private"), .tool)
+        XCTAssertEqual(HermesToolCategory(toolName: "todo_lists"), .tool)
         XCTAssertEqual(HermesTurnCopy.statusKey(State(phase: .tool, tool: .web)), "Searching the web")
         XCTAssertEqual(HermesTurnCopy.statusKey(State(phase: .done)), "Finished")
+    }
+
+    /// Newer Hermes renamed three tools: the card says the same under both
+    /// names, as the plugin's list does.
+    func testLiveTurnARenamedToolKeepsItsCategory() throws {
+        for (new, old, category) in [("todo_list", "todo", HermesToolCategory.planning),
+                                     ("cronjob_manage", "cronjob", .schedule), ("process_manage", "process", .terminal)] {
+            for name in [new, old] {
+                let state = try XCTUnwrap(LiveTurnProgress.applying(.toolStart(sessionId: "s", toolName: name, toolInput: nil), to: State(phase: .thinking)))
+                XCTAssertEqual(state.toolCategory, category, name)
+            }
+        }
     }
 
     /// The card formats its tool count, context share and timer by the
@@ -172,6 +185,14 @@ extension WidgetLaunchLinkTests {
         var older = attributes
         older.dashboardID = nil
         XCTAssertEqual(verdict([], dashboard: "D2", attributes: older), .absent, "An older build's activity goes by its chat ids")
+        XCTAssertEqual(
+            LiveTurnProgress.registryVerdict(attributes: older, state: running, liveSessionIDs: [], profile: "default", dashboardID: "D2",
+                                             now: start.addingTimeInterval(120), grace: LiveTurnActivities.registryGrace, namedOnly: true),
+            .unknown, "another combined dashboard's snapshot leaves a card naming no dashboard to the screen's")
+        XCTAssertEqual(
+            LiveTurnProgress.registryVerdict(attributes: attributes, state: running, liveSessionIDs: [], profile: "default", dashboardID: "D1",
+                                             now: start.addingTimeInterval(120), grace: LiveTurnActivities.registryGrace, namedOnly: true),
+            .absent, "and settles one naming it")
 
         let rows = [
             LiveSessionStatus(runtimeSessionId: "a", storedSessionId: "a-stored", status: "working"),
@@ -348,6 +369,19 @@ extension WidgetLaunchLinkTests {
         XCTAssertTrue(LiveTurnActivities.startsRecoveredActivity(sameTurn: true, hasActivity: true))
         XCTAssertTrue(LiveTurnActivities.startsRecoveredActivity(sameTurn: false, hasActivity: false))
         XCTAssertFalse(LiveTurnActivities.startsRecoveredActivity(sameTurn: false, hasActivity: true))
+    }
+
+    /// Cao Junyao 2026-12-19: iOS put the first card started on top, so the
+    /// newest turn sat under older, finished ones. A newer start scores
+    /// higher, and the score is the relay's (seconds since 1970).
+    func testANewerTurnsCardScoresAboveAnOlderOne() {
+        let older = Date(timeIntervalSince1970: 1_800_000_000)
+        let newer = older.addingTimeInterval(1)
+        XCTAssertGreaterThan(
+            LiveTurnActivities.relevanceScore(startedAt: newer),
+            LiveTurnActivities.relevanceScore(startedAt: older)
+        )
+        XCTAssertEqual(LiveTurnActivities.relevanceScore(startedAt: older), 1_800_000_000)
     }
 
     func testLiveTurnPushTokenHexAndRegistrationDeduplication() {

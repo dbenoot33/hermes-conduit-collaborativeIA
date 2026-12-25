@@ -111,11 +111,13 @@ struct PinnedReply: Codable, Equatable, Identifiable, Hashable {
 
     /// The reply's text on one line, cut to `excerptLength`. Reads only as
     /// much of a long reply as the excerpt needs, unless it holds the
-    /// plugin's board line, when the whole reply is read to leave it out.
+    /// plugin's board line or a card written as a `ui` block, when the
+    /// whole reply is read to leave the line out and name the card.
     static func excerpt(of content: String) -> String {
         // The plugin's board line for Hermes Desktop is hidden here too,
         // unless it's all there is: the excerpt is also how a pin is found.
-        let shown = folded(TranscriptDirectives.removingBoards(from: content), limit: excerptLength)
+        let shown = folded(TranscriptDirectives.writtenCardsSaid(TranscriptDirectives.removingBoards(from: content),
+                                                                 as: { TranscriptDirectives.cardPreviewNote($0) }), limit: excerptLength)
         return shown.isEmpty ? folded(content, limit: excerptLength) : shown
     }
 
@@ -145,7 +147,7 @@ struct PinnedReply: Codable, Equatable, Identifiable, Hashable {
 
     /// Whether `message` is the reply this pin was made on, by id alone.
     func isExactly(_ message: ChatMessage) -> Bool {
-        guard message.role == .assistant else { return false }
+        guard message.isAssistantReply else { return false }
         if let rowId, let other = message.rowId { return rowId == other }
         return message.id == messageID
     }
@@ -153,7 +155,7 @@ struct PinnedReply: Codable, Equatable, Identifiable, Hashable {
     /// Whether `message` reads as this pin's reply: the fallback for a reply
     /// pinned before it had a durable id, which a reload gave a new row id.
     func matchesText(of message: ChatMessage) -> Bool {
-        guard rowId == nil, message.role == .assistant, !excerpt.isEmpty else { return false }
+        guard rowId == nil, message.isAssistantReply, !excerpt.isEmpty else { return false }
         return Self.excerpt(of: message.content) == excerpt
     }
 }
@@ -172,7 +174,7 @@ enum PinnedReplies {
         for pin in pins where pin.isPassage {
             let exact: ChatMessage?
             if let rowId = pin.rowId {
-                exact = messages.first { $0.role == .assistant && $0.rowId == rowId }
+                exact = messages.first { $0.isAssistantReply && $0.rowId == rowId }
             } else {
                 exact = messages.first { pin.isExactly($0) }
             }
@@ -198,7 +200,7 @@ enum PinnedReplies {
             // never wins over it.
             let exact: ChatMessage?
             if let rowId = pin.rowId {
-                exact = messages.first { $0.role == .assistant && $0.rowId == rowId }
+                exact = messages.first { $0.isAssistantReply && $0.rowId == rowId }
             } else {
                 exact = messages.first { pin.isExactly($0) }
             }
@@ -332,13 +334,15 @@ enum PinnedReplies {
     /// `firstPins` (the open chat's) comes before the rest (#1267).
     static func overview(
         _ pins: [PinnedReply],
-        firstPins: Set<String> = []
+        firstPins: Set<String> = [],
+        sectionKey: (PinnedReply) -> String = { $0.sessionID }
     ) -> [(sessionID: String, pins: [PinnedReply])] {
         var bySession: [String: [PinnedReply]] = [:]
         var order: [String] = []
         for pin in pins {
-            if bySession[pin.sessionID] == nil { order.append(pin.sessionID) }
-            bySession[pin.sessionID, default: []].append(pin)
+            let key = sectionKey(pin)
+            if bySession[key] == nil { order.append(key) }
+            bySession[key, default: []].append(pin)
         }
         let sections = order.map { id in
             (sessionID: id, pins: bySession[id, default: []].sorted { $0.pinnedAt > $1.pinnedAt })

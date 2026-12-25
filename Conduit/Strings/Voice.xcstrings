@@ -14907,88 +14907,6 @@
         }
       }
     },
-    "Endpoint" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endpunkt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endpoint"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Point de terminaison"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endpoint"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endpoint"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エンドポイント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "엔드포인트"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punkt końcowy"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endpoint"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Конечная точка"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uç nokta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "端点"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "端點"
-          }
-        }
-      }
-    },
     "Ends a running call on this iPhone. The next call asks again." : {
       "localizations" : {
         "de" : {
@@ -18515,88 +18433,6 @@
         }
       }
     },
-    "Hermes is speaking" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes spricht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes está hablando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes parle"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes sedang berbicara"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes sta parlando"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesが話しています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 말하는 중"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes mówi"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Hermes está falando"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes говорит"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes konuşuyor"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 正在讲话"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 正在說話"
-          }
-        }
-      }
-    },
     "Hermes is still busy in this chat. Try again in a moment." : {
       "localizations" : {
         "de" : {
@@ -18757,170 +18593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hermes 仍在處理你在此聊天中先前的請求。請在完成後再問一次。"
-          }
-        }
-      }
-    },
-    "Hermes is thinking" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes denkt nach"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes está pensando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes réfléchit"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes sedang berpikir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes sta pensando"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesが考えています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 생각하는 중"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes myśli"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Hermes está pensando"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes думает"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes düşünüyor"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 正在思考"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 正在思考"
-          }
-        }
-      }
-    },
-    "Hermes keeps working with your words added." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes arbeitet weiter und berücksichtigt deine Worte."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes sigue trabajando con tus palabras añadidas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes continue de travailler en tenant compte de vos mots."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes terus bekerja dengan tambahan kata-kata Anda."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes continua a lavorare con le tue parole aggiunte."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesはあなたの発言を取り入れて作業を続けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 사용자의 말을 반영해 계속 작업해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes pracuje dalej, uwzględniając Twoje słowa."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Hermes continua trabalhando com suas palavras adicionadas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes продолжает работу с учётом ваших слов."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes, sözleriniz eklenmiş olarak çalışmaya devam eder."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 会继续处理，并加入你说的话。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 會加入你說的話繼續處理。"
           }
         }
       }
@@ -20161,170 +19833,6 @@
         }
       }
     },
-    "Hold to talk once Hermes answers." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halten zum Sprechen, sobald Hermes antwortet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsado para hablar cuando Hermes responda."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenez pour parler une fois que Hermes répond."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan untuk bicara setelah Hermes menjawab."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tieni premuto per parlare quando Hermes risponde."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesが答えたら、押し続けて話します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 답하면 길게 눌러 말하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przytrzymaj, aby mówić, gdy Hermes odpowie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segure para falar quando o Hermes responder."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удерживайте, чтобы говорить, когда Hermes ответит."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes yanıt verince konuşmak için basılı tutun."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 回答后按住即可说话。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 回答後按住即可說話。"
-          }
-        }
-      }
-    },
-    "Hold to talk over Hermes." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halten, um Hermes zu unterbrechen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsado para hablar por encima de Hermes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenez pour parler par-dessus Hermes."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan untuk menyela Hermes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tieni premuto per parlare sopra Hermes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "押し続けてHermesの話をさえぎります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "길게 눌러 Hermes의 말을 끊고 말하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przytrzymaj, aby przerwać Hermesowi."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segure para falar por cima do Hermes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удерживайте, чтобы перебить Hermes."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes'in sözünü kesmek için basılı tutun."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住即可打断 Hermes 说话。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住即可打斷 Hermes 說話。"
-          }
-        }
-      }
-    },
     "Hold to talk to answer." : {
       "localizations" : {
         "de" : {
@@ -20403,88 +19911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按住說話即可回答。"
-          }
-        }
-      }
-    },
-    "Hold to talk to steer Hermes while it works." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halten, um Hermes bei der Arbeit zu lenken."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsado para guiar a Hermes mientras trabaja."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintenez pour orienter Hermes pendant qu’il travaille."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan untuk mengarahkan Hermes saat bekerja."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tieni premuto per guidare Hermes mentre lavora."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "押し続けて、作業中のHermesに指示を加えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "길게 눌러 작업 중인 Hermes의 방향을 바꾸세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przytrzymaj, aby pokierować Hermesem podczas pracy."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segure para orientar o Hermes enquanto ele trabalha."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удерживайте, чтобы направить Hermes, пока он работает."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes çalışırken yönlendirmek için basılı tutun."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住即可在 Hermes 工作时引导它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按住即可在 Hermes 工作時引導它。"
           }
         }
       }
@@ -27541,90 +26967,90 @@
         }
       }
     },
-    "Qwen Live talks with you while Hermes runs jobs. The permanent API key stays on your server. Your iPhone or Watch connects directly to the provider using a short-lived credential." : {
+    "Qwen Live talks with you while Hermes runs jobs. Your iPhone or Watch connects directly to the provider with a short-lived credential, and the API key stays on your server; a Bailian Token Plan key is the one exception." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live talks with you while Hermes runs jobs. The permanent API key stays on your server. Your iPhone or Watch connects directly to the provider using a short-lived credential."
+            "value" : "Qwen Live talks with you while Hermes runs jobs. Your iPhone or Watch connects directly to the provider with a short-lived credential, and the API key stays on your server; a Bailian Token Plan key is the one exception."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live spricht mit dir, während Hermes Aufgaben ausführt. Der permanente API-Schlüssel bleibt auf deinem Server. Dein iPhone oder deine Watch verbindet sich mit kurzlebigen Zugangsdaten direkt mit dem Anbieter."
+            "value" : "Qwen Live spricht mit dir, während Hermes Aufgaben ausführt. Dein iPhone oder deine Watch verbindet sich mit kurzlebigen Zugangsdaten direkt mit dem Anbieter, und der API-Schlüssel bleibt auf deinem Server; einzige Ausnahme ist der Schlüssel eines Bailian Token Plans."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live habla contigo mientras Hermes ejecuta tareas. La clave API permanente permanece en tu servidor. Tu iPhone o Watch se conecta directamente al proveedor con una credencial de corta duración."
+            "value" : "Qwen Live habla contigo mientras Hermes ejecuta tareas. Tu iPhone o Watch se conecta directamente al proveedor con una credencial de corta duración, y la clave API permanece en tu servidor; la única excepción es la clave de un Bailian Token Plan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live vous parle pendant que Hermes exécute les tâches. La clé API permanente reste sur votre serveur. Votre iPhone ou Watch se connecte directement au fournisseur avec un identifiant de courte durée."
+            "value" : "Qwen Live vous parle pendant que Hermes exécute les tâches. Votre iPhone ou Watch se connecte directement au fournisseur avec un identifiant de courte durée, et la clé API reste sur votre serveur ; seule exception, la clé d’un Bailian Token Plan."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live berbicara dengan Anda sementara Hermes menjalankan tugas. Kunci API permanen tetap di server Anda. iPhone atau Watch Anda terhubung langsung ke penyedia dengan kredensial berumur pendek."
+            "value" : "Qwen Live berbicara dengan Anda sementara Hermes menjalankan tugas. iPhone atau Watch Anda terhubung langsung ke penyedia dengan kredensial berumur pendek, dan kunci API tetap di server Anda; satu-satunya pengecualian adalah kunci Bailian Token Plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live parla con te mentre Hermes esegue le attività. La chiave API permanente resta sul tuo server. Il tuo iPhone o Watch si connette direttamente al fornitore con una credenziale temporanea."
+            "value" : "Qwen Live parla con te mentre Hermes esegue le attività. Il tuo iPhone o Watch si connette direttamente al fornitore con una credenziale temporanea e la chiave API resta sul tuo server; l’unica eccezione è la chiave di un Bailian Token Plan."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live が会話を担当し、Hermes がジョブを実行します。永続的な API キーはサーバーに保存されます。iPhone または Watch は短期間のみ有効な認証情報でプロバイダーに直接接続します。"
+            "value" : "Qwen Live が会話を担当し、Hermes がジョブを実行します。iPhone または Watch は短期間のみ有効な認証情報でプロバイダーに直接接続し、API キーはサーバーに保存されます。唯一の例外は Bailian Token Plan のキーです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live가 대화를 담당하고 Hermes가 작업을 실행합니다. 영구 API 키는 서버에 보관됩니다. iPhone 또는 Watch는 단기 인증 정보로 제공업체에 직접 연결합니다."
+            "value" : "Qwen Live가 대화를 담당하고 Hermes가 작업을 실행합니다. iPhone 또는 Watch는 단기 인증 정보로 제공업체에 직접 연결하며, API 키는 서버에 보관됩니다. 유일한 예외는 Bailian Token Plan 키입니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live rozmawia z Tobą, a Hermes wykonuje zadania. Stały klucz API pozostaje na Twoim serwerze. iPhone lub Watch łączy się bezpośrednio z dostawcą przy użyciu krótkotrwałych danych uwierzytelniających."
+            "value" : "Qwen Live rozmawia z Tobą, a Hermes wykonuje zadania. iPhone lub Watch łączy się bezpośrednio z dostawcą przy użyciu krótkotrwałych danych uwierzytelniających, a klucz API pozostaje na Twoim serwerze; jedynym wyjątkiem jest klucz Bailian Token Plan."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Qwen Live conversa com você enquanto o Hermes executa tarefas. A chave de API permanente fica no seu servidor. Seu iPhone ou Watch se conecta diretamente ao provedor com uma credencial de curta duração."
+            "value" : "O Qwen Live conversa com você enquanto o Hermes executa tarefas. Seu iPhone ou Watch se conecta diretamente ao provedor com uma credencial de curta duração, e a chave de API fica no seu servidor; a única exceção é a chave de um Bailian Token Plan."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live общается с вами, а Hermes выполняет задачи. Постоянный API-ключ остаётся на вашем сервере. iPhone или Watch подключается напрямую к провайдеру с краткосрочными учётными данными."
+            "value" : "Qwen Live общается с вами, а Hermes выполняет задачи. iPhone или Watch подключается напрямую к провайдеру с краткосрочными учётными данными, а API-ключ остаётся на вашем сервере; единственное исключение — ключ Bailian Token Plan."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live sizinle konuşurken Hermes işleri yürütür. Kalıcı API anahtarı sunucunuzda kalır. iPhone veya Watch’unuz kısa ömürlü bir kimlik bilgisiyle sağlayıcıya doğrudan bağlanır."
+            "value" : "Qwen Live sizinle konuşurken Hermes işleri yürütür. iPhone veya Watch’unuz kısa ömürlü bir kimlik bilgisiyle sağlayıcıya doğrudan bağlanır ve API anahtarı sunucunuzda kalır; tek istisna Bailian Token Plan anahtarıdır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live 负责对话，Hermes 执行任务。长期 API 密钥保留在你的服务器上。iPhone 或 Apple Watch 使用短期凭证直接连接服务商。"
+            "value" : "Qwen Live 负责对话，Hermes 执行任务。iPhone 或 Apple Watch 使用短期凭证直接连接服务商，API 密钥保留在你的服务器上；唯一的例外是百炼 Token Plan 的密钥。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qwen Live 負責對話，Hermes 執行工作。長期 API 金鑰保留在你的伺服器上。iPhone 或 Apple Watch 使用短期憑證直接連線至服務供應商。"
+            "value" : "Qwen Live 負責對話，Hermes 執行工作。iPhone 或 Apple Watch 使用短期憑證直接連線至服務供應商，API 金鑰保留在你的伺服器上；唯一的例外是百煉 Token Plan 的金鑰。"
           }
         }
       }
@@ -30013,88 +29439,6 @@
         }
       }
     },
-    "Sends what you said to Hermes" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sendet das Gesagte an Hermes"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envía a Hermes lo que dijiste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envoie ce que vous avez dit à Hermes"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengirim ucapan Anda ke Hermes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invia a Hermes quello che hai detto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "話した内容をHermesに送信します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "말한 내용을 Hermes에 보냅니다"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wysyła Twoje słowa do Hermesa"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envia ao Hermes o que você disse"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отправляет сказанное в Hermes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Söylediklerinizi Hermes'e gönderir"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将你说的话发送给 Hermes"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "將你說的話傳送給 Hermes"
-          }
-        }
-      }
-    },
     "Sent to the chat" : {
       "localizations" : {
         "de" : {
@@ -31905,170 +31249,6 @@
         }
       }
     },
-    "Speak over Hermes to start a new turn." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprich über Hermes hinweg, um einen neuen Durchgang zu beginnen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habla encima de Hermes para iniciar un nuevo turno."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parlez par-dessus Hermes pour commencer un nouveau tour."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bicara menyela Hermes untuk memulai giliran baru."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parla sopra Hermes per iniziare un nuovo turno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesの発話に割り込んで話すと、新しいターンが始まります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 말하는 중에 말하면 새 턴이 시작돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mów, przerywając Hermesowi, aby rozpocząć nową wypowiedź."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fale por cima do Hermes para iniciar um novo turno."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заговорите поверх Hermes, чтобы начать новую реплику."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni bir tur başlatmak için Hermes konuşurken araya girin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直接说话即可打断 Hermes 并开始新一轮对话。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直接說話即可打斷 Hermes，開始新的回合。"
-          }
-        }
-      }
-    },
-    "Speak to steer Hermes while it works." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprich, um Hermes während der Arbeit nachzusteuern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habla para guiar a Hermes mientras trabaja."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parlez pour réorienter Hermes pendant qu'il travaille."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bicara untuk mengarahkan Hermes saat sedang bekerja."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parla per reindirizzare Hermes mentre lavora."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesの作業中に話しかけると、軌道修正できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes가 작업하는 동안 말하면 방향을 조정할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mów, aby pokierować Hermesem podczas jego pracy."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fale para orientar o Hermes enquanto ele trabalha."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Говорите, чтобы корректировать Hermes во время работы."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes çalışırken onu yönlendirmek için konuşun."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 处理时，直接说话即可引导它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 處理時，直接說話即可引導它。"
-          }
-        }
-      }
-    },
     "Speaking, silenced" : {
       "localizations" : {
         "de" : {
@@ -33053,88 +32233,6 @@
         }
       }
     },
-    "Steering Hermes" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes wird nachgesteuert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guiando a Hermes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réorientation d'Hermes"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengarahkan Hermes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stai reindirizzando Hermes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesを軌道修正中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes 방향 조정 중"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kierowanie Hermesem"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orientando o Hermes"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Корректировка Hermes"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes yönlendiriliyor"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在引导 Hermes"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在引導 Hermes"
-          }
-        }
-      }
-    },
     "Stop Phrases" : {
       "localizations" : {
         "de" : {
@@ -33295,88 +32393,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止錄音"
-          }
-        }
-      }
-    },
-    "Stops Hermes' speech and starts listening right away" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stoppt die Sprachausgabe von Hermes und beginnt sofort zuzuhören"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detiene el habla de Hermes y empieza a escuchar de inmediato"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrête la parole d'Hermes et commence à écouter immédiatement"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menghentikan ucapan Hermes dan langsung mulai mendengarkan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ferma la voce di Hermes e inizia subito ad ascoltare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermesの発話を停止し、すぐに聞き取りを開始します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes의 말을 멈추고 바로 듣기 시작해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zatrzymuje mowę Hermesa i od razu zaczyna słuchać"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para a fala do Hermes e começa a ouvir imediatamente"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Останавливает речь Hermes и сразу начинает слушать"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hermes'in konuşmasını durdurur ve hemen dinlemeye başlar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止 Hermes 讲话并立即开始聆听"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止 Hermes 說話，並立即開始聆聽"
           }
         }
       }
@@ -35103,90 +34119,90 @@
         }
       }
     },
-    "The permanent API key stays on your Hermes server." : {
+    "The API key stays on your Hermes server, except a Bailian Token Plan key, which your iPhone or Watch may get for a call." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The permanent API key stays on your Hermes server."
+            "value" : "The API key stays on your Hermes server, except a Bailian Token Plan key, which your iPhone or Watch may get for a call."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der permanente API-Schlüssel bleibt auf deinem Hermes-Server."
+            "value" : "Der API-Schlüssel bleibt auf deinem Hermes-Server, außer einem Schlüssel eines Bailian Token Plans: Den kann dein iPhone oder deine Watch für einen Anruf erhalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clave API permanente permanece en tu servidor Hermes."
+            "value" : "La clave API permanece en tu servidor Hermes, salvo la clave de un Bailian Token Plan, que tu iPhone o Watch puede recibir para una llamada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La clé API permanente reste sur votre serveur Hermes."
+            "value" : "La clé API reste sur votre serveur Hermes, sauf la clé d’un Bailian Token Plan, que votre iPhone ou Watch peut recevoir pour un appel."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunci API permanen tetap di server Hermes Anda."
+            "value" : "Kunci API tetap di server Hermes Anda, kecuali kunci Bailian Token Plan, yang dapat diterima iPhone atau Watch Anda untuk sebuah panggilan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La chiave API permanente resta sul tuo server Hermes."
+            "value" : "La chiave API resta sul tuo server Hermes, tranne la chiave di un Bailian Token Plan, che il tuo iPhone o Watch può ricevere per una chiamata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "永続的な API キーは Hermes サーバーに保存されます。"
+            "value" : "API キーは Hermes サーバーに保存されます。ただし Bailian Token Plan のキーは、通話のために iPhone または Watch に渡されることがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "영구 API 키는 Hermes 서버에 보관됩니다."
+            "value" : "API 키는 Hermes 서버에 보관됩니다. 단, Bailian Token Plan 키는 통화를 위해 iPhone 또는 Watch에 전달될 수 있습니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stały klucz API pozostaje na Twoim serwerze Hermes."
+            "value" : "Klucz API pozostaje na Twoim serwerze Hermes, z wyjątkiem klucza Bailian Token Plan, który iPhone lub Watch może otrzymać na czas rozmowy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A chave de API permanente fica no seu servidor Hermes."
+            "value" : "A chave de API fica no seu servidor Hermes, exceto a chave de um Bailian Token Plan, que seu iPhone ou Watch pode receber para uma chamada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Постоянный API-ключ остаётся на вашем сервере Hermes."
+            "value" : "API-ключ остаётся на вашем сервере Hermes, кроме ключа Bailian Token Plan: его iPhone или Watch может получить на время звонка."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalıcı API anahtarı Hermes sunucunuzda kalır."
+            "value" : "API anahtarı Hermes sunucunuzda kalır; yalnızca Bailian Token Plan anahtarı bir arama için iPhone veya Watch’unuza verilebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "长期 API 密钥保留在你的 Hermes 服务器上。"
+            "value" : "API 密钥保留在你的 Hermes 服务器上；百炼 Token Plan 的密钥除外，通话时 iPhone 或 Apple Watch 可能会拿到它。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長期 API 金鑰保留在你的 Hermes 伺服器上。"
+            "value" : "API 金鑰保留在你的 Hermes 伺服器上；百煉 Token Plan 的金鑰除外，通話時 iPhone 或 Apple Watch 可能會拿到它。"
           }
         }
       }
@@ -39369,88 +38385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你開啟的聊天顯示後會傳送語音訊息。"
-          }
-        }
-      }
-    },
-    "Voice messages send once the reply has finished." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprachnachrichten werden gesendet, sobald die Antwort fertig ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los mensajes de voz se envían cuando termine la respuesta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les messages vocaux partent une fois la réponse terminée."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesan suara dikirim setelah balasan selesai."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I messaggi vocali vengono inviati al termine della risposta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ボイスメッセージは返信が終わると送信されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "음성 메시지는 답변이 끝나면 보내져요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiadomości głosowe zostaną wysłane po zakończeniu odpowiedzi."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensagens de voz são enviadas quando a resposta terminar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Голосовые сообщения отправятся, когда ответ завершится."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesli mesajlar yanıt bittiğinde gönderilir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回复结束后会发送语音消息。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回覆結束後會傳送語音訊息。"
           }
         }
       }
@@ -43823,88 +42757,6 @@
         }
       }
     },
-    "Use It Anyway" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trotzdem verwenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usarlo de todos modos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’utiliser quand même"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tetap gunakan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usalo comunque"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "それでも使う"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그래도 사용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Użyj mimo to"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar mesmo assim"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё равно использовать"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yine de kullan"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仍然使用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仍然使用"
-          }
-        }
-      }
-    },
     "Runs on your endpoint at %@. A model from another provider moves it off." : {
       "localizations" : {
         "de" : {
@@ -46783,6 +45635,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "適用於託管的即時模型，例如 OpenAI Realtime 或 Qwen：它使用 CollaborativeIA 的指令和工具自行進行通話，並把工作作為任務交給 Hermes。通話的指令會傳送到該伺服器；如果下方的個性開關已打開，還會傳送此設定檔的 SOUL.md。經典語音和 Apple Watch 通話仍由 Hermes 回答，並由它朗讀。關閉時，由你的快速模型回答。"
+          }
+        }
+      }
+    },
+    "For a model that thinks before it answers. Off starts talking soonest, and higher levels think longer. If your model's server refuses the setting, keep Model default." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein Modell, das vor der Antwort nachdenkt. Mit „Aus“ beginnt es am schnellsten zu sprechen, höhere Stufen denken länger. Wenn der Server deines Modells die Einstellung ablehnt, lass „Modellstandard“ ausgewählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un modelo que piensa antes de responder. Con Desactivado empieza a hablar antes, y los niveles más altos piensan más tiempo. Si el servidor de tu modelo rechaza el ajuste, deja Predeterminado del modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour un modèle qui réfléchit avant de répondre. Désactivé commence à parler le plus tôt, et les niveaux plus élevés réfléchissent plus longtemps. Si le serveur de votre modèle refuse ce réglage, gardez Par défaut du modèle."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untuk model yang berpikir sebelum menjawab. Mati paling cepat mulai berbicara, dan tingkat yang lebih tinggi berpikir lebih lama. Jika server model Anda menolak pengaturan ini, biarkan Default model."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un modello che riflette prima di rispondere. Con Disattivato inizia a parlare prima, e i livelli più alti riflettono più a lungo. Se il server del tuo modello rifiuta l’impostazione, lascia Predefinito del modello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答の前に考えるモデル向けの設定です。オフが最も早く話し始め、レベルが高いほど長く考えます。モデルのサーバーがこの設定を受け付けない場合は、「モデルのデフォルト」のままにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답하기 전에 생각하는 모델을 위한 설정입니다. 끔이 가장 빨리 말하기 시작하고, 수준이 높을수록 더 오래 생각합니다. 모델의 서버가 이 설정을 거부하면 모델 기본값으로 두세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla modelu, który myśli przed odpowiedzią. Wyłączone zaczyna mówić najszybciej, a wyższe poziomy myślą dłużej. Jeśli serwer Twojego modelu odrzuca to ustawienie, zostaw Według modelu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para um modelo que pensa antes de responder. Desativado começa a falar mais cedo, e níveis mais altos pensam por mais tempo. Se o servidor do seu modelo recusar o ajuste, mantenha Padrão do modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для модели, которая думает перед ответом. «Выкл.» начинает говорить раньше всего, а более высокие уровни думают дольше. Если сервер вашей модели не принимает эту настройку, оставьте «Как у модели»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtlamadan önce düşünen bir model için. Kapalı en erken konuşmaya başlar, yüksek düzeyler daha uzun düşünür. Modelinizin sunucusu bu ayarı kabul etmezse Model varsayılanı seçili kalsın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于回答前会思考的模型。“关闭”最快开始说话，级别越高思考越久。如果模型的服务器不接受此设置，请保留“模型默认”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用於回答前會思考的模型。「關閉」最快開始說話，等級越高思考越久。如果模型的伺服器不接受此設定，請保留「模型預設」。"
           }
         }
       }
@@ -55475,6 +54409,2220 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CollaborativeIA 外掛程式已關閉"
+          }
+        }
+      }
+    },
+    "On a Bailian (百炼) Token Plan, Qwen speaks the plan's own voices (longanqian unless your Hermes server sets another) and takes no photos. If the plan can't give a short-lived credential, your iPhone or Watch uses the plan key for the call." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem Bailian (百炼) Token Plan spricht Qwen mit den eigenen Stimmen des Plans (longanqian, sofern dein Hermes-Server keine andere festlegt) und nimmt keine Fotos an. Kann der Plan keinen kurzlebigen Zugang ausstellen, nutzt dein iPhone oder deine Watch für den Anruf den Plan-Schlüssel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un Bailian (百炼) Token Plan, Qwen habla con las voces propias del plan (longanqian, salvo que tu servidor Hermes indique otra) y no acepta fotos. Si el plan no puede dar una credencial de corta duración, tu iPhone o tu Watch usa la clave del plan para la llamada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un Bailian (百炼) Token Plan, Qwen parle avec les voix propres au forfait (longanqian, sauf si ton serveur Hermes en définit une autre) et n'accepte pas de photos. Si le forfait ne peut pas fournir d'identifiant temporaire, ton iPhone ou ta Watch utilise la clé du forfait pour l'appel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan Bailian (百炼) Token Plan, Qwen berbicara dengan suara bawaan paket (longanqian, kecuali server Hermes kamu menetapkan yang lain) dan tidak menerima foto. Jika paket tidak dapat memberikan kredensial berumur pendek, iPhone atau Watch kamu memakai kunci paket untuk panggilan itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un Bailian (百炼) Token Plan, Qwen parla con le voci proprie del piano (longanqian, a meno che il tuo server Hermes ne imposti un'altra) e non accetta foto. Se il piano non può fornire una credenziale di breve durata, il tuo iPhone o Watch usa la chiave del piano per la chiamata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian（百炼）Token Plan では、Qwen はプランの専用音声（Hermes サーバーで別の音声を設定していなければ longanqian）で話し、写真は受け取りません。プランが短期間の認証情報を発行できない場合、iPhone または Watch は通話にプランキーを使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian(百炼) Token Plan에서는 Qwen이 플랜 전용 음성(Hermes 서버에서 다른 음성을 지정하지 않으면 longanqian)으로 말하며 사진은 받지 않습니다. 플랜이 단기 자격 증명을 발급할 수 없으면 iPhone 또는 Watch가 통화에 플랜 키를 사용합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W planie Bailian (百炼) Token Plan Qwen mówi głosami tego planu (longanqian, chyba że serwer Hermes ustawia inny) i nie przyjmuje zdjęć. Jeśli plan nie może wydać krótkotrwałego poświadczenia, iPhone lub Watch używa do rozmowy klucza planu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com um Bailian (百炼) Token Plan, o Qwen fala com as vozes próprias do plano (longanqian, a menos que seu servidor Hermes defina outra) e não aceita fotos. Se o plano não puder fornecer uma credencial de curta duração, seu iPhone ou Watch usa a chave do plano na chamada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С Bailian (百炼) Token Plan Qwen говорит голосами самого плана (longanqian, если сервер Hermes не задаёт другой) и не принимает фото. Если план не может выдать краткосрочный ключ, iPhone или Watch использует для звонка ключ плана."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian (百炼) Token Plan ile Qwen, planın kendi sesleriyle konuşur (Hermes sunucun başka bir ses belirlemedikçe longanqian) ve fotoğraf kabul etmez. Plan kısa ömürlü bir kimlik bilgisi veremezse iPhone'un veya Watch'un arama için plan anahtarını kullanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用百炼 Token Plan 时，Qwen 用套餐自带的音色说话（默认 longanqian，除非你的 Hermes 服务器另行设置），且不接收照片。如果套餐无法签发短期凭证，iPhone 或 Apple Watch 会在通话中使用套餐密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用百煉 Token Plan 時，Qwen 以方案內建的音色說話（預設 longanqian，除非你的 Hermes 伺服器另行設定），且不接收照片。如果方案無法簽發短期憑證，iPhone 或 Apple Watch 會在通話中使用方案金鑰。"
+          }
+        }
+      }
+    },
+    "On a Bailian (百炼) Token Plan, DASHSCOPE_API_KEY is the plan's sk-sp- key, the one Hermes' Alibaba models use, and no workspace is needed. If the plan can't give a short-lived credential, your iPhone or Watch gets the plan key for the call." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem Bailian (百炼) Token Plan ist DASHSCOPE_API_KEY der sk-sp--Schlüssel des Plans, derselbe, den Hermes' Alibaba-Modelle nutzen, und es wird kein Workspace gebraucht. Kann der Plan keinen kurzlebigen Zugang ausstellen, bekommt dein iPhone oder deine Watch für den Anruf den Plan-Schlüssel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un Bailian (百炼) Token Plan, DASHSCOPE_API_KEY es la clave sk-sp- del plan, la misma que usan los modelos de Alibaba de Hermes, y no hace falta ningún espacio de trabajo. Si el plan no puede dar una credencial de corta duración, tu iPhone o tu Watch recibe la clave del plan para la llamada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un Bailian (百炼) Token Plan, DASHSCOPE_API_KEY est la clé sk-sp- du forfait, celle qu'utilisent les modèles Alibaba de Hermes, et aucun espace de travail n'est nécessaire. Si le forfait ne peut pas fournir d'identifiant temporaire, ton iPhone ou ta Watch reçoit la clé du forfait pour l'appel."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan Bailian (百炼) Token Plan, DASHSCOPE_API_KEY adalah kunci sk-sp- milik paket, yang juga dipakai model Alibaba di Hermes, dan tidak perlu workspace. Jika paket tidak dapat memberikan kredensial berumur pendek, iPhone atau Watch kamu menerima kunci paket untuk panggilan itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un Bailian (百炼) Token Plan, DASHSCOPE_API_KEY è la chiave sk-sp- del piano, la stessa usata dai modelli Alibaba di Hermes, e non serve alcun workspace. Se il piano non può fornire una credenziale di breve durata, il tuo iPhone o Watch riceve la chiave del piano per la chiamata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian（百炼）Token Plan では、DASHSCOPE_API_KEY はプランの sk-sp- キー（Hermes の Alibaba モデルが使うもの）で、ワークスペースは不要です。プランが短期間の認証情報を発行できない場合、iPhone または Watch が通話用にプランキーを受け取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian(百炼) Token Plan에서는 DASHSCOPE_API_KEY가 플랜의 sk-sp- 키(Hermes의 Alibaba 모델이 쓰는 키)이며, 워크스페이스는 필요 없습니다. 플랜이 단기 자격 증명을 발급할 수 없으면 iPhone 또는 Watch가 통화용으로 플랜 키를 받습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W planie Bailian (百炼) Token Plan DASHSCOPE_API_KEY to klucz planu sk-sp-, ten sam, którego używają modele Alibaba w Hermes, a obszar roboczy nie jest potrzebny. Jeśli plan nie może wydać krótkotrwałego poświadczenia, iPhone lub Watch dostaje do rozmowy klucz planu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com um Bailian (百炼) Token Plan, DASHSCOPE_API_KEY é a chave sk-sp- do plano, a mesma que os modelos Alibaba do Hermes usam, e não é preciso workspace. Se o plano não puder fornecer uma credencial de curta duração, seu iPhone ou Watch recebe a chave do plano para a chamada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С Bailian (百炼) Token Plan DASHSCOPE_API_KEY — это ключ плана sk-sp-, тот же, что используют модели Alibaba в Hermes, а рабочее пространство не нужно. Если план не может выдать краткосрочный ключ, iPhone или Watch получает для звонка ключ плана."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bailian (百炼) Token Plan ile DASHSCOPE_API_KEY, planın sk-sp- anahtarıdır (Hermes'in Alibaba modellerinin kullandığı anahtar) ve çalışma alanı gerekmez. Plan kısa ömürlü bir kimlik bilgisi veremezse iPhone'un veya Watch'un arama için plan anahtarını alır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用百炼 Token Plan 时，DASHSCOPE_API_KEY 填套餐的 sk-sp- 密钥（即 Hermes 的阿里云模型所用的密钥），无需填写业务空间。如果套餐无法签发短期凭证，iPhone 或 Apple Watch 会在通话时拿到套餐密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用百煉 Token Plan 時，DASHSCOPE_API_KEY 填方案的 sk-sp- 金鑰（即 Hermes 的阿里雲模型所用的金鑰），無需填寫業務空間。如果方案無法簽發短期憑證，iPhone 或 Apple Watch 會在通話時取得方案金鑰。"
+          }
+        }
+      }
+    },
+    "Heard as" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehört als"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se oyó"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terdengar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認識された語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인식된 말"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usłyszane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvido como"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознано как"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duyulan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聽成"
+          }
+        }
+      }
+    },
+    "Meant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeint"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Querías decir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksudnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intendevi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正しい語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원래 뜻"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chodziło o"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queria dizer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имелось в виду"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kastedilen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本意"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本意"
+          }
+        }
+      }
+    },
+    "Names and terms dictation and calls should expect, written the way you want them: your company, people, products. Kept on your Hermes, so your other devices and Hermes' own speech to text use them too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen und Begriffe, mit denen Diktat und Anrufe rechnen sollen, so geschrieben, wie du sie willst: deine Firma, Personen, Produkte. Auf deinem Hermes gespeichert, damit deine anderen Geräte und die Spracherkennung von Hermes sie auch nutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres y términos que el dictado y las llamadas deben esperar, escritos como quieres: tu empresa, personas, productos. Se guardan en tu Hermes, así que tus otros dispositivos y la transcripción de voz de Hermes también los usan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms et termes que la dictée et les appels doivent reconnaître, écrits comme vous le souhaitez : votre entreprise, des personnes, des produits. Gardés sur votre Hermes, pour que vos autres appareils et la transcription vocale de Hermes les utilisent aussi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama dan istilah yang perlu dikenali dikte dan panggilan, ditulis seperti yang Anda mau: perusahaan, orang, produk Anda. Disimpan di Hermes Anda, jadi perangkat Anda yang lain dan speech-to-text Hermes juga memakainya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomi e termini che la dettatura e le chiamate devono aspettarsi, scritti come vuoi tu: la tua azienda, persone, prodotti. Salvati sul tuo Hermes, così anche gli altri tuoi dispositivi e la trascrizione vocale di Hermes li usano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力と通話で認識してほしい名前や用語を、書きたい形で登録します：会社、人、製品など。Hermes に保存されるので、ほかのデバイスや Hermes 自身の音声認識でも使われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받아쓰기와 통화가 알아들어야 할 이름과 용어를 원하는 표기로 적어 두세요: 회사, 사람, 제품 등. Hermes에 저장되므로 다른 기기와 Hermes 자체 음성 인식도 사용합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwy i terminy, których dyktowanie i rozmowy mają się spodziewać, zapisane tak, jak chcesz: Twoja firma, osoby, produkty. Zapisane na Twoim Hermesie, więc korzystają z nich też Twoje inne urządzenia i rozpoznawanie mowy Hermesa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomes e termos que o ditado e as chamadas devem esperar, escritos do jeito que você quer: sua empresa, pessoas, produtos. Ficam no seu Hermes, então seus outros dispositivos e a transcrição de voz do Hermes também os usam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имена и термины, которых должны ждать диктовка и звонки, в нужном вам написании: ваша компания, люди, продукты. Хранятся на вашем Hermes, поэтому их используют и другие ваши устройства, и распознавание речи Hermes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikte ve aramaların beklemesi gereken adlar ve terimler, istediğin yazımla: şirketin, kişiler, ürünler. Hermes'inde saklanır, böylece diğer cihazların ve Hermes'in kendi konuşma tanıması da bunları kullanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写和通话应识别的名称和术语，按你想要的写法填写：你的公司、人名、产品。保存在你的 Hermes 上，你的其他设备和 Hermes 自己的语音转文字也会用到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聽寫和通話應辨識的名稱和術語，依你想要的寫法填寫：你的公司、人名、產品。儲存在你的 Hermes 上，你的其他裝置和 Hermes 自己的語音轉文字也會用到。"
+          }
+        }
+      }
+    },
+    "Names and terms dictation and calls should expect, written the way you want them: your company, people, products. Update the Conduit plugin and your Hermes keeps them for your other devices and its own speech to text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen und Begriffe, mit denen Diktat und Anrufe rechnen sollen, so geschrieben, wie du sie willst: deine Firma, Personen, Produkte. Aktualisiere das Conduit-Plugin, dann speichert dein Hermes sie für deine anderen Geräte und seine eigene Spracherkennung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres y términos que el dictado y las llamadas deben esperar, escritos como quieres: tu empresa, personas, productos. Actualiza el plugin de Conduit y tu Hermes los guardará para tus otros dispositivos y su propia transcripción de voz."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms et termes que la dictée et les appels doivent reconnaître, écrits comme vous le souhaitez : votre entreprise, des personnes, des produits. Mettez à jour le plugin Conduit et votre Hermes les gardera pour vos autres appareils et sa propre transcription vocale."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama dan istilah yang perlu dikenali dikte dan panggilan, ditulis seperti yang Anda mau: perusahaan, orang, produk Anda. Perbarui plugin Conduit dan Hermes Anda akan menyimpannya untuk perangkat lain dan speech-to-text-nya sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomi e termini che la dettatura e le chiamate devono aspettarsi, scritti come vuoi tu: la tua azienda, persone, prodotti. Aggiorna il plugin Conduit e il tuo Hermes li salverà per gli altri tuoi dispositivi e per la sua trascrizione vocale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力と通話で認識してほしい名前や用語を、書きたい形で登録します：会社、人、製品など。Conduit プラグインを更新すると、Hermes がほかのデバイスと自身の音声認識のために保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받아쓰기와 통화가 알아들어야 할 이름과 용어를 원하는 표기로 적어 두세요: 회사, 사람, 제품 등. Conduit 플러그인을 업데이트하면 Hermes가 다른 기기와 자체 음성 인식을 위해 저장합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwy i terminy, których dyktowanie i rozmowy mają się spodziewać, zapisane tak, jak chcesz: Twoja firma, osoby, produkty. Zaktualizuj wtyczkę Conduit, a Twój Hermes zapisze je dla innych urządzeń i własnego rozpoznawania mowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomes e termos que o ditado e as chamadas devem esperar, escritos do jeito que você quer: sua empresa, pessoas, produtos. Atualize o plugin do Conduit e seu Hermes os guardará para seus outros dispositivos e para a própria transcrição de voz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имена и термины, которых должны ждать диктовка и звонки, в нужном вам написании: ваша компания, люди, продукты. Обновите плагин Conduit, и ваш Hermes будет хранить их для других устройств и своего распознавания речи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikte ve aramaların beklemesi gereken adlar ve terimler, istediğin yazımla: şirketin, kişiler, ürünler. Conduit eklentisini güncelle, Hermes'in bunları diğer cihazların ve kendi konuşma tanıması için saklasın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写和通话应识别的名称和术语，按你想要的写法填写：你的公司、人名、产品。更新 Conduit 插件后，你的 Hermes 会为你的其他设备和它自己的语音转文字保存它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聽寫和通話應辨識的名稱和術語，依你想要的寫法填寫：你的公司、人名、產品。更新 Conduit 外掛後，你的 Hermes 會為你的其他裝置和它自己的語音轉文字儲存它們。"
+          }
+        }
+      }
+    },
+    "Remember" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retenir"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricorda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기억"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamiętaj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запомнить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记住"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記住"
+          }
+        }
+      }
+    },
+    "Remember for dictation?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Diktat merken?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Recordar para el dictado?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retenir pour la dictée ?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingat untuk dikte?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricordare per la dettatura?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力用に覚えますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받아쓰기용으로 기억할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamiętać dla dyktowania?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrar para o ditado?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запомнить для диктовки?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dikte için hatırlansın mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为听写记住？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為聽寫記住？"
+          }
+        }
+      }
+    },
+    "Turning off memory for a Watch call is pending sync." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Ausschalten des Gedächtnisses für einen Watch-Anruf wartet auf die Synchronisierung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está pendiente sincronizar la desactivación de la memoria para una llamada del Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La désactivation de la mémoire pour un appel sur la Watch est en attente de synchronisation."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penonaktifan memori untuk panggilan Watch menunggu sinkronisasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La disattivazione della memoria per una chiamata su Watch è in attesa di sincronizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchでの通話のメモリをオフにする変更は同期待ちです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch 통화의 메모리 끄기 설정이 동기화 대기 중입니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączenie pamięci dla połączenia na zegarku Watch czeka na synchronizację."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A desativação da memória para uma chamada no Watch aguarda sincronização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключение памяти для звонка на Watch ожидает синхронизации."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch aramasında belleğin kapatılması eşitleme bekliyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 Watch 通话记忆的操作正在等待同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉 Watch 通話記憶的操作正在等待同步。"
+          }
+        }
+      }
+    },
+    "Stops %@ speaking and starts listening right away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppt die Sprachausgabe von %@ und beginnt sofort zuzuhören"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detiene el habla de %@ y empieza a escuchar de inmediato"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompt %@ et commence à écouter immédiatement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghentikan ucapan %@ dan langsung mulai mendengarkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompe %@ e inizia subito ad ascoltare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の発話を停止し、すぐに聞き取りを開始します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 말을 멈추고 바로 듣기 시작해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerywa mowę (%@) i od razu zaczyna słuchać"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompe a fala de %@ e começa a ouvir imediatamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останавливает речь %@ и сразу начинает слушать"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konuşmasını durdurur ve hemen dinlemeye başlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止 %@ 讲话并立即开始聆听"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止 %@ 說話，並立即開始聆聽"
+          }
+        }
+      }
+    },
+    "%@ is speaking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ spricht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está hablando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ parle"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sedang berbicara"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sta parlando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が話しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 말하는 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mówi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está falando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ говорит"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konuşuyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在讲话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在說話"
+          }
+        }
+      }
+    },
+    "%@ is thinking" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ denkt nach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está pensando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ réfléchit"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sedang berpikir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sta pensando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が考えています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 생각하는 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ myśli"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está pensando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ думает"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ düşünüyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在思考"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在思考"
+          }
+        }
+      }
+    },
+    "Steering %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird nachgesteuert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiando a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réorientation : %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengarahkan %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stai reindirizzando %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を軌道修正中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 방향 조정 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korygowanie: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientando %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Корректировка: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yönlendiriliyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在引导 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在引導 %@"
+          }
+        }
+      }
+    },
+    "%@ keeps working with your words added." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arbeitet weiter und berücksichtigt deine Worte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue trabajando con tus palabras añadidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ continue de travailler en tenant compte de vos mots."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ terus bekerja dengan tambahan kata-kata Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ continua a lavorare con le tue parole aggiunte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はあなたの発言を取り入れて作業を続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 사용자의 말을 반영해 계속 작업해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pracuje dalej, uwzględniając Twoje słowa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ continua trabalhando com suas palavras adicionadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ продолжает работу с учётом ваших слов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sözleriniz eklenmiş olarak çalışmaya devam eder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会继续处理，并加入你说的话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會加入你說的話繼續處理。"
+          }
+        }
+      }
+    },
+    "Speak to steer %@ without stopping the work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprich, um %@ nachzusteuern, ohne die Arbeit zu unterbrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habla para guiar a %@ sin detener el trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlez pour réorienter %@ sans interrompre le travail."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicara untuk mengarahkan %@ tanpa menghentikan pekerjaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parla per reindirizzare %@ senza fermare il lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作業を止めずに、話しかけて%@を軌道修正できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하면 작업을 멈추지 않고 %@의 방향을 조정할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mów, aby skorygować pracę (%@) bez jej przerywania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fale para orientar %@ sem interromper o trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говорите, чтобы скорректировать работу %@, не останавливая её."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşi durdurmadan %@ için yön vermek üzere konuşun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接说话即可引导 %@，不会中断工作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接說話即可引導 %@，不會中斷工作。"
+          }
+        }
+      }
+    },
+    "Speak over %@ to start a new turn." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprich über %@ hinweg, um einen neuen Durchgang zu beginnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habla encima de %@ para iniciar un nuevo turno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlez par-dessus %@ pour commencer un nouveau tour."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicara menyela %@ untuk memulai giliran baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parla sopra %@ per iniziare un nuovo turno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の発話に割り込んで話すと、新しいターンが始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 말 중간에 말하면 새 턴이 시작돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mów, gdy %@ mówi, aby rozpocząć nową wypowiedź."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fale por cima de %@ para iniciar um novo turno."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заговорите, пока говорит %@, чтобы начать новую реплику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir tur başlatmak için %@ konuşurken araya girin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接说话即可打断 %@ 并开始新一轮对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接說話即可打斷 %@，開始新的回合。"
+          }
+        }
+      }
+    },
+    "Hold to talk over %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten, um %@ zu unterbrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado para hablar por encima de %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez pour parler par-dessus %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahan untuk menyela %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per parlare sopra %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "押し続けて%@の話をさえぎります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 %@의 말을 끊고 말하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj, aby mówić, gdy %@ mówi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure para falar por cima de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте, чтобы говорить, пока говорит %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konuşurken araya girmek için basılı tutun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住即可打断 %@ 说话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住即可打斷 %@ 說話。"
+          }
+        }
+      }
+    },
+    "Hold to talk to steer %@ without stopping the work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Sprechen halten, um %@ nachzusteuern, ohne die Arbeit zu unterbrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado y habla para guiar a %@ sin detener el trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez et parlez pour réorienter %@ sans interrompre le travail."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahan dan bicara untuk mengarahkan %@ tanpa menghentikan pekerjaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto e parla per reindirizzare %@ senza fermare il lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "押し続けて話すと、作業を止めずに%@を軌道修正できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 말하면 작업을 멈추지 않고 %@의 방향을 조정할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i mów, aby skorygować pracę (%@) bez jej przerywania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure e fale para orientar %@ sem interromper o trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте и говорите, чтобы скорректировать работу %@, не останавливая её."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşi durdurmadan %@ için yön vermek üzere basılı tutup konuşun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话即可引导 %@，不会中断工作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住說話即可引導 %@，不會中斷工作。"
+          }
+        }
+      }
+    },
+    "Hold to talk once %@ answers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten zum Sprechen, sobald %@ antwortet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado para hablar cuando %@ responda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez pour parler une fois que %@ répond."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahan untuk bicara setelah %@ menjawab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per parlare quando %@ risponde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が答えたら、押し続けて話します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 답변이 나오면 길게 눌러 말하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj, aby mówić, gdy %@ odpowie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure para falar quando %@ responder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте, чтобы говорить, когда %@ ответит."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanıt verince konuşmak için basılı tutun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 回答后按住即可说话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 回答後按住即可說話。"
+          }
+        }
+      }
+    },
+    "Sends what you said to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendet das Gesagte an %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía a %@ lo que dijiste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoie ce que vous avez dit à %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengirim ucapan Anda ke %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia a %@ quello che hai detto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話した内容を%@に送信します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말한 내용을 %@에게 보냅니다"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysyła Twoje słowa do: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia para %@ o que você disse"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляет сказанное: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söylediklerinizi gönderir: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将你说的话发送给 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你說的話傳送給 %@"
+          }
+        }
+      }
+    },
+    "What you and %@ say will appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du und %@ sagen, erscheint hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que digáis tú y %@ aparecerá aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous et %@ direz apparaîtra ici."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapan Anda dan %@ akan muncul di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che tu e %@ dite apparirà qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたと%@の発言がここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나와 %@의 대화가 여기에 표시돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutaj pojawi się to, co powiecie Ty i %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você e %@ disserem aparecerá aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появится то, что скажете вы и %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizin ve %@ adlı botun söyledikleri burada görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你和 %@ 说的话会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你和 %@ 說的話會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "Longer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länger"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más larga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus longue"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebih lama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più lunga"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長め"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 길게"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dłuższa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais longa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дольше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha uzun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "較長"
+          }
+        }
+      }
+    },
+    "Longest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am längsten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más larga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plus longue"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paling lama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La più lunga"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 길게"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najdłuższa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mais longa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая долгая"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uzun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長"
+          }
+        }
+      }
+    },
+    "Pause before sending" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause vor dem Senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa antes de enviar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause avant l'envoi"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeda sebelum mengirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa prima dell'invio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信までの間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내기 전 멈춤"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza przed wysłaniem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa antes de enviar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза перед отправкой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göndermeden önceki duraklama"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送前的停顿"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送前的停頓"
+          }
+        }
+      }
+    },
+    "How long you can pause to think before Conduit sends what you said: about 1 second, 3.5 or 5. It counts wherever you talk hands-free: CarPlay, calls from Hermes and a locked phone too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange du zum Nachdenken pausieren kannst, bevor Conduit das Gesagte sendet: etwa 1 Sekunde, 3,5 oder 5. Gilt überall, wo du freihändig sprichst, auch in CarPlay, bei Anrufen von Hermes und bei gesperrtem Telefon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto puedes parar a pensar antes de que Conduit envíe lo que dijiste: alrededor de 1 segundo, 3,5 o 5. Se aplica siempre que hables con manos libres, también en CarPlay, en las llamadas de Hermes y con el teléfono bloqueado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de temps vous pouvez marquer une pause pour réfléchir avant que Conduit envoie ce que vous avez dit : environ 1 seconde, 3,5 ou 5. S'applique partout où vous parlez en mains libres, y compris CarPlay, les appels de Hermes et le téléphone verrouillé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berapa lama Anda bisa jeda untuk berpikir sebelum Conduit mengirim ucapan Anda: sekitar 1 detik, 3,5, atau 5. Berlaku di mana pun Anda bicara tanpa tangan, termasuk CarPlay, panggilan dari Hermes, dan ponsel yang terkunci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto puoi fermarti a pensare prima che Conduit invii quello che hai detto: circa 1 secondo, 3,5 o 5. Vale ovunque parli a mani libere, anche in CarPlay, nelle chiamate da Hermes e a telefono bloccato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "考えるために間を置いても、Conduitが発言を送信しない長さです：約1秒、3.5秒、5秒。CarPlay、Hermesからの通話、ロック中のiPhoneなど、ハンズフリーで話すときすべてに使われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생각하느라 말을 멈춰도 Conduit이 말한 내용을 보내지 않고 기다리는 시간이에요: 약 1초, 3.5초 또는 5초. CarPlay, Hermes가 건 통화, 잠긴 휴대폰 등 핸즈프리로 말할 때 모두 적용돼요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak długo możesz się zastanawiać, zanim Conduit wyśle to, co mówisz: około 1 sekundy, 3,5 lub 5. Dotyczy każdej rozmowy bez użycia rąk, także w CarPlay, w połączeniach od Hermesa i przy zablokowanym telefonie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto tempo você pode parar para pensar antes que o Conduit envie o que você disse: cerca de 1 segundo, 3,5 ou 5. Vale sempre que você fala com as mãos livres, também no CarPlay, em ligações do Hermes e com o telefone bloqueado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько можно молчать, обдумывая фразу, прежде чем Conduit отправит сказанное: около 1 секунды, 3,5 или 5. Действует везде, где вы говорите без рук: и в CarPlay, и в звонках от Hermes, и на заблокированном телефоне."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conduit söylediklerinizi göndermeden önce düşünmek için ne kadar duraklayabileceğiniz: yaklaşık 1 saniye, 3,5 veya 5. CarPlay, Hermes'ten gelen aramalar ve kilitli telefon dahil, eller serbest konuştuğunuz her yerde geçerlidir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Conduit 发送你说的话之前，你可以停下来思考多久：约 1 秒、3.5 秒或 5 秒。所有免提通话都适用，包括 CarPlay、Hermes 打来的电话和锁屏状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Conduit 傳送你說的話之前，你可以停下來思考多久：約 1 秒、3.5 秒或 5 秒。所有免持通話都適用，包括 CarPlay、Hermes 打來的電話和鎖定畫面。"
+          }
+        }
+      }
+    },
+    "Custom voice…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Stimme …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz personalizada…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voix personnalisée…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suara khusus…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voce personalizzata…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム音声…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 지정 음성…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny głos…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voz personalizada…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой голос…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel ses…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义语音…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自訂語音…"
+          }
+        }
+      }
+    },
+    "The ID of a voice you made in your OpenAI account, which starts with voice_. Your ChatGPT plan may not offer it: use the API key then. Needs the latest Conduit plugin on your Hermes server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ID einer Stimme, die du in deinem OpenAI-Konto erstellt hast. Sie beginnt mit voice_. Dein ChatGPT-Abo bietet sie womöglich nicht an: Nutze dann den API-Schlüssel. Benötigt das neueste Conduit-Plugin auf deinem Hermes-Server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ID de una voz que creaste en tu cuenta de OpenAI, que empieza por voice_. Puede que tu plan de ChatGPT no la ofrezca: usa entonces la clave API. Requiere la última versión del plugin de Conduit en tu servidor de Hermes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ID d’une voix créée dans votre compte OpenAI, qui commence par voice_. Votre forfait ChatGPT ne la propose peut-être pas : utilisez alors la clé API. Nécessite la dernière version du plugin Conduit sur votre serveur Hermes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID suara yang Anda buat di akun OpenAI, diawali dengan voice_. Paket ChatGPT Anda mungkin tidak menyediakannya: gunakan kunci API. Memerlukan plugin Conduit terbaru di server Hermes Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ID di una voce creata nel tuo account OpenAI, che inizia con voice_. Il tuo piano ChatGPT potrebbe non offrirla: in tal caso usa la chiave API. Richiede l’ultima versione del plugin Conduit sul tuo server Hermes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI アカウントで作成した音声の ID です。voice_ で始まります。ChatGPT プランでは使えない場合があります。そのときは API キーを使ってください。Hermes サーバーに最新の Conduit プラグインが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI 계정에서 만든 음성의 ID이며 voice_로 시작합니다. ChatGPT 요금제에서 제공하지 않을 수 있습니다. 그럴 때는 API 키를 사용하세요. Hermes 서버에 최신 Conduit 플러그인이 필요합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID głosu utworzonego na Twoim koncie OpenAI, zaczynające się od voice_. Twój plan ChatGPT może go nie oferować: użyj wtedy klucza API. Wymaga najnowszej wtyczki Conduit na serwerze Hermes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ID de uma voz que você criou na sua conta da OpenAI, que começa com voice_. Seu plano do ChatGPT pode não oferecê-la: nesse caso, use a chave de API. Requer o plugin mais recente do Conduit no seu servidor Hermes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID голоса, созданного в вашей учётной записи OpenAI. Он начинается с voice_. Ваш план ChatGPT может его не предлагать: тогда используйте ключ API. Нужен последний плагин Conduit на сервере Hermes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI hesabınızda oluşturduğunuz sesin kimliği; voice_ ile başlar. ChatGPT planınız bunu sunmayabilir: o zaman API anahtarını kullanın. Hermes sunucunuzda en son Conduit eklentisi gerekir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 OpenAI 账户中创建的语音的 ID，以 voice_ 开头。你的 ChatGPT 套餐可能不提供该语音，此时请使用 API 密钥。需要 Hermes 服务器上装有最新的 Conduit 插件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 OpenAI 帳號中建立的語音的 ID，以 voice_ 開頭。你的 ChatGPT 方案可能不提供該語音，此時請使用 API 金鑰。Hermes 伺服器需裝有最新的 Conduit 外掛程式。"
           }
         }
       }

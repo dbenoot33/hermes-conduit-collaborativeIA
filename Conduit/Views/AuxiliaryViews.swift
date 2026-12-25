@@ -333,6 +333,8 @@ struct ContextWindowBar: View {
 struct SettingsSnapshot: Identifiable {
     let id = UUID()
     let server: String?
+    /// The dashboard `profile` is on: two can both have a "default".
+    let dashboardID: UUID?
     let profile: String
     let defaultProfileName: String
     /// The active profile as people see it: Hermes' display name when set.
@@ -709,6 +711,7 @@ struct SettingsView: View {
                         setThinking: { appState.setGeminiLiveThinking($0) },
                         memory: appState.geminiLiveMemoryEnabled,
                         setMemory: { appState.setGeminiLiveMemoryEnabled($0) },
+                        watchMemoryPending: appState.watchMemorySyncPending(.geminiLive),
                         personality: appState.geminiLivePersonalityEnabled,
                         setPersonality: { appState.setGeminiLivePersonalityEnabled($0) },
                         saveCalls: appState.voiceCallSavingEnabled,
@@ -736,6 +739,7 @@ struct SettingsView: View {
                         setVoice: { appState.setQwenLiveVoice($0) },
                         memory: appState.qwenLiveMemoryEnabled,
                         setMemory: { appState.setQwenLiveMemoryEnabled($0) },
+                        watchMemoryPending: appState.watchMemorySyncPending(.qwenLive),
                         personality: appState.qwenLivePersonalityEnabled,
                         setPersonality: { appState.setQwenLivePersonalityEnabled($0) },
                         saveCalls: appState.voiceCallSavingEnabled,
@@ -765,9 +769,16 @@ struct SettingsView: View {
                             }
                         },
                         voice: appState.gptLiveVoice,
-                        setVoice: { appState.setGPTLiveVoice($0) },
+                        // A custom voice's ID is saved as its field goes, a
+                        // switch of profile or dashboard included: never on
+                        // the next one.
+                        setVoice: { voice in
+                            guard appState.activeProfile == snapshot.profile, appState.activeDashboardID == snapshot.dashboardID else { return }
+                            appState.setGPTLiveVoice(voice)
+                        },
                         memory: appState.gptLiveMemoryEnabled,
                         setMemory: { appState.setGPTLiveMemoryEnabled($0) },
+                        watchMemoryPending: appState.watchMemorySyncPending(.gptLive),
                         personality: appState.gptLivePersonalityEnabled,
                         setPersonality: { appState.setGPTLivePersonalityEnabled($0) },
                         saveCalls: appState.voiceCallSavingEnabled,
@@ -775,7 +786,10 @@ struct SettingsView: View {
                         billing: appState.gptLiveBilling,
                         setBilling: { appState.setGPTLiveBilling($0) },
                         apiVoice: appState.gptLiveAPIVoice,
-                        setAPIVoice: { appState.setGPTLiveAPIVoice($0) },
+                        setAPIVoice: { voice in
+                            guard appState.activeProfile == snapshot.profile, appState.activeDashboardID == snapshot.dashboardID else { return }
+                            appState.setGPTLiveAPIVoice(voice)
+                        },
                         apiMaxMinutes: appState.gptLiveAPIMaxMinutes,
                         setAPIMaxMinutes: { appState.setGPTLiveAPIMaxMinutes($0) },
                         apiHermesCalls: appState.gptLiveAPIHermesCalls,
@@ -797,6 +811,7 @@ struct SettingsView: View {
                         },
                         memory: appState.grokLiveMemoryEnabled,
                         setMemory: { appState.setGrokLiveMemoryEnabled($0) },
+                        watchMemoryPending: appState.watchMemorySyncPending(.grokLive),
                         personality: appState.grokLivePersonalityEnabled,
                         setPersonality: { appState.setGrokLivePersonalityEnabled($0) },
                         saveCalls: appState.voiceCallSavingEnabled,
@@ -857,6 +872,10 @@ struct SettingsView: View {
                         enabled: appState.voicePushToTalkEnabled,
                         setEnabled: { appState.setVoicePushToTalk($0) }
                     ),
+                    turnPause: VoiceTurnPauseSettingsModel(
+                        choice: appState.voiceTurnPause,
+                        setChoice: { appState.setVoiceTurnPause($0) }
+                    ),
                     // Only V2 has the big button beside a chat.
                     chatVoiceButton: V2ShellPreference.isOn ? ChatVoiceButtonSettingsModel(
                         choice: ChatVoiceButtonAction.offeredChoice(appState.chatVoiceButtonOverride),
@@ -882,8 +901,10 @@ struct SettingsView: View {
                         ? { Task { await appState.syncAgentSettings() } }
                         : nil
                 )
-                // A change Hermes made reseeds the page's values.
-                .id(appState.agentSettings.revision)
+                // A change Hermes made reseeds the page's values. A switch of
+                // profile or dashboard ends the page as it was, so what it
+                // saves as it goes still checks the ones it opened on.
+                .id("\(snapshot.id)|\(appState.agentSettings.revision)")
                 .task { await appState.syncAgentSettings() }
             } else {
                 SettingsDetailContainer {
@@ -1140,6 +1161,7 @@ private struct SettingsHome: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     /// Redraws when an inbox's key or waiting events change (showsShortcutInboxSettings).
     @ObservedObject private var shortcutInbox = ShortcutInboxLocalState.shared
+    @ObservedObject private var guestApp = GuestApp.shared
     let snapshot: SettingsSnapshot
     @Binding var path: [SettingsDestination]
     @Binding var landing: SettingsLanding?
@@ -1347,7 +1369,9 @@ private struct SettingsHome: View {
                 results.append(SettingsSearch.Result(id: "home:" + row.id, label: row.title, place: [group.title], page: page, homeRow: row.id, anchors: [], words: [row.detail]))
             }
         }
-        results += SettingsSearch.cardResults(pageTitles: pageTitles)
+        // A section the page doesn't draw (Guests without the guests plugin) isn't found by search.
+        let hidden: Set<SettingsSearch.Words> = appState.canShareWithGuests ? [] : [.key("Guests", .rooms)]
+        results += SettingsSearch.cardResults(pageTitles: pageTitles, excluding: hidden)
         // The config pages, built from their fields.
         // Only the fields this Hermes has: its pages leave the others out.
         let schema = keptSchema ?? ProfileConfigSchema()
@@ -1427,7 +1451,9 @@ private struct SettingsHome: View {
         sees += deviceRows
         sees.append(SettingsHomeRow(.open(.screenQuestion), icon: "camera.viewfinder", title: AppLocalization.string("Ask Hermes About Screen"), detail: AppLocalization.string("Action Button shortcut for screenshots", table: .settings), identifier: "settings.screen-question"))
         var people: [SettingsHomeRow] = []
-        if appState.settingsListsPluginPage(appState.canLinkRooms, capability: RoomLinksClient.capability) {
+        // Multiplayer also holds Guests and Shared with you, so a guest-only dashboard still reaches Join as guest.
+        if appState.settingsListsPluginPage(appState.canLinkRooms || appState.canShareWithGuests || guestApp.hasAccess,
+                                            capability: RoomLinksClient.capability) {
             people.append(SettingsHomeRow(.open(.people), icon: "person.2", title: AppLocalization.string("Multiplayer"), detail: AppLocalization.string("Rooms with other people's agents", table: .settings), identifier: "settings.people"))
         }
         // Where the plugin keeps the bot directory (BotDirectory.swift).
@@ -1455,7 +1481,7 @@ private struct SettingsHome: View {
                 title: AppLocalization.string("Connection"),
                 detail: v2ConnectionDetail,
                 identifier: "settings.gateway",
-                statusDot: appState.isConnected ? Color.green : (appState.isRecoveringConnection ? Color.orange : Color.red)
+                statusDot: appState.isConnected ? Color.green : (appState.showsRecoveringConnection ? Color.orange : Color.red)
             ),
             SettingsHomeRow(.open(.savedDashboards), icon: "server.rack", title: AppLocalization.string("Saved Dashboards"), detail: savedDashboardsDetail, identifier: "settings.saved-dashboards"),
             SettingsHomeRow(.connectionSetup, icon: "checkmark.circle", title: AppLocalization.string("Connection Setup"), detail: AppLocalization.string("Test, troubleshoot, or change your connection", table: .settings), identifier: "settings.connection-setup"),
@@ -1498,7 +1524,7 @@ private struct SettingsHome: View {
     private var v2ConnectionDetail: String {
         let state = appState.isConnected
             ? AppLocalization.string("Connected")
-            : (appState.isRecoveringConnection ? AppLocalization.string("Connecting…") : AppLocalization.string("Not connected"))
+            : (appState.showsRecoveringConnection ? AppLocalization.string("Connecting…") : AppLocalization.string("Not connected"))
         guard let server = snapshot.server, !server.isEmpty else { return state }
         let host = URL(string: server)?.host ?? server
         return "\(state) · \(host)"
@@ -1674,7 +1700,7 @@ private struct SettingsHomeRowLabel: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: row.icon).scaledFont(.subheadline.weight(.semibold)).conduitFixedGlyph().foregroundStyle(.conduitAccent).frame(width: 25)
+            Image(systemName: row.icon).scaledFont(.subheadline.weight(.semibold)).conduitFixedGlyph().foregroundStyle(.conduitAccent).frame(width: 25).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title).scaledFont(.subheadline.weight(.semibold))
                 HStack(spacing: 5) {
@@ -1685,7 +1711,7 @@ private struct SettingsHomeRowLabel: View {
                 }
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right").scaledFont(.caption.weight(.semibold)).foregroundStyle(.conduitTertiary)
+            Image(systemName: "chevron.right").scaledFont(.caption.weight(.semibold)).foregroundStyle(.conduitTertiary).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 5)
@@ -1855,10 +1881,12 @@ struct ChatSettingsDetail: View {
     static var fields: [ProfileSettingField] { [
         .init(key: "display.personality", label: AppLocalization.string("Personality"), help: AppLocalization.string("Default response style for new conversations.", table: .settings), control: .options([], defaultValue: "")),
         .init(key: ProfileTimeZone.configKey, label: AppLocalization.string("Timezone", table: .settings), help: AppLocalization.string("Used for dates, reminders, and scheduled work.", table: .settings), control: .timeZone),
-        .init(key: ReasoningDisplayMode.settingKey, label: AppLocalization.string("Thinking"), help: AppLocalization.string("Show puts Hermes' thinking in every chat. On request hides it, with Show thinking in a run's menu and a reply's ⋯. Off hides it everywhere.", table: .settings), control: .labeledOptions([(value: ReasoningDisplayMode.show.rawValue, label: AppLocalization.string("Show in every chat", table: .settings)), (value: ReasoningDisplayMode.onRequest.rawValue, label: AppLocalization.string("On request", table: .settings)), (value: ReasoningDisplayMode.off.rawValue, label: AppLocalization.string("Off"))], defaultValue: ReasoningDisplayMode.show.rawValue)),
+        .init(key: ReasoningDisplayMode.settingKey, label: AppLocalization.string("Thinking (setting)"), help: AppLocalization.string("Show puts Hermes' thinking in every chat. On request hides it, with Show thinking in a run's menu and a reply's ⋯. Off hides it everywhere.", table: .settings), control: .labeledOptions([(value: ReasoningDisplayMode.show.rawValue, label: AppLocalization.string("Show in every chat", table: .settings)), (value: ReasoningDisplayMode.onRequest.rawValue, label: AppLocalization.string("On request", table: .settings)), (value: ReasoningDisplayMode.off.rawValue, label: AppLocalization.string("Off"))], defaultValue: ReasoningDisplayMode.show.rawValue)),
         .init(key: ThinkingOpenMode.configKey, label: AppLocalization.string("Open thinking", table: .settings), help: AppLocalization.string("Always keeps Hermes' thinking open. While running opens it as Hermes thinks, then folds it when the reply is done. When I open them keeps it folded until you open it. Tool cards follow Open tool cards.", table: .settings), control: .labeledOptions([(value: ThinkingOpenMode.always.rawValue, label: AppLocalization.string("Always")), (value: ThinkingOpenMode.running.rawValue, label: AppLocalization.string("While running", table: .settings)), (value: ThinkingOpenMode.never.rawValue, label: AppLocalization.string("When I open them", table: .settings))], defaultValue: ThinkingOpenMode.never.rawValue)),
         .init(key: "display.tool_progress", label: AppLocalization.string("Tool cards", table: .settings), help: AppLocalization.string("Show tool calls and expandable details in conversations.", table: .settings), control: .textToggle(onValue: "all", offValue: "off", defaultValue: true)),
         .init(key: ToolCardsOpenMode.settingKey, label: AppLocalization.string("Open tool cards", table: .settings), help: AppLocalization.string("Always keeps steps and tool details open. While running opens the steps Hermes is working on, then folds them when the reply is done. When I open them keeps steps folded until you open them.", table: .settings), control: .labeledOptions([(value: ToolCardsOpenMode.always.rawValue, label: AppLocalization.string("Always")), (value: ToolCardsOpenMode.running.rawValue, label: AppLocalization.string("While running", table: .settings)), (value: ToolCardsOpenMode.never.rawValue, label: AppLocalization.string("When I open them", table: .settings))], defaultValue: ToolCardsOpenMode.running.rawValue)),
+        .init(key: ProfileDisplayPreferences.foldNotesConfigKey, label: AppLocalization.string("Fold progress notes", table: .settings), help: AppLocalization.string("Folds what Hermes says while it works, with its steps, into one row that shows how long it worked. The reply stays out. Open tool cards decides when the row opens.", table: .settings), control: .toggle(defaultValue: false)),
+        .init(key: ProfileDisplayPreferences.proactiveBoardsConfigKey, label: AppLocalization.string("Proactive boards", table: .settings), help: AppLocalization.string("Hermes draws a board or a diagram without being asked when a picture makes an answer easier to understand, like how a system fits together or the steps of a process. The explanation stays in its reply. Off, it draws only when you ask or an answer would be hard to read without one. Needs a Conduit plugin update.", table: .settings), control: .toggle(defaultValue: false)),
         .init(key: "display.memory_notifications", label: AppLocalization.string("Self-improvement updates", table: .settings), help: AppLocalization.string("Choose whether Conduit follows Hermes, always shows, or never shows maintenance updates.", table: .settings), control: .labeledOptions([(value: "default", label: AppLocalization.string("Use Hermes default", table: .settings)), (value: "on", label: AppLocalization.string("Always show", table: .settings)), (value: "off", label: AppLocalization.string("Never show", table: .settings))], defaultValue: "default")),
         .init(key: "agent.image_input_mode", label: AppLocalization.string("Image attachments", table: .settings), help: AppLocalization.string("How Hermes supplies images to a model.", table: .settings), control: .options(["auto", "native", "text"], defaultValue: "auto")),
         .init(key: "sessions.auto_archive", label: AppLocalization.string("Auto-archive stale chats", table: .settings), help: AppLocalization.string("Archive chats nobody has touched for a while. Pinned chats stay, and nothing is deleted.", table: .settings), control: .toggle(defaultValue: false), requiresSchema: true),
@@ -2134,11 +2162,13 @@ private struct StepSummarySettings: View {
 }
 
 /// Show reply speed (Reply speed in the feature map): each reply's tokens
-/// per second at the start of its row, as the plugin measured it. Kept on
-/// this device, off by default.
+/// per second at the start of its row, as the plugin measured it; Show
+/// provider names who served it when an aggregator picked one. Each kept
+/// on this device, off by default.
 private struct ReplySpeedSettings: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @AppStorage(ReplySpeeds.preferenceKey) private var enabled = false
+    @AppStorage(ReplySpeeds.providerPreferenceKey) private var providerShown = false
 
     var body: some View {
         ConduitSettingsSection(
@@ -2150,6 +2180,11 @@ private struct ReplySpeedSettings: View {
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
             Toggle(AppLocalization.string("Show reply speed", table: .settings), isOn: $enabled)
+                .tint(.conduitAccent)
+            Text(AppLocalization.string("When OpenRouter or another service that routes requests picks the provider, names the one that answered each reply, after its speed. Needs a Conduit plugin update; replies from before it show none.", table: .settings))
+                .scaledFont(.footnote)
+                .foregroundStyle(.secondary)
+            Toggle(AppLocalization.string("Show provider", table: .settings), isOn: $providerShown)
                 .tint(.conduitAccent)
         }
     }
@@ -2242,6 +2277,8 @@ private struct NotifierPluginUpdateNotice: View {
 private struct DeviceHapticsSettings: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @AppStorage(Haptics.preferenceKey) private var enabled = true
+    @AppStorage(Haptics.toolStepsPreferenceKey) private var toolSteps = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ConduitSettingsSection(
@@ -2252,12 +2289,19 @@ private struct DeviceHapticsSettings: View {
             Text("Conduit-generated vibration feedback for actions and response progress. iOS system controls can still provide their own feedback.")
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
-            Toggle("Haptic feedback", isOn: $enabled)
+            Toggle("Haptic feedback", isOn: $enabled.animation(ConduitMotion.ease(reduceMotion: reduceMotion)))
                 .labelsHidden()
                 .tint(.conduitAccent)
                 .onChange(of: enabled) { _, enabled in
                     Haptics.enabled = enabled
                 }
+            if enabled {
+                Toggle("Tool step haptics", isOn: $toolSteps)
+                    .tint(.conduitAccent)
+                Text("A soft tap for each tool step while a reply is written. The start and end of a reply are felt either way.")
+                    .scaledFont(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -2292,9 +2336,9 @@ private struct ChatReturnBehaviorSettings: View {
         ) {
             Group {
                 if usesV2 {
-                    Text("Stored only on this device, not in your Hermes profile. If iOS closes Conduit while you're away, it reopens a chat when you come back. If you swipe Conduit away, it opens on Chats. Choose whether that chat is the one you left, at your exact reading position, or the newest conversation.")
+                    Text("Stored only on this device, not in your Hermes profile. If iOS closes Conduit while you're away, it reopens a chat when you come back. If you swipe Conduit away, it opens on Chats. Choose whether that chat is the one you left, at your exact reading position, the newest conversation, or a new chat.")
                 } else {
-                    Text("Stored only on this device, not in your Hermes profile. Choose which surface Conduit opens to and whether it preserves your exact reading position or follows the newest conversation.")
+                    Text("Stored only on this device, not in your Hermes profile. Choose which surface Conduit opens to and whether it preserves your exact reading position, follows the newest conversation, or starts a new chat.")
                 }
             }
             .scaledFont(.footnote)
@@ -2327,9 +2371,10 @@ private struct ChatReturnBehaviorSettings: View {
                 Picker("Conversation", selection: Binding(get: { behavior }, set: chooseBehavior)) {
                     Text("Continue").tag(ChatResumeBehavior.continueWhereLeftOff)
                     Text("Latest").tag(ChatResumeBehavior.latestActivity)
+                    Text("New chat").tag(ChatResumeBehavior.newChat)
                 }
                 .pickerStyle(.segmented)
-                .accessibilityHint("Choose whether Conduit preserves your exact reading position or follows the newest conversation.")
+                .accessibilityHint("Choose whether Conduit preserves your exact reading position, follows the newest conversation, or starts a new chat.")
             }
         }
     }
@@ -3872,6 +3917,8 @@ private struct GatewaySettingsDetail: View {
     let saveCustomHeaders: ([CustomHeader]) -> Void
     @State private var customHeaders: [CustomHeader]
     @State private var showCustomHeaders = false
+    @State private var showClientCertificate = false
+    @State private var clientCertificate: ClientCertificateSummary?
     @State private var reconnecting = false
     @State private var cloudflareEnabled: Bool
     @State private var clientID: String
@@ -3890,10 +3937,10 @@ private struct GatewaySettingsDetail: View {
     }
     private var statusText: String {
         if appState.isConnected { return AppLocalization.string("Connected") }
-        return appState.isRecoveringConnection ? AppLocalization.string("Connecting…") : AppLocalization.string("Disconnected")
+        return appState.showsRecoveringConnection ? AppLocalization.string("Connecting…") : AppLocalization.string("Disconnected")
     }
     private var statusColor: Color {
-        appState.isConnected ? .green : (appState.isRecoveringConnection ? .orange : .red)
+        appState.isConnected ? .green : (appState.showsRecoveringConnection ? .orange : .red)
     }
     var body: some View {
         SettingsDetailContainer {
@@ -3975,6 +4022,16 @@ private struct GatewaySettingsDetail: View {
                 Text(AppLocalization.string("Reconnect after changing them.", table: .settings))
                     .scaledFont(.footnote).foregroundStyle(.secondary)
             }
+            ConduitSettingsSection(title: AppLocalization.string("Client certificate"), symbol: "person.badge.key", tint: .conduitAccent) {
+                Text(AppLocalization.string("For a proxy that asks for a client certificate (mTLS). Conduit presents it only to this address, over HTTPS, and keeps it in Keychain."))
+                    .scaledFont(.footnote).foregroundStyle(.secondary)
+                if let clientCertificate {
+                    ClientCertificateSummaryView(summary: clientCertificate)
+                }
+                Button(clientCertificate == nil ? AppLocalization.string("Choose Certificate…") : AppLocalization.string("Change certificate")) { showClientCertificate = true }
+                    .disabled(snapshot.server == nil)
+                    .accessibilityIdentifier("gateway.client-certificate")
+            }
             Button(role: .destructive) { disconnect(); close() } label: { Label(AppLocalization.string("Sign Out of This Dashboard"), systemImage: "rectangle.portrait.and.arrow.right").frame(maxWidth: .infinity).padding(.vertical, 6).frame(minHeight: 48) }
                 .conduitGlassControl(cornerRadius: 18, tint: .red.opacity(0.18))
         }
@@ -3983,6 +4040,12 @@ private struct GatewaySettingsDetail: View {
         .sheet(isPresented: $pairingComputer) {
             PairComputerSheet()
                 .environmentObject(appState)
+        }
+        .onAppear { clientCertificate = ClientCertificateStore.shared.summary(forServerURL: snapshot.server ?? "") }
+        .sheet(isPresented: $showClientCertificate) {
+            ClientCertificateSheet(serverURL: snapshot.server ?? "") {
+                clientCertificate = ClientCertificateStore.shared.summary(forServerURL: snapshot.server ?? "")
+            }
         }
         .sheet(isPresented: $showCustomHeaders) {
             CustomHeadersEditorSheet(serverURL: snapshot.server ?? "", headers: customHeaders) { headers in
@@ -4111,6 +4174,8 @@ private struct AppearanceSettingsDetail: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                                 HStack(spacing: 4) {
                                     Text(choice.title)
+                                        .multilineTextAlignment(.center)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     if appState.appIconChoice == choice {
                                         Image(systemName: "checkmark.circle.fill")
                                     }
@@ -4131,7 +4196,9 @@ private struct AppearanceSettingsDetail: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(isChangingIcon)
-                        .accessibilityLabel("Use \(choice.title.lowercased()) app icon")
+                        .accessibilityIdentifier("appearance.appIcon.\(choice.rawValue)")
+                        .accessibilityLabel("Use \(choice == .mark ? choice.title : choice.title.lowercased()) app icon")
+                        .accessibilityAddTraits(appState.appIconChoice == choice ? .isSelected : [])
                     }
                 }
             }
@@ -4142,7 +4209,7 @@ private struct AppearanceSettingsDetail: View {
                 // The bar's order, the tabs it leaves out, the pages added
                 // as tabs and so the tab Conduit opens on (issue 2084).
                 ConduitSettingsSection(title: AppLocalization.string("Tabs", table: .settings), symbol: "dock.rectangle", tint: .conduitAccent) {
-                    Text(AppLocalization.string("Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts or Live Pages as tabs. Conduit opens on the first tab. Applies on iPhone, iPad and Mac.", table: .settings))
+                    Text(AppLocalization.string("Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts, Live Pages or Code as tabs. Conduit opens on the first tab. Applies on iPhone, iPad and Mac.", table: .settings))
                         .scaledFont(.footnote)
                         .foregroundStyle(.secondary)
                     Button {

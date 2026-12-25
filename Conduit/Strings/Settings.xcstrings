@@ -1,6 +1,88 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Show provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar proveedor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le fournisseur"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan penyedia"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il provider"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロバイダを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제공업체 표시"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj dostawcę"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar provedor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать провайдера"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlayıcıyı göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示服务商"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示服務商"
+          }
+        }
+      }
+    },
     "Talk to Hermes" : {
       "localizations" : {
         "de" : {
@@ -735,6 +817,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主機上的快速模型：%@。"
+          }
+        }
+      }
+    },
+    "When OpenRouter or another service that routes requests picks the provider, names the one that answered each reply, after its speed. Needs a Conduit plugin update; replies from before it show none." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn OpenRouter oder ein anderer Dienst, der Anfragen weiterleitet, den Anbieter wählt, wird bei jeder Antwort nach ihrer Geschwindigkeit genannt, welcher Anbieter geantwortet hat. Erfordert ein Update des CollaborativeIA-Plugins; ältere Antworten zeigen nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando OpenRouter u otro servicio que enruta solicitudes elige el proveedor, indica cuál respondió cada respuesta, después de su velocidad. Requiere actualizar el plugin de CollaborativeIA; las respuestas anteriores no muestran ninguno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand OpenRouter ou un autre service qui route les requêtes choisit le fournisseur, indique celui qui a répondu à chaque réponse, après sa vitesse. Nécessite une mise à jour du plugin CollaborativeIA ; les réponses antérieures n’en affichent aucun."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat OpenRouter atau layanan lain yang meneruskan permintaan memilih penyedia, menyebutkan penyedia yang menjawab setiap balasan, setelah kecepatannya. Perlu pembaruan plugin CollaborativeIA; balasan sebelumnya tidak menampilkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando OpenRouter o un altro servizio che instrada le richieste sceglie il provider, indica quello che ha risposto a ogni risposta, dopo la sua velocità. Richiede un aggiornamento del plugin CollaborativeIA; le risposte precedenti non ne mostrano nessuno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter などリクエストを振り分けるサービスがプロバイダを選ぶとき、各返信に答えたプロバイダを速度の後に表示します。CollaborativeIA プラグインの更新が必要です。それ以前の返信には表示されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter 등 요청을 라우팅하는 서비스가 제공업체를 고르면, 각 답장에 응답한 제공업체를 속도 뒤에 표시합니다. CollaborativeIA 플러그인 업데이트가 필요하며, 그 이전 답장에는 표시되지 않습니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy OpenRouter lub inna usługa kierująca żądania wybiera dostawcę, podaje, który odpowiedział na każdą odpowiedź, po jej szybkości. Wymaga aktualizacji wtyczki CollaborativeIA; wcześniejsze odpowiedzi go nie pokazują."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o OpenRouter ou outro serviço que roteia solicitações escolhe o provedor, mostra qual respondeu cada resposta, depois da velocidade. Requer uma atualização do plugin do CollaborativeIA; respostas anteriores não mostram nenhum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда OpenRouter или другой сервис, распределяющий запросы, выбирает провайдера, после скорости каждого ответа указывается, какой провайдер на него ответил. Нужно обновить плагин CollaborativeIA; у более ранних ответов ничего не показывается."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenRouter veya istekleri yönlendiren başka bir hizmet sağlayıcıyı seçtiğinde, her yanıtı hangi sağlayıcının verdiğini hızından sonra gösterir. CollaborativeIA eklentisinin güncellenmesi gerekir; önceki yanıtlarda gösterilmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 OpenRouter 或其他转发请求的服务选择服务商时，在每条回复的速度后注明是哪家服务商作答。需要更新 CollaborativeIA 插件；更新前的回复不显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當 OpenRouter 或其他轉送請求的服務選擇服務商時，在每則回覆的速度後註明是哪家服務商作答。需要更新 CollaborativeIA 外掛；更新前的回覆不顯示。"
           }
         }
       }
@@ -2212,13 +2376,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 用の新しいConduitプラグインがあります。Conduitでアップデートできます。"
+            "value" : "%@ 用の新しいCollaborativeIAプラグインがあります。CollaborativeIAでアップデートできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@용 새 CollaborativeIA 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
+            "value" : "%@용 새 CollaborativeIA 플러그인이 있습니다. CollaborativeIA에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
@@ -2294,13 +2458,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermesホスト用の新しいConduitプラグインがあります。Conduitでアップデートできます。"
+            "value" : "Hermesホスト用の新しいCollaborativeIAプラグインがあります。CollaborativeIAでアップデートできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes 호스트용 새 CollaborativeIA 플러그인이 있습니다. Conduit에서 업데이트할 수 있습니다."
+            "value" : "Hermes 호스트용 새 CollaborativeIA 플러그인이 있습니다. CollaborativeIA에서 업데이트할 수 있습니다."
           }
         },
         "pl" : {
@@ -4350,7 +4514,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 공급자도 이 키를 읽으므로 Conduit는 이 프로필 설정에 그대로 둡니다."
+            "value" : "다른 공급자도 이 키를 읽으므로 CollaborativeIA는 이 프로필 설정에 그대로 둡니다."
           }
         },
         "pl" : {
@@ -6646,13 +6810,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitがメンテナンスの更新情報をHermesの設定に従って表示するか、常に表示するか、表示しないかを選択します。"
+            "value" : "CollaborativeIAがメンテナンスの更新情報をHermesの設定に従って表示するか、常に表示するか、表示しないかを選択します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit이 유지 관리 업데이트를 Hermes 설정에 따라 표시할지, 항상 표시할지, 표시하지 않을지 선택하세요."
+            "value" : "CollaborativeIA이 유지 관리 업데이트를 Hermes 설정에 따라 표시할지, 항상 표시할지, 표시하지 않을지 선택하세요."
           }
         },
         "pl" : {
@@ -7718,7 +7882,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit는 키를 표시하지 않으므로 다시 사용하려면 키를 다시 붙여 넣어야 합니다."
+            "value" : "CollaborativeIA는 키를 표시하지 않으므로 다시 사용하려면 키를 다시 붙여 넣어야 합니다."
           }
         },
         "pl" : {
@@ -7794,13 +7958,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitはセッション一覧を表示した状態で開きます。ほかのチャットを選ばずに一覧を閉じた場合に使用されます。"
+            "value" : "CollaborativeIAはセッション一覧を表示した状態で開きます。ほかのチャットを選ばずに一覧を閉じた場合に使用されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit이 세션 목록으로 열려요. 다른 대화를 선택하지 않고 목록을 닫으면 이 설정이 사용돼요."
+            "value" : "CollaborativeIA이 세션 목록으로 열려요. 다른 대화를 선택하지 않고 목록을 닫으면 이 설정이 사용돼요."
           }
         },
         "pl" : {
@@ -7876,13 +8040,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitはチャットを表示した状態で開きます。"
+            "value" : "CollaborativeIAはチャットを表示した状態で開きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit이 대화 화면으로 열려요."
+            "value" : "CollaborativeIA이 대화 화면으로 열려요."
           }
         },
         "pl" : {
@@ -11730,13 +11894,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エンドツーエンド暗号化済みですが、キーの更新期限を過ぎています。新しいキーを渡せるよう、Conduitでこのホストのダッシュボードを開いてください。"
+            "value" : "エンドツーエンド暗号化済みですが、キーの更新期限を過ぎています。新しいキーを渡せるよう、CollaborativeIAでこのホストのダッシュボードを開いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "종단 간 암호화되어 있지만 키 갱신 기한이 지났습니다. 새 키를 전달할 수 있도록 Conduit에서 이 호스트의 대시보드를 여세요."
+            "value" : "종단 간 암호화되어 있지만 키 갱신 기한이 지났습니다. 새 키를 전달할 수 있도록 CollaborativeIA에서 이 호스트의 대시보드를 여세요."
           }
         },
         "pl" : {
@@ -11894,13 +12058,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このiPhoneでエンドツーエンド暗号化が設定されています。Conduitは次にこのダッシュボードに接続したときにホストと確認します。"
+            "value" : "このiPhoneでエンドツーエンド暗号化が設定されています。CollaborativeIAは次にこのダッシュボードに接続したときにホストと確認します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPhone에 종단 간 암호화가 설정되었습니다. Conduit는 다음에 이 대시보드에 연결할 때 호스트와 확인합니다."
+            "value" : "이 iPhone에 종단 간 암호화가 설정되었습니다. CollaborativeIA는 다음에 이 대시보드에 연결할 때 호스트와 확인합니다."
           }
         },
         "pl" : {
@@ -14114,7 +14278,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermes가 Conduit이 예상하지 못한 응답을 보냈습니다. Hermes를 업데이트한 후 다시 시도하세요."
+            "value" : "Hermes가 CollaborativeIA이 예상하지 못한 응답을 보냈습니다. Hermes를 업데이트한 후 다시 시도하세요."
           }
         },
         "pl" : {
@@ -15502,7 +15666,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグインをインストールまたはアップデート"
+            "value" : "CollaborativeIAプラグインをインストールまたはアップデート"
           }
         },
         "ko" : {
@@ -18290,7 +18454,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hermesホストに新しいConduitプラグイン(%@以降)が必要です。"
+            "value" : "Hermesホストに新しいCollaborativeIAプラグイン(%@以降)が必要です。"
           }
         },
         "ko" : {
@@ -18706,7 +18870,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 종단 간 암호화되지 않아 릴레이가 이 알림을 읽을 수 있어요. 알림이 켜져 있고 이 호스트의 알림 플러그인이 지원하면 Conduit이 자동으로 암호화를 켜요."
+            "value" : "아직 종단 간 암호화되지 않아 릴레이가 이 알림을 읽을 수 있어요. 알림이 켜져 있고 이 호스트의 알림 플러그인이 지원하면 CollaborativeIA이 자동으로 암호화를 켜요."
           }
         },
         "pl" : {
@@ -19274,7 +19438,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhoneの設定でConduitの通知がオフになっています。"
+            "value" : "iPhoneの設定でCollaborativeIAの通知がオフになっています。"
           }
         },
         "ko" : {
@@ -19356,7 +19520,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPadの設定でConduitの通知がオフになっています。"
+            "value" : "iPadの設定でCollaborativeIAの通知がオフになっています。"
           }
         },
         "ko" : {
@@ -19438,7 +19602,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システム設定 → 通知でConduitの通知がオフになっています。"
+            "value" : "システム設定 → 通知でCollaborativeIAの通知がオフになっています。"
           }
         },
         "ko" : {
@@ -20340,7 +20504,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitプラグインを開く"
+            "value" : "CollaborativeIAプラグインを開く"
           }
         },
         "ko" : {
@@ -20914,13 +21078,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitが複数のダッシュボードに対応する前にペアリングされたため、その通知を開けません。所属するダッシュボードからもう一度ペアリングしてください。"
+            "value" : "CollaborativeIAが複数のダッシュボードに対応する前にペアリングされたため、その通知を開けません。所属するダッシュボードからもう一度ペアリングしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit이 여러 대시보드를 지원하기 전에 페어링되어 알림을 열 수 없어요. 해당 대시보드에서 다시 페어링하세요."
+            "value" : "CollaborativeIA이 여러 대시보드를 지원하기 전에 페어링되어 알림을 열 수 없어요. 해당 대시보드에서 다시 페어링하세요."
           }
         },
         "pl" : {
@@ -30040,7 +30204,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ のConduitプラグインはアップデートされました。使用するにはHermesの再起動が必要です。"
+            "value" : "%@ のCollaborativeIAプラグインはアップデートされました。使用するにはHermesの再起動が必要です。"
           }
         },
         "ko" : {
@@ -30122,7 +30286,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HermesホストのConduitプラグインはアップデートされました。使用するにはHermesの再起動が必要です。"
+            "value" : "HermesホストのCollaborativeIAプラグインはアップデートされました。使用するにはHermesの再起動が必要です。"
           }
         },
         "ko" : {
@@ -31352,13 +31516,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このホストには新しい暗号化キーがありますが、ConduitはこのiPhoneに保存できなかったため、通知には一般的なテキストだけが表示されます。Conduitは次にこのダッシュボードに接続したときにもう一度要求します。"
+            "value" : "このホストには新しい暗号化キーがありますが、CollaborativeIAはこのiPhoneに保存できなかったため、通知には一般的なテキストだけが表示されます。CollaborativeIAは次にこのダッシュボードに接続したときにもう一度要求します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 호스트에 새 암호화 키가 있지만 Conduit가 이 iPhone에 저장하지 못해 알림에 일반 텍스트만 표시됩니다. Conduit는 다음에 이 대시보드에 연결할 때 다시 요청합니다."
+            "value" : "이 호스트에 새 암호화 키가 있지만 CollaborativeIA가 이 iPhone에 저장하지 못해 알림에 일반 텍스트만 표시됩니다. CollaborativeIA는 다음에 이 대시보드에 연결할 때 다시 요청합니다."
           }
         },
         "pl" : {
@@ -31434,13 +31598,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このホストの暗号化キーがこのiPhoneのキーと一致しないため、通知には一般的なテキストだけが表示されます。Conduitは次にこのダッシュボードに接続したときに新しいキーを設定します。"
+            "value" : "このホストの暗号化キーがこのiPhoneのキーと一致しないため、通知には一般的なテキストだけが表示されます。CollaborativeIAは次にこのダッシュボードに接続したときに新しいキーを設定します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 호스트의 암호화 키가 이 iPhone의 키와 일치하지 않아 알림에 일반 텍스트만 표시됩니다. Conduit는 다음에 이 대시보드에 연결할 때 새 키를 설정합니다."
+            "value" : "이 호스트의 암호화 키가 이 iPhone의 키와 일치하지 않아 알림에 일반 텍스트만 표시됩니다. CollaborativeIA는 다음에 이 대시보드에 연결할 때 새 키를 설정합니다."
           }
         },
         "pl" : {
@@ -31680,13 +31844,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitでのデフォルトプロファイルの表示名だけが変わります。Hermes自体は引き続きデフォルトプロファイルを使用します。"
+            "value" : "CollaborativeIAでのデフォルトプロファイルの表示名だけが変わります。Hermes自体は引き続きデフォルトプロファイルを使用します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 기본 프로필의 이름만 바뀌어요. Hermes 자체는 계속 기본 프로필을 사용해요."
+            "value" : "CollaborativeIA에서 기본 프로필의 이름만 바뀌어요. Hermes 자체는 계속 기본 프로필을 사용해요."
           }
         },
         "pl" : {
@@ -31774,7 +31938,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 프로필의 이름만 바뀝니다."
+            "value" : "CollaborativeIA에서 프로필의 이름만 바뀝니다."
           }
         },
         "pl" : {
@@ -32594,7 +32758,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 표시되지 않게 하려면 iOS 설정 > 알림 > Conduit에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
+            "value" : "잠금 화면에 표시되지 않게 하려면 iOS 설정 > 알림 > CollaborativeIA에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
           }
         },
         "pl" : {
@@ -32676,7 +32840,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 표시되지 않게 하려면 iPad 설정 > 알림 > Conduit에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
+            "value" : "잠금 화면에 표시되지 않게 하려면 iPad 설정 > 알림 > CollaborativeIA에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
           }
         },
         "pl" : {
@@ -32752,13 +32916,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に表示しないようにするには、システム設定 → 通知 → Conduitで「プレビューを表示」を「ロックされていないときのみ」にしてください。"
+            "value" : "ロック画面に表示しないようにするには、システム設定 → 通知 → CollaborativeIAで「プレビューを表示」を「ロックされていないときのみ」にしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 표시되지 않게 하려면 시스템 설정 → 알림 → Conduit에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
+            "value" : "잠금 화면에 표시되지 않게 하려면 시스템 설정 → 알림 → CollaborativeIA에서 미리보기 표시를 '잠금 해제 시'로 설정하세요."
           }
         },
         "pl" : {
@@ -34064,7 +34228,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "矢印を使って、Conduit全体でのプロファイルの表示順を選択してください。"
+            "value" : "矢印を使って、CollaborativeIA全体でのプロファイルの表示順を選択してください。"
           }
         },
         "ko" : {
@@ -35376,13 +35540,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitに戻ったとき"
+            "value" : "CollaborativeIAに戻ったとき"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit으로 돌아올 때"
+            "value" : "CollaborativeIA으로 돌아올 때"
           }
         },
         "pl" : {
@@ -41410,13 +41574,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タブをドラッグして好きな順序に並べ替え、使わないタブはオフにします。Conduitは最初のタブで開きます。「セッション」「場所」「設定」は常にバーに表示されます。バーには最大5つのタブを表示できます。"
+            "value" : "タブをドラッグして好きな順序に並べ替え、使わないタブはオフにします。CollaborativeIAは最初のタブで開きます。「セッション」「場所」「設定」は常にバーに表示されます。バーには最大5つのタブを表示できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭을 원하는 순서로 드래그하고 사용하지 않는 탭은 끄세요. Conduit은 첫 번째 탭에서 열립니다. 세션, 장소, 설정은 항상 막대에 남아 있습니다. 막대에는 탭을 최대 다섯 개까지 둘 수 있습니다."
+            "value" : "탭을 원하는 순서로 드래그하고 사용하지 않는 탭은 끄세요. CollaborativeIA은 첫 번째 탭에서 열립니다. 세션, 장소, 설정은 항상 막대에 남아 있습니다. 막대에는 탭을 최대 다섯 개까지 둘 수 있습니다."
           }
         },
         "pl" : {
@@ -41574,7 +41738,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ のConduitプラグインはアップデートされました。使用するにはダッシュボードの再起動だけが必要です。"
+            "value" : "%@ のCollaborativeIAプラグインはアップデートされました。使用するにはダッシュボードの再起動だけが必要です。"
           }
         },
         "ko" : {
@@ -41656,7 +41820,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HermesホストのConduitプラグインはアップデートされました。使用するにはHermesダッシュボードの再起動だけが必要です。"
+            "value" : "HermesホストのCollaborativeIAプラグインはアップデートされました。使用するにはHermesダッシュボードの再起動だけが必要です。"
           }
         },
         "ko" : {
@@ -42148,13 +42312,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitはこのダッシュボードのすべてのプロファイルを、ほかのデバイスに加えてこのデバイスとも自動でペアリングします。各デバイスに通知が届き、通話は下で示されたデバイスに着信します。"
+            "value" : "CollaborativeIAはこのダッシュボードのすべてのプロファイルを、ほかのデバイスに加えてこのデバイスとも自動でペアリングします。各デバイスに通知が届き、通話は下で示されたデバイスに着信します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit는 이 대시보드의 모든 프로필을 다른 기기와 함께 이 기기와도 자동으로 페어링합니다. 각 기기가 알림을 받고, 전화는 아래 표시된 기기에서 울립니다."
+            "value" : "CollaborativeIA는 이 대시보드의 모든 프로필을 다른 기기와 함께 이 기기와도 자동으로 페어링합니다. 각 기기가 알림을 받고, 전화는 아래 표시된 기기에서 울립니다."
           }
         },
         "pl" : {
@@ -43226,7 +43390,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데스크톱용 Conduit이 이 Hermes에서 사용된 적이 있습니다."
+            "value" : "데스크톱용 CollaborativeIA이 이 Hermes에서 사용된 적이 있습니다."
           }
         },
         "pl" : {
@@ -43308,7 +43472,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데스크톱용 Conduit이 아직 이 Hermes에서 사용되지 않았습니다."
+            "value" : "데스크톱용 CollaborativeIA이 아직 이 Hermes에서 사용되지 않았습니다."
           }
         },
         "pl" : {
@@ -43472,7 +43636,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit은 컴퓨터에서도 쓸 수 있습니다"
+            "value" : "CollaborativeIA은 컴퓨터에서도 쓸 수 있습니다"
           }
         },
         "pl" : {
@@ -44204,7 +44368,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduitのアイコンに数字を表示しません。"
+            "value" : "CollaborativeIAのアイコンに数字を表示しません。"
           }
         },
         "ko" : {
@@ -47038,7 +47202,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 사진을 복사하지 못했습니다."
+            "value" : "CollaborativeIA에서 사진을 복사하지 못했습니다."
           }
         },
         "pl" : {
@@ -47448,7 +47612,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit에서 이 이미지를 사용할 수 없습니다."
+            "value" : "CollaborativeIA에서 이 이미지를 사용할 수 없습니다."
           }
         },
         "pl" : {
@@ -48515,90 +48679,90 @@
         }
       }
     },
-    "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts or Live Pages as tabs. Conduit opens on the first tab. Applies on iPhone, iPad and Mac." : {
+    "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts, Live Pages or Code as tabs. Conduit opens on the first tab. Applies on iPhone, iPad and Mac." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lege die Reihenfolge der Tabs fest, blende die aus, die du nicht nutzt, und füge Pulse, Artefakte oder Live-Seiten als Tabs hinzu. CollaborativeIA öffnet sich mit dem ersten Tab. Gilt auf iPhone, iPad und Mac."
+            "value" : "Lege die Reihenfolge der Tabs fest, blende die aus, die du nicht nutzt, und füge Pulse, Artefakte, Live-Seiten oder Code als Tabs hinzu. CollaborativeIA öffnet sich mit dem ersten Tab. Gilt auf iPhone, iPad und Mac."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts or Live Pages as tabs. CollaborativeIA opens on the first tab. Applies on iPhone, iPad and Mac."
+            "value" : "Choose the order of the tabs, hide the ones you don't use, and add Pulse, Artifacts, Live Pages or Code as tabs. CollaborativeIA opens on the first tab. Applies on iPhone, iPad and Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige el orden de las pestañas, oculta las que no uses y añade Pulse, Artefactos o Páginas vivas como pestañas. CollaborativeIA se abre en la primera pestaña. Se aplica en iPhone, iPad y Mac."
+            "value" : "Elige el orden de las pestañas, oculta las que no uses y añade Pulse, Artefactos, Páginas vivas o Código como pestañas. CollaborativeIA se abre en la primera pestaña. Se aplica en iPhone, iPad y Mac."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez l’ordre des onglets, masquez ceux que vous n’utilisez pas et ajoutez Pulse, Artefacts ou Pages vivantes comme onglets. CollaborativeIA s’ouvre sur le premier onglet. S’applique sur iPhone, iPad et Mac."
+            "value" : "Choisissez l’ordre des onglets, masquez ceux que vous n’utilisez pas et ajoutez Pulse, Artefacts, Pages vivantes ou Code comme onglets. CollaborativeIA s’ouvre sur le premier onglet. S’applique sur iPhone, iPad et Mac."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilih urutan tab, sembunyikan yang tidak dipakai, dan tambahkan Pulse, Artefak, atau Halaman Langsung sebagai tab. CollaborativeIA terbuka di tab pertama. Berlaku di iPhone, iPad, dan Mac."
+            "value" : "Pilih urutan tab, sembunyikan yang tidak dipakai, dan tambahkan Pulse, Artefak, Halaman Langsung, atau Kode sebagai tab. CollaborativeIA terbuka di tab pertama. Berlaku di iPhone, iPad, dan Mac."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli l’ordine delle schede, nascondi quelle che non usi e aggiungi Pulse, Artefatti o Pagine live come schede. CollaborativeIA si apre sulla prima scheda. Vale su iPhone, iPad e Mac."
+            "value" : "Scegli l’ordine delle schede, nascondi quelle che non usi e aggiungi Pulse, Artefatti, Pagine live o Codice come schede. CollaborativeIA si apre sulla prima scheda. Vale su iPhone, iPad e Mac."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タブの順序を選び、使わないタブを非表示にし、Pulse、アーティファクト、ライブページをタブとして追加できます。Conduitは最初のタブで開きます。iPhone、iPad、Macに適用されます。"
+            "value" : "タブの順序を選び、使わないタブを非表示にし、Pulse、アーティファクト、ライブページ、コードをタブとして追加できます。CollaborativeIAは最初のタブで開きます。iPhone、iPad、Macに適用されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭 순서를 정하고, 사용하지 않는 탭을 숨기고, Pulse, 아티팩트 또는 라이브 페이지를 탭으로 추가하세요. Conduit은 첫 번째 탭에서 열립니다. iPhone, iPad, Mac에 적용됩니다."
+            "value" : "탭 순서를 정하고, 사용하지 않는 탭을 숨기고, Pulse, 아티팩트, 라이브 페이지 또는 코드를 탭으로 추가하세요. CollaborativeIA은 첫 번째 탭에서 열립니다. iPhone, iPad, Mac에 적용됩니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz kolejność kart, ukryj te, których nie używasz, i dodaj Pulse, Artefakty lub Strony na żywo jako karty. CollaborativeIA otwiera się na pierwszej karcie. Dotyczy iPhone’a, iPada i Maca."
+            "value" : "Wybierz kolejność kart, ukryj te, których nie używasz, i dodaj Pulse, Artefakty, Strony na żywo lub Kod jako karty. CollaborativeIA otwiera się na pierwszej karcie. Dotyczy iPhone’a, iPada i Maca."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha a ordem das abas, oculte as que você não usa e adicione Pulse, Artefatos ou Páginas vivas como abas. O CollaborativeIA abre na primeira aba. Vale para iPhone, iPad e Mac."
+            "value" : "Escolha a ordem das abas, oculte as que você não usa e adicione Pulse, Artefatos, Páginas vivas ou Código como abas. O CollaborativeIA abre na primeira aba. Vale para iPhone, iPad e Mac."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите порядок вкладок, скройте те, которыми не пользуетесь, и добавьте Pulse, «Артефакты» или «Живые страницы» как вкладки. CollaborativeIA открывается на первой вкладке. Действует на iPhone, iPad и Mac."
+            "value" : "Выберите порядок вкладок, скройте те, которыми не пользуетесь, и добавьте Pulse, «Артефакты», «Живые страницы» или «Код» как вкладки. CollaborativeIA открывается на первой вкладке. Действует на iPhone, iPad и Mac."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sekmelerin sırasını seçin, kullanmadıklarınızı gizleyin ve Pulse, Yapıtlar ya da Canlı Sayfalar’ı sekme olarak ekleyin. CollaborativeIA ilk sekmede açılır. iPhone, iPad ve Mac’te geçerlidir."
+            "value" : "Sekmelerin sırasını seçin, kullanmadıklarınızı gizleyin ve Pulse, Yapıtlar, Canlı Sayfalar ya da Kod’u sekme olarak ekleyin. CollaborativeIA ilk sekmede açılır. iPhone, iPad ve Mac’te geçerlidir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择标签页的顺序，隐藏不用的标签页，并将 Pulse、“产物”或“实时页面”添加为标签页。CollaborativeIA 会在第一个标签页打开。适用于 iPhone、iPad 和 Mac。"
+            "value" : "选择标签页的顺序，隐藏不用的标签页，并将 Pulse、“产物”、“实时页面”或“代码”添加为标签页。CollaborativeIA 会在第一个标签页打开。适用于 iPhone、iPad 和 Mac。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇分頁的順序，隱藏不用的分頁，並將 Pulse、「產物」或「即時頁面」加入為分頁。CollaborativeIA 會在第一個分頁打開。適用於 iPhone、iPad 和 Mac。"
+            "value" : "選擇分頁的順序，隱藏不用的分頁，並將 Pulse、「產物」、「即時頁面」或「程式碼」加入為分頁。CollaborativeIA 會在第一個分頁打開。適用於 iPhone、iPad 和 Mac。"
           }
         }
       }
@@ -48892,7 +49056,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "데스크톱용 Conduit에서 보낸 메시지도 표시하며, 시작할 때 화면을 한 번 켭니다. 알림이 켜져 있어야 합니다."
+            "value" : "데스크톱용 CollaborativeIA에서 보낸 메시지도 표시하며, 시작할 때 화면을 한 번 켭니다. 알림이 켜져 있어야 합니다."
           }
         },
         "pl" : {
@@ -49184,7 +49348,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduits Mitteilungen spielen ihn ab, damit du sie am Klang von denen anderer Apps unterscheiden kannst. Anrufe von Hermes klingeln mit ihrem eigenen Klingelton."
+            "value" : "CollaborativeIAs Mitteilungen spielen ihn ab, damit du sie am Klang von denen anderer Apps unterscheiden kannst. Anrufe von Hermes klingeln mit ihrem eigenen Klingelton."
           }
         },
         "es" : {
@@ -49257,6 +49421,662 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CollaborativeIA 的通知會播放此聲音，讓你憑聲音就能與其他 App 的通知區分開。來自 Hermes 的通話使用各自的鈴聲。"
+          }
+        }
+      }
+    },
+    "Cache writes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache-Schreibvorgänge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrituras de caché"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écritures du cache"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penulisan cache"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scritture cache"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャッシュ書き込み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시 쓰기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisy pamięci podręcznej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravações de cache"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи кэша"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önbellek yazma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓存写入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取寫入"
+          }
+        }
+      }
+    },
+    "Cache hit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache-Treffer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aciertos de caché"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès cache réussis"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hit cache"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hit cache"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャッシュヒット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시 적중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trafienia pamięci podręcznej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acertos de cache"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попадания в кэш"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önbellek isabeti"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓存命中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快取命中"
+          }
+        }
+      }
+    },
+    "Last reply" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Antwort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière réponse"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balasan terakhir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima risposta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近の返信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 답변"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnia odpowiedź"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última respuesta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний ответ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son yanıt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一条回复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一則回覆"
+          }
+        }
+      }
+    },
+    "First token" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes Token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer token"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier jeton"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token pertama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primo token"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のトークン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 토큰"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy token"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый токен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk belirteç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首 token"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首個 token"
+          }
+        }
+      }
+    },
+    "Fold progress notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortschrittsnotizen einklappen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plegar notas de progreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replier les notes de progression"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipat catatan kemajuan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggruppa le note di avanzamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進捗メモを折りたたむ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진행 메모 접기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwijaj notatki o postępie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolher notas de progresso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сворачивать заметки о ходе работы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlerleme notlarını katla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "折叠进度笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摺疊進度筆記"
+          }
+        }
+      }
+    },
+    "Folds what Hermes says while it works, with its steps, into one row that shows how long it worked. The reply stays out. Open tool cards decides when the row opens." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klappt das, was Hermes während der Arbeit sagt, zusammen mit den Schritten in eine Zeile ein, die zeigt, wie lange gearbeitet wurde. Die Antwort bleibt sichtbar. „Tool-Karten öffnen“ bestimmt, wann sich die Zeile öffnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pliega lo que Hermes dice mientras trabaja, junto con sus pasos, en una fila que muestra cuánto tiempo trabajó. La respuesta queda fuera. «Abrir tarjetas de herramientas» decide cuándo se abre la fila."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replie ce que Hermes dit pendant qu'il travaille, avec ses étapes, en une ligne qui indique combien de temps il a travaillé. La réponse reste visible. « Ouvrir les cartes d'outils » décide quand la ligne s'ouvre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melipat apa yang dikatakan Hermes saat bekerja, bersama langkahnya, menjadi satu baris yang menunjukkan berapa lama ia bekerja. Balasannya tetap terlihat. “Buka kartu alat” menentukan kapan baris itu terbuka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggruppa ciò che Hermes dice mentre lavora, insieme ai passaggi, in una riga che mostra per quanto tempo ha lavorato. La risposta resta visibile. «Apri le schede degli strumenti» decide quando la riga si apre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermesが作業中に伝えた内容とステップを、作業時間を示す1行に折りたたみます。応答は折りたたまれません。この行を開くタイミングは「ツールカードを開く」で決まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes가 작업하면서 하는 말과 단계를 작업 시간을 보여 주는 한 줄로 접습니다. 응답은 접히지 않습니다. 이 줄이 언제 펼쳐질지는 '도구 카드 펼치기'가 정합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwija to, co Hermes mówi podczas pracy, razem z krokami, w jeden wiersz pokazujący, jak długo pracował. Odpowiedź pozostaje widoczna. „Rozwijaj karty narzędzi” decyduje, kiedy wiersz się rozwija."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhe o que o Hermes diz enquanto trabalha, com as etapas, em uma linha que mostra por quanto tempo ele trabalhou. A resposta fica de fora. “Abrir cartões de ferramentas” decide quando a linha se abre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сворачивает то, что Hermes говорит во время работы, вместе с шагами в одну строку, где видно, сколько он работал. Ответ остаётся на виду. Когда строка раскрывается, решает «Раскрывать карточки инструментов»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes'in çalışırken söylediklerini adımlarıyla birlikte, ne kadar çalıştığını gösteren tek bir satırda katlar. Yanıt dışarıda kalır. Satırın ne zaman açılacağını “Araç kartlarını aç” belirler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Hermes 工作时说的话连同步骤一起收起为一行，并显示工作时长。回复不会收起。这一行何时展开由“展开工具卡片”决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Hermes 工作時說的話連同步驟一起收合為一行，並顯示工作時長。回覆不會收合。這一行何時展開由「展開工具卡片」決定。"
+          }
+        }
+      }
+    },
+    "Proactive boards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proaktive Boards"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableros proactivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableaux proactifs"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papan proaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacheche proattive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロアクティブボード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로액티브 보드"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tablice proaktywne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadros proativos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проактивные доски"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proaktif panolar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主动看板"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主動看板"
+          }
+        }
+      }
+    },
+    "Hermes draws a board or a diagram without being asked when a picture makes an answer easier to understand, like how a system fits together or the steps of a process. The explanation stays in its reply. Off, it draws only when you ask or an answer would be hard to read without one. Needs a Conduit plugin update." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes zeichnet unaufgefordert ein Board oder ein Diagramm, wenn ein Bild eine Antwort leichter verständlich macht, etwa wie ein System zusammenhängt oder welche Schritte ein Ablauf hat. Die Erklärung bleibt in der Antwort. Aus: Es zeichnet nur, wenn du danach fragst oder eine Antwort sonst schwer zu lesen wäre. Erfordert ein Update des CollaborativeIA-Plugins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes dibuja un tablero o un diagrama sin que se lo pidas cuando una imagen hace que una respuesta se entienda mejor, como la forma en que encaja un sistema o los pasos de un proceso. La explicación sigue en su respuesta. Desactivado, solo dibuja cuando lo pides o cuando una respuesta sería difícil de leer sin uno. Requiere actualizar el plugin de CollaborativeIA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes dessine un tableau ou un schéma sans qu’on le lui demande quand une image rend une réponse plus facile à comprendre, comme l’organisation d’un système ou les étapes d’un processus. L’explication reste dans sa réponse. Désactivé, il ne dessine que si vous le demandez ou si une réponse serait difficile à lire sans. Nécessite une mise à jour du plugin CollaborativeIA."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes menggambar papan atau diagram tanpa diminta saat gambar membuat jawaban lebih mudah dipahami, seperti cara sebuah sistem saling terhubung atau langkah-langkah suatu proses. Penjelasannya tetap ada di balasan. Jika nonaktif, Hermes hanya menggambar saat Anda meminta atau saat jawaban sulit dibaca tanpanya. Perlu pembaruan plugin CollaborativeIA."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes disegna una bacheca o un diagramma senza che tu lo chieda quando un’immagine rende una risposta più facile da capire, come il modo in cui è composto un sistema o i passaggi di un processo. La spiegazione resta nella risposta. Se disattivato, disegna solo quando lo chiedi o quando una risposta sarebbe difficile da leggere senza. Richiede un aggiornamento del plugin CollaborativeIA."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの構成や手順の流れなど、図があると回答がわかりやすくなるとき、Hermes は頼まれなくてもボードや図を描きます。説明は返信に残ります。オフにすると、あなたが求めたとき、またはボードがないと回答が読みにくいときだけ描きます。CollaborativeIA プラグインの更新が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템의 구성이나 과정의 단계처럼 그림이 있으면 답변을 더 쉽게 이해할 수 있을 때, Hermes가 요청 없이도 보드나 다이어그램을 그립니다. 설명은 답장에 그대로 남습니다. 끄면 요청할 때나 보드 없이는 답변을 읽기 어려울 때만 그립니다. CollaborativeIA 플러그인 업데이트가 필요합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes rysuje tablicę lub diagram bez pytania, gdy obraz ułatwia zrozumienie odpowiedzi, na przykład jak zbudowany jest system albo jakie są kroki procesu. Wyjaśnienie zostaje w odpowiedzi. Po wyłączeniu rysuje tylko wtedy, gdy o to poprosisz lub gdy bez tablicy odpowiedź byłaby trudna do odczytania. Wymaga aktualizacji wtyczki CollaborativeIA."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Hermes desenha um quadro ou um diagrama sem você pedir quando uma imagem torna a resposta mais fácil de entender, como a forma em que um sistema se encaixa ou as etapas de um processo. A explicação continua na resposta. Desativado, ele só desenha quando você pede ou quando a resposta seria difícil de ler sem um. Requer uma atualização do plugin do CollaborativeIA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes сам рисует доску или схему, когда картинка помогает лучше понять ответ, например как устроена система или из каких шагов состоит процесс. Объяснение остаётся в ответе. Если выключено, он рисует только по вашей просьбе или когда ответ без доски трудно прочитать. Требуется обновление плагина CollaborativeIA."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hermes, bir sistemin parçalarının nasıl birleştiği veya bir sürecin adımları gibi, görselin yanıtı anlamayı kolaylaştırdığı durumlarda siz istemeden pano ya da diyagram çizer. Açıklama yanıtta kalır. Kapalıyken yalnızca siz istediğinizde veya yanıt onsuz zor okunacaksa çizer. CollaborativeIA eklentisinin güncellenmesi gerekir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当图示能让回答更容易理解时，例如系统如何组成或流程有哪些步骤，Hermes 会主动绘制看板或图表，说明仍保留在回复中。关闭时，只有在你要求或没有看板就难以读懂回答时才会绘制。需要更新 CollaborativeIA 插件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當圖示能讓回答更容易理解時，例如系統如何組成或流程有哪些步驟，Hermes 會主動繪製看板或圖表，說明仍保留在回覆中。關閉時，只有在你要求或沒有看板就難以讀懂回答時才會繪製。需要更新 CollaborativeIA 外掛程式。"
           }
         }
       }

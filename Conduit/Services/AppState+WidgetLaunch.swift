@@ -8,6 +8,11 @@ extension AppState {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme?.lowercased() == "conduit",
               components.host?.lowercased() == "widget" else { return false }
+        if let page = LivePagesWidgetLink(url: url) {
+            releaseLaunchDashboardChoice(for: "the Live Pages widget")
+            livePagesWidgetLink = page
+            return true
+        }
         // The Pulse widget's tap (issue 2190).
         if let pulse = PulseWidgetLink(url: url) {
             openPulseFromWidget(pulse)
@@ -16,6 +21,17 @@ extension AppState {
         // The Inbox widget's report.
         if let inbox = InboxWidgetLink(url: url) {
             openInboxFromWidget(inbox)
+            return true
+        }
+        if NeedsYouWidgetSnapshot.isOpenURL(url) {
+            releaseLaunchDashboardChoice(for: "the Needs you widget")
+            // A wait on this dashboard won't switch dashboards to dismiss Settings.
+            // Clear the covering sheets before presenting the list above them.
+            revealChatForWidgetLaunch()
+            // sheetAboveAll stacks distinct IDs. Reuse the pending or visible list until dismissal.
+            if needsYouWidgetRequest == nil {
+                needsYouWidgetRequest = NeedsYouWidgetRequest()
+            }
             return true
         }
         guard let link = WidgetLaunchLink(url: url) else { return true }
@@ -42,7 +58,8 @@ extension AppState {
     func receiveLaunch(_ link: WidgetLaunchLink, origin: NewChatLaunchOrigin) -> Bool {
         let previous = newChatLaunchOrigin
         newChatLaunchOrigin = origin
-        guard widgetLaunchCoordinator.receive(link) else {
+        let draftID = origin == .app && link.action == .newChat ? newChatModelDraft?.id : nil
+        guard widgetLaunchCoordinator.receive(link, modelDraftID: draftID) else {
             // A Voice Message repeating a New Chat still being made records
             // in that chat: the chat is the same, and recording is what was
             // asked for last (issue 3826). Not when that launch brings text
@@ -201,9 +218,9 @@ extension AppState {
             return .handled
         case .newChat:
             let previous = activeSessionId
-            await createNewSession(widgetLease: lease)
+            let created = await createNewSession(widgetLease: lease, modelDraftID: lease.modelDraftID)
             guard lease.isCurrent else { return .deferred }
-            return activeSessionId != previous
+            return created != nil && activeSessionId == created && activeSessionId != previous
                 ? .handled
                 : .failed(AppLocalization.string("WidgetLaunch.ConversationUnavailable"))
         case .resume:

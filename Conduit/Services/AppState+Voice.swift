@@ -474,6 +474,7 @@ extension AppState {
         liveCallSpeaker = callSpeaker(for: voiceBackgroundJobSupervisor.liveThread ?? voiceBackgroundJobSupervisor.sideChatHome)
         liveCallBot = liveCallSpeaker
         liveCallSpeakerStart = UUID()
+        if engine == .gptLive { beginGPTLiveMemoryCall() }
         // The call screen shows the jobs this call starts, saved or not.
         voiceBackgroundJobSupervisor.beginLiveCall(asksBeforeSending: liveCallStyle.asksBeforeSending)
         let resume = pendingVoiceResume
@@ -539,7 +540,9 @@ extension AppState {
                 chatProfile: thread.flatMap { Self.voiceCallChatProfile(for: $0, profile: profile) },
                 lastDashboard: last.dashboard, dashboard: callDashboard.id,
                 sameHermes: UUID(uuidString: last.dashboard).map { lastID in
-                    combinedHermesTwins(of: lastID).contains { $0.uuidString == callDashboard.id }
+                    // Twins by shared records only: a transcript never follows a
+                    // Hermes id a host reports of itself (CodeRabbit on #4844).
+                    combinedHermesTwins(of: lastID, byRecordsOnly: true).contains { $0.uuidString == callDashboard.id }
                 } ?? false
             ) ? last : nil
         }
@@ -1183,9 +1186,10 @@ extension AppState {
         Task { [weak self] in
             guard let self else { return }
             let calls: [VoiceChatCall]
+            let fetchProfile = link.chatProfile ?? link.profile
             do {
                 // A Bot Chat's calls are kept in its bot's profile.
-                calls = try await self.voiceHistoryClient.chatCalls(chatID: chatID, callID: link.callID, profile: link.chatProfile ?? link.profile)
+                calls = try await self.voiceHistoryClient.chatCalls(chatID: chatID, callID: link.callID, profile: fetchProfile)
             } catch VoiceHistoryError.pluginMissing, VoiceHistoryError.rowUnavailable, VoiceHistoryError.unsupported {
                 guard self.chatCallTranscriptRequest == request else { return }
                 self.errorMessage = unavailable
@@ -1209,6 +1213,7 @@ extension AppState {
                 self.errorMessage = unavailable
                 return
             }
+            self.chatCallTranscriptProfile = fetchProfile
             self.chatCallTranscript = call
         }
     }
@@ -1282,6 +1287,37 @@ extension AppState {
     /// A live call is already running; opening another would only surface it.
     /// Queued saves wait for it to end.
     var isLiveVoiceCallActive: Bool { isQwenLiveActive || isGeminiLiveActive || isGPTLiveActive || isGrokLiveActive || isLocalLiveActive }
+
+    /// Keeps `voiceBackgroundJobSupervisor.liveCallReadsReplies` aligned with
+    /// whether any live call currently up on the phone or CarPlay announces
+    /// background-job outcomes (Gemini, Qwen, GPT-Live, Grok, and Local Live
+    /// agent mode; not Local Live Hermes turns, which drop job notices).
+    ///
+    /// Computed across every live mode rather than cleared blindly by each
+    /// mode's teardown, so releasing CarPlay or stopping an inactive mode
+    /// never clears another active call's flag (#599, #5189).
+    func syncLiveCallReadsReplies(starting: VoiceCallEngine? = nil) {
+        let localCallUp = starting == .localLive
+            || showLocalLiveSheet || minimisedLiveVoice == .localLive || isLocalLiveActive
+        let localAgentReads: Bool
+        if localCallUp {
+            let runsAgent = localLiveControllerCreated && localLiveController.sessionRunsAgentTurns
+            let isReady = localLiveControllerCreated && localLiveController.sessionIsReady
+            localAgentReads = LocalLiveNoticeHandling.forCall(
+                runsAgentTurns: runsAgent,
+                sessionIsReady: isReady,
+                configuredAgent: callRunsLocalLiveAgent
+            ) == .deliverAsUpdate
+        } else {
+            localAgentReads = false
+        }
+        let otherLiveCallUp = starting == .grokLive || starting == .geminiLive || starting == .qwenLive || starting == .gptLive
+            || showGrokLiveSheet || minimisedLiveVoice == .grokLive || isGrokLiveActive
+            || showGeminiLiveSheet || minimisedLiveVoice == .geminiLive || isGeminiLiveActive
+            || showQwenLiveSheet || minimisedLiveVoice == .qwenLive || isQwenLiveActive
+            || showGPTLiveSheet || minimisedLiveVoice == .gptLive || isGPTLiveActive
+        voiceBackgroundJobSupervisor.liveCallReadsReplies = localAgentReads || otherLiveCallUp
+    }
 
     /// Hangs up the live call that's running, shown or minimised, as its
     /// End button does.
@@ -1864,7 +1900,7 @@ extension AppState {
             if let redirect = chatResumeLifecycleOperations.redirect {
                 outcome = try await redirect(client, sessionID, text)
             } else {
-                outcome = try await client.redirect(sessionID, text: text, profile: presentationProfile(for: sessionID))
+                outcome = try await client.redirect(sessionID, text: text, profile: presentationProfile(for: sessionID), voiceFollowUp: true)
             }
             switch outcome {
             case .redirected:
@@ -1888,7 +1924,7 @@ extension AppState {
                 if let steer = chatResumeLifecycleOperations.steer {
                     try await steer(client, sessionID, text)
                 } else {
-                    try await client.steer(sessionID, text: text, profile: presentationProfile(for: sessionID))
+                    try await client.steer(sessionID, text: text, profile: presentationProfile(for: sessionID), voiceFollowUp: true)
                 }
             } catch HermesError.steerRejected {
                 return .notRunning
@@ -1915,7 +1951,7 @@ extension AppState {
             if let steer = chatResumeLifecycleOperations.steer {
                 try await steer(client, sessionID, text)
             } else {
-                try await client.steer(sessionID, text: text, profile: presentationProfile(for: sessionID))
+                try await client.steer(sessionID, text: text, profile: presentationProfile(for: sessionID), voiceFollowUp: true)
             }
         } catch let error as RpcError where Self.isUnsupportedSteer(code: error.code, message: error.message) {
             // Method not found: the words never arrived, so redirecting them is safe.
@@ -1934,7 +1970,9 @@ extension AppState {
     /// (issue 2655).
     func latestLiveVoiceThreadReply(_ thread: VoiceThreadTarget) async -> VoiceThreadReplyRead {
         switch await latestLiveVoiceThreadReplyRead(thread) {
-        case .found(let turn, let partial): return .reply(turn.message.content, prompt: turn.prompt, partial: partial)
+        case .found(let turn, let partial):
+            if turn.message.historyCommentary != nil { return .commentary(turn.message.content, partial: partial) }
+            return .reply(turn.message.content, prompt: turn.prompt, partial: partial)
         case .noReply: return .noReply
         case .failed: return .failed
         }
@@ -2100,7 +2138,7 @@ extension AppState {
     /// bubble here) or a second message is queued behind it, which would
     /// pair the reply with the wrong question.
     static func liveVoiceUnansweredPrompt(in messages: [ChatMessage]) -> ChatMessage? {
-        let afterReply = messages.lastIndex(where: { $0.role == .assistant }).map { $0 + 1 } ?? messages.startIndex
+        let afterReply = messages.lastIndex(where: { $0.isAssistantReply }).map { $0 + 1 } ?? messages.startIndex
         let unanswered = messages[afterReply...].filter { $0.role == .user }
         return unanswered.count == 1 ? unanswered.first : nil
     }
@@ -2143,12 +2181,12 @@ extension AppState {
         if let picture = pendingScreenshotEntry(forThread: thread) {
             if picture.kind == .photo {
                 block += delegation
-                    ? " The user just took a photo and added it to that chat. You can't see it, but Hermes can: delegate their question about it as they asked it, and the photo goes with it. Don't guess what the photo shows."
-                    : " The user just took a photo and added it to that chat. You can't see it, but Hermes can: send their question about it to the chat with ask_thread as they asked it, and the photo goes with it. Don't use start_job or a lookup for it, and don't guess what the photo shows."
+                    ? " The user just took a photo and added it to that chat. You can't see it yourself, but it goes with what you send to the chat: delegate their question about it as they asked it, and the photo goes with it. Don't guess what the photo shows."
+                    : " The user just took a photo and added it to that chat. You can't see it yourself, but it goes with what you send to the chat: send their question about it to the chat with ask_thread as they asked it, and the photo goes with it. Don't use start_job or a lookup for it, and don't guess what the photo shows."
             } else {
                 block += delegation
-                    ? " The user just shared a screenshot to that chat. You can't see it, but Hermes can: delegate their question about their screen as they asked it, and the screenshot goes with it. Don't guess what the screen shows."
-                    : " The user just shared a screenshot to that chat. You can't see it, but Hermes can: send their question about their screen to the chat with ask_thread as they asked it, and the screenshot goes with it. Don't use start_job or a lookup for it, and don't guess what the screen shows."
+                    ? " The user just shared a screenshot to that chat. You can't see it yourself, but it goes with what you send to the chat: delegate their question about their screen as they asked it, and the screenshot goes with it. Don't guess what the screen shows."
+                    : " The user just shared a screenshot to that chat. You can't see it yourself, but it goes with what you send to the chat: send their question about their screen to the chat with ask_thread as they asked it, and the screenshot goes with it. Don't use start_job or a lookup for it, and don't guess what the screen shows."
             }
         }
         // A call Hermes made carries the reply in its own brief (#449), and
@@ -2163,7 +2201,7 @@ extension AppState {
         return block
     }
 
-    private func closeLiveVoiceConversation(_ engine: VoiceCallEngine) {
+    func closeLiveVoiceConversation(_ engine: VoiceCallEngine) {
         switch engine {
         case .geminiLive: closeGeminiLiveConversation()
         case .qwenLive: closeQwenLiveConversation()

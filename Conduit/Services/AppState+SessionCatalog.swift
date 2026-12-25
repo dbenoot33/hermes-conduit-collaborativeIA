@@ -18,26 +18,46 @@ extension AppState {
     // MARK: - Reading the session catalog
 
     /// Reads the older pages, or the cron rows, a chat sync left out, after it. Quiet on
-    /// failure: the drawer keeps the newest page, and the next list load
-    /// tries the full read again.
+    /// failure: the drawer keeps the newest page, and the read goes again
+    /// once, a little later. Right after a launch the dashboard page is
+    /// busy with the launch's other reads, and a page of this one that got
+    /// no answer in its 12 s left the whole list waiting for the next list
+    /// load, which came 45 s on (Gridania, 2026-12-16).
     func loadDeferredCatalogPages(after client: HermesClient, profile: String, dashboardID: UUID?) {
         let afterSwitch = profileSwitchFollowUpStart()
         Task { @MainActor [weak self] in
             await afterSwitch?()
-            // A sync abandoned for another profile or dashboard leaves the
-            // read to that workspace's own sync.
-            guard let self, self.client === client,
-                  self.activeProfile == profile,
-                  self.activeDashboardID == dashboardID else { return }
-            await self.loadSessions(
-                forceRefresh: false,
-                requiredViewportTransitionGeneration: nil,
-                reportsFailure: false,
-                yieldsToNewerReads: true,
-                joinsReadInFlight: true
-            )
+            // The read this one took: when a list read started after it (a
+            // pull, a showing, a sync), during it or since, that read owns
+            // the list, so this doesn't go again.
+            var ownRead: UInt64?
+            for attempt in 0..<2 {
+                if attempt > 0 {
+                    do { try await Task.sleep(for: self?.deferredCatalogRetryDelay ?? .seconds(2)) } catch { return }
+                }
+                // A sync abandoned for another profile or dashboard leaves the
+                // read to that workspace's own sync.
+                guard let self, self.client === client,
+                      self.activeProfile == profile,
+                      self.activeDashboardID == dashboardID else { return }
+                if let ownRead {
+                    guard self.sessionListReadTicket == ownRead else { return }
+                    self.noteConnectionStep("Chat list read again after its failed read")
+                }
+                let readBefore = attempt == 0 ? self.sessionListReadTicket : nil
+                let listed = await self.loadSessions(
+                    forceRefresh: false,
+                    requiredViewportTransitionGeneration: nil,
+                    reportsFailure: false,
+                    yieldsToNewerReads: true,
+                    joinsReadInFlight: true
+                )
+                guard !listed, let readBefore else { return }
+                ownRead = readBefore &+ 1
+            }
         }
     }
+
 
     /// The dashboard endpoint is authoritative. `session.list` is only a
     /// legacy fallback because it is backed by the gateway's current runtime
@@ -54,7 +74,9 @@ extension AppState {
         deferringOlderPages: Bool = false,
         yieldsToNewerReads: Bool = false,
         joinsReadInFlight: Bool = false,
-        cronFollowsTheChat: Bool = false
+        cronFollowsTheChat: Bool = false,
+        cronFollowsTheTap: Bool = false,
+        cronWaitsAfterFailure: Bool = false
     ) async throws -> ProfileCatalogLoad {
         let isFullRead = !forceRefresh && !deferringOlderPages
         let key = CatalogReadKey(
@@ -83,7 +105,9 @@ extension AppState {
                 deferringOlderPages: deferringOlderPages,
                 yieldsToNewerReads: yieldsToNewerReads,
                 sharesNewestPage: joinsReadInFlight,
-                cronFollowsTheChat: cronFollowsTheChat
+                cronFollowsTheChat: cronFollowsTheChat,
+                cronFollowsTheTap: cronFollowsTheTap,
+                cronWaitsAfterFailure: cronWaitsAfterFailure
             )
             finishCatalogRead(leader, with: .success(load))
             return load
@@ -105,14 +129,16 @@ extension AppState {
         deferringOlderPages: Bool,
         yieldsToNewerReads: Bool,
         sharesNewestPage: Bool,
-        cronFollowsTheChat: Bool
+        cronFollowsTheChat: Bool,
+        cronFollowsTheTap: Bool,
+        cronWaitsAfterFailure: Bool
     ) async throws -> ProfileCatalogLoad {
         catalogReadSequence &+= 1
         let readSequence = catalogReadSequence
         if let loadCatalog = chatResumeLifecycleOperations.loadCatalog {
             return ProfileCatalogLoad(
                 sessions: try await loadCatalog(client, forceRefresh),
-                olderPagesDeferred: false
+                olderPagesDeferred: deferringOlderPages && chatResumeLifecycleOperations.catalogHasOlderPages
             )
         }
         let profile = activeProfile
@@ -143,7 +169,13 @@ extension AppState {
                     // rows are on hand to list: sent beside the chat, the
                     // 200 cron rows held its history back about a second
                     // (1.35 to 1.48 s against 0.30 to 0.68 s, Gridania
-                    // 2026-12-04).
+                    // 2026-12-04). A tapped notification's open waits for
+                    // no cron rows, forced read or not
+                    // (`cronFollowsTheTap`): they held a tap 10 to 30 s on a
+                    // host with 3,965 cron chats (issue 5173). The forced
+                    // read after that open asked for its chat, not for
+                    // them, so it waits out a failure as an unforced one
+                    // does (`cronWaitsAfterFailure`).
                     let cronPlan = SessionCatalogCache.cronReadPlan(
                         due: sessionCatalogCache.shouldLoadFullHistory(
                             forKey: cronKey,
@@ -151,12 +183,15 @@ extension AppState {
                             maxAge: SessionCatalogCache.cronRefreshInterval
                         ),
                         cachedRows: sessionCatalogCache.cachedSessions(forKey: cronKey)?.count,
-                        followsTheChat: cronFollowsTheChat && !forceRefresh
+                        followsTheChat: cronFollowsTheChat && !forceRefresh,
+                        followsTheTap: cronFollowsTheTap,
+                        failedLately: (!forceRefresh || cronWaitsAfterFailure)
+                            && sessionCatalogCache.cronReadFailedLately(forKey: cronKey)
                     )
                     let reusesCachedCron = cronPlan.reusesCached
                     async let cronFetch: [SessionSummary]? = reusesCachedCron
                         ? nil
-                        : timedCronCatalogFetch(profile: profile, using: dashboardTicketBridge)
+                        : timedCronCatalogFetch(profile: profile, cronKey: cronKey, using: dashboardTicketBridge)
                     let liveStartedAt = Date()
                     let scopedResult: DashboardSessionCatalog
                     // The read whose newest page this one holds: an earlier
@@ -419,6 +454,7 @@ extension AppState {
     /// to time out anyway.
     private func timedCronCatalogFetch(
         profile: String,
+        cronKey: String,
         using bridge: DashboardTicketBridge
     ) async -> [SessionSummary]? {
         let startedAt = Date()
@@ -426,6 +462,7 @@ extension AppState {
             let sessions = try await dashboardCronSessions(profile: profile, using: bridge).filter {
                 sessionBelongsToProfile($0, profile: profile)
             }
+            if dashboardTicketBridge === bridge { sessionCatalogCache.noteCronRead(forKey: cronKey, failed: false) }
             noteConnectionStep("Cron runs, \(sessions.count) rows", since: startedAt)
             return sessions
         } catch {
@@ -433,6 +470,7 @@ extension AppState {
             // cancels this child) or the whole sync was abandoned. That is
             // not a cron failure, so the timeline doesn't list it as one.
             if !(error is CancellationError) && !Task.isCancelled {
+                if dashboardTicketBridge === bridge { sessionCatalogCache.noteCronRead(forKey: cronKey, failed: true) }
                 noteConnectionStep("Cron runs", since: startedAt, error: error)
             }
             return nil

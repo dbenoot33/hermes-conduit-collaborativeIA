@@ -37,6 +37,24 @@ extension AppState {
             await self?.readNeedsYou()
         }
         await others.value
+        publishPendingNeedsYouWidgetPass()
+    }
+
+    /// The widget counts what the list shows, so a finished pass of this
+    /// dashboard's waits waits for the other combined dashboards' reads
+    /// too. A refresh whose asks joined passes already out leaves it to the
+    /// refresh that owns them, which ends after them; the generation keeps
+    /// a switch or sign-out in the meantime off it. A failed far read
+    /// keeps that dashboard's old waits listed, so it renews nothing, as a
+    /// failed read here doesn't.
+    func publishPendingNeedsYouWidgetPass() {
+        guard !needsYou.isReading, !otherCombinedReads.isReading else { return }
+        let farReadFailed = needsYouWidgetFarReadFailed
+        needsYouWidgetFarReadFailed = false
+        guard let pass = needsYouWidgetPendingPass else { return }
+        needsYouWidgetPendingPass = nil
+        guard !farReadFailed else { return }
+        publishNeedsYouWidget(dashboardID: pass.dashboardID, generation: pass.generation)
     }
 
     /// The other combined dashboards' waits, chats (less often, stage 4b),
@@ -81,6 +99,9 @@ extension AppState {
         // `now` is the pass's start; an attempt's clock runs from when it is
         // made, after the reads before it (#3143).
         let passStarted = Date()
+        // Only a pass that ran to its end says the far waits read clean: one
+        // left early (off screen) keeps an earlier failure held.
+        var failedThisPass = false
         let kept = keptDashboardRuntimes.filter { isInCombinedGroup($0.key) && $0.key != activeDashboardID }
         needsYou.forgetOtherDashboards(otherThan: Set(kept.keys))
         keptDashboardProfiles = keptDashboardProfiles.filter { id, read in
@@ -90,7 +111,22 @@ extension AppState {
         combinedDashboardWaitsReadAt = combinedDashboardWaitsReadAt.filter { keptBridges.contains($0.value.bridge) }
         for (id, runtime) in kept.sorted(by: { $0.value.keptAt < $1.value.keptAt }) {
             guard isSceneActive else { return }
+            // This pass owns the dashboard only while it stays kept on the
+            // same connection, in the combined group, and still isn't the
+            // active dashboard. A switch/reset while any await is out
+            // supersedes it: its old list must not assign waits or clear
+            // notifications against the newly active/reset list.
+            var superseded = false
+            let ownsDashboard: () -> Bool = { [self] in
+                NotificationClear.readIsStillCurrent(
+                    isSceneActive: isSceneActive,
+                    dashboardMatches: keptDashboardRuntimes[id]?.bridge === runtime.bridge
+                        && activeDashboardID != id,
+                    runtimeMatches: isInCombinedGroup(id)
+                )
+            }
             guard let profiles = await keptDashboardProfileNames(id, runtime) else { continue }
+            guard ownsDashboard() else { continue }
             // Its plugin's capabilities, asked once per kept connection, so a
             // dashboard on an IP address takes its Hermes' name with no bots
             // shown, and a plugin without the route isn't asked every poll
@@ -106,6 +142,7 @@ extension AppState {
                     combinedDashboardNameReads[id] = (bridgeID, nil)
                 }
             }
+            guard ownsDashboard() else { continue }
             // A room's id is its host's own: another Hermes' room can share
             // the open room's id, so a room wait counts as open only from a
             // dashboard of this one's Hermes (issue 2631), bots or none
@@ -118,8 +155,15 @@ extension AppState {
                 let open = activeRoomSurface?.dashboardID ?? activeDashboardID
                 return hermes[open] != nil && hermes[open] == hermes[id]
             }
+            var readProfilesForReconcile: Set<String> = []
+            var everyProfileRead = true
+            // Boundary for waiting reconciliation: only notifications already
+            // delivered when this dashboard's list reads begin can be judged
+            // by them. One arriving during the reads belongs to the next pass.
+            let readStarted = Date()
             for profile in profiles {
                 guard isSceneActive else { return }
+                guard ownsDashboard() else { superseded = true; break }
                 let readKey = "\(id.uuidString)|\(profile.lowercased())"
                 let readAt = now.addingTimeInterval(Date().timeIntervalSince(passStarted))
                 if !force, let last = combinedDashboardWaitsReadAt[readKey], last.bridge == bridgeID,
@@ -128,15 +172,29 @@ extension AppState {
                 let path = DashboardPath.withProfile(NeedsYouStore.path, profile: profile)
                 let response = try? await readKeptDashboardJSON(runtime.bridge, path: path)
                 let listed = response.flatMap { NeedsYouItem.items(listed: $0, profile: profile, installationID: PushNotificationService.shared.installationID) }
+                // Let go, or opened, while the read was out: not this pass's.
+                guard ownsDashboard() else {
+                    superseded = true
+                    if combinedDashboardWaitsReadAt[readKey]?.bridge == bridgeID,
+                       combinedDashboardWaitsReadAt[readKey]?.at == readAt {
+                        combinedDashboardWaitsReadAt[readKey] = nil
+                    }
+                    break
+                }
                 // A read that failed, timed out or brought no list back
                 // doesn't hold the gate: the next pass asks again, as the
                 // chats and profile reads do.
+                // Only a failed read that leaves old waits listed makes the
+                // count stale: a dashboard without the route lists none.
+                if listed == nil, needsYou.otherDashboards[id]?.contains(where: { profilesMatch($0.profile, profile) }) == true {
+                    needsYouWidgetFarReadFailed = true
+                    failedThisPass = true
+                }
+                if listed == nil { everyProfileRead = false }
                 if listed == nil, combinedDashboardWaitsReadAt[readKey]?.bridge == bridgeID,
                    combinedDashboardWaitsReadAt[readKey]?.at == readAt {
                     combinedDashboardWaitsReadAt[readKey] = nil
                 }
-                // Let go, or opened, while the read was out: not this pass's.
-                guard keptDashboardRuntimes[id]?.bridge === runtime.bridge, activeDashboardID != id else { break }
                 guard let listed else { continue }
                 // A profile a strip tap found deleted while the read was
                 // out stays gone (issue 2646).
@@ -150,13 +208,32 @@ extension AppState {
                                                       openRoomDashboardID: self.activeRoomSurface?.dashboardID)
                     }
                 )
+                readProfilesForReconcile.insert(profile)
                 takeBackQuestionCardsNoLongerListed(profile: profile, dashboardID: id)
             }
-            if keptDashboardRuntimes[id]?.bridge === runtime.bridge {
-                needsYou.forgetOther(id, profilesOtherThan: Set(currentKeptProfiles(id, else: profiles)))
+            // Superseded or let go: don't consume its kept waits or reconcile
+            // notifications from a list that belongs to another dashboard
+            // now (or a list already reset).
+            guard !superseded, ownsDashboard() else { continue }
+            needsYou.forgetOther(id, profilesOtherThan: Set(currentKeptProfiles(id, else: profiles)))
+            if !readProfilesForReconcile.isEmpty {
+                // Re-check ownership immediately before reconciling; the
+                // await inside reconcile cannot reset the snapshot already
+                // captured from this authoritative read.
+                guard ownsDashboard() else { continue }
+                let openItems = needsYou.otherDashboards[id] ?? []
+                await reconcileWaitingNotifications(
+                    dashboardID: id,
+                    profiles: readProfilesForReconcile,
+                    items: openItems,
+                    profilesAreComplete: everyProfileRead && readProfilesForReconcile.count >= profiles.count,
+                    deliveredBefore: readStarted,
+                    savedDashboardIDs: savedDashboardRegistry.dashboards.map(\.id)
+                )
             }
             if farChatDashboardID == id { showWaitingQuestionCards() }
         }
+        needsYouWidgetFarReadFailed = failedThisPass
     }
 
     /// Whether another combined dashboard's wait is the chat on screen's, so
@@ -231,7 +308,15 @@ extension AppState {
     }
 
     private func readNeedsYou() async {
+        // A pass an earlier one staged goes now, before anything is checked:
+        // the widget counts the list when it publishes, so only this pass's
+        // own clean end may stage again, and a read that can't go out (no
+        // connection, no list on this dashboard yet) stages nothing (issue 4975).
+        needsYouWidgetPendingPass = nil
         guard servesNeedsYou else {
+            // Not before the plugin's status is known: a count still in its
+            // 15 minutes stays until a dashboard without the list says so.
+            if notifierPlugin.state != .unknown { clearNeedsYouWidget() }
             // Another combined dashboard's banner stays for its time.
             if !needsYou.items.isEmpty || (needsYou.banner != nil && needsYou.banner?.dashboardID == nil) {
                 needsYou.reset(dashboardID: activeDashboardID)
@@ -241,22 +326,73 @@ extension AppState {
         guard isConnected, let bridge = dashboardTicketBridge else { return }
         let dashboard = activeDashboardID
         let profiles = needsYouProfiles
+        // A dashboard switch or sign-out while the pass is out keeps it
+        // off the widget, even across A → B → A.
+        let widgetGeneration = needsYouWidgetGeneration
+        // A failed read keeps that profile's old waits listed: the widget
+        // takes only a pass that read them all, so old counts still expire.
+        var readEveryProfile = true
+        var readProfilesForReconcile: Set<String> = []
+        // Reconciliation only judges notifications delivered before this
+        // pass's list reads began; a wait alert arriving during the reads is
+        // left for the next pass.
+        let readStarted = Date()
+        // The pass owns this dashboard only while it stays active on the
+        // same bridge/generation. A switch, sign-out or reset while any
+        // profile read is out supersedes it: it must never apply its old
+        // list to the new (or reset) Needs-you store, nor reconcile
+        // notifications from it.
+        var superseded = false
+        func ownsRead() -> Bool {
+            NotificationClear.readIsStillCurrent(
+                isSceneActive: isSceneActive,
+                dashboardMatches: dashboard == activeDashboardID,
+                runtimeMatches: dashboardTicketBridge === bridge
+                    && needsYouWidgetGeneration == widgetGeneration,
+                superseded: superseded
+            )
+        }
         for profile in profiles {
             // Off screen: keep what shows and stop before the next profile.
             guard isSceneActive else { return }
+            guard ownsRead() else { superseded = true; break }
             let path = DashboardPath.withProfile(NeedsYouStore.path, profile: profile)
-            guard let response = try? await bridge.requestJSON(path: path, timeoutMilliseconds: 6_000) else { continue }
-            // A dashboard switch while the read was out: not this one's.
-            guard dashboard == activeDashboardID else { return }
+            let response = try? await bridge.requestJSON(path: path, timeoutMilliseconds: 6_000)
+            // A dashboard switch while the read was out (or a failed read
+            // after one): not this one's.
+            guard ownsRead() else { superseded = true; break }
+            guard let response else {
+                readEveryProfile = false
+                continue
+            }
             // An answer with no list (an error body) is a failed read.
-            guard let read = NeedsYouItem.items(listed: response, profile: profile, installationID: PushNotificationService.shared.installationID) else { continue }
+            guard let read = NeedsYouItem.items(listed: response, profile: profile, installationID: PushNotificationService.shared.installationID) else {
+                readEveryProfile = false
+                continue
+            }
             needsYou.apply(read, profile: profile, dashboardID: dashboard) { [weak self] item in
                 self?.isOpenChat(item) ?? false
             }
+            readProfilesForReconcile.insert(profile)
             takeBackQuestionCardsNoLongerListed(profile: profile)
         }
+        guard ownsRead() else { return }
         needsYou.forget(profilesOtherThan: Set(needsYouProfiles))
         showWaitingQuestionCards()
+        let openItems = needsYou.items
+        guard ownsRead() else { return }
+        await reconcileWaitingNotifications(
+            dashboardID: dashboard,
+            profiles: readProfilesForReconcile,
+            items: openItems,
+            profilesAreComplete: readEveryProfile,
+            deliveredBefore: readStarted
+        )
+        // The widget takes the pass once the other combined dashboards'
+        // reads beside it end (refreshNeedsYou).
+        if readEveryProfile, ownsRead() {
+            needsYouWidgetPendingPass = (dashboard, widgetGeneration)
+        }
     }
 
     /// Draws a listed question's card in the chat on screen when it has

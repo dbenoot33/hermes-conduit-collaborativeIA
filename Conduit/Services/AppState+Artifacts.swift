@@ -157,6 +157,23 @@ extension AppState {
         notifierPlugin.reports(ArtifactPinsClient.capability)
     }
 
+    /// Whether the host's notifier plugin keeps project pinboards
+    /// (capability `project-pins`, FEATURE_MAP "Project pinboard").
+    var supportsProjectPins: Bool {
+        notifierPlugin.reports(ProjectPinsClient.capability)
+    }
+
+    func projectPinsClient(beforeSend: @escaping @MainActor @Sendable () throws -> Void) -> ProjectPinsClient {
+        ProjectPinsClient(request: { [weak self] path, method, body in
+            guard let bridge = self?.dashboardTicketBridge else { throw DashboardTicketBridgeError.notReady }
+            // A pinned file is sent whole, up to 25 MB. Recheck its owner
+            // after any bridge readiness wait, before transmitting the body.
+            return try await bridge.requestJSON(path: path, method: method, body: body,
+                                                timeoutMilliseconds: method == "POST" ? 90_000 : 20_000,
+                                                readsOnly: method == "GET", beforeSend: beforeSend)
+        })
+    }
+
     var artifactPinsClient: ArtifactPinsClient {
         ArtifactPinsClient(request: { [weak self] path, method, body in
             guard let bridge = self?.dashboardTicketBridge else { throw DashboardTicketBridgeError.notReady }

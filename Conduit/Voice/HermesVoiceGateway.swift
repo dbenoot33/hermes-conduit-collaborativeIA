@@ -30,6 +30,9 @@ final class HermesVoiceGateway: VoiceGatewayService {
         return min(transcriptionMaximumRequestTimeoutMilliseconds, estimated)
     }
 
+    /// This Hermes writes a voice message's words when it arrives
+    /// (VoiceMessageArrival): its recording isn't uploaded for them first.
+    var writesVoiceMessagesOnArrival = false
     let profile: String
     /// The profile whose Hermes voice speaks replies: a Bot Chat's bot in a
     /// Classic call there (issue 2768), else `profile`. Transcription stays
@@ -52,8 +55,12 @@ final class HermesVoiceGateway: VoiceGatewayService {
     /// iPhone instead. Off for Settings' speech test, which checks Hermes.
     private let fallsBackToOnDeviceSpeech: Bool
     /// Set once Hermes speech failed and this iPhone spoke instead: later
-    /// replies go straight to the iPhone rather than waiting on Hermes.
+    /// replies go straight to the iPhone rather than waiting on Hermes, until
+    /// a new gateway or a reconnect (`refreshReadAloudGateway`).
     private(set) var hermesSpeechFailed = false
+    /// Counts the reconnects Hermes got another try after, so a reading begun
+    /// before one that fails after it doesn't take that try away.
+    private(set) var hermesSpeechRound = 0
 
     init(
         bridge: DashboardTicketBridge,
@@ -147,6 +154,7 @@ final class HermesVoiceGateway: VoiceGatewayService {
         guard fallsBackToOnDeviceSpeech else {
             return try await openHermesSpeechStream(onStart: onStart, onPCM16: onPCM16, onEncodedAudio: onEncodedAudio)
         }
+        let round = hermesSpeechRound
         return try await FallbackSpeechStream.open(
             hermes: { [weak self] start, pcm, encoded in
                 guard let self else { throw CancellationError() }
@@ -154,13 +162,24 @@ final class HermesVoiceGateway: VoiceGatewayService {
             },
             onDevice: makeOnDeviceSpeech,
             onFallback: { [weak self] error in
-                self?.hermesSpeechFailed = true
+                self?.noteHermesSpeechFailed(in: round)
                 hermesSpeechFallbackLog.notice("Hermes speech failed, speaking on this iPhone: \(String(describing: error), privacy: .private)")
             },
             onStart: onStart,
             onPCM16: onPCM16,
             onEncodedAudio: onEncodedAudio
         )
+    }
+
+    /// A reconnect: what failed before it may have been the connection.
+    func letHermesSpeakAgain() {
+        hermesSpeechRound += 1
+        hermesSpeechFailed = false
+    }
+
+    func noteHermesSpeechFailed(in round: Int) {
+        guard round == hermesSpeechRound else { return }
+        hermesSpeechFailed = true
     }
 
     private func openHermesSpeechStream(
@@ -237,12 +256,33 @@ final class HermesVoiceGateway: VoiceGatewayService {
     }
 }
 
+/// A refusal suppresses new attempts for one minute, never the upload.
+/// Only a new recording checks the deadline; no timer reopens a socket.
+struct LiveTranscriptionCooldown {
+    private var retryAt: [String: ContinuousClock.Instant] = [:]
+
+    mutating func refused(_ identity: String, at now: ContinuousClock.Instant = .now) {
+        retryAt[identity] = now + .seconds(60)
+    }
+
+    mutating func allows(_ identity: String, at now: ContinuousClock.Instant = .now) -> Bool {
+        guard let deadline = retryAt[identity] else { return true }
+        guard now >= deadline else { return false }
+        retryAt.removeValue(forKey: identity)
+        return true
+    }
+}
+
 extension HermesVoiceGateway: VoiceLiveTranscriptionGateway {
+    // Replacing a gateway should not bypass the host/profile deadline.
+    private static var liveCooldown = LiveTranscriptionCooldown()
+
     func openLiveTranscription(
         sampleRate: Double,
-        onPartial: @escaping @MainActor (String) -> Void,
-        onUnavailable: @escaping @MainActor () -> Void
+        onPartial: @escaping @MainActor (String) -> Void
     ) async -> VoiceLiveTranscription? {
+        let scope = identity
+        guard Self.liveCooldown.allows(scope) else { return nil }
         // A ticket or URL failure is not a verdict on the profile: this
         // utterance just uses the upload, and the next one tries again.
         guard let ticket = try? await bridge.mintTicket(),
@@ -259,7 +299,7 @@ extension HermesVoiceGateway: VoiceLiveTranscriptionGateway {
             socket: task,
             sampleRate: sampleRate,
             onPartial: onPartial,
-            onUnavailable: onUnavailable
+            onUnavailable: { Self.liveCooldown.refused(scope) }
         )
     }
 
@@ -332,12 +372,20 @@ final class HermesSpeechStream: VoiceSpeechStream {
     /// still being synthesized well past any fixed budget (Read Aloud sends
     /// the whole message at once, so its synthesis runs entirely after
     /// finish), and a total deadline cut it off mid-sentence (#303).
+    /// This window holds until the first audio: a stream that stays quiet
+    /// that long goes to the one-shot fallback.
     private let finishIdleTimeout: Duration
+    /// The idle window once audio has arrived. Longer, because a slow
+    /// speech backend (Kokoro on a CPU) can pause well past 20 s between
+    /// sentences and then carry on (issue 4815), and a dead path no longer
+    /// rests on it: the keepalive reports that as a lost connection.
+    private let afterAudioIdleTimeout: Duration
 
     init(
         task: any HermesSpeechSocket,
         traceRun: Int? = nil,
         finishIdleTimeout: Duration = .seconds(20),
+        afterAudioIdleTimeout: Duration = .seconds(60),
         keepaliveInterval: Duration = VoiceSocketKeepalive.interval,
         fallback: @escaping @MainActor (String) async throws -> Data,
         onStart: @escaping @MainActor (Double) throws -> Void,
@@ -347,6 +395,7 @@ final class HermesSpeechStream: VoiceSpeechStream {
         self.task = task
         self.traceRun = traceRun ?? LiveCallTrace.readAloud.run
         self.finishIdleTimeout = finishIdleTimeout
+        self.afterAudioIdleTimeout = afterAudioIdleTimeout
         self.keepaliveInterval = keepaliveInterval
         self.fallback = fallback
         self.onStart = onStart
@@ -433,17 +482,17 @@ final class HermesSpeechStream: VoiceSpeechStream {
 
     /// Starts the post-finish idle timer: it fires only once the server has
     /// sent nothing for the whole window, measured from the latest frame.
+    /// The window is the longer one once audio has arrived.
     private func armFinishIdleTimeout() {
         finishTimeoutTask?.cancel()
         lastActivity = .now
-        let timeout = finishIdleTimeout
         finishTimeoutTask = Task { [weak self] in
             while true {
-                guard let deadline = self.map({ $0.lastActivity + timeout }) else { return }
+                guard let deadline = self.map({ $0.lastActivity + $0.idleWindow }) else { return }
                 do { try await Task.sleep(until: deadline, clock: .continuous) }
                 catch { return }
                 guard let self, !self.terminal, !self.cancelledByClient else { return }
-                if ContinuousClock.now - self.lastActivity >= timeout { break }
+                if ContinuousClock.now - self.lastActivity >= self.idleWindow { break }
             }
             guard let self, !self.terminal, !self.cancelledByClient else { return }
             // A fallback already in flight owns the outcome (its request has
@@ -463,6 +512,10 @@ final class HermesSpeechStream: VoiceSpeechStream {
                 self.startFallbackIfNeeded()
             }
         }
+    }
+
+    private var idleWindow: Duration {
+        receivedPCM ? afterAudioIdleTimeout : finishIdleTimeout
     }
 
     func cancel() {
@@ -574,6 +627,13 @@ final class HermesSpeechStream: VoiceSpeechStream {
         case "end":
             complete(.success(receivedPCM))
         case "fallback":
+            // After audio the part already played can't be spoken again:
+            // the reply fails now rather than waiting out the idle window.
+            if receivedPCM {
+                complete(.failure(DashboardTicketBridgeError.requestFailed(AppLocalization.string("Hermes speech stream failed.", table: .voice))))
+                task.cancel(with: .goingAway, reason: nil)
+                return
+            }
             fallbackMode = true
             keepalive?.stop()
             task.cancel(with: .goingAway, reason: nil)

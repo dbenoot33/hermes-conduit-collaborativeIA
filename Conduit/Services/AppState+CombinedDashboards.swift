@@ -211,8 +211,7 @@ extension AppState {
               savedDashboardRegistry.dashboards[index].isCombined != combined else { return }
         var registry = savedDashboardRegistry
         registry.dashboards[index].combined = combined ? true : nil
-        savedDashboardRegistry = registry
-        SavedDashboardRegistryStore.save(registry)
+        commitDashboardRegistry(registry)
         letGoKeptRuntimesOutsideTheGroup()
         // Turned on: the group signs in now, not first on the next connect
         // or a switch to it (Eric, 2026-11-16).
@@ -234,7 +233,7 @@ extension AppState {
             // rest still ask. One behind Face ID asks though a saved
             // session could sign it in: the person is there, and the
             // password signs in where a stale session wouldn't.
-            guard KeychainHelper.loadCredentials(dashboardID: dashboard.id)?.requiresFaceID == true else { continue }
+            guard savedSignInCredentials(dashboardID: dashboard.id)?.requiresFaceID == true else { continue }
             // Cancelled, or no Face ID to be had: the rest wait for a tap.
             guard await unlockCombinedDashboardWithFaceID(dashboard.id) else { break }
         }
@@ -251,7 +250,8 @@ extension AppState {
         }
         // Lists that stood through a drop go with the group too.
         for id in Set(combinedDashboardChats.keys).union(combinedDashboardBots.keys).union(combinedDashboardPulse.keys)
-            .union(combinedDashboardRooms.keys).union(combinedDashboardNameReads.keys)
+            .union(combinedDashboardRooms.keys).union(combinedDashboardGroupsAvailable.keys)
+            .union(combinedDashboardNameReads.keys)
             .union(combinedDashboardPluginCapabilities.keys)
         where !group.contains(id) {
             forgetCombinedDashboardLists(id)
@@ -267,6 +267,8 @@ extension AppState {
         for id in Set(combinedDashboardTrouble.keys).union(combinedDashboardRetries.keys) where !group.contains(id) {
             clearCombinedDashboardTrouble(id)
         }
+        // Nor does the Inbox widget read it any more (CodeRabbit on #4844).
+        act(onRuntime: runtimeOnScreen) { syncInboxWidgetSources() }
     }
 
     /// Before a switch retires the connection: a combined dashboard that is
@@ -327,9 +329,11 @@ extension AppState {
         // kept connection dropping; one not listed yet keeps the chats it
         // had (#2644 review).
         if !chats.isEmpty || !profiles.isEmpty || !cronIDs.isEmpty {
+            // Its Private guests' chats stay out, as they do from every read of it.
+            let hidden = guestPrivateSessions[outgoingID] ?? []
             let rows = chats.isEmpty
                 ? (combinedDashboardChats[outgoingID]?.sessions ?? [])
-                : chats.map { row in
+                : chats.filter { !GuestsClient.isPrivate($0, in: hidden) }.map { row in
                     var row = row
                     row.combinedDashboardID = outgoingID
                     return row
@@ -366,8 +370,8 @@ extension AppState {
         let allowed = Self.combinedLiveDashboardCap - 1 + (keptDashboardRuntimes[targetID] == nil ? 0 : 1)
         while keptDashboardRuntimes.count > allowed,
               let oldest = keptDashboardRuntimes
-                // Never the one a live call goes on through.
-                .filter({ $0.key != targetID && !liveCallHolds(dashboard: $0.key) })
+                // Never the one a live call or active system PiP card goes on through.
+                .filter({ $0.key != targetID && !liveCallHolds(dashboard: $0.key) && !floatingPiPCardHolds(dashboard: $0.key) && !farChatReadHolds(dashboard: $0.key) })
                 .min(by: { $0.value.keptAt < $1.value.keptAt })?.key {
             dropKeptDashboardRuntime(oldest)
         }
@@ -378,6 +382,7 @@ extension AppState {
     /// taking it up points its events back at the screen.
     func keep(_ kept: KeptDashboardRuntime, for id: UUID) {
         keptDashboardRuntimes[id] = kept
+        resumeContextUploadsPaused(on: id)
         // A live call going on through this dashboard (signed in again
         // quietly after its socket dropped): the client names the call's
         // profile for its sessions, as a reconnect's does.
@@ -388,10 +393,17 @@ extension AppState {
             if isLiveCallUp { keepCallSessionsOnTheirProfile(voiceCallProfile, for: kept.client) }
             if kept.runtime.notifierPlugin.state == .unknown { readKeptPluginReport(kept, for: id) }
         }
+        // Which plugin versions to install, chosen while it was out of
+        // reach: its report's read tells it (keepPluginReport).
+        else if dashboardsUntoldPluginChannel.contains(id) { readKeptPluginReport(kept, for: id) }
         kept.client.onDisconnected = { [weak self, weak client = kept.client] in
             Task { @MainActor in
                 guard let self, let client,
                       self.keptDashboardRuntimes[id]?.client === client else { return }
+                // Its chat on screen is saved as it stands, as the screen's
+                // own dashboard's is when its socket goes.
+                if self.farChatDashboardID == id { self.flushPendingPresentationCache() }
+                if self.activeRoomSurface?.dashboardID == id { self.keepOpenRoomOnPhone() }
                 // A call still starting on it has nothing to go on through.
                 self.endLiveCallStartLosingItsDashboard(id)
                 self.dropKeptDashboardRuntime(id, keepingLists: true)
@@ -413,6 +425,7 @@ extension AppState {
             guard let self, self.farChatDashboardID == id else { return }
             self.noteRequestInTimeline(method, sentAt: sentAt, error: error)
         }
+        kept.runtime.botWork.onWorkChanged = { [weak self] in self?.searchedWorkChanged() }
         kept.runtime.botWork.onWorkstreamsChanged = { [weak self] in
             guard let self, self.farChatDashboardID == id else { return }
             self.objectWillChange.send()
@@ -425,7 +438,7 @@ extension AppState {
     /// that finds the connection let go or replaced, keeps nothing.
     func readKeptPluginReport(_ kept: KeptDashboardRuntime, for id: UUID) {
         Task { @MainActor [weak self] in
-            guard let self, let response = try? await self.readKeptDashboardJSON(kept.bridge, path: NotifierPluginStatus.path),
+            guard let self, let response = try? await self.readKeptPluginReport(kept.bridge, of: id),
                   self.keptDashboardRuntimes[id]?.bridge === kept.bridge else { return }
             self.keepPluginReport(response, of: kept, for: id)
         }
@@ -445,13 +458,24 @@ extension AppState {
         kept.runtime.notifierPlugin.runtime = NotifierPluginStatus.runtime(from: response)
         if let report = KeptPluginReport(bridge: ObjectIdentifier(kept.bridge), response: response) {
             combinedDashboardPluginCapabilities[id] = report
-            noteDashboardHermesName(id, NotifierPluginStatus.hermesName(from: response))
+            noteDashboardHermesName(id, NotifierPluginStatus.hermesName(from: response),
+                                    hermesID: NotifierPluginStatus.hermesID(from: response))
         }
         // The far chat is drawn from this runtime, and the Artifacts page
         // reads every contributing dashboard's plugin too (its Videos and
         // Audios chips), so an answer that changes what it serves publishes
         // wherever it's set, not only for the chat on screen.
         if farChatDashboardID == id || kept.runtime.notifierPlugin != before { objectWillChange.send() }
+        Task { await turnOnManagedWork(on: kept.runtime.notifierPlugin, bridge: kept.bridge, dashboard: id) }
+        // Its plugin may now report call-ended: send a hold released while
+        // this kept dashboard was away (#5060's leftovers).
+        flushPendingVoiceCallLefts(for: id)
+        // Which versions to install, chosen here while it was away.
+        let told = pluginChannelTells[id]
+        Task {
+            guard pluginChannelTells[id] == told else { return }
+            await syncOtherDashboardPluginChannel(id, report: response)
+        }
     }
 
     /// Ensures a kept runtime knows what its plugin serves (from the report
@@ -466,6 +490,7 @@ extension AppState {
             let before = kept.runtime.notifierPlugin
             kept.runtime.notifierPlugin.state = .reported(version: known.version, capabilities: known.capabilities)
             kept.runtime.notifierPlugin.runtime = known.runtime
+            flushPendingVoiceCallLefts(for: id)
             if farChatDashboardID == id || kept.runtime.notifierPlugin != before { objectWillChange.send() }
         } else {
             readKeptPluginReport(kept, for: id)
@@ -516,7 +541,13 @@ extension AppState {
             event = .noticeClear(sessionId: sessionId, key: key, everyChat: false)
             isNoticeClear = true
         }
-        guard isNoticeClear || keptDashboardFollowsChats(id) else { return }
+        let routesFloatingCard: Bool
+        if isFloatingLiveCardActive, floatingLiveCardDashboardID == id, case .toolComplete = event {
+            routesFloatingCard = true
+        } else {
+            routesFloatingCard = false
+        }
+        guard isNoticeClear || keptDashboardFollowsChats(id) || routesFloatingCard else { return }
         let turnGeneration = client.deliveringEventGeneration
         let admissionID = client.deliveringEventAdmissionID
         act(onRuntime: kept.runtime) {
@@ -564,10 +595,12 @@ extension AppState {
               // On another profile, its socket is handed to a client on this
               // one (`keptClient(_:of:on:)`), as a profile switch keeps it.
               (kept.client.profile ?? "default") == profile || kept.client.canHandOffSocket,
-              // Still the dashboard's address (an edit since lets it go).
+              // Still the dashboard's address (an edit since lets it go),
+              // however its host's case or default port was spelled.
               let dashboard = savedDashboardRegistry.dashboard(with: id),
               kept.connection.baseUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                == dashboard.normalizedURL.trimmingCharacters(in: CharacterSet(charactersIn: "/")) else {
+                == dashboard.normalizedURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                || SavedDashboardAddress.isSameListener(kept.connection.baseUrl, dashboard.normalizedURL) else {
             release(kept)
             return nil
         }
@@ -653,11 +686,17 @@ extension AppState {
         // Its Pulse shown in place goes back to the one on screen's, so a
         // runtime kept anew later doesn't take the page over unannounced.
         if pulseShownDashboardID == id { pulseShownDashboardID = nil }
+        // So do Chats narrowed to one of its profiles, and its Tasks.
+        if chatsFarProfile?.dashboardID == id { clearChatsFarProfile() }
+        if tasksFarProfile?.dashboardID == id { clearTasksFarProfile() }
         release(kept)
         // A reply followed through its socket ends here, as its chats' do
         // when the screen's socket closes.
         settleKeptChatTurnsAfterDisconnect(of: id)
         closeKeptChats(of: id)
+        if isFloatingLiveCardActive, floatingLiveCardDashboardID == id {
+            floatingLiveCard.clearForDashboard(id)
+        }
         keptDashboardChatsChangeReads.removeValue(forKey: id)?.cancel()
         // Nothing more of its own in Needs you (stage 4a), nor its profiles.
         keptDashboardProfiles.removeValue(forKey: id)
@@ -681,13 +720,15 @@ extension AppState {
         if combinedDashboardChats[id] != nil { combinedDashboardChats.removeValue(forKey: id) }
         if combinedDashboardBots[id] != nil { combinedDashboardBots.removeValue(forKey: id) }
         if combinedDashboardRooms[id] != nil { combinedDashboardRooms.removeValue(forKey: id) }
+        if combinedDashboardGroupsAvailable[id] != nil { combinedDashboardGroupsAvailable.removeValue(forKey: id) }
         if combinedDashboardBotWork[id] != nil { combinedDashboardBotWork.removeValue(forKey: id) }
         combinedDashboardPluginCapabilities.removeValue(forKey: id)
         combinedDashboardNameReads.removeValue(forKey: id)
         if combinedDashboardPulse[id] != nil { combinedDashboardPulse.removeValue(forKey: id) }
-        // Its artifact file readers too (#2644 review).
+        // Its file readers too (#2644 review).
         let prefix = "\(id.uuidString)|"
         keptGatewayMediaResolvers = keptGatewayMediaResolvers.filter { !$0.key.hasPrefix(prefix) }
+        gatewayMediaResolvers = gatewayMediaResolvers.filter { $0.key.dashboardID != id }
         if farPinnedChatOrders[id] != nil { farPinnedChatOrders.removeValue(forKey: id) }
         farPinnedOrderReadBridges = farPinnedOrderReadBridges.filter { !$0.key.hasPrefix(prefix) }
         farPinnedOrderReadInFlight = farPinnedOrderReadInFlight.filter { !$0.hasPrefix(prefix) }
@@ -711,6 +752,22 @@ extension AppState {
 
     // MARK: - Every combined dashboard live (stage 3b)
 
+    /// Whether this kept dashboard carries an active system PiP floating live
+    /// card, so background grace and cap eviction hold its socket open while
+    /// PiP is showing over other apps.
+    func floatingPiPCardHolds(dashboard id: UUID) -> Bool {
+        isFloatingLiveCardPiPActive && floatingLiveCardDashboardID == id && id != activeDashboardID
+    }
+
+    /// Drops kept dashboard runtimes whose sockets aren't held open by an
+    /// active live call or an active system PiP floating live card.
+    func dropUnheldKeptDashboardRuntimesForBackground() {
+        for id in Array(keptDashboardRuntimes.keys)
+        where !liveCallHolds(dashboard: id) && !floatingPiPCardHolds(dashboard: id) && !farChatReadHolds(dashboard: id) {
+            dropKeptDashboardRuntime(id, keepingLists: true)
+        }
+    }
+
     /// Conduit left the screen: the kept connections hold for the same
     /// grace the one on screen gets, so a quick trip to another app keeps
     /// them, then go (iOS suspends their sockets).
@@ -728,22 +785,23 @@ extension AppState {
             guard let self, !self.isSceneActive else { return }
             self.keptDashboardRuntimesGraceTask = nil
             // Their lists stand until the return reconnects them. One a live
-            // call goes on through stays: the call's audio keeps Conduit
-            // running, and the call needs it.
-            for id in Array(self.keptDashboardRuntimes.keys) where !self.liveCallHolds(dashboard: id) {
-                self.dropKeptDashboardRuntime(id, keepingLists: true)
-            }
+            // call or active system PiP card goes on through stays.
+            self.dropUnheldKeptDashboardRuntimesForBackground()
         }
     }
 
-    /// Once the dashboard on screen has connected and synced (at launch, on
-    /// a return to Conduit, after a switch): every other combined dashboard
+    /// Once the dashboard on screen has connected and its open chat has
+    /// opened (at launch, on a return to Conduit, after a switch): every other combined dashboard
     /// not yet kept signs in quietly beside it, up to the cap. One that
     /// needs typing, or a Face ID unlock this launch hasn't had, is left
     /// for a tap.
     /// `only`: a down dashboard's own retry tries it alone, so another's
     /// retry never cuts its wait short.
-    func connectOtherCombinedDashboards(only: UUID? = nil) {
+    /// `leavingWaitingRetries`: the second pass of one connect, after its
+    /// sync; the first, once the open chat opened, already tried each one,
+    /// so one it left waiting on a retry waits on (no second try at once,
+    /// no doubled backoff).
+    func connectOtherCombinedDashboards(only: UUID? = nil, leavingWaitingRetries: Bool = false) {
         // Beside any dashboard on screen, one left out of the group
         // included: the group connects when Conduit opens.
         guard combinedDashboardsCanConnect, let activeID = activeDashboardID else { return }
@@ -762,7 +820,8 @@ extension AppState {
                   !combinedSignInsUnderWay.contains(id),
                   // Its sign-in was refused: it waits for a tap (opening
                   // it), never asked again on its own.
-                  !combinedSignInsRefused.contains(id) else { continue }
+                  !combinedSignInsRefused.contains(id),
+                  !(leavingWaitingRetries && combinedDashboardRetries[id]?.task != nil) else { continue }
             // The one on screen counts too. One down past the cap says
             // nothing until its turn: no "trying again" with no retry waiting.
             guard keptDashboardRuntimes.count + combinedSignInsUnderWay.count < Self.combinedLiveDashboardCap - 1 else {
@@ -879,7 +938,7 @@ extension AppState {
         // What holds it, asked against the dashboard on screen rather than
         // `liveCallHolds`' `activeDashboardID`: a release made in the far
         // call's scope would read that dashboard as the one acted on.
-        let held = (isLiveCallUp && liveCallDashboardID == id) || farCallStartHolds(dashboard: id) || watchCallFarDashboardID == id
+        let held = (isLiveCallUp && liveCallDashboardID == id) || farCallStartHolds(dashboard: id) || farChatReadHolds(dashboard: id) || watchCallFarDashboardID == id || (isFloatingLiveCardPiPActive && floatingLiveCardDashboardID == id)
         guard !isSceneActive, keptDashboardRuntimesGraceTask == nil, id != dashboardIDOnScreen,
               keptDashboardRuntimes[id] != nil, !held else { return }
         dropKeptDashboardRuntime(id, keepingLists: true)
@@ -900,7 +959,7 @@ extension AppState {
     /// nobody there: one not behind Face ID, or one this launch's unlock
     /// covers.
     private func combinedDashboardPasswordSignsInQuietly(_ id: UUID) -> Bool {
-        guard let credentials = KeychainHelper.loadCredentials(dashboardID: id) else { return false }
+        guard let credentials = savedSignInCredentials(dashboardID: id) else { return false }
         return !credentials.requiresFaceID || faceIDUnlockHolds(for: id, credentials)
     }
 
@@ -929,7 +988,7 @@ extension AppState {
             // A Watch call's start holds it: Conduit leaving the screen
             // meanwhile (a new generation) doesn't call it off, and off
             // screen it's still wanted.
-            let heldForCall = farCallStartHolds(dashboard: id)
+            let heldForCall = farCallStartHolds(dashboard: id) || farChatReadHolds(dashboard: id)
             return (generation == keptDashboardRuntimesGeneration || heldForCall)
                 && !combinedSignInsCalledOff.contains(id)
                 && (isSceneActive || heldForCall)
@@ -945,14 +1004,14 @@ extension AppState {
             // A password behind a Face ID unlock this launch hasn't had
             // stays unread: its saved session signs in below, and with
             // none it waits for a tap.
-            if !hasGrant, KeychainHelper.loadCredentials(dashboardID: id) != nil,
+            if !hasGrant, savedSignInCredentials(dashboardID: id) != nil,
                !combinedDashboardPasswordSignsInQuietly(id),
                KeychainHelper.loadConnection(dashboardID: id) == nil {
                 bridge.invalidate()
                 return .failed(.signInNeeded)
             }
             if !hasGrant, combinedDashboardPasswordSignsInQuietly(id),
-               let credentials = KeychainHelper.loadCredentials(dashboardID: id) {
+               let credentials = savedSignInCredentials(dashboardID: id) {
                 let signedIn = try await NativeAuthClient(baseURL: credentials.baseURL, cloudflareAccess: access)
                     .connect(username: credentials.username, password: credentials.password)
                 guard stillWanted() else {

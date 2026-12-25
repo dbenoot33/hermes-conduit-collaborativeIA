@@ -11,6 +11,9 @@
 //  (V2ChatWindow, AppState+ChatWindows.swift), drawn by this same view.
 //  Both take a plain message under the rows (AppState+KeptChatSend.swift).
 //
+//  Studio's Room draws a bot's film chat with it too, in the Room itself
+//  (AppState+StudioRoomChat.swift).
+//
 
 import SwiftUI
 import Combine
@@ -24,6 +27,13 @@ struct V2BesideChatPane: View {
     /// A workstream in its Bot Chat's Work panel (AppState+WorkBeside.swift):
     /// Back to the list and Open Chat in place of the pane's buttons.
     var inWorkPanel = false
+    /// A bot's film chat in Studio's Room (AppState+StudioRoomChat.swift):
+    /// Open Chat in place of the pane's buttons.
+    var inStudioRoom = false
+    /// The Room's chat drawn from its saved copy while Hermes sends it: its
+    /// rows show and scroll, and nothing in it acts (no composer, no card
+    /// taps) until the copy it follows takes over.
+    var standsInWhileOpening = false
 
     var body: some View {
         // Read once per publish; the pane redraws when they change, not with
@@ -33,6 +43,8 @@ struct V2BesideChatPane: View {
             chat: chat,
             windowKey: windowKey,
             inWorkPanel: inWorkPanel,
+            inStudioRoom: inStudioRoom,
+            standsInWhileOpening: standsInWhileOpening,
             inputs: V2BesideChatPaneInputs(appState: appState, chat: chat),
             appState: appState
         )
@@ -50,6 +62,8 @@ struct V2BesideChatPane: View {
 /// What the pane or a chat window shows from AppState, read once per
 /// publish.
 struct V2BesideChatPaneInputs: Equatable {
+    /// The rows a workstream's bot wrote, as its host proved them.
+    let workRows: [Int: WorkstreamBrief.Receipt]
     /// Ignored by the chat's own equality, so read here.
     var title: String
     /// The backdrop's glow, the chat's profile's color. Drawn here rather
@@ -69,13 +83,14 @@ struct V2BesideChatPaneInputs: Equatable {
     @MainActor
     init(appState: AppState, chat: BackgroundChat) {
         title = chat.title
+        workRows = appState.keptChatCoordinatorRows(chat)
         glowTint = appState.readingKeptChatRuntime(chat) { appState.profileGlowTint(chat.profile) }
         if chat.dashboardID != appState.dashboardIDOnScreen,
            let badge = appState.combinedDashboardBadge(chat.dashboardID) {
             dashboardBadge = V2DashboardBadge(letter: badge.letter, colorIndex: badge.colorIndex, name: badge.name)
         }
         live = appState.besideChatLive.notice(for: chat)
-        gatewayResolver = appState.readingKeptChatRuntime(chat) { appState.gatewayMediaResolver(for: chat.profile) }
+        gatewayResolver = appState.keptChatMediaResolver(chat)
         canMoveToWindow = appState.canMoveBesideChatToWindow
         takesMessages = appState.keptChatTakesMessages(chat)
     }
@@ -87,6 +102,8 @@ private struct V2BesideChatPaneContent: View, Equatable {
     var chat: BackgroundChat
     var windowKey: String?
     var inWorkPanel: Bool
+    var inStudioRoom: Bool
+    var standsInWhileOpening: Bool
     var inputs: V2BesideChatPaneInputs
     @IdentityEquatable var appState: AppState
 
@@ -102,19 +119,39 @@ private struct V2BesideChatPaneContent: View, Equatable {
                     dashboardBadge: inputs.dashboardBadge,
                     windowKey: windowKey,
                     inWorkPanel: inWorkPanel,
+                    inStudioRoom: inStudioRoom,
                     canMoveToWindow: inputs.canMoveToWindow,
                     appState: appState
                 )
-                V2BesideChatRows(live: inputs.live, chat: chat, gatewayResolver: inputs.gatewayResolver)
-                // Its draft is this chat's: Swap empties the box, including
-                // when another dashboard or profile owns the same session ids.
-                // Its own queue on the Webapp's listener, acted on here.
-                AuthorityQueueDock(store: chat.state.authorityQueue, appState: appState, openChatID: nil, keptChat: chat)
-                // Its own Predictive guesses, over its own composer (stage 4c).
-                KeptChatPredictiveRow(chat: chat, appState: appState)
-                // The chat's own composer, writing to this chat (stage 3).
-                ComposerBar(appState: appState, chat: KeptComposerChat(chat, appState: appState))
-                    .id(KeptChatComposerIdentity(dashboardID: chat.dashboardID, profile: chat.profile, sessionIDs: chat.sessionIDs))
+                V2BesideChatRows(live: inputs.live, chat: chat, gatewayResolver: inputs.gatewayResolver,
+                                 workRows: inputs.workRows, takesTaps: !standsInWhileOpening)
+                if !standsInWhileOpening {
+                    // Its draft is this chat's: Swap empties the box, including
+                    // when another dashboard or profile owns the same session ids.
+                    // Its own queue on the Webapp's listener, acted on here.
+                    AuthorityQueueDock(store: chat.state.authorityQueue, appState: appState, openChatID: nil, keptChat: chat)
+                    // Its Predictive asks follow the chat here, out of the composer,
+                    // which a new session id rebuilds: a rebuild must not drop a
+                    // paused draft's ask. The strip itself is in the composer.
+                    KeptChatPredictiveWatcher(chat: chat, appState: appState)
+                }
+                if standsInWhileOpening {
+                    // No composer for a saved copy: one would load and move
+                    // the chat's draft. It comes with the copy it follows.
+                    HStack(spacing: 8) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(verbatim: AppLocalization.string("Opening…"))
+                            .scaledFont(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .accessibilityElement(children: .combine)
+                } else {
+                    // The chat's own composer, writing to this chat (stage 3).
+                    ComposerBar(appState: appState, chat: KeptComposerChat(chat, appState: appState))
+                        .id(KeptChatComposerIdentity(dashboardID: chat.dashboardID, profile: chat.profile, sessionIDs: chat.sessionIDs))
+                }
             }
             // Its mic's lock and Pause, above its composer.
             .voiceMessageLockAccessoryHost(recorder: VoiceMessageRecorder.shared)
@@ -122,16 +159,19 @@ private struct V2BesideChatPaneContent: View, Equatable {
     }
 }
 
-/// A kept chat's Predictive row (stage 4c): it follows the chat's last row,
+/// A kept chat's Predictive asks (stage 4c): it follows the chat's last row,
 /// its turn and the scene, so a reply that settles is asked about, and
-/// redraws on its own rather than the whole pane (#3180).
-private struct KeptChatPredictiveRow: View {
+/// redraws on its own rather than the whole pane (#3180). It draws nothing:
+/// the strip is ComposerBar's predictiveStrip, inside the composer.
+struct KeptChatPredictiveWatcher: View {
     let chat: BackgroundChat
     let appState: AppState
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        PredictiveRow(store: chat.state.predictive, appState: appState, keptChat: chat)
+        Color.clear
+            .frame(height: 0)
+            .accessibilityHidden(true)
             .onAppear { appState.updateKeptChatPredictive(chat) }
             .onDisappear { appState.keptChatPredictiveLeft(chat) }
             .onChange(of: chat.state.messages.last?.id) { _, _ in appState.updateKeptChatPredictive(chat) }
@@ -154,6 +194,7 @@ private struct V2BesideChatPaneHeader: View {
     let dashboardBadge: V2DashboardBadge?
     let windowKey: String?
     let inWorkPanel: Bool
+    let inStudioRoom: Bool
     let canMoveToWindow: Bool
     /// Held for the buttons, not observed.
     let appState: AppState
@@ -208,6 +249,18 @@ private struct V2BesideChatPaneHeader: View {
                 .accessibilityLabel(AppLocalization.string("Open Chat"))
                 .accessibilityHint(AppLocalization.string("Opens this workstream's chat in place of the Agent Chat, with its cards and the full composer.", table: .chat))
                 .accessibilityIdentifier("workBeside.open")
+            } else if inStudioRoom {
+                Button {
+                    Haptics.selection()
+                    appState.openStudioRoomChatInChats()
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(AppLocalization.string("Open Chat"))
+                .accessibilityHint(AppLocalization.string("Opens this chat in your chats, with its cards and approvals.", table: .chat))
+                .accessibilityIdentifier("studioRoom.open")
             } else if let windowKey {
                 Button {
                     Haptics.selection()
@@ -370,6 +423,11 @@ private struct V2BesideChatRows: View {
     @ObservedObject var live: BesideChatLive.Chat
     let chat: BackgroundChat
     let gatewayResolver: GatewayMediaDataURLResolver
+    /// The rows a workstream's bot wrote, whose cards open here.
+    let workRows: [Int: WorkstreamBrief.Receipt]
+    /// False while a saved copy stands in for the chat: it scrolls, and its
+    /// cards wait for the chat it follows.
+    var takesTaps = true
     @Environment(\.v2Shell) private var shell
 
     /// The newest rows it draws: Swap shows the whole chat.
@@ -377,6 +435,8 @@ private struct V2BesideChatRows: View {
     /// Where the settled rows' boards go, worked out again only when those
     /// rows change, not for each streamed event (issue 3266).
     @State private var placement = LineBoards.PlacementMemo()
+    /// This chat's pictures, which a tapped one pages through.
+    @State private var imageGallery = ImageGallerySource()
 
     var body: some View {
         // Behind another tab the pane stays mounted: it draws no rows
@@ -398,6 +458,9 @@ private struct V2BesideChatRows: View {
         let boards = placement.placement(in: settled)
         let hidden = boards.hiddenRows
         let liveThoughts = BesideChatTurn.runningThoughts(in: settled, isRunning: isRunning)
+        imageGallery.update { [gatewayResolver, chat] in
+            ChatImageGallery.items(in: state.messages, resolver: gatewayResolver, keptChat: chat)
+        }
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 ForEach(hidden.isEmpty ? settled : settled.filter { !hidden.contains($0.id) }) { row in
@@ -406,17 +469,23 @@ private struct V2BesideChatRows: View {
                         // turn still runs, so Open thinking's While running
                         // keeps it open, as the chat on screen does.
                         ThinkingCard(message: row, live: true)
+                            .allowsHitTesting(false)
                     } else {
+                        // Only a row with cards or files takes taps, and in it
+                        // only those (MessageBubble reads chatRowsKeptChat).
                         MessageBubble(message: row, gatewayResolver: gatewayResolver)
                             .equatable()
+                            .allowsHitTesting(takesTaps && BesideChatCards.takesTaps(row, boards: boards, workRows: workRows))
                     }
                 }
                 if let thinking = chat.liveThinkingRow {
                     // Only while its turn streams reasoning: Open thinking's While running opens it.
                     ThinkingCard(message: thinking, live: true, streaming: true)
+                        .allowsHitTesting(false)
                 }
                 if !state.streamingBuffer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     StreamingBubble(text: state.streamingBuffer, active: isRunning)
+                        .allowsHitTesting(false)
                 } else if isRunning {
                     ProgressView()
                         .controlSize(.small)
@@ -427,11 +496,57 @@ private struct V2BesideChatRows: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            // Nothing here acts on its chat: Swap opens it to act on.
-            .allowsHitTesting(false)
+            // Nothing here acts on its chat but its cards (Eric, 2026-12-23),
+            // which act on it: Swap opens it for the rest. Its files open to
+            // look at or play, which acts on no chat (Eric, 2026-12-24).
         }
         .defaultScrollAnchor(.bottom)
-        .chatRowsBeside(profile: chat.profile, isBusy: isRunning, boards: boards)
+        .environment(\.imageGallery, imageGallery)
+        .chatRowsBeside(profile: chat.profile, isBusy: isRunning, boards: boards, chat: chat)
+        // Its tool cards and running reply read files where its rows do.
+        .environment(\.gatewayMediaFiles, gatewayResolver)
+    }
+}
+
+/// The kept pane's cards and files, the only parts of its rows that take
+/// taps (Eric, 2026-12-23 and 2026-12-24).
+enum BesideChatCards {
+    /// Whether `row` takes taps in the pane at all.
+    static func takesTaps(_ row: ChatMessage, boards: LineBoards.Placement,
+                          workRows: [Int: WorkstreamBrief.Receipt] = [:]) -> Bool {
+        holdsFiles(row) || holdsCards(row, boards: boards, workRows: workRows)
+    }
+
+    /// Whether `row` may draw a picture or a file to open: one a reply
+    /// attached (`MEDIA:`), or one sent with a message. A cheap look, not a
+    /// parse, as it's asked on every redraw: the row's own views take taps
+    /// only where one is drawn. Not a failed turn's row, which draws its
+    /// error card, whose buttons act on the chat on screen, nor a steer,
+    /// which draws no files, nor a call's note, whose card opens a chat.
+    static func holdsFiles(_ row: ChatMessage) -> Bool {
+        switch row.role {
+        case .user: return !row.isSteer && row.attachments?.isEmpty == false
+        case .assistant, .partial: return row.turnFailure == nil && ChatImageGallery.mayHoldPictures(row.content)
+            && VoiceJobLinkNote(text: row.content) == nil
+        default: return false
+        }
+    }
+
+    /// Whether `row` draws cards in the pane: Hermes' conduit_show with its
+    /// board, a reply that writes a card or whose lines place boards the
+    /// pane holds, or a workstream's card, which opens for the rest of its
+    /// words: its result, or what its bot told it (`workRows`).
+    static func holdsCards(_ row: ChatMessage, boards: LineBoards.Placement,
+                           workRows: [Int: WorkstreamBrief.Receipt] = [:]) -> Bool {
+        if row.role == .user {
+            return WorkstreamBrief.shown(row, rows: workRows) != nil || WorkstreamBrief.pieces(row, rows: workRows) != nil
+        }
+        if row.role == .system, row.displayKind == "internal_notification" { return WorkResultNote.parse(row.content) != nil }
+        if row.role == .tool, let tool = row.tool {
+            return ClarifyActivity.historyRecord(for: tool, rowID: row.id) == nil && RichBoard.board(for: tool) != nil
+        }
+        if row.role == .assistant, TranscriptDirectives.writesCard(row.content) { return true }
+        return boards.placed[row.id]?.contains { boards.shown[$0] != nil } == true
     }
 }
 

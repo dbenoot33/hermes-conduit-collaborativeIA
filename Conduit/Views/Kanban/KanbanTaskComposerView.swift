@@ -19,6 +19,7 @@ struct KanbanTaskComposerView: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @Environment(KanbanStore.self) private var store
     @EnvironmentObject private var appState: AppState
+    @Environment(\.readsFarTasks) private var readsFarTasks
     @Environment(\.dismiss) private var dismiss
 
     let initialStatus: String
@@ -95,13 +96,17 @@ struct KanbanTaskComposerView: View {
                 seedWorkspaceFromBoard()
             }
             .sheet(isPresented: $showModelSheet) {
-                KanbanModelOverrideSheet(value: modelOverrideBinding)
+                KanbanModelOverrideSheet(
+                    value: modelOverrideBinding,
+                    profile: draft.assignee.requestValue(resolvedDefaultAssignee: resolvedDefaultAssignee)
+                )
                     .environment(store)
                     .environmentObject(appState)
                     .foldAwareDetents([.medium, .large])
             }
             .sheet(isPresented: $showSkillsSheet) {
                 KanbanSkillsPickerSheet(selected: skillsBinding)
+                    .environment(\.readsFarTasks, readsFarTasks)
                     .environmentObject(appState)
                     .foldAwareDetents([.medium, .large])
             }
@@ -467,6 +472,8 @@ struct KanbanModelOverrideSheet: View {
     @Environment(KanbanStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Binding var value: TaskModelOverride
+    /// The profile that runs the task; nil while it has none.
+    let profile: String?
 
     @State private var providers: [KanbanModelProviderOption] = []
     /// The roster shown is the one kept from last time (#1533): its models
@@ -480,6 +487,11 @@ struct KanbanModelOverrideSheet: View {
     @State private var loadFailed = false
     @State private var customProvider = ""
     @State private var customModel = ""
+    /// The models of the profile that runs the task: the plugin's roster
+    /// names models alone, not the reasoning levels each one takes. With
+    /// the profile they were read for, so a task reassigned meanwhile
+    /// offers every level until the new one's are in.
+    @State private var profileProviders: (profile: String, rows: [ProviderInfo])?
 
     private var inheritCopy: String { AppLocalization.string("Inherit from profile", table: .tasks) }
 
@@ -523,6 +535,12 @@ struct KanbanModelOverrideSheet: View {
                 }
             }
             .task { await loadOptions() }
+            .task(id: profile) {
+                guard let profile else { return }
+                let rows = await store.modelProviders(of: profile)
+                guard !Task.isCancelled else { return }
+                profileProviders = (profile, rows)
+            }
             .onAppear {
                 seedCustomFields()
                 showKept()
@@ -534,12 +552,14 @@ struct KanbanModelOverrideSheet: View {
     /// roster, nothing comes or goes when the plugin answers, and its
     /// models wait for that answer.
     private var chooserCatalog: ModelChooserCatalog {
-        ModelChooserCatalog(
+        let assignees = profileProviders.flatMap { $0.profile == profile ? $0.rows : nil } ?? []
+        return ModelChooserCatalog(
             providers: providers.map { option in
                 ProviderInfo(
                     name: option.slug,
                     models: option.models.map { ModelInfo(id: $0, label: nil, reasoningCapable: false) },
-                    displayName: option.label
+                    displayName: option.label,
+                    reasoningCapabilities: assignees.row(named: option.slug)?.reasoningCapabilities ?? [:]
                 )
             },
             loaded: showsKept || optionsAnswered,
@@ -635,6 +655,8 @@ struct KanbanSkillsPickerSheet: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
+    /// On Tasks' Board: the board Tasks shows may be another dashboard's.
+    @Environment(\.readsFarTasks) private var readsFarTasks
     @Binding var selected: [String]
 
     @State private var query = ""
@@ -643,9 +665,15 @@ struct KanbanSkillsPickerSheet: View {
     /// The skills Capabilities last read, while they're this dashboard's
     /// and profile's: another dashboard's names are no suggestion here.
     /// Kept on the phone, so they're here before Capabilities opens (#1533).
+    /// Tasks showing another dashboard's board reads that one's (none
+    /// kept here: only names typed in).
     private var availableSkills: [CapabilitySkill] {
-        appState.capabilitiesAreCurrent ? appState.skills : []
+        let read = { appState.capabilitiesAreCurrent ? appState.skills : [] }
+        return readsFarTasks ? appState.readingTasksRuntime(read) : read()
     }
+
+    /// Showing another dashboard's board, the screen's kept skills aren't shown.
+    private var showsFarBoard: Bool { readsFarTasks && appState.tasksScope != nil }
 
     var body: some View {
         NavigationStack {
@@ -704,7 +732,7 @@ struct KanbanSkillsPickerSheet: View {
                 }
             }
         }
-        .onAppear { appState.showKeptCapabilities() }
+        .onAppear { if !showsFarBoard { appState.showKeptCapabilities() } }
     }
 
     private func isSelected(_ name: String) -> Bool {

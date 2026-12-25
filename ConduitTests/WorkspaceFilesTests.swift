@@ -424,6 +424,11 @@ extension HermesVoiceGatewayTimeoutTests {
         XCTAssertEqual(appState.absoluteWorkspacePath("/etc/hosts"), "/etc/hosts")
         XCTAssertEqual(appState.absoluteWorkspacePath("~/x.txt"), "~/x.txt")
         XCTAssertEqual(appState.absoluteWorkspacePath("C:\\work\\a.md"), "C:\\work\\a.md")
+        appState.runtime.cwd = "/w/odd\\"
+        XCTAssertEqual(appState.absoluteWorkspacePath("docs/a.md"), "/w/odd\\/docs/a.md", "a POSIX name may end in a backslash")
+        appState.runtime.cwd = "C:\\work\\"
+        XCTAssertEqual(appState.absoluteWorkspacePath("a.md"), "C:\\work\\a.md")
+        appState.runtime.cwd = "/home/me/app/"
 
         appState.revealWorkspaceFile("docs/a.md", line: 3)
         XCTAssertEqual(appState.workspaceReveal?.path, "/home/me/app/docs/a.md")
@@ -588,6 +593,121 @@ extension HermesVoiceGatewayTimeoutTests {
         XCTAssertTrue(AppState.folderHasProjectIdea([WorkspaceEntry(name: "idea.MD", path: "/p/idea.MD", isDirectory: false)]))
         XCTAssertFalse(AppState.folderHasProjectIdea([WorkspaceEntry(name: "README.md", path: "/p/README.md", isDirectory: false)]))
         XCTAssertFalse(AppState.folderHasProjectIdea([]))
+    }
+
+    /// Issue 4255: after a dateless save the draft takes the saved words as
+    /// its baseline before the forced reload, so text typed back to the
+    /// pre-save words is still a change, and only the draft the save
+    /// started from takes the recovered date. A draft discarded and
+    /// reopened meanwhile keeps its own baseline.
+    func testADatelessSaveRebasesOnlyTheDraftItStartedFrom() {
+        let path = "/w/notes.md"
+        let readAt = Date(timeIntervalSince1970: 100)
+        let recoveredAt = Date(timeIntervalSince1970: 200)
+        var draft = WorkspaceFileDraft(text: "saved words", original: "pre-save words",
+                                       readAt: readAt, resolvedPath: path)
+        let startedID = draft.id
+        let confirmation = draft
+        // Typed back to the file's pre-save words while the save and its
+        // reload waited: rebasing on the host's saved text keeps it changed.
+        draft.text = "pre-save words"
+        XCTAssertNotEqual(draft, confirmation, "a Replace confirmation cannot authorize edited words")
+        let rebased = draft.acceptingSavedText("saved words", startedBy: startedID, readAt: readAt)
+        XCTAssertEqual(rebased?.text, "pre-save words")
+        XCTAssertEqual(rebased?.original, "saved words")
+        XCTAssertEqual(rebased?.changed, true, "typed-back words are still the user's change during recovery")
+        let recovered = rebased?.acceptingSavedText("saved words", startedBy: startedID, readAt: recoveredAt)
+        XCTAssertEqual(recovered?.readAt, recoveredAt)
+        XCTAssertEqual(recovered?.id, startedID)
+        XCTAssertEqual(recovered?.text, "pre-save words")
+
+        // Discarded and reopened while the save or its reload waited: the
+        // old save's baseline and recovered date never apply to it.
+        let reopened = WorkspaceFileDraft(text: "new draft", original: "pre-save words",
+                                          readAt: readAt, resolvedPath: path)
+        XCTAssertNotEqual(reopened.id, startedID)
+        XCTAssertNotEqual(WorkspaceFileDraft(text: confirmation.text, original: confirmation.original,
+                                             readAt: readAt, resolvedPath: path), confirmation,
+                          "reopening the same words also retires a Replace confirmation")
+        XCTAssertNil(reopened.acceptingSavedText("saved words", startedBy: startedID, readAt: recoveredAt))
+        XCTAssertNil(reopened.acceptingSavedText("saved words", startedBy: startedID, readAt: readAt))
+        XCTAssertEqual(reopened.original, "pre-save words")
+        XCTAssertEqual(reopened.readAt, readAt)
+        XCTAssertEqual(reopened.changed, true)
+    }
+
+    /// desktop#2498: words typed back to the original while a save carries
+    /// others are the user's change, so closing the file asks first.
+    func testWordsTypedBackDuringASaveAreUnsavedUntilItEnds() {
+        var draft = WorkspaceFileDraft(text: "original", original: "original", readAt: nil, resolvedPath: "/w/notes.md")
+        XCTAssertFalse(draft.hasUnsavedWords(during: nil), "nothing typed")
+
+        draft.text = "changed"
+        let save = WorkspaceFileSave(draftID: draft.id, text: draft.text)
+        XCTAssertTrue(draft.hasUnsavedWords(during: save), "a save can still fail")
+
+        draft.text = "original"
+        XCTAssertTrue(draft.hasUnsavedWords(during: save), "the host is getting the other words")
+        XCTAssertFalse(draft.hasUnsavedWords(during: nil), "a save that failed left the original there")
+
+        let unchanged = WorkspaceFileSave(draftID: draft.id, text: "original")
+        XCTAssertFalse(draft.hasUnsavedWords(during: unchanged), "the save carries these words")
+        let reopened = WorkspaceFileDraft(text: "original", original: "original", readAt: nil, resolvedPath: "/w/notes.md")
+        XCTAssertFalse(reopened.hasUnsavedWords(during: save), "another draft's save")
+    }
+
+    /// Issue 5372: a save that failed without a refusal may be on the host.
+    /// Until the file says, the words it carried are what other text is
+    /// compared with, the original included.
+    func testASaveThatMayHaveLandedKeepsAnUndoUnsaved() {
+        var draft = WorkspaceFileDraft(text: "original", original: "original", readAt: nil, resolvedPath: "/w/notes.md")
+        draft.unsettled = "changed"
+        XCTAssertTrue(draft.changed, "the host may have the other words")
+        XCTAssertTrue(draft.hasUnsavedWords(during: nil))
+
+        draft.text = "changed"
+        XCTAssertTrue(draft.changed, "the host may still have the original")
+
+        let settled = draft.acceptingSavedText("changed", startedBy: draft.id, readAt: nil)
+        XCTAssertNil(settled?.unsettled)
+        XCTAssertEqual(settled?.changed, false)
+
+        var document = WorkspaceDocumentEditing.Draft(original: "original", version: .now, resolvedPath: "/w/notes.md", text: "original")
+        XCTAssertFalse(document.hasChanges)
+        document.unsettled = "changed"
+        XCTAssertTrue(document.hasChanges)
+    }
+
+    func testTheFileReadAgainSaysWhatAFailedSaveLeft() async {
+        XCTAssertEqual(WorkspaceSaveOutcome(sent: "new", before: "old", now: "new"), .landed)
+        XCTAssertEqual(WorkspaceSaveOutcome(sent: "new", before: "old", now: "old"), .lost)
+        XCTAssertEqual(WorkspaceSaveOutcome(sent: "new", before: "old", now: "theirs"), .unknown)
+        XCTAssertEqual(WorkspaceSaveOutcome(sent: "new", before: "old", now: nil), .unknown)
+
+        XCTAssertEqual(WorkspaceSaveOutcome.unknown.unsettled(sent: "new", before: "old", earlier: nil), "new")
+        XCTAssertEqual(WorkspaceSaveOutcome.unknown.unsettled(sent: "old", before: "old", earlier: "new"), "new",
+                       "putting the original back can't be told either: the host may still have the other words")
+        XCTAssertNil(WorkspaceSaveOutcome.lost.unsettled(sent: "newer", before: "old", earlier: "new"))
+        XCTAssertNil(WorkspaceSaveOutcome.landed.unsettled(sent: "newer", before: "old", earlier: "new"))
+
+        for status in [400, 401, 403, 404, 409, 413, 422] {
+            XCTAssertTrue(WorkspaceSaveOutcome.refused(DashboardTicketBridgeError.http(status: status, detail: "")), "\(status)")
+        }
+        XCTAssertTrue(WorkspaceSaveOutcome.refused(DashboardTicketBridgeError.signInRequired))
+        XCTAssertTrue(WorkspaceSaveOutcome.refused(DashboardTicketBridgeError.requestFailed("not sent")))
+        for status in [0, 408, 500, 502, 504] {
+            XCTAssertFalse(WorkspaceSaveOutcome.refused(DashboardTicketBridgeError.http(status: status, detail: "")), "\(status)")
+        }
+        XCTAssertFalse(WorkspaceSaveOutcome.refused(DashboardTicketBridgeError.answeredAfterSwitch))
+        XCTAssertFalse(WorkspaceSaveOutcome.refused(WorkspaceFilesClient.Failure.malformed))
+
+        let answered = await WorkspaceSaveOutcome.readBack { "text" }
+        XCTAssertEqual(answered, "text")
+        let late = await WorkspaceSaveOutcome.readBack(within: .milliseconds(10)) { () async -> String? in
+            try? await Task.sleep(for: .seconds(5))
+            return "late"
+        }
+        XCTAssertNil(late, "a host that doesn't answer isn't waited for")
     }
 
     func testAFailedCreateFindsTheProjectHermesMadeAnyway() {

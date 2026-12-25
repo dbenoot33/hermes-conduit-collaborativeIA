@@ -17,6 +17,9 @@ struct PageSummary: Identifiable, Equatable, Hashable {
     /// The version a page opens on.
     let current: Int
     let versionCount: Int
+    /// A reply's card kept as a page (KeptCards), drawn as that card rather
+    /// than as HTML.
+    let isCard: Bool
 
     init?(_ raw: [String: Any]) {
         guard let id = raw["id"] as? String, PagesClient.isPageID(id) else { return nil }
@@ -29,6 +32,7 @@ struct PageSummary: Identifiable, Equatable, Hashable {
         let versions = raw["versions"] as? [[String: Any]]
         current = (raw["current"] as? NSNumber)?.intValue ?? versions?.compactMap { ($0["n"] as? NSNumber)?.intValue }.max() ?? 1
         versionCount = (raw["version_count"] as? NSNumber)?.intValue ?? versions?.count ?? 1
+        isCard = raw["kind"] as? String == "card"
     }
 }
 
@@ -84,6 +88,8 @@ struct PagesClient {
 
     let profile: String
     let request: Request
+    /// Its plugin writes a card's words and tables out (CardExportAccess).
+    var exports = false
 
     @MainActor
     func list() async throws -> [PageSummary] {
@@ -110,6 +116,33 @@ struct PagesClient {
         guard let html = (answer["value"] as? String) ?? (answer["html"] as? String),
               !html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw Failure.malformed }
         return html
+    }
+
+    /// Keeps a chat's card as a page: a new one, or the page the same card
+    /// was kept as before.
+    @MainActor
+    func keep(_ markup: String, sessionIDs: [String]) async throws -> PageMeta {
+        let answer = try await send(route(), "POST", ["markup": markup, "sessions": Array(sessionIDs.prefix(4))])
+        guard Self.isOK(answer), let meta = PageMeta(answer["page"] as? [String: Any] ?? [:]) else { throw Failure.malformed }
+        return meta
+    }
+
+    /// A card page's version, compiled; the current one without `version`.
+    @MainActor
+    func card(_ id: String, version: Int? = nil) async throws -> KeptCard {
+        try Self.kept(await send(route(id, "card", query: version.map { "v=\($0)" }), "GET"))
+    }
+
+    /// A card page with its live values asked again, unless they're younger
+    /// than `maxAge` seconds.
+    @MainActor
+    func refresh(_ id: String, maxAge: TimeInterval) async throws -> KeptCard {
+        try Self.kept(await send(route(id, "refresh"), "POST", ["max_age": maxAge]))
+    }
+
+    private static func kept(_ answer: [String: Any]) throws -> KeptCard {
+        guard isOK(answer), let card = KeptCard(answer["page"] as? [String: Any] ?? [:]) else { throw Failure.malformed }
+        return card
     }
 
     @MainActor
@@ -166,6 +199,17 @@ struct PagesClient {
     /// An answer without `ok`, or with it true, is the host's answer.
     private static func isOK(_ answer: [String: Any]) -> Bool {
         answer["ok"] as? Bool ?? true
+    }
+
+    /// The only Pages endpoint whose successful response can be raw HTML.
+    static func isHTMLRoute(_ route: String, serving version: Int) -> Bool {
+        guard let parts = URLComponents(string: route) else { return false }
+        for item in parts.queryItems ?? [] where item.name == "v" {
+            guard item.value == String(version) else { return false }
+        }
+        let resource = parts.percentEncodedPath
+        guard resource.hasPrefix(path + "/"), resource.hasSuffix("/html") else { return false }
+        return isPageID(String(resource.dropFirst(path.count + 1).dropLast("/html".count)))
     }
 
     /// The host's page ids: a slug and a suffix, `[a-z0-9-]{3,64}`.
@@ -241,6 +285,12 @@ final class PagesListModel: ObservableObject {
     /// the time the host deleted it (`.max` until it has): that read, or an
     /// older one, may answer with the page still listed.
     private var removed: [PageRow.ID: Int] = [:]
+    private var pendingDeletes: Set<PageRow> = []
+
+    struct ReloadReceipt {
+        fileprivate let generation: Int
+        fileprivate let answered: Set<PageSource>
+    }
     /// Counts the resets, so a delete that answers after one leaves the
     /// next dashboard's list alone.
     private var resets = 0
@@ -276,10 +326,34 @@ final class PagesListModel: ObservableObject {
         }
     }
 
+    /// Discovery and refresh take the same path. An unanswered capability
+    /// request isn't an authoritative empty list (including on pull-to-refresh).
+    func reloadAvailablePages(in app: AppState) async {
+        if app.isConnected, app.notifierPlugin.state == .unknown {
+            let visit = app.dashboardSwitchGeneration
+            let before = generation
+            await app.refreshNotifierPluginStatusOnce()
+            guard !Task.isCancelled, visit == app.dashboardSwitchGeneration, before == generation else { return }
+        }
+        let stores = app.pageSources
+        if stores.isEmpty, app.notifierPlugin.state == .unknown {
+            reset()
+            // Nothing here says why: the dashboard may be up and only its
+            // plugin's status unanswered.
+            phase = .failed(AppLocalization.string("Hermes didn’t answer. Pull down or try again.", table: .chat))
+            return
+        }
+        await reloadPages(stores, in: app)
+    }
+
     /// Reads every store again; a refresh keeps the rows it shows until the
     /// stores answer. A store that can't be read keeps the rows it showed,
     /// and the list fails only when none answered.
     func reload(_ sources: [PageSource], client: (PageSource) -> PagesClient) async {
+        _ = await reloadWithReceipt(sources, client: client)
+    }
+
+    func reloadWithReceipt(_ sources: [PageSource], client: (PageSource) -> PagesClient) async -> ReloadReceipt? {
         generation += 1
         let reading = generation
         if self.sources != sources {
@@ -289,28 +363,41 @@ final class PagesListModel: ObservableObject {
         if rows.isEmpty { phase = .loading }
         var read: [PageRow] = []
         var failure: Error?
-        var answered = 0
+        var answered: Set<PageSource> = []
         for source in sources {
             do {
                 let pages = try await client(source).list()
-                guard reading == generation else { return }
+                guard reading == generation, !Task.isCancelled else { return nil }
                 read += pages.map { PageRow(source: source, page: $0, listing: resets) }
-                answered += 1
+                answered.insert(source)
             } catch {
-                guard reading == generation, !(error is CancellationError) else { return }
+                guard reading == generation, !Task.isCancelled, !(error is CancellationError) else { return nil }
                 failure = failure ?? error
                 read += rows.filter { $0.source == source }
             }
         }
-        guard reading == generation else { return }
+        guard reading == generation, !Task.isCancelled else { return nil }
         rows = Self.newestFirst(read.filter { (removed[$0.id] ?? 0) < reading })
         // A read begun after a delete is the host's word on that page.
         removed = removed.filter { $0.value >= reading }
-        if let failure, answered == 0 {
+        if let failure, answered.isEmpty {
             phase = .failed(Self.describe(failure))
         } else {
             phase = .loaded
         }
+        return ReloadReceipt(generation: reading, answered: answered)
+    }
+
+    /// An empty array is an authoritative empty listing. Nil means keep
+    /// the widget's last snapshot rather than publishing an optimistic one.
+    func widgetPages(for profile: String, after receipt: ReloadReceipt?) -> [PageSummary]? {
+        func isActive(_ source: PageSource) -> Bool {
+            source.dashboardID == nil && source.profile == profile
+        }
+        guard let receipt, receipt.generation == generation,
+              receipt.answered.contains(where: isActive),
+              !pendingDeletes.contains(where: { isActive($0.source) }) else { return nil }
+        return rows.filter { isActive($0.source) }.map(\.page)
     }
 
     /// Takes the page off the list at once; it comes back if the host
@@ -331,8 +418,10 @@ final class PagesListModel: ObservableObject {
         // it out while the delete is under way, and those begun by the time
         // it finished do after.
         removed[row.id] = .max
+        pendingDeletes.insert(row)
         rows.remove(at: index)
         let began = resets
+        defer { if began == resets { pendingDeletes.remove(row) } }
         do {
             try await client.delete(row.page.id)
             if began == resets { removed[row.id] = generation }
@@ -357,6 +446,7 @@ final class PagesListModel: ObservableObject {
         rows = []
         sources = []
         removed = [:]
+        pendingDeletes = []
         phase = .idle
     }
 

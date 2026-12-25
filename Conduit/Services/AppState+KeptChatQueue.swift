@@ -11,7 +11,7 @@ extension AppState {
     /// moves from its rows to the dock once the queue lists it.
     func readKeptChatQueue(_ chat: BackgroundChat, client sender: HermesClient, target: String) async {
         guard sender.speaksSessionAuthority,
-              let rows = try? await sender.queuedPrompts(target, profile: chat.profile) else { return }
+              let rows = try? await sender.queuedPrompts(target, profile: keptChatRunsIn(chat)) else { return }
         applyKeptChatQueue(chat, rows: rows, target: target)
     }
 
@@ -105,6 +105,35 @@ extension AppState {
         }
     }
 
+    /// Steer or Interrupt on one of `chat`'s queued messages while During a
+    /// response is Queue, as `sendQueuedPrompt(_:as:)` does for the open
+    /// chat. Words that don't go wait in the chat's box.
+    func sendKeptChatQueuedPrompt(_ chat: BackgroundChat, _ row: QueuedPrompt, as mode: BusyInputMode) async {
+        if mode == .steer, row.canSendNow {
+            await sendKeptChatQueuedPromptNow(chat, row)
+            return
+        }
+        let words = AuthorityQueueAlternates.words(row)
+        guard !words.isEmpty, let sessionID = chat.state.authorityQueue.sessionID else { return }
+        // Settled before the row leaves: the pane may go while it's out.
+        let putWordsBack = keptChatWordsHome(chat, target: sessionID)
+        // A withdrawal with no answer may have gone: its words wait in the box.
+        guard await keptChatQueueAction(chat, row, onUnreachable: {
+            HermesClient.forgetUnansweredSubmission(row.inputID, for: sessionID)
+            self.act(on: chat) { _ = self.takeQueuedSendRow(admissionID: row.admissionID) }
+            putWordsBack(words)
+        }, { client, sessionID in
+            _ = try await client.cancelQueuedPrompt(sessionID, admissionID: row.admissionID)
+            HermesClient.forgetUnansweredSubmission(row.inputID, for: sessionID)
+            self.act(on: chat) {
+                _ = self.takeQueuedSendRow(admissionID: row.admissionID)
+                self.authorityQueue.drop(row.admissionID)
+            }
+        }) else { return }
+        if await sendInKeptChat(chat, text: words, busyMode: mode, returnsWordsIfItsPaneWent: false) { return }
+        putWordsBack(words)
+    }
+
     /// Lets go of a turn of `chat`'s a restart cut off: Hermes never runs
     /// it again, and the messages behind it go on.
     @discardableResult
@@ -162,10 +191,8 @@ extension AppState {
                 store.notice = AppLocalization.string("Hermes isn't connected. Try again once it is.")
                 return false
             }
-            // A sibling profile's chat: its queue verbs name its profile.
-            if !profilesMatch(client.profile ?? "default", chat.profile) {
-                client.noteSessionProfile(chat.profile, for: [sessionID])
-            }
+            // Its queue verbs name the profile it runs in.
+            noteKeptChatProfile(chat, for: sessionID, on: client)
             if clearsNotice { store.notice = nil }
             store.setWorking(row.admissionID, true)
             defer { store.setWorking(row.admissionID, false) }

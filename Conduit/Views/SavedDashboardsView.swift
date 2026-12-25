@@ -41,6 +41,14 @@ struct SavedDashboardsSettingsDetail: View {
                 Text(AppLocalization.string("Switch between your saved Hermes dashboards. Each dashboard keeps its own sign-in and cookies on this device. Touch and hold one to rename it.", table: .connection))
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
+                if appState.savedDashboardsUnsaved {
+                    // The store refused the write (issue 4710): what's here may not be what opens next time.
+                    Label(AppLocalization.string("Conduit couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to Conduit.", table: .connection),
+                          systemImage: "exclamationmark.triangle.fill")
+                        .scaledFont(.footnote)
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("settings.dashboards-unsaved")
+                }
                 ForEach(rows) { row in
                     rowView(row)
                 }
@@ -227,9 +235,10 @@ struct SavedDashboardsSettingsDetail: View {
 
     private func removeDashboard(_ row: SavedDashboardRowModel) {
         let wasActive = row.isActive
-        appState.removeDashboard(row.dashboard.id)
+        let removed = appState.removeDashboard(row.dashboard.id)
         rebuildRows()
-        if wasActive { close() }
+        // A removal the store refused keeps it, and the page says so.
+        if removed, wasActive { close() }
     }
 }
 
@@ -247,10 +256,9 @@ struct SavedDashboardRowModel: Identifiable {
     static func rows(_ appState: AppState) -> [SavedDashboardRowModel] {
         appState.savedDashboardRegistry.dashboards.map { dashboard in
             let id = dashboard.id
-            let hasAuth = id == appState.activeDashboardID
-                || KeychainHelper.loadCredentials(dashboardID: id) != nil
-                || KeychainHelper.loadConnection(dashboardID: id) != nil
-                || KeychainHelper.loadNativeOAuthTokens(dashboardID: id) != nil
+            // As switching reads it: a password saved for another address
+            // isn't this one's (issue 4710).
+            let hasAuth = id == appState.activeDashboardID || appState.hasSavedSignIn(dashboardID: id)
             return SavedDashboardRowModel(
                 dashboard: dashboard,
                 isActive: id == appState.activeDashboardID,
@@ -324,7 +332,7 @@ struct SavedDashboardRowLabel: View {
         if row.isActive {
             // Connected once the socket is up: the switch itself still
             // reads the chat list after that.
-            if Self.showsConnecting(isConnecting: appState.isConnecting, isSwitching: isSwitching, isConnected: appState.isConnected) {
+            if Self.showsConnecting(isConnecting: appState.isConnecting && appState.networkPathUsable, isSwitching: isSwitching, isConnected: appState.isConnected) {
                 return AppLocalization.string("Connecting…")
             }
             return appState.isConnected
@@ -353,7 +361,7 @@ struct SavedDashboardRowLabel: View {
 
     private var statusColor: Color {
         if row.isActive {
-            if Self.showsConnecting(isConnecting: appState.isConnecting, isSwitching: isSwitching, isConnected: appState.isConnected) {
+            if Self.showsConnecting(isConnecting: appState.isConnecting && appState.networkPathUsable, isSwitching: isSwitching, isConnected: appState.isConnected) {
                 return .orange
             }
             return appState.isConnected ? .green : .red

@@ -262,6 +262,38 @@ extension GroupChatModelsTests {
     }
 
     @MainActor
+    func testCopyGapKeepsRosterFromEitherPageAndRetriesAFailedTail() async throws {
+        for (inDelta, fail) in [(true, false), (false, false), (true, true), (false, true)] {
+            let routes = CopiesRoutes(copies: [copiesCopy(lastSeq: 1)])
+            routes.events = [copiesEvent(1)]
+            routes.people = ["ok": true, "people": [[String: Any]]()]
+            let app = try copiesAppState(routes)
+            copiesConnect(app)
+            app.applyNotifierPluginReport(copiesPluginReport)
+            await app.refreshGroupChatSupport()
+            let copy = try XCTUnwrap(app.linkedRoomCopyRows.first)
+            await app.openRoomCopy(copy)
+            defer { app.closeGroupRoom() }
+            await copiesWait("opening people", until: { !routes.peopleReads.isEmpty })
+            let before = routes.peopleReads.count
+            routes.events = [copiesEvent(3, kind: inDelta ? "room.members_changed" : "room.updated")]
+            routes.replacementTail = [copiesEvent(4, kind: (inDelta || fail) ? "room.updated" : "room.members_changed")]
+            routes.failTail = fail
+            await app.pollActiveRoom()
+            await copiesWait("gap people", until: { !app.activeRoomPeopleRereading })
+            XCTAssertEqual(routes.peopleReads.count, before + 1)
+            if fail {
+                XCTAssertEqual(app.activeRoomReplay.cursor, 1)
+                routes.failTail = false
+                routes.events = [copiesEvent(3, kind: "room.updated")]
+                await app.pollActiveRoom()
+                XCTAssertEqual(routes.peopleReads.count, before + 1)
+            }
+            XCTAssertEqual(app.activeRoomReplay.cursor, 4)
+        }
+    }
+
+    @MainActor
     func testACopyOpensFromItsLogAndPollsAfterTheCursor() async throws {
         let routes = CopiesRoutes(copies: [copiesCopy(lastSeq: 2)])
         routes.events = [copiesEvent(1, kind: "message.user", actor: ["kind": "user", "id": "furina"]), copiesEvent(2)]
@@ -534,6 +566,7 @@ extension GroupChatModelsTests {
     @MainActor
     func testDeletingAnEndedCopyForgetsEachAgentsChatsThenTheCopy() async throws {
         let routes = CopiesRoutes(copies: [copiesCopy(status: "ended", reason: "disbanded")])
+        routes.events = [copiesEvent(1)]
         routes.invites = [
             ["room_id": "conduit-9", "link": "lk1a2b3c4d5e6f", "name": "Zoo trip", "status": "ended", "from": "Furina",
              "reason": "disbanded",
@@ -546,9 +579,20 @@ extension GroupChatModelsTests {
         await appState.refreshGroupChatSupport()
         let copy = try XCTUnwrap(appState.linkedRoomCopyRows.first)
         await appState.openRoomCopy(copy)
+        // What the phone keeps of it goes too, and closing its room screen
+        // doesn't keep it again.
+        let dashboardID = try XCTUnwrap(appState.activeDashboardID)
+        let route = AppState.KeptRoute.groupRoomLog(copy.id)
+        let store = appState.offlineChatCache
+        defer { store.removeDashboard(dashboardID) }
+        appState.keepOpenRoomOnPhone()
+        store.waitForPendingWrites()
+        XCTAssertNotNil(store.keptAnswer(route, dashboardID: dashboardID, profile: AppState.KeptRoute.everyProfile))
 
         let result = await appState.deleteLinkedRoomCopy(copy)
         XCTAssertEqual(result, .deleted)
+        store.waitForPendingWrites()
+        XCTAssertNil(store.keptAnswer(route, dashboardID: dashboardID, profile: AppState.KeptRoute.everyProfile))
         XCTAssertEqual(routes.deletes, [
             "/api/plugins/conduit_push/rooms/sessions?room_id=conduit-9&profile=research",
             "/api/plugins/conduit_push/rooms/sessions?room_id=conduit-9",
@@ -557,6 +601,49 @@ extension GroupChatModelsTests {
         XCTAssertEqual(appState.linkedRoomCopyRows, [])
         XCTAssertEqual(appState.linkedRoomInviteRows, [], "its ended invite doesn't take its row back")
         XCTAssertNil(appState.activeRoomSurface, "its room screen closes")
+    }
+
+    /// A joined room opened offline on the phone's events reads who's who
+    /// once Hermes is back, as opening it online does.
+    @MainActor
+    func testACopyOpenedOfflineReadsItsPeopleOnceConnected() async throws {
+        let routes = CopiesRoutes(copies: [copiesCopy(lastSeq: 1)])
+        routes.events = [copiesEvent(1)]
+        routes.people = ["ok": true, "people": [[String: Any]]()]
+        let appState = try copiesAppState(routes)
+        copiesConnect(appState)
+        appState.applyNotifierPluginReport(copiesPluginReport)
+        await appState.refreshGroupChatSupport()
+        let dashboardID = try XCTUnwrap(appState.activeDashboardID)
+        let store = appState.offlineChatCache
+        defer { store.removeDashboard(dashboardID) }
+        let copy = try XCTUnwrap(appState.linkedRoomCopyRows.first)
+        await appState.openRoomCopy(copy)
+        await copiesWait("opening people", until: { !routes.peopleReads.isEmpty })
+        appState.isConnected = false
+        appState.closeGroupRoom()
+        store.waitForPendingWrites()
+
+        await appState.openRoomCopy(copy)
+        XCTAssertNotNil(appState.activeRoomSavedAt)
+        XCTAssertEqual(appState.activeRoomReplay.events.map(\.seq), [1])
+        let reads = routes.peopleReads.count
+
+        appState.isConnected = true
+        await appState.pollActiveRoom()
+        XCTAssertNil(appState.activeRoomSavedAt)
+        await copiesWait("people once connected", until: { routes.peopleReads.count > reads })
+        appState.closeGroupRoom()
+
+        // On a connection still up that doesn't answer, it opens on them too.
+        routes.failingLogReads = 1
+        await appState.openRoomCopy(copy)
+        XCTAssertEqual(appState.activeRoomReplay.events.map(\.seq), [1])
+        XCTAssertNotNil(appState.activeRoomSavedAt)
+        XCTAssertNil(appState.errorMessage)
+        await appState.pollActiveRoom()
+        XCTAssertNil(appState.activeRoomSavedAt)
+        appState.closeGroupRoom()
     }
 
     @MainActor
@@ -655,13 +742,20 @@ extension GroupChatModelsTests {
             list: { _ in (room.map { [$0] } ?? [], nil) },
             state: { _, _ in
                 guard let room else { throw URLError(.fileDoesNotExist) }
-                return (room, nil)
+                let snapshot = routes.ownState ?? room
+                routes.duringStateRead?()
+                return (snapshot, nil)
             },
-            log: { _, _, _, _ in
-                let events = routes.ownEvents
+            log: { _, _, _, limit in
+                if limit != nil, routes.failTail { throw URLError(.timedOut) }
+                let events = limit == nil ? routes.ownEvents : (routes.tail ?? routes.ownEvents)
                 let latest = events.last?.seq ?? 0
                 return GroupLogPage(events: events, cursor: latest, latestSeq: latest, hasMore: false,
                                     authorityGatewayID: "gw-a", authorityEpoch: 1)
+            },
+            send: { _, _, _, _, _ in
+                guard let event = routes.sent else { throw URLError(.badServerResponse) }
+                return GroupSendResult(event: event, accepted: true, driverStarted: false)
             },
             roomRoute: { path, method, body, timeout in try await routes.answer(path, method, body, timeout) }
         )
@@ -718,6 +812,11 @@ final class CopiesRoutes {
     var events: [[String: Any]] = []
     /// Your own room's log (`groups.log`).
     var ownEvents: [GroupEvent] = []
+    var ownState: GroupRoom?
+    var duringStateRead: (() -> Void)?
+    var tail: [GroupEvent]?
+    var failTail = false
+    var sent: GroupEvent?
     var invites: [[String: Any]] = []
     var approvals: [[String: Any]] = []
     var people: [String: Any] = ["ok": false]
@@ -727,6 +826,7 @@ final class CopiesRoutes {
     var failsInvites = false
     /// The next this many log reads fail.
     var failingLogReads = 0
+    var replacementTail: [[String: Any]]?
     private(set) var copiesReads = 0
     private(set) var logReads: [(since: Int, limit: Int)] = []
     private(set) var peopleReads: [String] = []
@@ -751,6 +851,7 @@ final class CopiesRoutes {
     /// The next people reads each wait this long, answering what the people
     /// were when they were asked.
     var peopleDelays: [Duration] = []
+    var holdPeople: (() async -> Void)?
     /// What `GET /rooms/copies/messages` lists, oldest first.
     var posts: [[String: Any]] = []
     /// What a post is answered: its status and error (sending until set).
@@ -766,6 +867,10 @@ final class CopiesRoutes {
     /// What `GET /rooms/chats` lists, and `PUT /rooms/chats`'s bodies.
     var roomChats: [[String: Any]] = []
     private(set) var roomChatPuts: [[String: Any]] = []
+    /// The reads of a chat's own record (`GET /api/sessions/{id}`), and
+    /// what they fail with (the chat is there until set).
+    private(set) var sessionReads: [String] = []
+    var sessionError: Error?
     /// The invite a leave answers.
     var leftInvite: [String: Any] = [
         "room_id": "conduit-9", "link": "lk1a2b3c4d5e6f", "name": "Zoo trip", "status": "left", "from": "Furina",
@@ -784,6 +889,11 @@ final class CopiesRoutes {
             roomChats.removeAll { $0["room_id"] as? String == body["room_id"] as? String }
             roomChats.append(chat)
             return ["ok": true, "chat": chat]
+        }
+        if path.hasPrefix("/api/sessions/"), method == "GET" {
+            sessionReads.append(path)
+            if let sessionError { throw sessionError }
+            return ["id": "chat-old"]
         }
         if method == "DELETE" {
             deletes.append(path)
@@ -804,6 +914,8 @@ final class CopiesRoutes {
                 failingLogReads -= 1
                 throw DashboardTicketBridgeError.http(status: 502, detail: "Bad gateway")
             }
+            if since == 0, failTail { throw URLError(.timedOut) }
+            let events = since == 0 ? (replacementTail ?? self.events) : self.events
             let page = Array(events.filter { ($0["seq"] as? Int ?? 0) > since }.prefix(limit))
             let latest = events.compactMap { $0["seq"] as? Int }.max() ?? 0
             let cursor = (page.last?["seq"] as? Int) ?? since
@@ -859,6 +971,7 @@ final class CopiesRoutes {
         if path.hasPrefix(RoomPeople.path) {
             peopleReads.append(path)
             let answer = people
+            await holdPeople?()
             if !peopleDelays.isEmpty {
                 try await Task.sleep(for: peopleDelays.removeFirst())
             }

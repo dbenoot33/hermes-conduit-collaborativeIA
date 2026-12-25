@@ -107,8 +107,10 @@ enum ServerCertificateInspector {
     }
 
     /// Reads each server trust challenge and cancels it, so this connection
-    /// never goes further than the handshake.
-    private final class TrustReader: NSObject, URLSessionDelegate, @unchecked Sendable {
+    /// never goes further than the handshake. A proxy that asks for a client
+    /// certificate gets the one chosen for it, as every other path to the
+    /// dashboard does, so the check doesn't call that server unreachable.
+    final class TrustReader: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         private let lock = NSLock()
         private var result: ServerCertificateCheck?
 
@@ -128,8 +130,28 @@ enum ServerCertificateInspector {
                 lock.lock()
                 result = check
                 lock.unlock()
+            } else if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodClientCertificate {
+                // A proxy that asks for this origin's client certificate
+                // gets it (mTLS), from the one answer every session uses.
+                let answer = ClientCertificateChallenge.resolution(for: challenge)
+                if answer.credential != nil {
+                    completionHandler(answer.disposition, answer.credential)
+                    return
+                }
             }
             completionHandler(.cancelAuthenticationChallenge, nil)
+        }
+
+        /// The async calls (`bytes(for:)`, `upload(for:)`) ask for the client
+        /// certificate here, per task, and never at the session level above:
+        /// without this their handshake fails before any request is sent.
+        func urlSession(
+            _ session: URLSession,
+            task: URLSessionTask,
+            didReceive challenge: URLAuthenticationChallenge,
+            completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+        ) {
+            urlSession(session, didReceive: challenge, completionHandler: completionHandler)
         }
     }
 }

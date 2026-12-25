@@ -123,7 +123,8 @@ final class LiveCallGapOnDeviceTranscriber: LiveCallGapTranscribing {
         guard case .ready = AppleOnDeviceSpeechTranscriber.currentAvailability() else { return nil }
         do {
             let words = try await transcriber.transcribe(audio).trimmingCharacters(in: .whitespacesAndNewlines)
-            return words.isEmpty ? nil : words
+            // With the person's dictation corrections made (issue 4858).
+            return words.isEmpty ? nil : DictationCorrections.apply(words)
         } catch {
             liveCallGapLogger.notice("A call's gap wasn't transcribed: \(String(describing: type(of: error)), privacy: .public)")
             return nil
@@ -137,6 +138,9 @@ enum LiveCallGap {
     static let transcriptionWait: Duration = .seconds(5)
     static let quotedCharacters = 1_200
 
+    /// Starts `note`: the user's words, not a result of any work.
+    static let notePrefix = "[While the connection was down"
+
     /// Tells the model what the user said while the call was reconnecting.
     /// Written for the model, so not localized.
     static func note(_ words: String) -> String {
@@ -144,7 +148,7 @@ enum LiveCallGap {
             .replacingOccurrences(of: "\"", with: "'")
             // Square brackets would close the note early.
             .replacingOccurrences(of: "[", with: "(").replacingOccurrences(of: "]", with: ")")
-        return "[While the connection was down, the user said this, as transcribed (it may have small mistakes): \"\(quoted)\". You didn't hear it before. If it needs an answer, answer it now; don't repeat it back.]"
+        return notePrefix + ", the user said this, as transcribed (it may have small mistakes): \"\(quoted)\". You didn't hear it before. If it needs an answer, answer it now; don't repeat it back.]"
     }
 
     /// Tells the model the user spoke while the call was down and the words

@@ -338,7 +338,7 @@ extension AppState {
         let turn = messages.index(after: userIndex)
         guard turn < messages.endIndex else { return nil }
         return messages[turn...].lastIndex {
-            $0.role == role && $0.content.trimmingCharacters(in: .whitespacesAndNewlines) == text
+            $0.role == role && $0.historyCommentary == nil && $0.content.trimmingCharacters(in: .whitespacesAndNewlines) == text
         }
     }
 
@@ -427,7 +427,8 @@ extension AppState {
             // copy below the steps (issue 4430).
             settledRowIndex = twinIndex
         } else if !displayContent.isEmpty,
-                  (isDistinctFailedCompletion || messages.last?.role != displayRole || messages.last?.content != displayContent) {
+                  (isDistinctFailedCompletion || messages.last?.historyCommentary != nil
+                    || messages.last?.role != displayRole || messages.last?.content != displayContent) {
             messages.append(ChatMessage(
                 id: resolvedMessageID,
                 role: displayRole,
@@ -453,14 +454,25 @@ extension AppState {
             // An ID-less duplicate completion whose text matched the last
             // assistant row settles onto that row without overwriting an
             // unrelated completion that carried a different ID.
-            settledRowIndex = messages.lastIndex(where: { $0.role == .assistant })
+            settledRowIndex = messages.lastIndex(where: { $0.isAssistantReply })
+        }
+
+        // The interim row the answer settled onto is the reply now.
+        if let rowIndex = settledRowIndex, messages[rowIndex].aside != nil {
+            messages[rowIndex].aside = nil
+            // Its time is the interim's: tools may have run since, so the
+            // turn's length is counted to now.
+            if messages[rowIndex].turnDuration == nil,
+               let start = messages[...rowIndex].last(where: \.startsATurn)?.timestamp {
+                messages[rowIndex].turnDuration = ChatStepTiming.elapsed(from: start, to: Date())
+            }
         }
 
         // A turn that ended on an error: its reply row draws the error card
         // (Turn errors), attached only to the row matched or created above.
         if let failure = turnFailure,
            let rowIndex = settledRowIndex,
-           messages[rowIndex].role == .assistant {
+           messages[rowIndex].isAssistantReply {
             messages[rowIndex].turnFailure = failure
         }
 
@@ -470,7 +482,7 @@ extension AppState {
            let rowID = (trimmedMessageID.flatMap { id in messages.last(where: { $0.id == id })?.id })
             ?? shownRowID.flatMap({ id in messages.contains { $0.id == id } ? id : nil })
             ?? settledRowIndex.flatMap({ index in messages.indices.contains(index) ? messages[index].id : nil })
-            ?? messages.last(where: { $0.role == .assistant })?.id {
+            ?? messages.last(where: { $0.isAssistantReply })?.id {
             messageReadAloudController.adoptLiveReply(sessionID: sessionId, messageID: rowID)
         }
         clearStreamingText()
@@ -550,13 +562,15 @@ extension AppState {
             flushStreamingPartial()
         }
         let id = "interim-\(Date().timeIntervalSince1970)"
-        messages.append(ChatMessage(
+        var note = ChatMessage(
             id: id,
             role: .assistant,
             content: content,
             timestamp: Self.localTimestamp(),
             author: actingProfile
-        ))
+        )
+        note.aside = .live
+        messages.append(note)
         shownChat.interimRowID = id
         shownChat.runningTurnNoteIDs.insert(id)
     }

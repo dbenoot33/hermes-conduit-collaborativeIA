@@ -200,17 +200,6 @@ final class ConnectionSetupUITests: XCTestCase {
         done.tap()
     }
 
-    private func openSetup(_ app: XCUIApplication) {
-        let serverField = app.textFields["login.server-url"]
-        XCTAssertTrue(serverField.waitForExistence(timeout: 10), "Login screen did not appear. Tree:\n\(app.debugDescription)")
-
-        let setup = app.buttons[Identity.connectionSetup]
-        XCTAssertTrue(setup.waitForExistence(timeout: 5), "Connection Setup entry point missing. Tree:\n\(app.debugDescription)")
-        if !setup.isHittable { app.swipeDown() }
-        XCTAssertTrue(pollHittability(of: setup, timeout: 5))
-        setup.tap()
-    }
-
     private func stepLabel(_ app: XCUIApplication, _ expected: String) {
         // Poll rather than assert once: during the NavigationStack push/pop
         // transition both steps can be mounted, so the first snapshot may
@@ -385,14 +374,9 @@ final class ConnectionSetupUITests: XCTestCase {
     /// uses (the login column insets by 24, the wizard by 16).
     private func tapCardWhitespace(_ app: XCUIApplication, on card: XCUIElement, side: CardProbeSide) {
         XCTAssertTrue(card.waitForExistence(timeout: 5), "Card not found. Tree:\n\(app.debugDescription)")
+        scrollToCard(card, in: app)
         let window = app.windows.firstMatch
         let bounds = window.frame
-        for _ in 0..<6 {
-            if card.isHittable { break }
-            // Scroll toward the card: a card below the fold needs a swipe up,
-            // one above it a swipe down.
-            if card.frame.midY > bounds.midY { app.swipeUp() } else { app.swipeDown() }
-        }
         XCTAssertTrue(card.isHittable, "Card was never reachable. Tree:\n\(app.debugDescription)")
         waitUntilSettled(card)
         let frame = card.frame
@@ -413,13 +397,4 @@ final class ConnectionSetupUITests: XCTestCase {
         app.textFields["login.server-url"]
     }
 
-    /// XCUIElement has no waitForHittability; poll isHittable on a deadline.
-    private func pollHittability(of element: XCUIElement, timeout: TimeInterval) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if element.isHittable { return true }
-            Thread.sleep(forTimeInterval: 0.1)
-        }
-        return element.isHittable
-    }
 }

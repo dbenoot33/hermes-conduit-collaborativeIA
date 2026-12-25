@@ -22,7 +22,8 @@ struct PlanLimitsOwner: Hashable {
 
 /// The quota as last read for one dashboard and profile.
 struct PlanLimitsRead: Equatable {
-    /// Nil until an answer is in (only the kept one may be).
+    /// Nil until an answer is in (only the kept one may be), and after
+    /// Delete Saved Chats took the one shown (`askedAt` kept for the pace).
     let quotas: [ProviderQuota]?
     /// When it was last asked for, answered or not: the reads' pace.
     let askedAt: Date
@@ -45,7 +46,7 @@ extension AppState {
 
     /// The dashboard and profile in scope: the one on screen, or a far
     /// chat's own inside its runtime's scope.
-    private var planLimitsOwnerInScope: PlanLimitsOwner {
+    var planLimitsOwnerInScope: PlanLimitsOwner {
         PlanLimitsOwner(dashboardID: activeDashboardID, profile: activeProfile)
     }
 
@@ -87,7 +88,30 @@ extension AppState {
     /// from another combined dashboard, so its Hermes' quota shows there.
     /// The kept answer stands in at once; a failed read leaves what was
     /// shown. Settings > Usage's own reads land here too (loadProviderQuotas).
-    func refreshPlanLimits(maxAge: TimeInterval) async {
+    ///
+    /// `afterChatOnScreen`: the ring's read goes once the chat on screen is
+    /// read back. Hermes answers one socket's requests one at a time, and
+    /// `model.options` asks every provider for its quota (a second on Eric's
+    /// host, 2026-12-17): sent as a return reconnected, the chat's resume
+    /// waited behind it. The kept dot stands in meanwhile.
+    func refreshPlanLimits(maxAge: TimeInterval, afterChatOnScreen: Bool = false) async {
+        if afterChatOnScreen {
+            // The kept dot shows while it waits (a fresh launch has none in
+            // memory yet), for a chat opened in place from another combined
+            // dashboard too: its own dashboard's kept answer, never counted
+            // as asked, so the read still goes.
+            // So do the reasoning levels its models take.
+            let owner = planLimitsOwnerOnScreen
+            if planLimits[owner] == nil || narrowedReasoning[owner] == nil, let dashboardID = owner.dashboardID,
+               let kept = offlineChatCache.keptAnswer(KeptRoute.providerQuotas, dashboardID: dashboardID, profile: owner.profile) {
+                if planLimits[owner] == nil {
+                    planLimits[owner] = PlanLimitsRead(quotas: ProviderQuota.list(from: kept), askedAt: .distantPast)
+                }
+                if narrowedReasoning[owner] == nil { noteReasoningLevels(in: kept, for: owner) }
+            }
+            await waitForChatOnScreenToSettle()
+            guard !Task.isCancelled else { return }
+        }
         switch chatRuntimeRoute {
         case .inScope:
             guard isConnected else { return }

@@ -78,11 +78,16 @@ struct PresentedComputer: Equatable {
     let name: String
     /// The bot asking, as the Bots list names it; empty for the main one.
     let bot: String
+    /// Run on this computer's ask (plugin `run-asks`, notifier#1958): may
+    /// the bot work on that computer (its commands and files)? Answered with
+    /// Allow Once, Allow in This Chat or Don't Allow, as on the computer.
+    let run: Bool
 
-    init(id: String, name: String, bot: String) {
+    init(id: String, name: String, bot: String, run: Bool = false) {
         self.id = id
         self.name = name
         self.bot = bot
+        self.run = run
     }
 
     init?(json: Any?) {
@@ -91,7 +96,7 @@ struct PresentedComputer: Equatable {
         else { return nil }
         let name = (entry["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let bot = (entry["bot"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        self.init(id: id, name: String(name.prefix(80)), bot: String(bot.prefix(80)))
+        self.init(id: id, name: String(name.prefix(80)), bot: String(bot.prefix(80)), run: entry["kind"] as? String == "run")
     }
 }
 
@@ -187,6 +192,10 @@ struct PresentedConfirm: Identifiable, Equatable {
     /// The Hermes profile that asked, whose exchange it came down in and
     /// whose answer it is (issue 4547).
     var profile: String
+    /// Another combined dashboard kept connected that asked, exchanged
+    /// through its kept connection with no switch (#4551's gap); nil for
+    /// the dashboard on screen's.
+    var farDashboard: UUID?
 
     init(id: String, title: String, preview: String, actionLabel: String,
          spokenYes: [String] = [], sessionID: String? = nil, expiresAt: Date? = nil, maps: PresentedMapsTarget? = nil,
@@ -213,15 +222,18 @@ struct PresentedConfirm: Identifiable, Equatable {
     /// Whether it has something to confirm: a Link's question doesn't.
     var canConfirm: Bool { link?.share ?? true }
 
-    /// The same confirmation: its id from the same profile.
+    /// The same confirmation: its id from the same profile of the same
+    /// dashboard.
     func isSame(as other: PresentedConfirm) -> Bool {
-        id == other.id && PresentedScreensSync.sameProfile(profile, other.profile)
+        id == other.id && PresentedScreensSync.sameProfile(profile, other.profile) && farDashboard == other.farDashboard
     }
 
-    /// Its panel's identity: the profile and the id, so a panel's typed
-    /// text and timer never carry over to another profile's of the same id.
+    /// Its panel's identity: the dashboard, the profile and the id, so a
+    /// panel's typed text and timer never carry over to another profile's
+    /// (or another dashboard's) of the same id.
     var panelKey: String {
-        "\(profile.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())|\(id)"
+        let key = "\(profile.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())|\(id)"
+        return farDashboard.map { "\($0.uuidString)|\(key)" } ?? key
     }
 
     init?(json: Any) {
@@ -635,6 +647,9 @@ enum PresentedConfirmOutcome: String {
     case declined
     /// The user wants to change it first; they say or type what.
     case edit
+    /// Run on this computer's Allow Once: a confirm for that one action
+    /// (`scope` "once"), never the chat.
+    case allowOnce = "once"
 }
 
 enum PresentedConfirmAnswerSource: String {
@@ -682,12 +697,31 @@ final class PresentedScreensSync: ObservableObject {
     /// reply writes draws, a page in a card and a few tags as text, so
     /// Hermes hears it may use it where no card fits (plugin 0.199+,
     /// ReplyHTML). "pc-asks": a computer's ask (Control from Hermes),
-    /// answered Allow or Don't Allow (plugin 0.205+). "pulse-added": the
+    /// answered Allow or Don't Allow (plugin 0.205+). "run-asks": Run on
+    /// this computer's ask, kept by Conduit for desktop, answered Allow Once,
+    /// Allow in This Chat or Don't Allow (notifier#1958). "pulse-added": the
     /// line ending a reply whose turn added to Pulse, ::conduit-pulse, is
-    /// drawn in the user's language (plugin 0.245+, issue 4193).
+    /// drawn in the user's language (plugin 0.245+, issue 4193). "local-card-media":
+    /// media and composed cards draw gateway-local MEDIA: images through
+    /// /api/media with path and mtime caching (issue 4701). "live-card-frames":
+    /// live media and composed cards carry a bounded ring of recent local
+    /// screenshot frames for scrubbing past frames (issue 4701 follow-up).
+    /// "pulse-prep": a calendar entry's card draws its prep lines (notifier#1680).
+    /// "card-code": a composed card's state, code, binds and run buttons run
+    /// on the device (CardProgram); until every Conduit says so, the host
+    /// sends cards without them (card_schema.without_code). "ui-cards": a
+    /// card a reply writes as a `ui` block is drawn there (ReplyCards), so
+    /// Hermes hears it may write one. "card-pictures": a card's picture the
+    /// host is still finding is waited for (CardPictureWait). "card-data": a
+    /// value a tool's answer gives a card is never set back to one saved
+    /// before (CardProgram.start's `filled`). "card-pages": a reply's card
+    /// can be kept, and a page that is one opens as it (KeptCards).
+    /// "card-charts": charts and tables inside a composed card, and every
+    /// chart kind (RichChartView).
     static let features = ["maps-navigate", "show-cards", "chat-cards", "info-cards", "media-cards", "live-cards",
                            "text-drafts", "email-texts", "board-cards", "room-boards", "diff-cards", "composed-cards", "review-cards", "room-asks", "link-asks",
-                           "room-work", "pulse-looks", "pulse-more-shapes", "placed-boards", "reply-html", "pc-asks", "pulse-added"]
+                           "room-work", "pulse-looks", "pulse-more-shapes", "placed-boards", "reply-html", "pc-asks", "run-asks", "pulse-added", "local-card-media", "live-card-frames",
+                           "pulse-prep", "card-code", "ui-cards", "card-pictures", "card-data", "card-pages", "card-charts"]
     /// The longest Say instead the host keeps.
     static let maxEditText = 2_000
     /// Card ids remembered as seen, so a card is shown at most once.
@@ -744,9 +778,10 @@ final class PresentedScreensSync: ObservableObject {
 
     /// What waits from `profile` alone, for a call on that profile: another
     /// bot's confirmation is answered on its panel, never through a call
-    /// with this one, whose model would hear what it says.
+    /// with this one, whose model would hear what it says. The dashboard on
+    /// screen's alone: another combined dashboard's waits on its panel too.
     func prompts(from profile: String) -> [PresentedConfirm] {
-        prompts.filter { Self.sameProfile($0.profile, profile) && !$0.isExpired() }
+        prompts.filter { $0.farDashboard == nil && Self.sameProfile($0.profile, profile) && !$0.isExpired() }
     }
 
     nonisolated static func sameProfile(_ lhs: String, _ rhs: String) -> Bool {
@@ -764,10 +799,14 @@ final class PresentedScreensSync: ObservableObject {
     /// the profile voice runs on, whose conduit_show cards are handed on,
     /// asked as the answer lands (a switch meanwhile may start a call on
     /// another).
-    func sync(dashboard: String, profile: String, installationID: String,
+    /// `far`: another combined dashboard kept connected, `dashboard` its id:
+    /// its confirmations are kept beside the screen's, marked with it, and
+    /// none of its cards are handed on (they're for a call's screen, which
+    /// shows the dashboard on screen's).
+    func sync(dashboard: String, profile: String, installationID: String, far: UUID? = nil,
               takesCards: @escaping @MainActor () -> Bool = { true },
               isCurrent: @escaping @MainActor () -> Bool = { true }, request: @escaping Request) async {
-        if self.dashboard != dashboard {
+        if far == nil, self.dashboard != dashboard {
             // Another host: its confirmations aren't this one's.
             self.dashboard = dashboard
             prompts = []
@@ -790,8 +829,8 @@ final class PresentedScreensSync: ObservableObject {
         // dropped. Rounds never ask for more themselves, so this ends.
         repeat {
             syncAgain.remove(key)
-            guard let current = self.dashboard, current == dashboard, let next = latest[key] else { return }
-            await syncOnce(dashboard: current, profile: profile, installationID: next.installationID,
+            guard far != nil || self.dashboard == dashboard, let next = latest[key] else { return }
+            await syncOnce(dashboard: dashboard, profile: profile, far: far, installationID: next.installationID,
                            takesCards: next.takesCards, isCurrent: next.isCurrent, request: next.request)
         } while syncAgain.contains(key)
     }
@@ -809,7 +848,7 @@ final class PresentedScreensSync: ObservableObject {
         for (key, turn) in userTurnWhenShown where folded.contains(turn) { userTurnWhenShown[key] = kept }
     }
 
-    private func syncOnce(dashboard: String, profile: String, installationID: String,
+    private func syncOnce(dashboard: String, profile: String, far: UUID?, installationID: String,
                           takesCards: @MainActor () -> Bool,
                           isCurrent: @MainActor () -> Bool, request: Request) async {
         let scope = Self.scope(dashboard: dashboard, profile: profile)
@@ -827,7 +866,7 @@ final class PresentedScreensSync: ObservableObject {
         } catch {
             return
         }
-        guard response["ok"] as? Bool == true, isCurrent(), self.dashboard == dashboard else { return }
+        guard response["ok"] as? Bool == true, isCurrent(), far != nil || self.dashboard == dashboard else { return }
         let sentIDs = Set(answers.compactMap { $0["id"] as? String })
         setResults(results(for: scope).filter { !sentIDs.contains($0["id"] as? String ?? "") }, for: scope)
         // Answered here, still listed there until the answer lands: not again.
@@ -838,23 +877,26 @@ final class PresentedScreensSync: ObservableObject {
             .map { prompt -> PresentedConfirm in
                 var prompt = prompt
                 prompt.profile = profile
+                prompt.farDashboard = far
                 return prompt
             }
         // This profile's list replaces its own, in place, so the one on
         // screen stays first; the other profiles' stay as they were.
         // A prompt is its profile's id: another profile's with the same id
         // is another confirmation.
+        // Another dashboard's of the same profile are its own.
+        let ours = { (prompt: PresentedConfirm) in Self.sameProfile(prompt.profile, profile) && prompt.farDashboard == far }
         let listedIDs = Set(listed.map(\.id))
-        var kept = prompts.filter { !Self.sameProfile($0.profile, profile) || listedIDs.contains($0.id) }
+        var kept = prompts.filter { !ours($0) || listedIDs.contains($0.id) }
         kept = kept.map { prompt in
-            guard Self.sameProfile(prompt.profile, profile) else { return prompt }
+            guard ours(prompt) else { return prompt }
             return listed.first { $0.id == prompt.id } ?? prompt
         }
-        let keptIDs = Set(kept.filter { Self.sameProfile($0.profile, profile) }.map(\.id))
+        let keptIDs = Set(kept.filter(ours).map(\.id))
         prompts = kept + listed.filter { !keptIDs.contains($0.id) }
         let stillListed = Set(prompts.map(\.panelKey))
         userTurnWhenShown = userTurnWhenShown.filter { stillListed.contains($0.key) }
-        if takesCards() { takeCards(response["cards"], profile: profile) }
+        if far == nil, takesCards() { takeCards(response["cards"], profile: profile) }
     }
 
     private func takeCards(_ json: Any?, profile: String) {
@@ -880,13 +922,22 @@ final class PresentedScreensSync: ObservableObject {
     func answer(_ prompt: PresentedConfirm, outcome: PresentedConfirmOutcome, via source: PresentedConfirmAnswerSource,
                 editText: String? = nil) {
         // The first answer wins: a second tap lands on a panel already gone.
-        guard let dashboard, prompts.contains(where: { $0.isSame(as: prompt) }) else { return }
+        guard let dashboard = prompt.farDashboard?.uuidString ?? dashboard,
+              prompts.contains(where: { $0.isSame(as: prompt) }) else { return }
         // Nothing to confirm (a Link's question): never sent as a Share.
         if outcome == .confirmed, !prompt.canConfirm { return }
+        // Allow Once answers only Run on this computer's ask.
+        if outcome == .allowOnce, prompt.computer?.run != true { return }
+        // A yes said out loud lets in this one action: the chat-wide Allow is
+        // a tap on the button that says so, never a word that doesn't.
+        let sent: PresentedConfirmOutcome = source == .voice && outcome == .confirmed && prompt.computer?.run == true
+            ? .allowOnce : outcome
         prompts.removeAll { $0.isSame(as: prompt) }
         let scope = Self.scope(dashboard: dashboard, profile: prompt.profile)
         var list = results(for: scope).filter { ($0["id"] as? String) != prompt.id }
-        var result: [String: Any] = ["id": prompt.id, "outcome": outcome.rawValue, "via": source.rawValue]
+        var result: [String: Any] = ["id": prompt.id, "outcome": sent == .allowOnce ? "confirmed" : sent.rawValue,
+                                     "via": source.rawValue]
+        if sent == .allowOnce { result["scope"] = "once" }
         if outcome == .edit, let text = editText?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
             result["edit_text"] = String(text.prefix(Self.maxEditText))
         }
@@ -903,9 +954,17 @@ final class PresentedScreensSync: ObservableObject {
         userTurnWhenShown = userTurnWhenShown.filter { listed.contains($0.key) }
     }
 
-    /// A profile the dashboard no longer lists: its confirmations go.
-    func forget(profilesOtherThan listed: [String]) {
-        prompts.removeAll { prompt in !listed.contains { Self.sameProfile($0, prompt.profile) } }
+    /// A profile the dashboard (`far`: another combined one's) no longer
+    /// lists: its confirmations go.
+    func forget(profilesOtherThan listed: [String], far: UUID? = nil) {
+        prompts.removeAll { prompt in prompt.farDashboard == far && !listed.contains { Self.sameProfile($0, prompt.profile) } }
+    }
+
+    /// Another combined dashboard no longer kept connected (or no longer
+    /// combined, or now on screen): its confirmations go, as it's asked
+    /// again once it's kept or on screen.
+    func forget(farDashboardsOtherThan kept: Set<UUID>) {
+        prompts.removeAll { prompt in prompt.farDashboard.map { !kept.contains($0) } ?? false }
     }
 
     /// A profile switch: the confirmations stay while the dashboard is the
@@ -972,7 +1031,8 @@ enum PresentVoiceTool {
             + "confirm: only right after the user said yes or the confirming phrase out loud in this call; Conduit "
             + "checks their words and refuses otherwise. decline: only right after the user said no or not now out "
             + "loud in this call; Conduit checks their words too and refuses otherwise. Before asking, "
-            + "tell the user in a sentence what it will do (from its title and preview).",
+            + "tell the user in a sentence what it will do (from its title and preview). List once early in the call: "
+            + "some may be waiting from before it.",
         parameters: [
             "type": "object",
             "properties": [
@@ -990,6 +1050,8 @@ enum PresentVoiceTool {
         var entry: [String: Any] = ["id": prompt.id, "title": prompt.title, "preview": String(prompt.preview.prefix(600)),
                                     "action": prompt.actionLabel]
         if !prompt.spokenYes.isEmpty { entry["confirming_phrases"] = prompt.spokenYes }
+        // A yes on the call allows only this one action on the computer, not the chat.
+        if prompt.computer?.run == true { entry["action"] = "Allow Once" }
         // Your agent asks before it shares this in a room with other people's agents.
         if let room = prompt.room {
             // Run work: it asks before it starts work for that room, or sends its

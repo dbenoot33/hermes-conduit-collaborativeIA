@@ -103,6 +103,9 @@ extension AppState {
         if combinedDashboardRooms.keys.contains(where: { !isInCombinedGroup($0) }) {
             combinedDashboardRooms = combinedDashboardRooms.filter { isInCombinedGroup($0.key) }
         }
+        if combinedDashboardGroupsAvailable.keys.contains(where: { !isInCombinedGroup($0) }) {
+            combinedDashboardGroupsAvailable = combinedDashboardGroupsAvailable.filter { isInCombinedGroup($0.key) }
+        }
         // The one on screen's rooms as it shows them, for when it's left,
         // as its chats and bots are: read anew there on the next pass.
         if let active = activeDashboardID, isInCombinedGroup(active), groupRoomsListed {
@@ -135,12 +138,14 @@ extension AppState {
                 }
                 rooms = listed.filter { !$0.isDisbanded }
                 answered = true
+                combinedDashboardGroupsAvailable[id] = true
             } catch {
                 // A Hermes that hosts no rooms has none; anything else keeps
                 // what it showed.
                 if HermesClient.isMissingRPCMethod(error) {
                     rooms = []
                     answered = true
+                    combinedDashboardGroupsAvailable[id] = false
                 }
             }
             guard stillKept else { continue }
@@ -161,6 +166,8 @@ extension AppState {
             if let stored = combinedDashboardRooms[id], stored.at > now { continue }
             let read = CombinedDashboardRooms(client: client, rooms: rooms ?? [], copies: copies ?? [], at: now)
             if read != combinedDashboardRooms[id] { combinedDashboardRooms[id] = read }
+            // A room first seen there starts read (issue 4349).
+            seedBotsHomeReadBaselines(bots: [], rooms: read.rooms, dashboardID: id)
         }
     }
 
@@ -400,9 +407,9 @@ extension AppState {
         // rather than after the switch's sync. The mark is made once the
         // switch has connected there or settled, since a switch clears Bot
         // Mode's state, an open on its way included.
-        await switchToCombinedDashboardUntilSettled(tile.dashboardID) { [weak self] in
+        await switchToCombinedDashboardUntilSettled(tile.dashboardID, readyEarly: { [weak self] in
             self?.listsCombinedRoomTile(tile) == true
-        }
+        })
         guard !Task.isCancelled, activeDashboardID == tile.dashboardID else { return }
         let mark = inBots ? BotZoomArm.roomKey(tile.roomID) : nil
         if let mark { beginOpeningBotChat(mark) }
@@ -450,7 +457,7 @@ extension AppState {
     /// voices, update notices).
     func readKeptPluginStatusIfUnknown(_ id: UUID) async {
         guard let kept = keptDashboardRuntimes[id], case .unknown = kept.runtime.notifierPlugin.state,
-              let response = try? await readKeptDashboardJSON(kept.bridge, path: NotifierPluginStatus.path),
+              let response = try? await readKeptPluginReport(kept.bridge, of: id),
               keptDashboardRuntimes[id]?.bridge === kept.bridge else { return }
         keepPluginReport(response, of: kept, for: id, ifUnknown: true)
     }

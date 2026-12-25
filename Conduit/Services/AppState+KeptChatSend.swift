@@ -45,7 +45,7 @@ extension AppState {
 
     /// The profile `chat` talks to: its bot's in a Bot Chat, else its own.
     /// That bot is the listener, never one of its @ mentions.
-    private func keptChatConversationProfile(_ chat: BackgroundChat) -> String {
+    func keptChatConversationProfile(_ chat: BackgroundChat) -> String {
         readingKeptChatRuntime(chat) {
             chat.sessionIDs.lazy.compactMap { self.botChatSessionProfiles[$0] }
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -176,6 +176,8 @@ extension AppState {
         }
         return await actAcrossAwaits(onRuntime: targetRuntime) {
             guard let client, let target = keptChatSendTarget(chat) else { return false }
+            // Its files' upload names the profile it runs in too.
+            noteKeptChatProfile(chat, for: target, on: client)
             // Where its words go back if its pane goes, settled now: a sign-out
             // meanwhile clears the drafts, and the words with them.
             let wordsBack = returnsWordsIfItsPaneWent ? KeptChatWordsBack(
@@ -254,32 +256,29 @@ extension AppState {
             LiveTurnActivities.shared?.turnSubmitting(sessionIDs: ids)
             // The client as of the send: a reconnect during the report replaced it.
             let sender = self.client ?? client
-            if !profilesMatch(sender.profile ?? "default", chat.profile) {
-                sender.noteSessionProfile(chat.profile, for: [target])
-            }
+            noteKeptChatProfile(chat, for: target, on: sender)
             let elsewhereReadAtSend = keptTurnElsewhereReads[ObjectIdentifier(chat.state)]
             do {
+                let receipt = HermesClient.PromptReceipt()
                 let outcome: PromptSubmissionOutcome
                 if let sendPrompt = chatResumeLifecycleOperations.sendPrompt {
                     outcome = try await sendPrompt(sender, target, prompt)
                 } else {
-                    outcome = try await sender.sendPrompt(target, text: prompt)
+                    outcome = try await sender.sendPrompt(target, text: prompt, receipt: receipt)
                 }
                 // Steered, redirected or queued: a turn was running there
                 // already, so the message joined it and its card stands.
                 // Admitted: known as its own, so its bubble waits in the
                 // pane's dock while Hermes' queue lists it, as on screen.
-                if sender.speaksSessionAuthority, let admission = HermesClient.admittedAdmissionID(for: target) {
+                if sender.speaksSessionAuthority, let admission = receipt.admissionID {
                     var heldByLostTurn = false
                     act(on: chat) {
-                        noteOwnSend(admissionID: admission, rowID: rowID)
-                        // A queue push that came before this reply listed it.
-                        if authorityQueue.sessionID != nil { adoptOwnQueuedSends(authorityQueue.rows) }
+                        noteKeptOwnSend(admissionID: admission, rowID: rowID)
                         // A turn a restart cut off holds the chat: the send
                         // waits behind it in the dock, and no turn starts.
                         if !authorityQueue.lost.isEmpty, !shownChat.startedAdmissionIDs.contains(admission) {
                             if messages.contains(where: { $0.id == rowID }) {
-                                moveQueuedSendToDock(rowID: rowID, sessionID: target)
+                                moveQueuedSendToDock(rowID: rowID, admissionID: admission)
                             }
                             heldByLostTurn = true
                             if shownChat.turnLifecycleEvidence.revision == preSendRevision { setRunning(false) }
@@ -329,9 +328,7 @@ extension AppState {
         _ chat: BackgroundChat, words: String, attachments: [Attachment] = [], target: String, client sender: HermesClient,
         mode: BusyInputMode, back wordsBack: KeptChatWordsBack?
     ) async -> Bool {
-        if !profilesMatch(sender.profile ?? "default", chat.profile) {
-            sender.noteSessionProfile(chat.profile, for: [target])
-        }
+        noteKeptChatProfile(chat, for: target, on: sender)
         let rowID = appendKeptChatRow(chat, words, attachments: attachments, steer: mode == .steer)
         // Hermes gets a named bot's note; the row shows the words alone.
         let outbound = keptChatMentionAnnotated(chat, words)
@@ -352,8 +349,9 @@ extension AppState {
         // A send that may start a turn: where it was sent from goes first
         // (#888), and a turn Hermes starts gets its Live Activity (#605),
         // as the composer's do. A queued one joins the running turn.
-        func startTurn(queued: Bool) async throws {
-            if !queued {
+        func startTurn(queued: Bool, settlesRunningReply: Bool? = nil) async throws {
+            let settlesReply = settlesRunningReply ?? !queued
+            if settlesReply {
                 // The reply still streaming belongs to the turn that just
                 // ended: settle it into its rows before this one starts, as
                 // `sendMessage` does, so the streaming evidence below is
@@ -368,7 +366,7 @@ extension AppState {
             }
             surfaceReportedOn = .some(activeDashboardID)
             await reportTurnSurface(messageTurnSurface(spoken: false), runtimeSessionID: target, text: prompt)?.value
-            if !queued {
+            if settlesReply {
                 LiveTurnActivities.shared?.turnSubmitting(sessionIDs: chat.sessionIDs.union([target]))
                 // The running turn is over: a reply streaming from here on
                 // is this message's, as the between-turns send reads it.
@@ -376,12 +374,15 @@ extension AppState {
             }
             elsewhereReadAtSend = keptTurnElsewhereReads[ObjectIdentifier(chat.state)]
             turnRevisionAtSend = chat.state.turnLifecycleEvidence.revision
-            let outcome = try await submitKeptChatPrompt(sender, target: target, words: prompt, queued: queued)
+            let receipt = HermesClient.PromptReceipt()
+            let outcome = try await submitKeptChatPrompt(sender, target: target, words: prompt, queued: queued, receipt: receipt)
             // Waiting behind the running turn: its bubble moves to the
-            // pane's dock once Hermes' queue lists it, as on screen.
-            if outcome == .queued, let admissionID = HermesClient.admittedAdmissionID(for: target) {
-                act(on: chat) { noteOwnSend(admissionID: admissionID, rowID: rowID) }
-                await readKeptChatQueue(chat, client: sender, target: target)
+            // pane's dock once Hermes' queue lists it, as on screen. One
+            // taken as a new turn can be listed too, behind a send whose
+            // start hasn't come yet (issue 5162).
+            if let admissionID = receipt.admissionID {
+                act(on: chat) { noteKeptOwnSend(admissionID: admissionID, rowID: rowID) }
+                if outcome == .queued { await readKeptChatQueue(chat, client: sender, target: target) }
             }
             if outcome == .accepted {
                 // The turn ended while it went: this one is new, and runs.
@@ -397,27 +398,45 @@ extension AppState {
                 if let steer = chatResumeLifecycleOperations.steer {
                     try await steer(sender, target, outbound)
                 } else {
-                    try await sender.steer(target, text: outbound, profile: chat.profile)
+                    try await sender.steer(target, text: outbound, profile: keptChatRunsIn(chat))
                 }
             case .interrupt:
+                func interruptRunningTurn() async throws -> Bool {
+                    do {
+                        if let interrupt = chatResumeLifecycleOperations.interrupt {
+                            try await interrupt(sender, target)
+                        } else {
+                            try await sender.cancel(target, profile: keptChatRunsIn(chat))
+                        }
+                        return true
+                    } catch let error as RpcError where isUnsupportedInterrupt(error) {
+                        return false
+                    }
+                }
                 do {
                     let outcome: SessionRedirectOutcome
                     if let redirect = chatResumeLifecycleOperations.redirect {
                         outcome = try await redirect(sender, target, outbound)
                     } else {
-                        outcome = try await sender.redirect(target, text: outbound, profile: chat.profile)
+                        outcome = try await sender.redirect(target, text: outbound, profile: keptChatRunsIn(chat))
                     }
-                    // Turned down: the turn won the race to its end, so the
-                    // words go as the next turn, which Hermes starts or queues.
-                    if outcome == .rejected { try await startTurn(queued: false) }
+                    // Turned down: Hermes rejects in-place redirect both when
+                    // the turn already ended and while it is still running in
+                    // its startup/agent-build window or between LLM requests.
+                    // Interrupt first if the kept chat is still running so
+                    // `prompt.submit` replaces the running turn instead of
+                    // queueing behind it (`sender.cancel` is a no-op if the
+                    // turn already finished on Hermes).
+                    if outcome == .rejected {
+                        let settlesRunningReply = chat.isRunning ? try await interruptRunningTurn() : true
+                        try await startTurn(queued: false, settlesRunningReply: settlesRunningReply)
+                    }
                 } catch let error as RpcError where isUnsupportedRedirect(error) {
-                    // A Hermes without redirect: stop the turn, then send.
-                    if let interrupt = chatResumeLifecycleOperations.interrupt {
-                        try await interrupt(sender, target)
-                    } else {
-                        try await sender.cancel(target, profile: chat.profile)
-                    }
-                    try await startTurn(queued: false)
+                    // A Hermes without redirect, or a turn whose startup window
+                    // / worker refused redirect: stop the turn if still running,
+                    // then send.
+                    let settlesRunningReply = chat.isRunning ? try await interruptRunningTurn() : true
+                    try await startTurn(queued: false, settlesRunningReply: settlesRunningReply)
                 }
             case .queue:
                 try await startTurn(queued: true)
@@ -474,15 +493,22 @@ extension AppState {
         }
     }
 
+    /// A send Hermes admitted, in its kept chat (act(on:)): docked at once
+    /// when a queue push that came before its receipt listed it.
+    private func noteKeptOwnSend(admissionID: String, rowID: String) {
+        noteOwnSend(admissionID: admissionID, rowID: rowID)
+        if authorityQueue.sessionID != nil { adoptOwnQueuedSends(authorityQueue.rows) }
+    }
+
     private func submitKeptChatPrompt(
-        _ sender: HermesClient, target: String, words: String, queued: Bool
+        _ sender: HermesClient, target: String, words: String, queued: Bool, receipt: HermesClient.PromptReceipt
     ) async throws -> PromptSubmissionOutcome {
         if queued, let sendQueuedPrompt = chatResumeLifecycleOperations.sendQueuedPrompt {
             return try await sendQueuedPrompt(sender, target, words)
         } else if let sendPrompt = chatResumeLifecycleOperations.sendPrompt {
             return try await sendPrompt(sender, target, words)
         } else {
-            return try await sender.sendPrompt(target, text: words, queued: queued)
+            return try await sender.sendPrompt(target, text: words, queued: queued, receipt: receipt)
         }
     }
 
@@ -556,11 +582,12 @@ extension AppState {
               let targetRuntime = keptChatRuntime(for: chat) else { return false }
         return await actAcrossAwaits(onRuntime: targetRuntime) {
             guard let client, let target = keptChatSendTarget(chat) else { return false }
+            noteKeptChatProfile(chat, for: target, on: client)
             do {
                 if let interrupt = chatResumeLifecycleOperations.interrupt {
                     try await interrupt(client, target)
                 } else {
-                    try await client.cancel(target, profile: chat.profile)
+                    try await client.cancel(target, profile: keptChatRunsIn(chat))
                 }
                 return true
             } catch {

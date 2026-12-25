@@ -238,7 +238,7 @@ extension AppState {
         // The running turn's own rows: back to its user message.
         for message in messages.reversed() {
             if message.role == .tool, message.tool?.status == .running { hasRunningTool = true }
-            if message.role == .assistant { ownTexts.append(message.content) }
+            if message.isAssistantReply { ownTexts.append(message.content) }
             if message.role == .user {
                 ownTexts.append(message.content)
                 if !message.isSteer { break }
@@ -433,6 +433,7 @@ extension AppState {
         catalogChangeSignal.noteChanged()
         readPendingCatalogChange()
         scheduleHermesInboxRefresh()
+        scheduleBotsHomeRosterReread()
     }
 
     /// Reads the catalog for a pending `sessions.changed` when it may: not
@@ -723,7 +724,7 @@ extension AppState {
     /// its start; either way its rows are read once it ends.
     nonisolated static func storedMessageStartingTurn(_ stored: [ChatMessage]) -> ChatMessage? {
         let newest = stored.last { row in
-            (row.role == .user && !row.isQueuedPrompt || row.role == .assistant)
+            (row.role == .user && !row.isQueuedPrompt || row.isAssistantReply)
                 && row.content.contains(where: { !$0.isWhitespace })
         }
         guard let newest, newest.role == .user, newest.rowId != nil, !newest.isSteer else { return nil }
@@ -785,7 +786,7 @@ extension AppState {
         // A row of the chat's own numbered after this one: it isn't new.
         if shown.contains(where: { ($0.rowId ?? Int.min) > rowId }) { return .notYet }
         if let latest = shown.lastIndex(where: { $0.role == .user }), shown[latest].rowId == nil,
-           !shown[(latest + 1)...].contains(where: { $0.role == .assistant }),
+           !shown[(latest + 1)...].contains(where: { $0.isAssistantReply }),
            // Whole words: two messages that agree for 160 characters aren't
            // the same one (issue 3621; `squashed` is for the registry's preview).
            OpenChatSync.wordsOnly(shown[latest].content) == OpenChatSync.wordsOnly(row.content) {
@@ -1142,8 +1143,6 @@ extension AppState {
         let owner = currentDashboardRuntimeOwner()
         let mutationToken = beginSessionMutation(session.id)
         defer { endSessionMutation(session.id, token: mutationToken) }
-        // One set for the success path and a delete answered after a switch.
-        let deletedSessionIDs = Set(session.nestingIDs)
         // What is kept under its ids alone, and what a call hears of it,
         // read while its dashboard's rows are on hand.
         let stateSessionIDs = idsNoOtherChatHereLists(session)
@@ -1161,7 +1160,7 @@ extension AppState {
             // screen has since moved to another dashboard or profile, or a
             // later visit there would open to it (#1040).
             if let dashboardID {
-                removeSavedCopies(ofDeleted: deletedSessionIDs, dashboardID: dashboardID, profile: profile)
+                removeSavedCopies(ofDeleted: stateSessionIDs, dashboardID: dashboardID, profile: profile)
             }
             // Its pinned replies go too, under the profile it was deleted in.
             dropPinnedReplies(forDeleted: session, profile: profile, dashboard: Self.dashboardPreferenceBucket(dashboardID))
@@ -1199,7 +1198,7 @@ extension AppState {
             // Hermes deleted it after the screen moved to another dashboard:
             // only the old dashboard's saved copy and pins follow (#1040).
             if let dashboardID {
-                removeSavedCopies(ofDeleted: deletedSessionIDs, dashboardID: dashboardID, profile: profile)
+                removeSavedCopies(ofDeleted: stateSessionIDs, dashboardID: dashboardID, profile: profile)
             }
             dropPinnedReplies(forDeleted: session, profile: profile, dashboard: Self.dashboardPreferenceBucket(dashboardID))
             // Its star, from its own dashboard's stars (issue 3252).

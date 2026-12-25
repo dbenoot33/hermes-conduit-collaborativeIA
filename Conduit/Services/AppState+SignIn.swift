@@ -198,6 +198,7 @@ extension AppState {
                 return
             }
             faceIDUnlockedThisLaunch = true
+            noteBiometricUnlockPassed()
             if let scopedDashboardID {
                 faceIDUnlockedDashboards[scopedDashboardID] = Self.faceIDUnlockFingerprint(credentials)
                 faceIDRelockedDashboards.remove(scopedDashboardID)
@@ -260,7 +261,20 @@ extension AppState {
     /// held for it: a password saved for it again asks again.
     func clearSavedPassword(dashboardID: UUID) {
         KeychainHelper.clearCredentials(dashboardID: dashboardID)
+        if let url = savedDashboardRegistry.dashboard(with: dashboardID)?.normalizedURL {
+            SavedDashboardMigrator.forgetLeftovers(atNormalizedURL: url, cloudflare: false)
+        }
         relockFaceID(dashboardID: dashboardID)
+    }
+
+    /// Drops the dashboard's Cloudflare token, and the old one a refused
+    /// migration copy kept for its address, so no later launch brings a
+    /// token the user turned off back (issue 4972).
+    func clearCloudflareAccess(dashboardID: UUID) {
+        KeychainHelper.clearCloudflareAccess(dashboardID: dashboardID)
+        if let url = savedDashboardRegistry.dashboard(with: dashboardID)?.normalizedURL {
+            SavedDashboardMigrator.forgetLeftovers(atNormalizedURL: url, password: false, cloudflare: true)
+        }
     }
 
     /// The dashboard's next sign-in with a saved password asks for Face ID
@@ -279,8 +293,9 @@ extension AppState {
     /// as a switch's does. False when it has none behind Face ID, or Face
     /// ID didn't pass.
     func unlockCombinedDashboardWithFaceID(_ dashboardID: UUID) async -> Bool {
-        guard let credentials = KeychainHelper.loadCredentials(dashboardID: dashboardID),
+        guard let credentials = savedSignInCredentials(dashboardID: dashboardID),
               credentials.requiresFaceID, isSceneActive, await unlockWithFaceID() else { return false }
+        noteBiometricUnlockPassed()
         faceIDUnlockedDashboards[dashboardID] = Self.faceIDUnlockFingerprint(credentials)
         faceIDRelockedDashboards.remove(dashboardID)
         return true
@@ -296,7 +311,19 @@ extension AppState {
     /// Whether the active dashboard is protected with Face ID / biometric lock,
     /// so Conduit shields chat content in iOS app-switcher snapshots.
     var activeDashboardRequiresBiometricLock: Bool {
-        guard let dashboardID = activeDashboardID else { return false }
+        dashboardRequiresBiometricLock(activeDashboardID)
+    }
+
+    /// Whether the visible floating live card belongs to a biometric-protected
+    /// dashboard, so app-switcher snapshots shield it even after switching to
+    /// an unprotected dashboard.
+    var floatingCardDashboardRequiresBiometricLock: Bool {
+        guard isFloatingLiveCardActive else { return false }
+        return dashboardRequiresBiometricLock(floatingLiveCardDashboardID)
+    }
+
+    private func dashboardRequiresBiometricLock(_ dashboardID: UUID?) -> Bool {
+        guard let dashboardID else { return false }
         if faceIDUnlockedDashboards[dashboardID] != nil { return true }
         return KeychainHelper.loadCredentials(dashboardID: dashboardID)?.requiresFaceID == true
     }
@@ -349,12 +376,27 @@ extension AppState {
                 adoptLegacyProfilePreferences(into: primary)
                 // The phone-wide lists go to the dashboard it opens, as at launch.
                 adoptLegacyDashboardLists(into: stored.activeDashboardID ?? primary)
-                savedDashboardRegistry = stored
+            }
+            // A recovered empty list can still carry a committed removal.
+            savedDashboardRegistry = stored
+            if !stored.dashboards.isEmpty {
                 // Launch ordered the cached profiles with no dashboard's order.
                 profiles = orderedProfiles(profiles)
             }
         } else {
-            SavedDashboardMigrator.adoptLeftoverCredentials(into: savedDashboardRegistry)
+            let stored = SavedDashboardRegistryStore.read()
+            // Uncertain registry reads defer legacy adoption, not a scoped sign-in.
+            if stored.registry != nil || KeychainHelper.dashboardRegistryIsAbsent,
+               let aside = SavedDashboardRegistryStore.readableSetAside() {
+                savedDashboardRegistry.retainLegacyRemovals(from: stored.registry)
+                for record in aside {
+                    savedDashboardRegistry.retainLegacyRemovals(from: SavedDashboardRegistryStore.decode(record).registry)
+                }
+                let keeping = SavedDashboardMigrator.legacyMayBelongElsewhere(stored)
+                SavedDashboardMigrator.adoptLeftoverCredentials(into: savedDashboardRegistry, keepingUnmatched: keeping)
+                // Only password and Cloudflare adoption here; ticket and cookie cleanup runs at launch.
+                _ = SavedDashboardMigrator.adoptLeftoverCloudflare(into: savedDashboardRegistry, keepingUnmatched: keeping)
+            }
         }
         // Nothing saved to sign in with (an off-screen switch to a dashboard
         // with no reusable auth): the sign-in card keeps its explanation.
@@ -372,7 +414,7 @@ extension AppState {
     /// with: an OAuth grant, a saved password or a saved session.
     func hasSavedSignIn(dashboardID: UUID) -> Bool {
         KeychainHelper.loadNativeOAuthTokens(dashboardID: dashboardID) != nil
-            || KeychainHelper.loadCredentials(dashboardID: dashboardID) != nil
+            || savedSignInCredentials(dashboardID: dashboardID) != nil
             || KeychainHelper.loadConnection(dashboardID: dashboardID) != nil
     }
 
@@ -408,7 +450,7 @@ extension AppState {
     /// failures always go to sign-in. A server that refuses this network
     /// (an IP allowlist, issue #2092) is unreachable from here too: signing
     /// in again can't get past it.
-    static func failureKeepsOfflineChat(_ failure: ConnectionFailure) -> Bool {
+    nonisolated static func failureKeepsOfflineChat(_ failure: ConnectionFailure) -> Bool {
         switch failure {
         case .hostNotFound, .unreachable, .connectionRefused, .timedOut, .offline, .localNetworkDenied, .dashboardUnavailable, .accessDenied:
             return true
@@ -436,8 +478,17 @@ extension AppState {
     /// Retry from the offline copy. With no connection yet (the cold-launch
     /// restore never completed) this re-runs the saved-dashboard restore;
     /// otherwise the normal reconnect path owns recovery.
+    /// A group chat opened from the phone's copy retries the same way.
     func retryFromOfflineChat() {
-        guard offlineChatPresentation != nil, !isConnecting else { return }
+        guard offlineChatPresentation != nil || activeRoomSavedAt != nil else { return }
+        // Another combined dashboard's chat waits for its own connection,
+        // whose retry resumes it (`resumeFarChatAfterReconnect`).
+        if let farDashboardID = farChatDashboardID {
+            // Its open went unanswered on a connection still up: it resumes there.
+            if copyWaitsWithNothingComing { return resumeFarChatAfterReconnect(farDashboardID) }
+            connectOtherCombinedDashboards(only: farDashboardID)
+        }
+        guard !isConnecting, farChatDashboardID == nil || !isConnected else { return }
         if connection == nil {
             loadSavedConnection(trigger: "retry from offline copy")
         } else {
@@ -673,6 +724,7 @@ extension AppState {
         messageReadAloudController.setGateway(nil)
         readAloudGatewayBridge = nil
         readAloudSpeaker = nil
+        voiceCapabilityProfile = nil
         // Forced sign-out supersedes any suspended Voice conversation (the
         // restore-time connection identity check would fail closed anyway);
         // stop the controller and drop the sheet immediately like
@@ -692,10 +744,12 @@ extension AppState {
         }
         showVoiceSheet = false
         clearClassicVoiceCards()
+        floatingLiveCard.clearForDashboard(dashboardID)
         projects = []
         supportsProjects = false
         projectsLoading = false
         projectsLoadFailed = false
+        projectsLastReadFailed = false
         // Off the phone screen, a renewal is refused on thinner evidence: no
         // page retries, and a locked phone can't re-sign in with the saved
         // password. The saved session and copy stay for the retry on screen
@@ -707,6 +761,7 @@ extension AppState {
                 // dashboard's saved ticket (and cookie mirror) is retired. A
                 // refused socket keeps the native grant: a refusal is never
                 // a sign-out.
+                cancelLegacySessionRetry(for: dashboardID)
                 if keepingNativeGrant {
                     KeychainHelper.clearSavedSession(dashboardID: dashboardID)
                 } else {

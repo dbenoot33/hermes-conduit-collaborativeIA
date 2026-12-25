@@ -414,9 +414,199 @@ final class ModelPickerTests: XCTestCase {
                        ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"])
     }
 
+    /// A `model.options` row as Hermes 1.1 sends a llama.cpp endpoint's: one
+    /// model with declared levels, one that declares none, and one whose
+    /// route refuses Off.
+    private static let localRow: [String: Any] = [
+        "slug": "gufo", "name": "Gufo", "aliases": ["custom:gufo", "gufo"],
+        "models": ["Qwen4-35B-A3B", "deepseek-local", "always-thinks"],
+        "capabilities": [
+            "Qwen4-35B-A3B": ["fast": false, "reasoning": true, "reasoning_efforts": ["none", "low", "medium", "max"]] as [String: Any],
+            "deepseek-local": ["fast": false, "reasoning": true] as [String: Any],
+            "always-thinks": ["fast": false, "reasoning": true, "can_disable_reasoning": false] as [String: Any],
+        ] as [String: Any],
+    ]
+
+    func testAModelOffersOnlyTheReasoningLevelsItDeclares() throws {
+        let row = try XCTUnwrap(ProviderInfo(from: AnyCodable.from(Self.localRow)))
+
+        XCTAssertEqual(row.reasoningLevels(for: "Qwen4-35B-A3B"), [.off, .low, .medium, .max])
+        XCTAssertEqual(row.reasoningLevels(for: " qwen4-35b-a3b "), [.off, .low, .medium, .max])
+        XCTAssertEqual(row.reasoningLevels(for: "deepseek-local"), ReasoningEffortLevel.allCases, "none declared: the full ladder")
+        XCTAssertEqual(row.reasoningLevels(for: "typed-by-hand"), ReasoningEffortLevel.allCases)
+        XCTAssertEqual(row.reasoningLevels(for: "always-thinks"), ReasoningEffortLevel.allCases.filter { $0 != .off })
+    }
+
+    /// A setting with levels of its own offers the ones the model takes too,
+    /// and keeps its own where that would leave none.
+    func testASettingsOwnLevelsAreNarrowedToTheModels() {
+        let delegate = ReasoningEffortLevel.allCases.filter { $0 != .off }
+        var row = ProviderInfo(name: "gufo", models: [], reasoningCapabilities: [
+            "qwen": ModelReasoningCapability(efforts: ["none", "low", "medium", "max"]),
+            "gemma": ModelReasoningCapability(efforts: ["none"]),
+        ])
+        XCTAssertEqual(row.reasoningLevels(for: "qwen", of: delegate), [.low, .medium, .max])
+        XCTAssertEqual(row.reasoningLevels(for: "gemma"), [.off])
+        XCTAssertEqual(row.reasoningLevels(for: "gemma", of: delegate), delegate)
+        // Only words Conduit doesn't list: the full ladder, never an Off the route refuses.
+        let unknown = ProviderInfo(name: "gufo", models: [], reasoningCapabilities: [
+            "thinks": ModelReasoningCapability(efforts: ["deep"]),
+            "always-thinks": ModelReasoningCapability(efforts: ["deep"], canDisable: false),
+        ])
+        XCTAssertEqual(unknown.reasoningLevels(for: "thinks"), ReasoningEffortLevel.allCases)
+        XCTAssertEqual(unknown.reasoningLevels(for: "always-thinks"), delegate)
+
+        // Edit's hidden models and a folded row keep what the row says.
+        row = ModelVisibility().visible([row])[0]
+        XCTAssertEqual(row.reasoningLevels(for: "qwen"), [.off, .low, .medium, .max])
+        row = modelProvidersIncludingCurrentSelection([row], model: "qwen", provider: "gufo")[0]
+        XCTAssertEqual(row.reasoningLevels(for: "qwen"), [.off, .low, .medium, .max])
+    }
+
+    /// What the composer keeps: who the rows are, under every name a chat
+    /// can give them, and their models that take fewer levels, not the rest.
+    func testTheComposerKeepsTheRowsNamesAndTheModelsThatNarrow() {
+        let rows = ProviderInfo.narrowingReasoning(in: ["providers": [
+            ["slug": "openai", "models": ["gpt-6"], "capabilities": ["gpt-6": ["fast": true, "reasoning": true]]] as [String: Any],
+            Self.localRow,
+        ] as [[String: Any]]])
+
+        XCTAssertEqual(rows.map(\.name), ["openai", "gufo"])
+        XCTAssertEqual(rows.flatMap(\.models), [])
+        XCTAssertEqual(rows.first?.reasoningCapabilities, [:])
+        XCTAssertEqual(rows.last?.reasoningCapabilities.keys.sorted(), ["Qwen4-35B-A3B", "always-thinks"])
+        XCTAssertEqual(rows.row(named: "custom:gufo")?.reasoningLevels(for: "Qwen4-35B-A3B"), [.off, .low, .medium, .max])
+        XCTAssertEqual(ProviderInfo.narrowingReasoning(in: [:]), [])
+        XCTAssertEqual(ProviderInfo.narrowingReasoning(in: ["providers": [["slug": "openai", "models": ["gpt-6"]] as [String: Any]]]), [],
+                       "nothing kept where no model takes fewer")
+    }
+
+    /// A provider that names no levels keeps the full ladder, though
+    /// another one it's an alias of declares some for the same model.
+    func testAProviderIsNeverNarrowedByOneItsAnAliasOf() {
+        let rows = ProviderInfo.narrowingReasoning(in: ["providers": [
+            Self.localRow,
+            ["slug": "custom:gufo", "models": ["Qwen4-35B-A3B"]] as [String: Any],
+        ] as [[String: Any]]])
+
+        XCTAssertEqual(rows.row(named: "custom:gufo")?.reasoningLevels(for: "Qwen4-35B-A3B"), ReasoningEffortLevel.allCases)
+        XCTAssertEqual(rows.row(named: "gufo")?.reasoningLevels(for: "Qwen4-35B-A3B"), [.off, .low, .medium, .max])
+    }
+
     // MARK: - Switched row
 
     private let sonnetRow = ModelPickerSelection(model: "sonnet", provider: "anthropic")
+
+    @MainActor
+    func testEmptyComposerOwnsItsModelUntilSuccessfulCreation() throws {
+        let suite = "ModelPickerTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = AppState(defaults: defaults, loadSavedConnection: false)
+        let dashboard = UUID()
+        state.savedDashboardRegistry.activeDashboardID = dashboard
+        state.activeProfile = "work"
+        state.runtime.model = "previous"
+        func chip() -> String { ComposerInputs(state, chat: state).composerModel }
+        XCTAssertTrue(state.stageNewChatModel("first", provider: "a"))
+        let first = try XCTUnwrap(state.newChatModelDraft)
+        XCTAssertEqual(chip(), "first")
+        state.newSessionCreationsInFlight = 1
+        XCTAssertFalse(state.stageNewChatModel("late", provider: "b"))
+        state.newSessionCreationsInFlight = 0 // failed create
+        XCTAssertEqual(state.newChatModelDraft, first)
+        state.activeSessionId = "existing"
+        XCTAssertNil(state.newChatModelDraft)
+        XCTAssertFalse(state.stageNewChatModel("wrong", provider: "b"))
+        XCTAssertEqual(chip(), "previous")
+        state.activeSessionId = nil
+        state.activeProfile = "other"
+        XCTAssertNil(state.newChatModelDraft)
+        state.activeProfile = "work"
+        state.savedDashboardRegistry.activeDashboardID = UUID()
+        state.activeProfile = "work"
+        XCTAssertNil(state.newChatModelDraft)
+        XCTAssertTrue(state.stageNewChatModel("second", provider: "b"))
+        let second = try XCTUnwrap(state.newChatModelDraft)
+        state.savedDashboardRegistry.activeDashboardID = dashboard
+        state.activeProfile = "work"
+        XCTAssertEqual(state.newChatModelDraft, first)
+        state.consumeNewChatModel(second)
+        XCTAssertTrue(state.stageNewChatModel("first", provider: "a"))
+        state.consumeNewChatModel(first) // a newer identical pick isn't the same edit
+        let current = try XCTUnwrap(state.newChatModelDraft)
+        XCTAssertEqual(current.provider, "a")
+        state.consumeNewChatModel(current)
+        XCTAssertNil(state.newChatModelDraft)
+        XCTAssertTrue(state.stageNewChatModel("private", provider: "c"))
+        let beforeSignOut = try XCTUnwrap(state.newChatModelDraft)
+        state.composerDraftStore.removeDrafts(forDashboard: dashboard)
+        XCTAssertNil(state.newChatModelDraft)
+        XCTAssertNil(state.currentModelDraft(id: beforeSignOut.id))
+        XCTAssertTrue(state.stageNewChatModel("new-account", provider: "d"))
+        XCTAssertNil(state.currentModelDraft(id: beforeSignOut.id))
+        state.composerDraftStore.removeAll()
+        XCTAssertNil(state.newChatModelDraft)
+    }
+
+    @MainActor
+    func testOnlyTheJustCreatedChatDisplaysItsChoiceUntilRuntimeArrives() throws {
+        let suite = "ModelPickerTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = AppState(defaults: defaults, loadSavedConnection: false)
+        let dashboard = UUID()
+        state.savedDashboardRegistry.activeDashboardID = dashboard
+        state.activeProfile = "work"
+        func chip() -> String { ComposerInputs(state, chat: state).composerModel }
+        XCTAssertTrue(state.stageNewChatModel("picked", provider: "custom"))
+        let pick = try XCTUnwrap(state.newChatModelDraft)
+        XCTAssertTrue(state.stageNewChatModel("next draft", provider: "other"))
+        state.consumeNewChatModel(pick)
+        state.activeSessionId = "created"
+        state.runtime.model = ""
+        state.shownChat.newChatOpenedSessionID = "created"
+        XCTAssertNil(state.composerModelChoice, "A live chat with no pick cannot borrow a new draft")
+        XCTAssertTrue(state.showsJustCreatedChat, "an open Model sheet takes its first runtime, a pick or not (issue 5134)")
+        state.shownChat.newChatModelChoice = pick
+        XCTAssertEqual(chip(), "picked")
+        XCTAssertEqual(state.composerModelChoice?.provider, "custom")
+        state.runtime.model = "server"
+        XCTAssertNil(state.composerModelChoice)
+        XCTAssertEqual(chip(), "server")
+        state.runtime.model = ""
+        state.activeProfile = "other"
+        XCTAssertNil(state.composerModelChoice)
+        state.activeProfile = "work"
+        state.savedDashboardRegistry.activeDashboardID = UUID()
+        state.activeProfile = "work"
+        XCTAssertNil(state.composerModelChoice)
+        state.savedDashboardRegistry.activeDashboardID = dashboard
+        state.activeProfile = "work"
+        state.shownChat.newChatOpenedSessionID = "unrelated"
+        state.shownChat.newChatModelChoice = pick
+        XCTAssertNil(state.composerModelChoice)
+        XCTAssertFalse(state.showsJustCreatedChat)
+    }
+
+    func testRuntimeSelectionReplacesTheProvisionalRowWithoutUnlockingAnUnansweredCatalog() {
+        var catalog = KeptModelCatalog()
+        catalog.showKept([], display: modelProvidersIncludingCurrentSelection([], model: "picked", provider: "anthropic"))
+        XCTAssertEqual(catalog.providers.first?.models.first?.id, "picked")
+        catalog.readFailed()
+        let route = ModelPickerSelection(model: "server", provider: "other")
+        catalog.showRuntimeSelection(route)
+        XCTAssertEqual(catalog.providers, modelProvidersIncludingCurrentSelection([], model: "server", provider: "other"))
+        XCTAssertNil(catalog.listed)
+        XCTAssertFalse(catalog.answered)
+        XCTAssertTrue(catalog.failed)
+    }
+
+    func testPreSessionPickIsRecognizedAgainstAnEmptyRuntime() {
+        let selection = ModelPickerSelection(model: "qwen4-test", provider: "coder")
+        XCTAssertTrue(modelPickerShouldSwitch(
+            selection, lastSwitched: nil, runtimeModel: "", runtimeProvider: ""))
+    }
 
     func testAliasRowAlreadySwitchedIsNotSentAgain() {
         let last = ModelPickerSwitchedRow(selection: sonnetRow, resolvedModel: "anthropic/claude-sonnet")

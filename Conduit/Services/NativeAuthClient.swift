@@ -739,6 +739,27 @@ final class SecureRedirectDelegate: NSObject, URLSessionTaskDelegate {
         super.init()
     }
 
+    /// A proxy in front of the dashboard that asks for a client certificate gets the one chosen for it (ClientCertificates.swift).
+    func urlSession(
+        _ session: URLSession,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        ClientCertificateChallenge.handle(challenge, completionHandler: completionHandler)
+    }
+
+    /// The async calls (`bytes(for:)`, `upload(for:)`) ask for the client
+    /// certificate here, per task, and never at the session level above:
+    /// without this their handshake fails before any request is sent.
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        urlSession(session, didReceive: challenge, completionHandler: completionHandler)
+    }
+
     func urlSession(
         _ session: URLSession,
         task: URLSessionTask,

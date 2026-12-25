@@ -158,6 +158,7 @@ final class GPTLiveDelegationBridge {
     }
 
     var openDelegationCount: Int { openDelegations.count }
+    var hasDraft: Bool { draft != nil }
 
     // MARK: Delegations
 
@@ -167,7 +168,8 @@ final class GPTLiveDelegationBridge {
     /// Hermes is still doing hands it those (#451).
     /// `answersQuestion` false: work inside a marker ("Call me: check the
     /// server") that never answers the call's question.
-    func handleDelegation(id: String, request: String, userWords: String = "", answersQuestion: Bool = true) async -> [Outgoing] {
+    func handleDelegation(id: String, request: String, userWords: String = "", answersQuestion: Bool = true,
+                          onChatMatches: ((Int) -> Void)? = nil) async -> [Outgoing] {
         // "Approve:", "Deny:" or "Answer: …" (#449 step 4): the user's answer
         // to what a call from Hermes waits on. Never reaches Hermes as work.
         // Only in such a call: anywhere else the words are a request.
@@ -257,20 +259,15 @@ final class GPTLiveDelegationBridge {
         var startsNewJob = false
         // "Job 2: make it Alex" puts the user's words into background job 2
         // while it runs (#451). A number with no job is just new work.
-        if let marker = Self.addToJobMarker(in: instructions) {
+        let addition = Self.addToJobMarker(in: instructions)
+        if let marker = addition ?? Self.jobMarker(in: instructions) {
             if let job = supervisor.backgroundJob(numbered: marker.number) {
+                let adds = addition != nil || WatchBridgeDelegation.directedChange(spoken, number: marker.number, addition: true)
+                guard WatchBridgeDelegation.directedChange(spoken, number: marker.number, addition: adds) else {
+                    return [.delegationReply(delegationID: id, text: WatchBridgeDelegation.changeNotSent, channel: .commentary)]
+                }
                 spokenWords?.settleWords(.delegation(id))
-                let outcome = await supervisor.followUp(jobID: job.id, words: Self.followUpWords(userWords: spoken, delegated: marker.rest), kind: "add")
-                guard callGeneration == call, !isEnding else { return [] }
-                noteTaker(outcome, jobID: job.id, delegationID: id)
-                return [Self.followUpReply(delegationID: id, outcome)]
-            }
-            instructions = marker.rest
-            startsNewJob = true
-        } else if let marker = Self.jobMarker(in: instructions) {
-            if let job = supervisor.backgroundJob(numbered: marker.number) {
-                spokenWords?.settleWords(.delegation(id))
-                let outcome = await supervisor.followUp(jobID: job.id, words: Self.followUpWords(userWords: spoken, delegated: marker.rest), kind: nil)
+                let outcome = await supervisor.followUp(jobID: job.id, words: spoken, kind: adds ? "add" : nil)
                 guard callGeneration == call, !isEnding else { return [] }
                 noteTaker(outcome, jobID: job.id, delegationID: id)
                 return [Self.followUpReply(delegationID: id, outcome)]
@@ -299,17 +296,17 @@ final class GPTLiveDelegationBridge {
             if draft != nil, supervisor.asksBeforeSending { return waitForAnswer(id) }
             draft = nil
             if sentRecently { return [.delegationReply(delegationID: id, text: Self.alreadySent, channel: .commentary)] }
-            return [.delegationReply(delegationID: id, text: Self.relay("Hermes didn't get a request to work on. Ask the user what they want done."), channel: .speakable)]
+            return [.delegationReply(delegationID: id, text: Self.relay("No request came through to work on. Ask the user what they want done."), channel: .speakable)]
         }
         // Asking first (#451): "Mode:" switches it for this call.
         if let asks = Self.modeMarker(in: instructions) {
             supervisor.setAsksBeforeSending(asks, byModel: true)
             // A supervisor that can't hold requests (a Watch call) keeps sending at once.
             var text = supervisor.asksBeforeSending != asks
-                ? "Asking first isn't available on this call: requests go to Hermes straight away."
+                ? "Asking first isn't available on this call: requests go out straight away."
                 : asks
                 ? "Asking first is on for this call: each new request waits for the user's OK."
-                : "Asking first is off for this call: new requests go to Hermes straight away."
+                : "Asking first is off for this call: new requests go out straight away."
             if !supervisor.asksBeforeSending, draft != nil {
                 draft = nil
                 spokenWords?.settleWords(.all)
@@ -345,6 +342,7 @@ final class GPTLiveDelegationBridge {
             // GPT-Live can leave a delegation's text empty: the user's own words then.
             let outcome = await supervisor.findChats(query: query.isEmpty ? spoken : query, retryingWords: true)
             guard callGeneration == call, !isEnding else { return [] }
+            if case .found(let matches) = outcome { onChatMatches?(matches.count) }
             return [.delegationReply(delegationID: id, text: Self.chatSearchReply(outcome), channel: .commentary)]
         }
         if let reference = Self.openChatMarker(in: markedWords) {
@@ -441,7 +439,7 @@ final class GPTLiveDelegationBridge {
         if isSend || (answerShape.isBare && VoiceThreadRouting.saysSendToHermes(routingText)) {
             // Sent a moment ago by the user's own words: no second request.
             if sentRecently { return [.delegationReply(delegationID: id, text: Self.alreadySent, channel: .commentary)] }
-            return [.delegationReply(delegationID: id, text: Self.relay("Nothing is waiting to be sent to Hermes. Ask the user what they want done."), channel: .speakable)]
+            return [.delegationReply(delegationID: id, text: Self.relay("Nothing is waiting to be sent. Ask the user what they want done."), channel: .speakable)]
         }
         // The same yes delegated again, right after it sent the request
         // (its words may not be in the transcript yet), or with what it
@@ -466,7 +464,8 @@ final class GPTLiveDelegationBridge {
             // Attached to a chat: the call's request still running there
             // takes this as a follow-up. "New job:" is new work, the chat's
             // next turn, in a call that took its first job's chat (#1250).
-            if !startsNewJob, let target = supervisor.threadFollowUpTarget() {
+            if !startsNewJob, WatchBridgeDelegation.directedChange(spoken),
+               let target = supervisor.threadFollowUpTarget() {
                 let outcome = await supervisor.followUp(jobID: target, words: Self.followUpWords(userWords: spoken, delegated: ownWords), kind: nil)
                 guard callGeneration == call, !isEnding else { return [] }
                 noteTaker(outcome, jobID: target, delegationID: id)
@@ -478,7 +477,7 @@ final class GPTLiveDelegationBridge {
             }
         } else if supervisor.liveThread == nil, !startsNewJob,
                   !VoiceThreadRouting.wantsNewWork(ownWords), !VoiceThreadRouting.wantsNewWork(spoken),
-                  let job = onlyRunningJob {
+                  WatchBridgeDelegation.directedChange(spoken), let job = onlyRunningJob {
             // One background job running and no "Job N:" (#451): GPT-Live
             // often drops the marker, so a correction ("cancel that") goes
             // into that job rather than becoming a second one. It is a
@@ -543,7 +542,7 @@ final class GPTLiveDelegationBridge {
             return [.delegationReply(
                 delegationID: id,
                 text: confirmed ? Self.sentToChat : Self.workingInChat,
-                channel: confirmed ? .speakable : .commentary
+                channel: .commentary
             )] + settleOpenDelegations()
         }
         // The "Quick:" marker routes; it isn't part of the task.
@@ -600,7 +599,7 @@ final class GPTLiveDelegationBridge {
             outgoing.append(.delegationReply(
                 delegationID: id,
                 text: confirmed ? Self.sentToChat : Self.workingInChat,
-                channel: confirmed ? .speakable : .commentary
+                channel: .commentary
             ))
         } else if let job = supervisor.jobs.first(where: { $0.id == jobID }), job.status.isActive {
             // The first request of a call on its own made the call's chat (#1250).
@@ -609,8 +608,8 @@ final class GPTLiveDelegationBridge {
             outgoing.append(confirmed
                 ? .delegationReply(
                     delegationID: id,
-                    text: "\(Self.sentPrefix)\(place) as background job \(job.number) (\"\(job.title)\"): tell the user in a few words that it's on its way. Its result follows on this delegation; don't guess it. \(corrections)]",
-                    channel: .speakable
+                    text: "\(Self.sentPrefix)\(place) as background job \(job.number) (\"\(job.title)\"), so the work has started. \(Self.startedSay) Its result follows on this delegation; don't guess it. \(corrections)]",
+                    channel: .commentary
                 )
                 : .delegationReply(
                     delegationID: id,
@@ -654,8 +653,8 @@ final class GPTLiveDelegationBridge {
             let job = number.map { "background job \($0) (\(VoiceFollowUpOutcome.quoted(title)))" } ?? VoiceFollowUpOutcome.quoted(title)
             return [.delegationReply(
                 delegationID: id,
-                text: "\(Self.sentPrefix) into \(job) as a change: tell the user in a few words that it's in. Its result still follows on the job's earlier delegation; don't guess it.]",
-                channel: .speakable
+                text: "\(Self.sentPrefix) into \(job) as a change. \(Self.changeSay) Its result still follows on the job's earlier delegation; don't guess it.]",
+                channel: .commentary
             )] + settleOpenDelegations()
         case .mayHaveGone:
             return [Self.followUpReply(delegationID: id, outcome)] + settleOpenDelegations()
@@ -685,7 +684,7 @@ final class GPTLiveDelegationBridge {
             // A no beside this read-back is still told, with nothing to read.
             let drop = takeDroppedBesideReadBack() ? " " + Self.droppedBesideReadBack : ""
             let text = attached
-                ? Self.relay("Hermes hasn't replied in this chat yet." + drop)
+                ? Self.relay(Self.noReplyYet + drop)
                 : "[" + GeminiLiveToolBridge.nothingToReadBack + drop + "]"
             return [.delegationReply(delegationID: id, text: text, channel: .speakable)]
         }
@@ -713,7 +712,7 @@ final class GPTLiveDelegationBridge {
         guard let reply else {
             lastReadBackAt = nil
             let drop = takeDroppedBesideReadBack() ? " " + Self.droppedBesideReadBack : ""
-            return [.sessionContext(text: Self.relay("Hermes hasn't replied in this chat yet." + drop), channel: .speakable, whenIdle: false, jobID: nil)]
+            return [.sessionContext(text: Self.relay(Self.noReplyYet + drop), channel: .speakable, whenIdle: false, jobID: nil)]
         }
         return [
             .sessionContext(text: Self.lastReplyText(reply), channel: .commentary, whenIdle: false, jobID: nil),
@@ -1262,9 +1261,9 @@ final class GPTLiveDelegationBridge {
     static let sentWindow: TimeInterval = 20
 
     /// Starts every "held for the user's OK" answer.
-    static let heldPrefix = "[Not sent to Hermes yet"
+    static let heldPrefix = "[Not sent yet"
     /// Not UI copy.
-    static let heldForOKText = "\(heldPrefix): the user OKs each new request first. Hermes gets their own words since the last request that went, so tell them in a few words what you'll do, all of what they asked for since then, and ask whether to go ahead. When they say yes, delegate \"Send:\"; when they change it, delegate the new request. Until Conduit says it went, don't say it's sent or being sent, and never say \"Send:\" aloud.]"
+    static let heldForOKText = "\(heldPrefix): the user OKs each new request first. It goes as their own words since the last request that went, so tell them in a few words what you'll do, all of what they asked for since then, and ask whether to go ahead. When they say yes, delegate \"Send:\"; when they change it, delegate the new request. Until Conduit says it went, don't say it's sent or being sent, and never say \"Send:\" aloud.]"
     /// A guessed change to the only running job, held for the user's OK.
     /// Not UI copy.
     static func heldForJobText(number: Int, title: String) -> String {
@@ -1274,15 +1273,31 @@ final class GPTLiveDelegationBridge {
     static let answerOnLaterDelegation = "Nothing more follows on this delegation: what happens to the waiting request is told on your later one."
     static let notReadyYet = "Not sent: the user isn't ready yet. It keeps waiting for their OK; don't say it's sent."
     static let dropped = "Not sent: the user said no, so Conduit dropped the waiting request. Nothing is waiting now."
-    static let callRequestNotSet = "not set. Hermes didn't take that work, so there's nothing to call about."
-    static let alreadySent = "Conduit already sent that request to Hermes; its reply follows on the delegation that sent it. Don't send it again or ask what to send."
-    static let alreadySentUnlessNew = "Conduit already sent that request to Hermes; its reply follows on the delegation that sent it. Don't send it again. If the user's yes was to something new you asked them since, delegate that new request with its words in your text."
+    static let callRequestNotSet = "not set. That work wasn't taken on, so there's nothing to call about."
+    static let alreadySent = "Conduit already sent that request; its reply follows on the delegation that sent it. Don't send it again or ask what to send."
+    static let alreadySentUnlessNew = "Conduit already sent that request; its reply follows on the delegation that sent it. Don't send it again. If the user's yes was to something new you asked them since, delegate that new request with its words in your text."
     /// Starts every "it went" answer, so it isn't read as a result.
     /// Names no worker: the voice may repeat it, and to the user the voice
     /// and Hermes are one assistant (issue 4198).
     static let workingInChat = "This is being worked on in the chat. The reply will follow on this delegation; don't guess it."
-    static let sentPrefix = "[Sent to Hermes"
-    static let sentToChat = "\(sentPrefix) as the chat's next message: tell the user in a few words that it's on its way. Hermes' reply follows on this delegation; don't guess it.]"
+    static let sentPrefix = "[Sent"
+    /// What the voice may say once a request has started: nothing, since
+    /// GPT-Live acknowledges before it delegates, or else a few words in
+    /// the first person. "It's on its way" here had it speak as a messenger
+    /// after its own acknowledgement (desktop issue 2041, issue 4198's one
+    /// assistant).
+    /// The notes that carry it go as commentary: GPT-Live acknowledged
+    /// before it delegated, so nothing needs saying, and a speakable note
+    /// it answers with silence would leave the next result waiting on a
+    /// turn that never ends.
+    static let startedSay = "If you already acknowledged it, say nothing more now. If you didn't, say in a few words, in the first person, that you're on it (\"I'm checking.\"), never that it was sent, passed on or is on its way."
+    /// The same for a change put into a running job.
+    static let changeSay = "If you already acknowledged it, say nothing more now. If you didn't, say in a few words, in the first person, that you're changing it, never that it was sent, passed on or is on its way."
+    static let sentToChat = "\(sentPrefix) as the chat's next message; it runs once any turn already running there is done. \(startedSay) The reply follows on this delegation; don't guess it.]"
+
+    /// A read-back with nothing in the call's chat yet. Names no worker:
+    /// the voice says it nearly word for word (issue 4846).
+    static let noReplyYet = "No reply has come in this chat yet."
 
     /// Answers that say where a request stands rather than what Hermes
     /// came back with, so they are never introduced as a result.
@@ -1308,7 +1323,7 @@ final class GPTLiveDelegationBridge {
     /// Not UI copy, so not localized.
     private func lookUpReply(_ query: String) async -> String {
         guard !query.isEmpty else { return "[No search query came with the lookup. Ask the user what to look up.]" }
-        guard let webSearch else { return "[Web lookups aren't available on this call. Delegate it to Hermes instead.]" }
+        guard let webSearch else { return "[Web lookups aren't available on this call. Delegate it instead.]" }
         do {
             let results = try await webSearch.webSearch(query: query)
             guard !results.isEmpty else { return "[\(GeminiLiveToolBridge.lookupAnswerNote)]\nNo results." }
@@ -1545,9 +1560,10 @@ final class GPTLiveDelegationBridge {
         supervisor.returnUndeliveredNotice(jobID: jobID)
     }
 
-    /// A delegation answer reached GPT-Live.
-    func replyDelivered(delegationID: String) {
-        if let jobID = deliveredReplies.removeValue(forKey: delegationID) {
+    /// Quiet progress may arrive after its result was queued. It cannot
+    /// acknowledge that result, even when they share a delegation ID.
+    func replyDelivered(delegationID: String, settlesJob: Bool = true) {
+        if settlesJob, let jobID = deliveredReplies.removeValue(forKey: delegationID) {
             supervisor.noticeSent(jobID: jobID)
         }
         if delegationID == readBackDelegationID { readBackDelegationID = nil }
@@ -1556,9 +1572,12 @@ final class GPTLiveDelegationBridge {
     /// Settled delegations whose answer is on its way, by delegation.
     private var deliveredReplies: [String: UUID] = [:]
 
-    /// Whether this delegation's answer is a job's result.
-    func carriesJobResult(delegationID: String) -> Bool {
-        deliveredReplies[delegationID] != nil
+    /// Transfer the existing in-flight claim to the call. Once appended, its
+    /// receipt must survive a reconnect without reusing an old delegation ID.
+    func holdSentResult(delegationID: String) -> UUID? {
+        guard let jobID = deliveredReplies.removeValue(forKey: delegationID) else { return nil }
+        queuedNotices[jobID, default: 0] += 1
+        return jobID
     }
 
     /// How a "call me" went, for the model as quiet context (#449).
@@ -1628,7 +1647,7 @@ final class GPTLiveDelegationBridge {
         let visible = supervisor.listedJobs
         guard !visible.isEmpty else { return "[Background jobs: none running.]" }
         let lines = visible.map { "Job \($0.number) (\($0.title)): \(GeminiLiveToolBridge.statusName($0.status))" }
-        return "[Background jobs on Hermes: " + lines.joined(separator: "; ") + ".]"
+        return "[Background jobs: " + lines.joined(separator: "; ") + ".]"
     }
 
     // MARK: Follow-ups (#451)
@@ -1672,17 +1691,17 @@ final class GPTLiveDelegationBridge {
         let otherwise = guessed ? " It was the only job running, so Conduit took this for a change to it; if the user meant separate new work, delegate that starting with \"New job:\"." : ""
         switch outcome {
         case .interrupted(let title):
-            return .delegationReply(delegationID: delegationID, text: "Conduit put the user's words into \(VoiceFollowUpOutcome.quoted(title)) at once; Hermes keeps its work so far and changes course now. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
+            return .delegationReply(delegationID: delegationID, text: "Conduit put the user's words into \(VoiceFollowUpOutcome.quoted(title)) at once; the job keeps its work so far and changes course now. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
         case .queued(let title):
-            return .delegationReply(delegationID: delegationID, text: "Conduit passed the user's words to \(VoiceFollowUpOutcome.quoted(title)); Hermes takes them right after the step it is finishing. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
+            return .delegationReply(delegationID: delegationID, text: "Conduit passed the user's words to \(VoiceFollowUpOutcome.quoted(title)); the job takes them right after the step it is finishing. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
         case .joined(let title):
-            return .delegationReply(delegationID: delegationID, text: "Conduit added the user's words to \(VoiceFollowUpOutcome.quoted(title)) before Hermes started on it. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
+            return .delegationReply(delegationID: delegationID, text: "Conduit added the user's words to \(VoiceFollowUpOutcome.quoted(title)) before work on it started. Its result still follows on the earlier delegation; don't guess it." + otherwise, channel: .commentary)
         case .finished(let title):
-            return .delegationReply(delegationID: delegationID, text: relay("\(VoiceFollowUpOutcome.quoted(title)) had already finished, so Hermes didn't get this. Ask the user what they want instead."), channel: .speakable)
+            return .delegationReply(delegationID: delegationID, text: relay("\(VoiceFollowUpOutcome.quoted(title)) had already finished, so this didn't reach it. Ask the user what they want instead."), channel: .speakable)
         case .mayHaveGone(let title):
-            return .delegationReply(delegationID: delegationID, text: relay("The connection dropped while Conduit passed this to \(VoiceFollowUpOutcome.quoted(title)), so Hermes may have it. Tell the user it may have gone through, and don't send it again unless they ask."), channel: .speakable)
+            return .delegationReply(delegationID: delegationID, text: relay("The connection dropped while Conduit passed this to \(VoiceFollowUpOutcome.quoted(title)), so it may have arrived. Tell the user it may have gone through, and don't send it again unless they ask."), channel: .speakable)
         case .failed(let message):
-            return .delegationReply(delegationID: delegationID, text: relay("Hermes didn't get that (\(message))."), channel: .speakable)
+            return .delegationReply(delegationID: delegationID, text: relay("That didn't go through (\(message))."), channel: .speakable)
         }
     }
 

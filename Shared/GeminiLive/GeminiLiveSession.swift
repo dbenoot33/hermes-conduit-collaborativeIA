@@ -378,6 +378,9 @@ final class GeminiLiveSession {
     private var connectTask: Task<Void, Never>?
     private var hasConnectedOnce = false
     private(set) var transcribesWholeUtterances = false
+    /// Whether the connected model takes a still photo: every one but the
+    /// Bailian Token Plan's voice-only qwen-audio.
+    private(set) var takesPhotos = true
     /// The connection still waiting for setupComplete, and which attempt it
     /// is. A socket that closes before setup is a failed attempt, not a
     /// lost connection, so it counts toward the retry limit.
@@ -463,6 +466,15 @@ final class GeminiLiveSession {
     }
 
     func send(_ message: LiveVoiceClientMessage, onSent: (@MainActor () -> Void)?, onFailure: (@MainActor () -> Void)?) {
+        send(message, permitted: nil, onSent: onSent, onFailure: onFailure)
+    }
+
+    func sendPrivate(_ message: LiveVoiceClientMessage, permitted: @escaping @MainActor () -> Bool, onFailure: (@MainActor () -> Void)?) {
+        send(message, permitted: permitted, onSent: nil, onFailure: onFailure)
+    }
+
+    private func send(_ message: LiveVoiceClientMessage, permitted: (@MainActor () -> Bool)?,
+                      onSent: (@MainActor () -> Void)?, onFailure: (@MainActor () -> Void)?) {
         guard state == .ready, let socket else {
             onFailure?()
             return
@@ -479,7 +491,7 @@ final class GeminiLiveSession {
             return
         }
         let id = connectionID
-        let queued = socketWriter(for: socket).enqueue(payload, isAudio: message.isAudio) { [weak self] error in
+        let queued = socketWriter(for: socket).enqueue(payload, isAudio: message.isAudio, permitted: permitted) { [weak self] error in
             guard let error else {
                 onSent?()
                 return
@@ -528,6 +540,8 @@ final class GeminiLiveSession {
         guard !Task.isCancelled, state != .stopped else { return }
         let socket: GeminiLiveSocket
         transcribesWholeUtterances = token.isQwen
+        // The Token Plan's qwen-audio model takes voice only.
+        takesPhotos = !token.isQwenTokenPlan
         if token.isQwen {
             // Qwen has no Google resumption handle. A reconnect must tell
             // the controller to restore context instead of claiming resume.
@@ -535,7 +549,8 @@ final class GeminiLiveSession {
             if hasConnectedOnce { startingFresh = .broke }
             do {
                 let request = try QwenLiveSocket.request(token: token)
-                socket = QwenLiveSocket(upstream: openSocket(request), voice: voice.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 } ?? token.qwenVoice, onTrace: onTrace)
+                socket = QwenLiveSocket(upstream: openSocket(request), voice: token.chosenQwenVoice(voice),
+                                        tokenPlan: token.isQwenTokenPlan, onTrace: onTrace)
             } catch {
                 fail(UserFacingError.message(for: error))
                 return

@@ -15,7 +15,8 @@ import UserNotifications
 import XCTest
 @testable import Conduit
 
-/// Whether an ask for the scheduled jobs has returned.
+/// Whether an ask for the scheduled jobs has returned, or a switch is no
+/// longer wanted.
 @MainActor
 private final class ScheduledJobsAskDone {
     var done = false
@@ -94,6 +95,41 @@ final class AppStateMultiDashboardTests: XCTestCase {
     }
 
     // MARK: - Busy mode on a profile switch
+
+    /// The rest of a combined group signs in once the chat on screen has
+    /// opened: a wait for the bots ahead of that chat (none on hand) reads
+    /// them without starting it, and the hook runs once.
+    func testTheGroupSignsInOnceTheChatOpenedNotWhenTheBotsAreAwaited() async {
+        var reads = 0
+        var opened = 0
+        let botsRead = ConnectionBotsRead { reads += 1 }
+        botsRead.onChatOpened = { opened += 1 }
+
+        await botsRead.value()
+        XCTAssertEqual(reads, 1)
+        XCTAssertEqual(opened, 0, "Waiting for the bots ahead of the chat starts no sign-in")
+        XCTAssertFalse(botsRead.ranChatOpenedHook, "The pass after the sync is then the group's first")
+
+        botsRead.chatOpened()
+        botsRead.chatOpened()
+        await botsRead.value()
+        XCTAssertEqual(opened, 1, "Once, when the chat has opened")
+        XCTAssertTrue(botsRead.ranChatOpenedHook)
+        XCTAssertEqual(reads, 1, "The read itself goes once")
+    }
+
+    /// A cancelled read runs no hook, so its connect's pass after the sync
+    /// counts as the group's first.
+    func testACancelledBotsReadRunsNoChatOpenedHook() async {
+        var opened = 0
+        let botsRead = ConnectionBotsRead {}
+        botsRead.onChatOpened = { opened += 1 }
+        botsRead.cancel()
+        botsRead.chatOpened()
+        await botsRead.value()
+        XCTAssertEqual(opened, 0)
+        XCTAssertFalse(botsRead.ranChatOpenedHook)
+    }
 
     /// A profile switched to shows the busy mode it last had on this
     /// dashboard at once, before Hermes is asked again (#1443), and Hermes'
@@ -232,7 +268,7 @@ final class AppStateMultiDashboardTests: XCTestCase {
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: put.body ?? Data()) as? [String: Any])
         let config = try XCTUnwrap(body["config"] as? [String: Any])
         XCTAssertEqual((config["display"] as? [String: Any])?["busy_input_mode"] as? String, "steer")
-        XCTAssertEqual(config["model"] as? String, "m", "the rest of the config goes back as read")
+        XCTAssertEqual(Array(config.keys), ["display"], "only what changed: another client may have saved the rest since (issue 5282)")
         XCTAssertEqual(body["profile"] as? String, "work")
         XCTAssertEqual(defaults.string(forKey: workKey), BusyInputMode.steer.rawValue)
 
@@ -299,14 +335,14 @@ final class AppStateMultiDashboardTests: XCTestCase {
         let lan = dashboard("192.168.1.5", "http://192.168.1.5:9119")
         let web = dashboard("Furina", "https://furina.milim.dev")
         let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: lan.id, dashboards: [lan, web]))
-        appState.noteDashboardHermesName(lan.id, "Studio")
-        appState.noteDashboardHermesName(web.id, "Raiden")
+        appState.noteDashboardHermesName(lan.id, "Studio", hermesID: nil)
+        appState.noteDashboardHermesName(web.id, "Raiden", hermesID: nil)
         XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: lan.id)?.label, "Studio")
         XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: web.id)?.label, "Furina", "a DNS name keeps its own")
         XCTAssertEqual(SavedDashboardRegistryStore.load()?.dashboard(with: lan.id)?.label, "Studio", "saved")
 
         appState.renameDashboard(lan.id, to: "  Lab box  ")
-        appState.noteDashboardHermesName(lan.id, "Cortana")
+        appState.noteDashboardHermesName(lan.id, "Cortana", hermesID: nil)
         XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: lan.id)?.label, "Lab box", "a name the person gave stays")
         appState.renameDashboard(web.id, to: "Lab box")
         XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: web.id)?.label, "Lab box", "the person may reuse a name")
@@ -677,6 +713,26 @@ final class AppStateMultiDashboardTests: XCTestCase {
         XCTAssertEqual(appState.backgroundChats.map(\.sessionIDs), [["busy"]], "Only the reply still coming stays followed")
     }
 
+    /// Issue 5240: the switch closes the connection a floated live card is
+    /// updated through, so the card goes too. The target's own card stays.
+    func testADashboardSwitchTakesDownTheFloatingCardOfTheOneLeft() async throws {
+        let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        let vps = dashboard("VPS", "https://hermes.example.com")
+        let card = try XCTUnwrap(RichCard.cards(raw: [[
+            "type": "status", "title": "Deploy", "live": "deploy",
+            "status": ["state": "Step 1", "phase": "active"],
+        ]]).first)
+        for (owner, stays) in [(mac.id, false), (vps.id, true)] {
+            let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps]))
+            addTeardownBlock { @MainActor in appState.floatingLiveCard.dismiss() }
+            appState.floatingLiveCard.float(
+                card, dashboardID: owner, profile: "default", sessionID: "s1", sessionIDs: ["s1"], durableSessionID: "s1"
+            )
+            await appState.switchDashboard(to: vps.id)
+            XCTAssertEqual(appState.floatingLiveCard.active != nil, stays)
+        }
+    }
+
     func testSwitchToUnknownDashboardIsInert() async {
         let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
         let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
@@ -987,6 +1043,868 @@ final class AppStateMultiDashboardTests: XCTestCase {
         XCTAssertNotNil(added)
         XCTAssertNotEqual(added, foo.id)
         XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: foo.id)?.normalizedURL, "http://127.0.0.1:9119")
+    }
+
+    func testRespellingADashboardsOwnAddressMovesItThere() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+        appState.noteDashboardHermesName(mac.id, "Studio", hermesID: nil)
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "https://Mac.lan", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: mac.id
+        )
+
+        // Its own address, spelled another way, isn't another dashboard's,
+        // and a password saved under a third spelling goes with it.
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://mac.lan:443")
+        appState.settlePendingDashboardMove(mac.id)
+
+        let moved = appState.savedDashboardRegistry.dashboard(with: mac.id)
+        XCTAssertEqual(moved?.normalizedURL, "https://mac.lan:443")
+        XCTAssertNil(moved?.pendingURL)
+        XCTAssertEqual(moved?.hermesName, "Studio", "the same Hermes")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id)?.password, "s3cret")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id)?.baseURL, "https://mac.lan:443")
+    }
+
+    func testAThirdSpellingsPasswordMovesToHTTPS() {
+        let lan = dashboard("Lab", "http://192.168.1.10")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: lan.id, dashboards: [lan]))
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "http://192.168.1.10:80", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: lan.id
+        )
+
+        appState.stageDashboardMove(lan.id, toNormalizedURL: "https://192.168.1.10")
+        appState.settlePendingDashboardMove(lan.id)
+
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: lan.id)?.normalizedURL, "https://192.168.1.10")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: lan.id)?.password, "s3cret")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: lan.id)?.baseURL, "https://192.168.1.10")
+    }
+
+    func testAPasswordThatCantMoveToHTTPSIsntLeftOnHTTP() {
+        let lan = dashboard("Lab", "http://192.168.1.10")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: lan.id, dashboards: [lan]))
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "http://192.168.1.10:80", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: lan.id
+        )
+        backend.failingAccounts = [KeychainHelper.scopedAccount("hermes-conduit.credentials.v1", dashboardID: lan.id)]
+        defer { backend.failingAccounts = [] }
+
+        appState.stageDashboardMove(lan.id, toNormalizedURL: "https://192.168.1.10")
+        appState.settlePendingDashboardMove(lan.id)
+
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: lan.id)?.normalizedURL, "https://192.168.1.10")
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: lan.id), "Not sent to the old address over http")
+    }
+
+    /// Issue 4852: within one server, a password the Keychain won't write at
+    /// the new spelling stays where it was, and the move waits for the next
+    /// sign-in instead of signing the dashboard out of it.
+    func testAPasswordTheKeychainWontMoveWithinOneServerStaysAndTheMoveWaits() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+        let password = DashboardCredentials(baseURL: "https://mac.lan", username: "hermes", password: "s3cret", requiresFaceID: false)
+        KeychainHelper.saveCredentials(password, dashboardID: mac.id)
+        let session = HermesConnection(baseUrl: "https://mac.lan", ticket: "ticket")
+        KeychainHelper.saveConnection(session, dashboardID: mac.id)
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://mac.lan:443")
+        backend.failingAccounts = [KeychainHelper.scopedAccount("hermes-conduit.credentials.v1", dashboardID: mac.id)]
+        defer { backend.failingAccounts = [] }
+
+        appState.settlePendingDashboardMove(mac.id)
+
+        let waiting = appState.savedDashboardRegistry.dashboard(with: mac.id)
+        XCTAssertEqual(waiting?.normalizedURL, "https://mac.lan")
+        XCTAssertEqual(waiting?.pendingURL, "https://mac.lan:443", "still staged")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id), password, "the password stays")
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: mac.id)?.ticket, "ticket", "and so does its sign-in")
+
+        backend.failingAccounts = []
+        appState.settlePendingDashboardMove(mac.id)
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: mac.id)?.normalizedURL, "https://mac.lan:443")
+        XCTAssertNil(appState.savedDashboardRegistry.dashboard(with: mac.id)?.pendingURL)
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id)?.password, "s3cret")
+    }
+
+    /// Issue 4851: editing a staged move to another spelling of the same
+    /// server keeps the password saved for it; so does staging the
+    /// dashboard's own server spelled another way.
+    func testRespellingAStagedMoveKeepsItsPassword() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+        let password = DashboardCredentials(baseURL: "https://mac.lan:443", username: "hermes", password: "s3cret", requiresFaceID: false)
+        KeychainHelper.saveCredentials(password, dashboardID: mac.id)
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://mac.lan:443")
+
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://Mac.lan")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id), password, "the same server")
+
+        // A move to another server still drops the password saved for the
+        // move it replaces.
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://studio.lan")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id), password, "saved for the server it's on")
+        let elsewhere = DashboardCredentials(baseURL: "https://studio.lan", username: "hermes", password: "other", requiresFaceID: false)
+        KeychainHelper.saveCredentials(elsewhere, dashboardID: mac.id)
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://lab.lan")
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: mac.id), "saved for a move called off")
+    }
+
+    /// A move to another server, respelled after Settings saved its
+    /// password, settles with that password at the spelling it moved to.
+    func testARespelledMoveToAnotherServerSettlesWithItsPassword() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://studio.lan")
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "https://studio.lan", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: mac.id
+        )
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://Studio.lan")
+
+        appState.settlePendingDashboardMove(mac.id)
+
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: mac.id)?.normalizedURL, "https://Studio.lan")
+        XCTAssertNil(appState.savedDashboardRegistry.dashboard(with: mac.id)?.pendingURL)
+        let saved = KeychainHelper.loadCredentials(dashboardID: mac.id)
+        XCTAssertEqual(saved?.password, "s3cret", "the password saved for the move survives")
+        XCTAssertEqual(saved?.baseURL, "https://Studio.lan")
+    }
+
+    /// The same move, with the Keychain refusing the respelled password:
+    /// the move waits, still staged, with the password and its sign-in.
+    func testARespelledMoveWhosePasswordWontMoveWaits() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://studio.lan")
+        let password = DashboardCredentials(baseURL: "https://studio.lan", username: "hermes", password: "s3cret", requiresFaceID: false)
+        KeychainHelper.saveCredentials(password, dashboardID: mac.id)
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://Studio.lan")
+        backend.failingAccounts = [KeychainHelper.scopedAccount("hermes-conduit.credentials.v1", dashboardID: mac.id)]
+        defer { backend.failingAccounts = [] }
+
+        appState.settlePendingDashboardMove(mac.id)
+
+        let waiting = appState.savedDashboardRegistry.dashboard(with: mac.id)
+        XCTAssertEqual(waiting?.normalizedURL, "https://mac.lan")
+        XCTAssertEqual(waiting?.pendingURL, "https://Studio.lan", "still staged")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: mac.id), password, "the password stays")
+    }
+
+    /// Issue 4851: moves staged onto an address another dashboard took are
+    /// called off however they spell it, with the passwords saved for them.
+    func testMovesOntoATakenAddressAreCalledOffHoweverTheySpellIt() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let lab = dashboard("Lab", "https://lab.lan")
+        let vps = dashboard("VPS", "https://vps.example")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: vps.id, dashboards: [mac, lab, vps]))
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://vps.example:443")
+        appState.stageDashboardMove(lab.id, toNormalizedURL: "https://VPS.example")
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "https://VPS.example", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: lab.id
+        )
+
+        appState.settlePendingDashboardMove(mac.id)
+
+        XCTAssertNil(appState.savedDashboardRegistry.dashboard(with: mac.id)?.pendingURL)
+        XCTAssertNil(appState.savedDashboardRegistry.dashboard(with: lab.id)?.pendingURL)
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: lab.id)?.normalizedURL, "https://lab.lan")
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: lab.id), "saved for the move called off")
+    }
+
+    /// Greptile on #4886: the dashboard already at a taken address keeps its
+    /// own respelling and its password when another's move there is called off.
+    func testTheDashboardAtATakenAddressKeepsItsOwnRespelling() {
+        let mac = dashboard("Mac", "https://mac.lan")
+        let vps = dashboard("VPS", "https://vps.example")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps]))
+        appState.stageDashboardMove(vps.id, toNormalizedURL: "https://VPS.example:443")
+        let password = DashboardCredentials(baseURL: "https://VPS.example:443", username: "hermes", password: "s3cret", requiresFaceID: false)
+        KeychainHelper.saveCredentials(password, dashboardID: vps.id)
+        appState.stageDashboardMove(mac.id, toNormalizedURL: "https://vps.example")
+
+        appState.settlePendingDashboardMove(mac.id)
+
+        XCTAssertNil(appState.savedDashboardRegistry.dashboard(with: mac.id)?.pendingURL)
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: vps.id)?.pendingURL, "https://VPS.example:443")
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: vps.id), password)
+    }
+
+    private func appWithRefusedSession() throws -> (AppState, UUID) {
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: "https://mac.example.com", ticket: "legacy"))
+        KeychainHelper.saveDashboardCookies(Data("legacy".utf8))
+        backend.failingAccountPrefixes = ["hermes-conduit.connection.v1.", "hermes-conduit.dashboard-cookies.v1."]
+        let registry = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let id = track(try XCTUnwrap(registry.activeDashboardID))
+        XCTAssertNotNil(registry.dashboard(with: id)?.pendingLegacySession)
+        backend.failingAccountPrefixes = []
+        return (makeAppState(registry: registry), id)
+    }
+
+    func testSignOutCancelsSessionRetryEvenWhenLegacyDeletesFail() throws {
+        let (app, id) = try appWithRefusedSession()
+        backend.failingDeletes = ["hermes-conduit.connection.v1", "hermes-conduit.dashboard-cookies.v1"]
+        app.disconnect()
+        XCTAssertNotNil(KeychainHelper.loadConnection())
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        XCTAssertNil(SavedDashboardRegistryStore.load()?.dashboard(with: id)?.pendingLegacySession)
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadConnection(dashboardID: id))
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: id))
+    }
+
+    func testSignOutSurvivesRefusedRegistrySaveAndRefusedLegacyDeletes() throws {
+        let (app, id) = try appWithRefusedSession()
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        backend.failingDeletes = ["hermes-conduit.connection.v1", "hermes-conduit.dashboard-cookies.v1"]
+        app.disconnect()
+        XCTAssertNotNil(SavedDashboardRegistryStore.load()?.dashboard(with: id)?.pendingLegacySession)
+        XCTAssertNotNil(KeychainHelper.loadConnection())
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingAccounts = []
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadConnection(dashboardID: id))
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: id))
+    }
+
+    func testSignOutVetoSurvivesAnUncommittedMigrationAndANewDashboardID() throws {
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        let (app, _) = try appWithRefusedSession()
+        backend.failingDeletes = ["hermes-conduit.connection.v1", "hermes-conduit.dashboard-cookies.v1"]
+        app.disconnect()
+        XCTAssertNil(SavedDashboardRegistryStore.load())
+        XCTAssertNotNil(KeychainHelper.loadConnection())
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingAccounts = []
+        backend.failingDeletes = []
+        let reloaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertTrue(reloaded.dashboards.isEmpty, "The cancelled ticket must not create a new owner")
+        XCTAssertNil(KeychainHelper.loadConnection())
+        XCTAssertNil(KeychainHelper.loadDashboardCookies())
+        XCTAssertNil(defaults.object(forKey: SavedDashboardMigrator.cancelledSessionKey))
+    }
+
+    func testCookieVetoSurvivesAnUncommittedMigrationWithoutDiscardingTheTicket() throws {
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        let (app, id) = try appWithRefusedSession()
+        backend.failingDeletes = ["hermes-conduit.dashboard-cookies.v1"]
+        app.clearDashboardCookiesIncludingLegacy(id)
+        XCTAssertNil(SavedDashboardRegistryStore.load())
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingAccounts = []
+        backend.failingDeletes = []
+        let reloaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let newID = track(try XCTUnwrap(reloaded.activeDashboardID))
+        XCTAssertNotEqual(id, newID)
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: newID)?.ticket, "legacy")
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: newID))
+        XCTAssertNil(KeychainHelper.loadDashboardCookies())
+    }
+
+    func testCookieVetoSuppressesOnlyTheMirrorOnACommittedRow() throws {
+        let (app, id) = try appWithRefusedSession()
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        backend.failingDeletes = ["hermes-conduit.dashboard-cookies.v1"]
+        app.clearDashboardCookiesIncludingLegacy(id)
+        XCTAssertEqual(SavedDashboardRegistryStore.load()?.dashboard(with: id)?.pendingLegacySession?.cookies, true)
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingAccounts = []
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: id)?.ticket, "legacy")
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: id))
+        XCTAssertNil(defaults.object(forKey: SavedDashboardMigrator.cancelledCookiesKey))
+    }
+
+    func testClearingCookiesLeavesOnlyTheTicketToRetry() throws {
+        let (app, id) = try appWithRefusedSession()
+        backend.failingDeletes = ["hermes-conduit.dashboard-cookies.v1"]
+        app.clearDashboardCookiesIncludingLegacy(id)
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: id)?.ticket, "legacy")
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: id))
+    }
+
+    private let removedLegacyAccounts: Set<String> = [
+        "hermes-conduit.connection.v1", "hermes-conduit.dashboard-cookies.v1",
+        "hermes-conduit.credentials.v1", "hermes-conduit.cloudflare-access.v1"
+    ]
+
+    private func removalWithRefusedDeletes() throws -> (AppState, UUID) {
+        let (app, id) = try appWithRefusedSession()
+        // Model password and Cloudflare copies that also failed to land.
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: "https://MAC.example.com:443", username: "fixture", password: "old", requiresFaceID: false
+        ))
+        KeychainHelper.saveCloudflareAccess(
+            try XCTUnwrap(CloudflareAccessCredentials.from(clientID: "fixture", clientSecret: "old")),
+            origin: "https://mac.example.com"
+        )
+        backend.failingDeletes = removedLegacyAccounts
+        return (app, id)
+    }
+
+    func testRemovalCannotRemigrateAfterRefusedLegacyDeletes() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        XCTAssertTrue(try XCTUnwrap(SavedDashboardRegistryStore.load()).dashboards.isEmpty)
+        XCTAssertNotNil(KeychainHelper.loadConnection())
+        XCTAssertNotNil(KeychainHelper.loadCredentials())
+        backend.failingDeletes = []
+        let next = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(next.activeDashboardID)
+        XCTAssertTrue(next.dashboards.isEmpty)
+        for row in next.dashboards {
+            XCTAssertNil(KeychainHelper.loadConnection(dashboardID: row.id))
+        }
+        XCTAssertNil(KeychainHelper.loadConnection())
+        XCTAssertNil(KeychainHelper.loadDashboardCookies())
+        XCTAssertNil(KeychainHelper.loadCredentials())
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord())
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+    }
+
+    func testRemovalRetriesLegacyCleanupWithoutAdoptingIntoFreshSignIn() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        backend.unreadableAccounts = ["hermes-conduit.credentials.v1"]
+        XCTAssertTrue(app.removeDashboard(id))
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        backend.unreadableAccounts = []
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        let url = "https://mac.example.com"
+        let fresh = track(app.registerDashboard(forNormalizedURL: url))
+        XCTAssertNotEqual(fresh, id)
+        app.retrySignInFromBackground() // newly registered, not yet active
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: url, ticket: "fresh"), dashboardID: fresh)
+        let next = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(next.dashboards.map(\.id), [fresh])
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadDashboardCookies(dashboardID: fresh))
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: fresh)?.ticket, "fresh")
+        XCTAssertNil(KeychainHelper.loadCredentials())
+        XCTAssertNil(KeychainHelper.loadConnection())
+        XCTAssertNil(defaults.object(forKey: SavedDashboardMigrator.cancelledSessionKey))
+        XCTAssertNil(SavedDashboardRegistryStore.load()?.removedLegacyAddresses)
+    }
+
+    func testRemovingAnotherDashboardDoesNotVetoLegacyAdoption() throws {
+        let other = dashboard("Other", "https://mac.example.com:8443")
+        let removed = dashboard("Mac", "https://mac.example.com")
+        let app = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: other.id, dashboards: [removed, other]))
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: other.normalizedURL, username: "fixture", password: "other", requiresFaceID: false
+        ))
+        XCTAssertTrue(app.removeDashboard(removed.id))
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: other.id)?.password, "other")
+    }
+
+    func testRemovalOfInactiveLegacyOwnerPreservesOtherDashboard() throws {
+        let (original, id) = try removalWithRefusedDeletes()
+        let other = dashboard("Other", "https://other.example.com")
+        let owner = try XCTUnwrap(original.savedDashboardRegistry.dashboard(with: id))
+        let app = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: other.id, dashboards: [owner, other]))
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: other.normalizedURL, ticket: "other"), dashboardID: other.id)
+        XCTAssertTrue(app.removeDashboard(id))
+        let next = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(next.activeDashboardID, other.id)
+        XCTAssertEqual(next.dashboards.map(\.id), [other.id])
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: other.id)?.ticket, "other")
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: other.id))
+        backend.failingDeletes = []
+        XCTAssertTrue(app.removeDashboard(other.id))
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+    }
+
+    func testRemovedPasswordDoesNotDiscardAnotherListenersCloudflareToken() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        let other = "https://other.example.com"
+        KeychainHelper.saveCloudflareAccess(
+            try XCTUnwrap(CloudflareAccessCredentials.from(clientID: "other", clientSecret: "fixture")), origin: other
+        )
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.failingDeletes = []
+        backend.failingAccountPrefixes = ["hermes-conduit.cloudflare-access.v1."]
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertEqual(KeychainHelper.loadCloudflareKeychainRecord()?.origin, other)
+        backend.failingAccountPrefixes = []
+        let otherID = track(app.registerDashboard(forNormalizedURL: other))
+        app.retrySignInFromBackground()
+        XCTAssertEqual(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: otherID)?.clientID, "other")
+    }
+
+    func testUnreadableRegistryCannotBypassOrOverwriteRemoval() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.unreadableAccounts = [KeychainHelper.dashboardRegistryAccount]
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertFalse(SavedDashboardRegistryStore.save(SavedDashboardRegistry()))
+        backend.unreadableAccounts = []
+        backend.failingDeletes = []
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertNil(KeychainHelper.loadCredentials())
+    }
+
+    func testRemovalVetoIsInFirstCommittedRegistry() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        var first: Data?
+        backend.afterWrite = { account in
+            if account == KeychainHelper.dashboardRegistryAccount, first == nil {
+                first = KeychainHelper.loadDashboardRegistryData()
+            }
+        }
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.afterWrite = nil
+        // Simulate interruption immediately after the list write, before
+        // cleanup or any new preferences have reached disk.
+        defaults.removePersistentDomain(forName: defaultsSuite)
+        XCTAssertTrue(KeychainHelper.saveDashboardRegistryData(try XCTUnwrap(first)))
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+    }
+
+    func testRemovedDashboardCannotMigrateBackOnItsFormerScheme() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: "http://mac.example.com", username: "fixture", password: "old", requiresFaceID: false
+        ))
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.failingDeletes = []
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertNil(KeychainHelper.loadCredentials())
+    }
+
+    func testEmptyForegroundRecoveryKeepsRemovalThroughRegistration() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.unreadableAccounts = [KeychainHelper.dashboardRegistryAccount]
+        let relaunched = makeAppState(registry: SavedDashboardMigrator.loadRegistry(defaults: defaults))
+        backend.unreadableAccounts = []
+        relaunched.retrySignInFromBackground()
+        XCTAssertNotNil(relaunched.savedDashboardRegistry.removedLegacyAddresses)
+        let fresh = track(relaunched.registerDashboard(forNormalizedURL: "https://mac.example.com"))
+        relaunched.retrySignInFromBackground()
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+    }
+
+    func testFreshFormerSchemeCannotAdoptRemovedPassword() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        let old = "http://mac.example.com"
+        KeychainHelper.saveCredentials(DashboardCredentials(baseURL: old, username: "fixture", password: "old", requiresFaceID: false))
+        XCTAssertTrue(app.removeDashboard(id))
+        let fresh = track(app.registerDashboard(forNormalizedURL: old))
+        app.retrySignInFromBackground()
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCredentials())
+    }
+
+    func testFormerSchemeOwnerWaitsForSetAsideRestore() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        let other = dashboard("Other", "http://mac.example.com")
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: other.normalizedURL, username: "fixture", password: "other", requiresFaceID: false
+        ))
+        KeychainHelper.saveCloudflareAccess(
+            try XCTUnwrap(CloudflareAccessCredentials.from(clientID: "other", clientSecret: "fixture")), origin: other.normalizedURL
+        )
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [other]))))
+        XCTAssertTrue(app.removeDashboard(id))
+        backend.failingDeletes = []
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertNotNil(KeychainHelper.loadCredentials())
+        XCTAssertNotNil(KeychainHelper.loadCloudflareKeychainRecord())
+        backend.failingAccounts = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: other.id)?.password, "other")
+        XCTAssertEqual(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: other.id)?.clientID, "other")
+    }
+
+    func testRemovalKeepsGuardForCopiedTicketWhoseDeleteWasRefused() throws {
+        let url = "https://mac.example.com"
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: url, ticket: "old"))
+        backend.failingDeletes = ["hermes-conduit.connection.v1"]
+        let registry = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let owner = try XCTUnwrap(registry.dashboards.first)
+        XCTAssertNil(owner.pendingLegacySession)
+        XCTAssertTrue(makeAppState(registry: registry).removeDashboard(owner.id))
+        XCTAssertNotNil(SavedDashboardRegistryStore.load()?.removedLegacyAddresses)
+        backend.failingDeletes = []
+        XCTAssertTrue(SavedDashboardMigrator.loadRegistry(defaults: defaults).dashboards.isEmpty)
+        XCTAssertNil(KeychainHelper.loadConnection())
+    }
+
+    func testDuplicateRestoreKeepsTheOtherDashboardsLegacySignIn() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        let other = dashboard("Other", "http://mac.example.com")
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: other.normalizedURL, username: "fixture", password: "other", requiresFaceID: false
+        ))
+        KeychainHelper.saveCloudflareAccess(
+            try XCTUnwrap(CloudflareAccessCredentials.from(clientID: "other", clientSecret: "fixture")), origin: other.normalizedURL
+        )
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [other]))))
+        XCTAssertTrue(app.removeDashboard(id))
+        let kept = track(app.registerDashboard(forNormalizedURL: other.normalizedURL))
+        backend.failingDeletes = []
+        let next = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(next.dashboards.map(\.id), [kept])
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: kept)?.password, "other")
+        XCTAssertEqual(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: kept)?.clientID, "other")
+    }
+
+    func testRestoredRegistryDoesNotLoseItsRemovalHistory() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        let saved = try XCTUnwrap(KeychainHelper.loadDashboardRegistryData())
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(saved))
+        let fresh = dashboard("Fresh", "https://mac.example.com")
+        // Model a different build that set the registry aside whole, then
+        // wrote a new readable registry without the removal history.
+        XCTAssertTrue(KeychainHelper.saveDashboardRegistryData(try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [fresh]))))
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh.id))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh.id))
+    }
+
+    private func restoredRemovalWithFreshRow() throws -> UUID {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        var history = try XCTUnwrap(SavedDashboardRegistryStore.load())
+        history.dashboards.append(dashboard("Aside", "https://other.example.com"))
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(try JSONEncoder().encode(history)))
+        let fresh = dashboard("Fresh", "https://mac.example.com")
+        XCTAssertTrue(KeychainHelper.saveDashboardRegistryData(try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [fresh]))))
+        return fresh.id
+    }
+
+    func testRemovalSurvivesRefusedSetAsideRetirement() throws {
+        let fresh = try restoredRemovalWithFreshRow()
+        backend.failingDeletes.insert(KeychainHelper.setAsideDashboardRegistryAccount)
+        let loaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(loaded.dashboards.map(\.id), [fresh])
+        XCTAssertNotNil(loaded.removedLegacyAddresses)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+    }
+
+    func testRemovalSurvivesRefusedRegistryRestoreWrite() throws {
+        let fresh = try restoredRemovalWithFreshRow()
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        let loaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(loaded.dashboards.map(\.id), [fresh])
+        XCTAssertNotNil(loaded.removedLegacyAddresses)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+    }
+
+    func testUnreadableSetAsideDefersRemovalAndAdoption() throws {
+        let fresh = try restoredRemovalWithFreshRow()
+        backend.unreadableAccounts = [KeychainHelper.setAsideDashboardRegistryAccount]
+        backend.failingDeletes = []
+        let loaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let app = makeAppState(registry: loaded)
+        app.retrySignInFromBackground()
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+        XCTAssertNotNil(KeychainHelper.loadCredentials())
+        XCTAssertNotNil(KeychainHelper.loadCloudflareKeychainRecord())
+        backend.unreadableAccounts = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+    }
+
+    func testMovedOtherOwnerKeepsLegacyRecordsWithoutSendingAcrossOrigins() throws {
+        let (original, id) = try removalWithRefusedDeletes()
+        let owner = try XCTUnwrap(original.savedDashboardRegistry.dashboard(with: id))
+        var other = dashboard("Other", "http://mac.example.com")
+        let app = makeAppState(registry: SavedDashboardRegistry(dashboards: [owner, other]))
+        KeychainHelper.saveCredentials(DashboardCredentials(
+            baseURL: other.normalizedURL, username: "fixture", password: "other", requiresFaceID: false
+        ))
+        KeychainHelper.saveCloudflareAccess(
+            try XCTUnwrap(CloudflareAccessCredentials.from(clientID: "other", clientSecret: "fixture")), origin: other.normalizedURL
+        )
+        XCTAssertTrue(app.removeDashboard(id))
+        var moved = app.savedDashboardRegistry
+        other.normalizedURL = owner.normalizedURL
+        moved.dashboards = [other]
+        XCTAssertTrue(SavedDashboardRegistryStore.save(moved))
+        backend.failingDeletes = []
+        _ = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(KeychainHelper.loadCredentials()?.password, "other")
+        XCTAssertEqual(KeychainHelper.loadCloudflareKeychainRecord()?.clientID, "other")
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: other.id))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: other.id))
+    }
+
+    func testLastRowTrimRetainsEarlierRemovalHistory() throws {
+        let fresh = try restoredRemovalWithFreshRow()
+        let aside = try XCTUnwrap(SavedDashboardRegistryStore.setAsideRecords().first)
+        let other = try XCTUnwrap(SavedDashboardRegistryStore.decode(aside).registry?.dashboards.first)
+        backend.unreadableAccounts = [KeychainHelper.setAsideDashboardRegistryAccount]
+        var loaded = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        loaded.dashboards.append(other)
+        let app = makeAppState(registry: loaded)
+        backend.unreadableAccounts = []
+        XCTAssertTrue(app.removeDashboard(other.id))
+        let after = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        XCTAssertEqual(after.dashboards.map(\.id), [fresh])
+        XCTAssertTrue(after.removedLegacyOwner(of: "https://mac.example.com"))
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: fresh))
+        XCTAssertNil(KeychainHelper.loadCloudflareKeychainRecord(dashboardID: fresh))
+    }
+
+    func testNonJSONSetAsideDoesNotDiscardTicketOnlyUpgrade() throws {
+        let debris = Data("not JSON".utf8)
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(debris))
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: "https://mac.example.com", ticket: "fixture"))
+        let registry = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let id = track(try XCTUnwrap(registry.activeDashboardID))
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: id)?.ticket, "fixture")
+        XCTAssertEqual(SavedDashboardRegistryStore.setAsideRecords(), [debris])
+    }
+
+    /// JSON that can't hold a dashboard doesn't hold the upgrade either; any
+    /// object may be a later build's list and does (issue 5208).
+    func testOnlySetAsideJSONWithAnObjectMayHoldADashboard() {
+        let holds = { (text: String) in SavedDashboardRegistryStore.mayRestoreSetAside([Data(text.utf8)]) }
+        for text in ["null", "3", "true", "\"words\"", "[]", "[1, null, [\"a\"]]", "not JSON"] {
+            XCTAssertFalse(holds(text), text)
+        }
+        for text in ["{}", "{\"schemaVersion\": 99}", "[{\"id\": 1}]", "[[{}]]"] {
+            XCTAssertTrue(holds(text), text)
+        }
+    }
+
+    func testJSONFragmentSetAsideDoesNotDiscardTicketOnlyUpgrade() throws {
+        let fragments = [Data("null".utf8), Data("3".utf8), Data("[]".utf8)]
+        for fragment in fragments { XCTAssertTrue(SavedDashboardRegistryStore.setAside(fragment)) }
+        KeychainHelper.saveConnection(HermesConnection(baseUrl: "https://mac.example.com", ticket: "fixture"))
+        let registry = SavedDashboardMigrator.loadRegistry(defaults: defaults)
+        let id = track(try XCTUnwrap(registry.activeDashboardID))
+        XCTAssertEqual(KeychainHelper.loadConnection(dashboardID: id)?.ticket, "fixture")
+        XCTAssertEqual(SavedDashboardRegistryStore.setAsideRecords(), fragments)
+    }
+
+    func testUnreadableSetAsideCannotBeOverwrittenAndRefusedClearIsRetried() throws {
+        let row = dashboard("Other", "https://other.example.com")
+        let data = try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [row]))
+        XCTAssertTrue(SavedDashboardRegistryStore.setAside(data))
+        XCTAssertTrue(KeychainHelper.saveDashboardRegistryData(Data("unreadable".utf8)))
+        let key = KeychainHelper.setAsideDashboardRegistryAccount
+        backend.unreadableAccounts = [key]
+        XCTAssertFalse(SavedDashboardRegistryStore.setAside(Data("another".utf8)))
+        XCTAssertFalse(SavedDashboardRegistryStore.save(SavedDashboardRegistry()))
+        backend.unreadableAccounts = []
+        XCTAssertEqual(SavedDashboardRegistryStore.setAsideRecords(), [data])
+        backend.failingDeletes = [key]
+        XCTAssertNil(SavedDashboardRegistryStore.forgetSetAside(row.id, normalizedURL: row.normalizedURL))
+        XCTAssertEqual(SavedDashboardRegistryStore.setAsideRecords(), [data])
+        backend.failingDeletes = []
+        XCTAssertNotNil(SavedDashboardRegistryStore.forgetSetAside(row.id, normalizedURL: row.normalizedURL))
+        XCTAssertTrue(SavedDashboardRegistryStore.setAsideRecords().isEmpty)
+    }
+
+    func testStaleSaveKeepsRemovalOnlyWhileLegacyRecordsRemain() throws {
+        let (app, id) = try removalWithRefusedDeletes()
+        XCTAssertTrue(app.removeDashboard(id))
+        XCTAssertTrue(SavedDashboardRegistryStore.save(SavedDashboardRegistry()))
+        XCTAssertNotNil(SavedDashboardRegistryStore.load()?.removedLegacyAddresses)
+        backend.failingDeletes = []
+        LegacyDashboardReader.retireLegacy()
+        XCTAssertTrue(SavedDashboardRegistryStore.save(SavedDashboardRegistry()))
+        XCTAssertNil(SavedDashboardRegistryStore.load()?.removedLegacyAddresses)
+    }
+
+    func testRemovalRetiresPendingSessionOnlyWhenTheListWasSaved() throws {
+        let (app, id) = try appWithRefusedSession()
+        backend.failingAccounts = [KeychainHelper.dashboardRegistryAccount]
+        XCTAssertFalse(app.removeDashboard(id))
+        XCTAssertNil(defaults.object(forKey: SavedDashboardMigrator.cancelledSessionKey))
+        XCTAssertNil(SavedDashboardRegistryStore.load()?.removedLegacyAddresses)
+        XCTAssertNotNil(KeychainHelper.loadConnection())
+        XCTAssertNotNil(KeychainHelper.loadDashboardCookies())
+        backend.failingAccounts = []
+        XCTAssertTrue(app.removeDashboard(id))
+        XCTAssertNil(KeychainHelper.loadConnection())
+        XCTAssertNil(KeychainHelper.loadDashboardCookies())
+        XCTAssertNil(SavedDashboardRegistryStore.load()?.dashboard(with: id))
+    }
+
+    /// Issue 4710: a removal the list can't save removes nothing, and says so.
+    func testARemovalTheListCantSaveRemovesNothing() {
+        let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        let vps = dashboard("VPS", "https://hermes.example.com")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps]))
+        let password = DashboardCredentials(baseURL: vps.normalizedURL, username: "hermes", password: "s3cret", requiresFaceID: false)
+        KeychainHelper.saveCredentials(password, dashboardID: vps.id)
+        // A record this build can't read, which can't be set aside.
+        KeychainHelper.saveDashboardRegistryData(Data("not a registry".utf8))
+        backend.failingAccounts = [KeychainHelper.setAsideDashboardRegistryAccount]
+
+        XCTAssertFalse(appState.removeDashboard(vps.id))
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboards.map(\.id), [mac.id, vps.id])
+        XCTAssertEqual(KeychainHelper.loadCredentials(dashboardID: vps.id), password, "Nothing torn down")
+        XCTAssertTrue(appState.savedDashboardsUnsaved)
+
+        // A change the store refuses stays on screen and is written again later.
+        appState.renameDashboard(mac.id, to: "Studio")
+        XCTAssertTrue(appState.savedDashboardsUnsaved)
+        backend.failingAccounts = []
+        appState.retryUnsavedDashboardRegistry()
+        XCTAssertFalse(appState.savedDashboardsUnsaved)
+        XCTAssertEqual(SavedDashboardRegistryStore.load()?.dashboard(with: mac.id)?.label, "Studio")
+
+        XCTAssertTrue(appState.removeDashboard(vps.id))
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: vps.id))
+    }
+
+    /// Issue 4710: a removed dashboard leaves what's set aside too, by id and
+    /// by address, so no restore brings it back; another id at its address
+    /// takes its records with it.
+    func testARemovedDashboardDoesntComeBackFromWhatsSetAside() throws {
+        let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        let vps = dashboard("VPS", "https://hermes.example.com")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps]))
+        let olderVPS = SavedDashboard(id: UUID(), label: "VPS", normalizedURL: "https://Hermes.example.com")
+        let pi = dashboard("Pi", "https://pi.example.com")
+        SavedDashboardRegistryStore.setAside(try JSONEncoder().encode(SavedDashboardRegistry(dashboards: [vps, olderVPS, pi])))
+        SavedDashboardRegistryStore.setAside(Data("damaged".utf8))
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: olderVPS.normalizedURL, username: "hermes", password: "old", requiresFaceID: false),
+            dashboardID: olderVPS.id
+        )
+        defer {
+            KeychainHelper.clearSetAsideDashboardRegistry()
+            KeychainHelper.clearCredentials(dashboardID: olderVPS.id)
+        }
+
+        XCTAssertTrue(appState.removeDashboard(vps.id))
+
+        let records = SavedDashboardRegistryStore.setAsideRecords()
+        XCTAssertEqual(records.count, 2)
+        XCTAssertEqual(records.last, Data("damaged".utf8))
+        let left = try JSONDecoder().decode(SavedDashboardRegistry.self, from: try XCTUnwrap(records.first))
+        XCTAssertEqual(left.dashboards.map(\.id), [pi.id])
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: olderVPS.id))
+    }
+
+    /// Issue 4710: a copy at a removed dashboard's address that the list's
+    /// own save set aside, and that couldn't then be taken out, is taken out
+    /// at the next foreground, and the list reads as unsaved until it is.
+    func testARefusedTrimAfterTheRemovalsSaveIsTriedAgain() throws {
+        let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        let vps = dashboard("VPS", "https://hermes.example.com")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps]))
+        // The main record also holds an entry at the VPS's address this
+        // build can't read: the removal's save sets it aside.
+        let older = UUID()
+        let entries = [mac, vps].map { #"{"id":"\#($0.id.uuidString)","label":"\#($0.label)","normalizedURL":"\#($0.normalizedURL)"}"# }
+        let saved = #"{"schemaVersion":1,"dashboards":[\#(entries.joined(separator: ",")),{"id":"\#(older.uuidString)","label":7,"normalizedURL":"https://hermes.example.com"}]}"#
+        KeychainHelper.saveDashboardRegistryData(Data(saved.utf8))
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: vps.normalizedURL, username: "hermes", password: "old", requiresFaceID: false),
+            dashboardID: older
+        )
+        // Setting it aside lands; taking it out again doesn't.
+        let aside = KeychainHelper.setAsideDashboardRegistryAccount
+        let keychain: InMemoryKeychainBackend = backend
+        keychain.afterWrite = { [weak keychain] account in
+            // Taking its only row out deletes the record: refuse that too.
+            if account == aside {
+                keychain?.failingAccounts = [aside]
+                keychain?.failingDeletes = [aside]
+            }
+        }
+        defer {
+            backend.afterWrite = nil
+            backend.failingAccounts = []
+            backend.failingDeletes = []
+            KeychainHelper.clearSetAsideDashboardRegistry()
+            KeychainHelper.clearCredentials(dashboardID: older)
+        }
+
+        // A Live Pages host count of its own (#5014).
+        appState.noteLivePagesWidgetHostMoved(dashboardID: older)
+
+        XCTAssertTrue(appState.removeDashboard(vps.id))
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboards.map(\.id), [mac.id])
+        XCTAssertTrue(appState.savedDashboardsUnsaved, "What's aside still holds it")
+        XCTAssertEqual(appState.livePagesWidgetHost(for: older), 1, "Kept while it's still aside")
+        XCTAssertEqual(SavedDashboardRegistryStore.unreadableDashboardIDs(), [older])
+        XCTAssertEqual(appState.pendingSetAsideForgets.first?.aside, [older], "Not counted as saved meanwhile")
+
+        XCTAssertEqual(appState.pendingSetAsideForgets.map(\.id), [vps.id])
+        backend.afterWrite = nil
+        backend.failingAccounts = []
+        backend.failingDeletes = []
+        appState.retryUnsavedDashboardRegistry()
+
+        XCTAssertFalse(appState.savedDashboardsUnsaved)
+        XCTAssertTrue(appState.pendingSetAsideForgets.isEmpty)
+        XCTAssertEqual(SavedDashboardRegistryStore.unreadableDashboardIDs(), [])
+        XCTAssertNil(KeychainHelper.loadCredentials(dashboardID: older), "Its records go with it")
+        XCTAssertEqual(appState.livePagesWidgetHost(for: older), 0, "and so does its Live Pages host count")
+    }
+
+    /// Issue 4710: a saved password is sent only to its dashboard's own
+    /// address, so one left on http after a move to https never is.
+    func testASavedPasswordIsOnlySentToItsDashboardsAddress() {
+        let lan = dashboard("Lab", "https://192.168.1.10")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: lan.id, dashboards: [lan]))
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "http://192.168.1.10", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: lan.id
+        )
+        XCTAssertNil(appState.savedSignInCredentials(dashboardID: lan.id))
+        XCTAssertFalse(appState.hasSavedSignIn(dashboardID: lan.id))
+
+        KeychainHelper.saveCredentials(
+            DashboardCredentials(baseURL: "https://192.168.1.10:443", username: "hermes", password: "s3cret", requiresFaceID: false),
+            dashboardID: lan.id
+        )
+        XCTAssertEqual(appState.savedSignInCredentials(dashboardID: lan.id)?.password, "s3cret", "Another spelling of the same listener")
+    }
+
+    func testAnotherSpellingOfASavedAddressIsThatDashboard() {
+        let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac]))
+
+        // The host as the iPhone capitalizes it while it's typed, and the
+        // scheme's own port written out: one Hermes, one row (issue 4708).
+        for spelling in ["https://Mac.tailnet.ts.net", "https://mac.tailnet.ts.net:443", "https://MAC.tailnet.ts.net:443/"] {
+            XCTAssertEqual(appState.resolveDashboardID(forURL: spelling, registerIfMissing: true), mac.id, spelling)
+        }
+        XCTAssertEqual(appState.adoptDashboard(forNormalizedURL: "https://Mac.tailnet.ts.net"), mac.id)
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboards.map(\.id), [mac.id])
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: mac.id)?.normalizedURL, "https://mac.tailnet.ts.net")
+
+        // Another port or path on the host may be another Hermes.
+        let otherPort = appState.resolveDashboardID(forURL: "https://mac.tailnet.ts.net:8443", registerIfMissing: true)
+        let otherPath = appState.resolveDashboardID(forURL: "https://mac.tailnet.ts.net/hermes", registerIfMissing: true)
+        XCTAssertNotNil(otherPort)
+        XCTAssertNotNil(otherPath)
+        XCTAssertNotEqual(otherPort, mac.id)
+        XCTAssertNotEqual(otherPath, mac.id)
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboards.count, 3)
     }
 
     func testAReconnectToTheOldSchemeNeverMovesTheDashboardBack() async {
@@ -1327,6 +2245,71 @@ final class AppStateMultiDashboardTests: XCTestCase {
         XCTAssertTrue(CustomHeaderStore.shared.headers(forServerURL: solo.normalizedURL).isEmpty)
     }
 
+    func testRemovingADashboardForgetsItsClientCertificateOnlyWhenNothingUsesTheOrigin() async {
+        let active = dashboard("Active", "https://shared.example/two")
+        let sibling = dashboard("Sibling", "https://shared.example/one")
+        let solo = dashboard("Solo", "https://solo.example")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: active.id, dashboards: [active, sibling, solo]))
+        appState.serverSignOutQueue = ServerSignOutQueue(send: { _ in nil }, load: { [] }, save: { _ in })
+        let store = ClientCertificateStore(load: { [:] }, persist: { _ in true })
+        appState.clientCertificateStore = store
+        guard case .success(let stored) = ClientCertificateReader.read(pkcs12: ClientCertificatesTests.pkcs12, password: "conduit") else { return XCTFail() }
+        store.setCertificate(stored, forServerURL: sibling.normalizedURL)
+        store.setCertificate(stored, forServerURL: solo.normalizedURL)
+
+        appState.removeDashboard(sibling.id)
+        appState.removeDashboard(solo.id)
+        await appState.forgetUnusedClientCertificatesAfterSignOuts().value
+
+        // The active dashboard still reaches the shared origin, so its
+        // certificate stays; nothing else uses the solo origin, so it goes.
+        XCTAssertNotNil(store.summary(forServerURL: active.normalizedURL))
+        XCTAssertNil(store.summary(forServerURL: solo.normalizedURL))
+    }
+
+    func testMovingADashboardOffAnOriginRetiresItsClientCertificate() async {
+        let active = dashboard("Active", "https://active.example")
+        let moving = dashboard("Moving", "https://old.example")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: active.id, dashboards: [active, moving]))
+        appState.serverSignOutQueue = ServerSignOutQueue(send: { _ in nil }, load: { [] }, save: { _ in })
+        let store = ClientCertificateStore(load: { [:] }, persist: { _ in true })
+        appState.clientCertificateStore = store
+        guard case .success(let stored) = ClientCertificateReader.read(pkcs12: ClientCertificatesTests.pkcs12, password: "conduit") else { return XCTFail() }
+        store.setCertificate(stored, forServerURL: moving.normalizedURL)
+        store.setCertificate(stored, forServerURL: "https://new.example")
+
+        appState.stageDashboardMove(moving.id, toNormalizedURL: "https://new.example")
+        await appState.forgetUnusedClientCertificatesAfterSignOuts().value
+        XCTAssertNotNil(store.summary(forServerURL: "https://old.example"), "kept while the move is only staged")
+
+        appState.settlePendingDashboardMove(moving.id)
+        await appState.forgetUnusedClientCertificatesAfterSignOuts().value
+        XCTAssertNil(store.summary(forServerURL: "https://old.example"))
+        XCTAssertNotNil(store.summary(forServerURL: "https://new.example"))
+    }
+
+    func testAnOriginADashboardIsMovingOntoKeepsItsClientCertificateUntilTheMoveIsCalledOff() async {
+        let active = dashboard("Active", "https://active.example")
+        let leaving = dashboard("Leaving", "https://target.example")
+        let arriving = dashboard("Arriving", "https://elsewhere.example")
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: active.id, dashboards: [active, leaving, arriving]))
+        appState.serverSignOutQueue = ServerSignOutQueue(send: { _ in nil }, load: { [] }, save: { _ in })
+        let store = ClientCertificateStore(load: { [:] }, persist: { _ in true })
+        appState.clientCertificateStore = store
+        guard case .success(let stored) = ClientCertificateReader.read(pkcs12: ClientCertificatesTests.pkcs12, password: "conduit") else { return XCTFail() }
+        store.setCertificate(stored, forServerURL: leaving.normalizedURL)
+
+        appState.stageDashboardMove(arriving.id, toNormalizedURL: "https://target.example")
+        appState.removeDashboard(leaving.id)
+        await appState.forgetUnusedClientCertificatesAfterSignOuts().value
+        // Retired, but the staged move still needs the origin.
+        XCTAssertNotNil(store.summary(forServerURL: "https://target.example"))
+
+        appState.stageDashboardMove(arriving.id, toNormalizedURL: arriving.normalizedURL)
+        await appState.forgetUnusedClientCertificatesAfterSignOuts().value
+        XCTAssertNil(store.summary(forServerURL: "https://target.example"), "the move called off, nothing uses it")
+    }
+
     func testRemoveInactiveDashboardNeverTouchesActiveOrOthers() throws {
         let mac = dashboard("Mac", "https://mac.tailnet.ts.net")
         let vps = dashboard("VPS", "https://hermes.example.com")
@@ -1346,6 +2329,47 @@ final class AppStateMultiDashboardTests: XCTestCase {
         XCTAssertEqual(appState.savedDashboardRegistry.dashboards.count, 2)
     }
 
+    func testRemovingOneOfAGroupOfTwoTakesTheOtherOutOfIt() {
+        var mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        var vps = dashboard("VPS", "https://hermes.example.com")
+        let desktop = dashboard("Desktop", "https://192.168.1.5:8080")
+        mac.combined = true
+        vps.combined = true
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps, desktop]))
+
+        appState.removeDashboard(vps.id)
+
+        // The one left is in no group, and its switch says so (issue 4707).
+        XCTAssertEqual(appState.savedDashboardRegistry.dashboard(with: mac.id)?.isCombined, false)
+        XCTAssertEqual(SavedDashboardRegistryStore.load()?.dashboard(with: mac.id)?.isCombined, false)
+        // Combining another later makes no group with it behind the person's back.
+        appState.setDashboardCombined(desktop.id, true)
+        XCTAssertTrue(appState.savedDashboardRegistry.combinedGroupIDs.isEmpty)
+    }
+
+    func testRemovingOneOfALargerGroupOrALoneSwitchKeepsTheRest() {
+        var mac = dashboard("Mac", "https://mac.tailnet.ts.net")
+        var vps = dashboard("VPS", "https://hermes.example.com")
+        var desktop = dashboard("Desktop", "https://192.168.1.5:8080")
+        mac.combined = true
+        vps.combined = true
+        desktop.combined = true
+        let appState = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac, vps, desktop]))
+
+        // Three less one is still a group.
+        appState.removeDashboard(vps.id)
+        XCTAssertEqual(appState.savedDashboardRegistry.combinedGroupIDs, [mac.id, desktop.id])
+
+        // A switch turned on alone, the first step of a group, stays on when
+        // a dashboard outside it goes.
+        var lone = dashboard("Lone", "https://lone.example.com")
+        lone.combined = true
+        let other = dashboard("Other", "https://other.example.com")
+        let second = makeAppState(registry: SavedDashboardRegistry(activeDashboardID: lone.id, dashboards: [lone, other]))
+        second.removeDashboard(other.id)
+        XCTAssertEqual(second.savedDashboardRegistry.dashboard(with: lone.id)?.isCombined, true)
+    }
+
     // MARK: - Selection persistence
 
     func testSelectDashboardTargetPersistsAcrossRegistryReloads() {
@@ -1356,6 +2380,33 @@ final class AppStateMultiDashboardTests: XCTestCase {
         appState.selectDashboardTarget(vps.id)
 
         XCTAssertEqual(SavedDashboardRegistryStore.load()?.activeDashboardID, vps.id)
+    }
+
+    /// One Hermes saved at two addresses is one from the start when its
+    /// plugin names the install (plugin 0.297+), with no chat both lists
+    /// share (issues 2741, 2761); two installs stay two; an id from an
+    /// older plugin's answer, or a malformed one, counts for nothing.
+    func testOneHermesIDMakesTwoAddressesOneHermesFromTheStart() {
+        let lan = UUID(), web = UUID(), other = UUID(), outside = UUID()
+        func saved(_ id: UUID, _ hermes: String?) -> SavedDashboard {
+            var dashboard = SavedDashboard(id: id, label: "x", normalizedURL: "https://\(id.uuidString).example")
+            dashboard.hermesID = hermes
+            return dashboard
+        }
+        let one = String(repeating: "a", count: 32), two = String(repeating: "b", count: 32)
+        let evidence = AppState.addingHermesIDs(
+            [lan: [], web: [], other: ["chat-9"]],
+            registry: [saved(lan, one), saved(web, one), saved(other, two), saved(outside, one)]
+        )
+        XCTAssertNil(evidence[outside], "a dashboard outside the group gives none")
+        let groups = AppState.oneHermesGroups(evidence)
+        XCTAssertNotNil(groups[lan])
+        XCTAssertEqual(groups[lan], groups[web])
+        XCTAssertNotEqual(groups[lan], groups[other])
+        XCTAssertEqual(NotifierPluginStatus.hermesID(from: ["ok": true, "hermes_id": one]), one)
+        XCTAssertNil(NotifierPluginStatus.hermesID(from: ["ok": true]))
+        XCTAssertNil(NotifierPluginStatus.hermesID(from: ["ok": true, "hermes_id": "not-an-id"]))
+        XCTAssertNil(NotifierPluginStatus.hermesID(from: ["ok": false, "hermes_id": one]))
     }
 }
 
@@ -2310,6 +3361,67 @@ extension AppStateMultiDashboardTests {
         return (appState, held, vps)
     }
 
+    /// Issue 5271: a switch that ends a Classic call first tells the Hermes
+    /// left that the call is over, while its bridge still works, or its
+    /// calls would be held back until the presence ran out.
+    func testASwitchThatEndsAClassicCallLetsGoOfItsCallPresence() async throws {
+        let (appState, held, vps) = heldSwitchFixture()
+        // The server used last, which the switch leaves: it ends the call.
+        let left = try XCTUnwrap(appState.activeDashboardID)
+        defaults.set(left.uuidString, forKey: AppState.chatResumeServerIdentityKey)
+        appState.applyNotifierPluginReport(["ok": true, "version": "0.326.0", "capabilities": ["hermes-call-presence"]])
+        let controller = appState.voiceConversationController
+        defer { controller.stop() }
+        controller.beginVoiceTurn(sessionID: "session")
+        try await held.waitForRequests(1, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+
+        let switching = Task { await appState.switchDashboard(to: vps.id) }
+        try await held.waitForRequests(2, method: "PUT")
+        XCTAssertEqual(appState.activeDashboardID, left, "nothing changes until it has gone")
+        XCTAssertFalse(held.bridge.isInvalidated)
+        let release = try XCTUnwrap(held.requests(method: "PUT").last)
+        XCTAssertTrue(release.path.hasSuffix("/calls/presence"))
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: release.body ?? Data()) as? [String: Any])
+        XCTAssertEqual(body["hold_s"] as? Int, 0)
+        try await held.answer(["ok": true], toMethod: "PUT")
+        await switching.value
+        XCTAssertEqual(appState.activeDashboardID, vps.id)
+        XCTAssertFalse(controller.hasConversationSession)
+        XCTAssertTrue(held.bridge.isInvalidated)
+        XCTAssertNil(appState.hermesCallPresenceTask)
+        XCTAssertEqual(held.requests(method: "PUT").count, 2)
+    }
+
+    /// A Hermes that never answers holds a switch up for a moment only, and
+    /// a switch nobody wants any more leaves the call its presence.
+    func testASwitchWaitsOnlyAMomentForTheCallPresence() async throws {
+        let (appState, held, vps) = heldSwitchFixture()
+        let left = try XCTUnwrap(appState.activeDashboardID)
+        defaults.set(left.uuidString, forKey: AppState.chatResumeServerIdentityKey)
+        appState.applyNotifierPluginReport(["ok": true, "version": "0.326.0", "capabilities": ["hermes-call-presence"]])
+        let controller = appState.voiceConversationController
+        defer { controller.stop() }
+        controller.beginVoiceTurn(sessionID: "session")
+        try await held.waitForRequests(1, method: "PUT")
+        try await held.answer(["ok": true], toMethod: "PUT")
+
+        let givenUp = ScheduledJobsAskDone()
+        let dropped = Task { await appState.switchDashboard(to: vps.id, stillWanted: { !givenUp.done }) }
+        try await held.waitForRequests(2, method: "PUT")
+        givenUp.done = true
+        try await held.answer(["ok": true], toMethod: "PUT")
+        await dropped.value
+        XCTAssertEqual(appState.activeDashboardID, left)
+        XCTAssertTrue(controller.isConversationInUse)
+        try await held.waitForRequests(3, method: "PUT")  // held again
+        try await held.answer(["ok": true], toMethod: "PUT")
+
+        await appState.switchDashboard(to: vps.id)  // never answered
+        XCTAssertEqual(appState.activeDashboardID, vps.id)
+        XCTAssertFalse(controller.hasConversationSession)
+    }
+
     private func macSession(_ id: String) -> SessionSummary {
         SessionSummary(
             id: id,
@@ -2551,6 +3663,27 @@ extension AppStateMultiDashboardTests {
         XCTAssertTrue(appState.sessionStars.isStarred(vpsChat, profile: "helper"), "and its stars")
     }
 
+    func testLivePageReadsFollowTheKeptBridgeWithoutAScreenReconnect() {
+        let (appState, _, vps) = heldSwitchFixture()
+        let source = PageSource(profile: "helper", dashboardID: vps.id)
+        let own = PageSource(profile: "helper")
+        appState.isConnected = true
+        let original = appState.pageBridge(for: own)
+        XCTAssertNotNil(original)
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let first = DashboardTicketBridge(baseURL: vps.normalizedURL)
+        let second = DashboardTicketBridge(baseURL: vps.normalizedURL)
+        for bridge in [first, second] {
+            appState.keptDashboardRuntimes[vps.id] = KeptDashboardRuntime(
+                client: HermesClient(connection: connection, profile: "default"),
+                bridge: bridge, connection: connection, keptAt: Date())
+            XCTAssertEqual(appState.pageBridge(for: source), ObjectIdentifier(bridge))
+            XCTAssertEqual(appState.pageBridge(for: own), original)
+        }
+        appState.keptDashboardRuntimes[vps.id] = nil
+        XCTAssertNil(appState.pageBridge(for: source))
+    }
+
     /// Stage 4c (#4059 review): a kept chat on another combined dashboard
     /// asks its guesses of that dashboard's bridge, under its own profile,
     /// never the dashboard on screen's.
@@ -2689,7 +3822,6 @@ extension AppStateMultiDashboardTests {
 
     func testAFarChatsDeleteLeavesTheScreensChatUnderItsIdAlone() async throws {
         let (appState, held, vps) = heldSwitchFixture()
-        // No dashboard id on its bridge: one reads a WebKit store of its own first.
         let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
         addTeardownBlock { @MainActor in farHeld.releaseAll() }
         let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
@@ -3278,6 +4410,92 @@ extension AppStateMultiDashboardTests {
 
         XCTAssertNil(modelDefaults)
         XCTAssertNil(appState.errorMessage, "the Mac's failed read isn't reported over the VPS")
+    }
+
+    /// The Model page's catalog says which reasoning levels each model
+    /// takes, so the composer's menu follows it at once too.
+    func testTheModelPagesReadNarrowsTheComposersReasoningMenu() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        let load = Task { await appState.loadProfileModelDefaults() }
+        try await held.waitForRequests(3)   // options, info and config, read together
+        for _ in 0..<3 {
+            try await held.answer(["providers": [[
+                "slug": "gufo", "name": "Gufo", "models": ["qwen"],
+                "capabilities": ["qwen": ["reasoning": true, "reasoning_efforts": ["none", "low"]] as [String: Any]],
+            ] as [String: Any]]])
+        }
+        let modelDefaults = await load.value
+
+        XCTAssertNotNil(modelDefaults)
+        appState.updateChatRuntimeState {
+            $0.provider = "gufo"
+            $0.model = "qwen"
+        }
+        XCTAssertEqual(appState.reasoningLevelsOnScreen, [.off, .low])
+    }
+
+    /// The ring reads the profile in use's catalog, so a Bot Chat's own is
+    /// read once beside it; a chat in the profile in use sends nothing.
+    func testABotChatsLevelsAreReadOnceFromItsBotsProfile() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        appState.isConnected = true
+        appState.updateChatRuntimeState {
+            $0.provider = "gufo"
+            $0.model = "qwen"
+        }
+        func answer(_ efforts: [String]) -> [String: Any] {
+            ["providers": [[
+                "slug": "gufo", "name": "Gufo", "models": ["qwen"],
+                "capabilities": ["qwen": ["reasoning": true, "reasoning_efforts": efforts] as [String: Any]],
+            ] as [String: Any]]]
+        }
+        func keptLevels() -> [ReasoningEffortLevel]? { appState.keptChatModelProviders().first?.reasoningLevels(for: "qwen") }
+        appState.offlineChatCacheForTesting.recordAnswer(
+            answer(["none", "high"]), route: AppState.KeptRoute.providerQuotas,
+            dashboardID: try XCTUnwrap(appState.activeDashboardID), profile: appState.activeProfile
+        )
+        XCTAssertEqual(keptLevels(), [.off, .high])
+        func reads() -> [String?] { held.sent.filter { $0.path == "/api/model/options" }.map(\.query) }
+        await appState.readReasoningLevelsWhereChatRuns()
+        XCTAssertEqual(reads(), [])
+
+        appState.activeSessionId = "bot-runtime"
+        appState.noteBotChatSessionForTesting("bot-runtime", profile: "atlas")
+        // Its sheet lists the profile in use's models meanwhile, never the
+        // levels that profile declares for them.
+        XCTAssertEqual(keptLevels(), ReasoningEffortLevel.allCases)
+        let read = Task { await appState.readReasoningLevelsWhereChatRuns() }
+        try await held.answer(answer(["none", "low"]), toPathEnding: "/api/model/options")
+        await read.value
+        XCTAssertEqual(reads(), ["explicit_only=true&profile=atlas"])
+        XCTAssertEqual(appState.reasoningLevelsOnScreen, [.off, .low])
+        XCTAssertEqual(keptLevels(), [.off, .low])
+
+        await appState.readReasoningLevelsWhereChatRuns()
+        XCTAssertEqual(reads().count, 1)
+    }
+
+    /// A dashboard can be started in another profile, where a read that
+    /// names none answers for that one: default's own is asked by name.
+    func testADefaultProfileChatsLevelsAreAskedByName() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        appState.setActiveProfileForTesting("work")
+        appState.isConnected = true
+        appState.updateChatRuntimeState {
+            $0.provider = "gufo"
+            $0.model = "qwen"
+        }
+        appState.activeSessionId = "bot-runtime"
+        appState.noteBotChatSessionForTesting("bot-runtime", profile: "default")
+        let read = Task { await appState.readReasoningLevelsWhereChatRuns() }
+        // By path: the profile change can start reads of its own.
+        try await held.answer(["providers": [[
+            "slug": "gufo", "name": "Gufo", "models": ["qwen"],
+            "capabilities": ["qwen": ["reasoning": true, "reasoning_efforts": ["none", "low"]] as [String: Any]],
+        ] as [String: Any]]], toPathEnding: "/api/model/options")
+        await read.value
+        XCTAssertEqual(held.sent.filter { $0.path == "/api/model/options" }.map(\.query), ["explicit_only=true&profile=default"])
+        XCTAssertEqual(appState.reasoningLevelsOnScreen, [.off, .low])
     }
 
     /// Issue 2713: leaving the Model page cancels its read, and the
@@ -4096,6 +5314,215 @@ extension AppStateMultiDashboardTests {
         XCTAssertEqual(lookups(), 4)
     }
 
+    /// Issue 5111: a chat in the home folder names its sent files from
+    /// there (`.hermes/attachments/…`), so a tap on one did nothing.
+    func testASentFileNamedFromTheChatsFolderIsFoundOnTheHost() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        appState.setNotifierPluginStateForTesting(.reported(
+            version: "0.132.0",
+            capabilities: [WorkspaceFilesClient.capability, WorkspaceFilesClient.resolveCapability]
+        ))
+        appState.sessions = [macSession("chat-1")]
+        appState.activeSessionId = "chat-1"
+        appState.runtime.cwd = "/w/app"
+        let sent = ".hermes/attachments/notes.txt"
+
+        let full = await appState.hostPaths(ofSentFile: "/home/me/.hermes/attachments/notes.txt")
+        XCTAssertEqual(full, ["/home/me/.hermes/attachments/notes.txt"], "a full path is asked for as it is")
+
+        let found = Task { await appState.hostPaths(ofSentFile: sent) }
+        try await held.answer(["ok": true, "path": "/home/me/.hermes/attachments/notes.txt", "via": "chat"],
+                              toPathEnding: "/workspace/resolve")
+        let foundPaths = await found.value
+        XCTAssertEqual(foundPaths, ["/home/me/.hermes/attachments/notes.txt"], "the plugin knows where it is")
+
+        let missed = Task { await appState.hostPaths(ofSentFile: sent) }
+        try await held.answer(["ok": true, "path": NSNull()], toPathEnding: "/workspace/resolve")
+        let missedPaths = await missed.value
+        XCTAssertEqual(missedPaths, ["/w/app/.hermes/attachments/notes.txt", "~/.hermes/attachments/notes.txt"],
+                       "else the chat's folder, then the home folder")
+    }
+
+    /// A file sent in a chat kept beside (a film's chat in Studio's Room) is
+    /// that chat's: looked up with its ids, never the open chat's, and never
+    /// in the open chat's folder.
+    func testASentFileInAChatKeptBesideIsLookedUpInThatChat() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        appState.setNotifierPluginStateForTesting(.reported(
+            version: "0.132.0",
+            capabilities: [WorkspaceFilesClient.capability, WorkspaceFilesClient.resolveCapability]
+        ))
+        appState.sessions = [macSession("chat-1")]
+        appState.activeSessionId = "chat-1"
+        appState.runtime.cwd = "/w/app"
+        appState.besideChatIDs = ["film-1"]
+        let kept = BackgroundChat(sessionIDs: ["film-1"], durableSessionID: "film-1", title: "Film",
+                                  dashboardID: try XCTUnwrap(appState.dashboardIDOnScreen), profile: appState.activeProfile,
+                                  isBotChat: false, state: ChatState())
+        let sent = ".hermes/attachments/brief.pdf"
+        let resolver = appState.gatewayMediaResolver
+
+        let full = await resolver.hostPaths(ofSentFile: "/home/me/brief.pdf", keptChat: kept)
+        XCTAssertEqual(full, ["/home/me/brief.pdf"], "a full path is asked for as it is")
+
+        let found = Task { await resolver.hostPaths(ofSentFile: sent, keptChat: kept) }
+        try await held.answer(["ok": true, "path": "/film/.hermes/attachments/brief.pdf", "via": "chat"],
+                              toPathEnding: "/workspace/resolve")
+        let foundPaths = await found.value
+        XCTAssertEqual(foundPaths, ["/film/.hermes/attachments/brief.pdf"])
+        let query = try XCTUnwrap(held.sent.last { $0.path.hasSuffix("/workspace/resolve") }?.query)
+        XCTAssertTrue(query.contains("session_id=film-1"), query)
+        XCTAssertFalse(query.contains("chat-1"), query)
+
+        let missed = Task { await resolver.hostPaths(ofSentFile: sent, keptChat: kept) }
+        try await held.answer(["ok": true, "path": NSNull()], toPathEnding: "/workspace/resolve")
+        let missedPaths = await missed.value
+        XCTAssertEqual(missedPaths, ["~/.hermes/attachments/brief.pdf"], "never the open chat's folder")
+    }
+
+    /// Issue 5366: a sent picture named from its chat's folder, with no copy
+    /// in its message, stayed "Image attached". It's found as a sent file is,
+    /// and kept on the phone for its own message.
+    func testASentPictureNamedFromItsChatsFolderIsReadFromTheHost() async throws {
+        let (appState, held, _) = heldSwitchFixture()
+        appState.setNotifierPluginStateForTesting(.reported(
+            version: "0.132.0",
+            capabilities: [WorkspaceFilesClient.capability, WorkspaceFilesClient.resolveCapability]
+        ))
+        appState.sessions = [macSession("chat-1")]
+        appState.activeSessionId = "chat-1"
+        appState.besideChatIDs = ["film-1"]
+        let kept = BackgroundChat(sessionIDs: ["film-1"], durableSessionID: "film-1", title: "Film",
+                                  dashboardID: try XCTUnwrap(appState.dashboardIDOnScreen), profile: appState.activeProfile,
+                                  isBotChat: false, state: ChatState())
+        func picture(_ id: String, _ uri: String) -> Attachment {
+            Attachment(id: id, name: "still.png", uri: uri, mimeType: "image/png", kind: .image)
+        }
+        let sent = picture("41-gateway-image-0", ".hermes/attachments/still.png")
+        let resolver = appState.keptChatMediaResolver(kept)
+        let png = "data:image/png;base64,iVBORw0KGgo="
+
+        let read = Task { await resolver.sentPictureDataURL(sent, keptChat: kept) }
+        try await held.answer(["ok": true, "path": "/film/.hermes/attachments/still.png", "via": "chat"],
+                              toPathEnding: "/workspace/resolve")
+        try await held.answer(["dataUrl": png], toPathEnding: "/api/fs/read-data-url")
+        let dataURL = await read.value
+        XCTAssertEqual(dataURL, png)
+        let lookup = try XCTUnwrap(held.sent.last { $0.path.hasSuffix("/workspace/resolve") }?.query)
+        XCTAssertTrue(lookup.contains("session_id=film-1"), lookup)
+        let file = try XCTUnwrap(held.sent.last { $0.path.hasSuffix("/api/fs/read-data-url") }?.query?.removingPercentEncoding)
+        XCTAssertTrue(file.contains("/film/.hermes/attachments/still.png"), file)
+
+        // Two chats' pictures of one name are two pictures; a full path is
+        // one file, whichever message names it.
+        let key = try XCTUnwrap(resolver.imageCacheKey(for: sent))
+        XCTAssertNotEqual(key, resolver.imageCacheKey(for: picture("52-gateway-image-0", sent.uri)))
+        XCTAssertEqual(resolver.imageCacheKey(for: picture("a", "/w/still.png")),
+                       resolver.imageCacheKey(for: picture("b", "/w/still.png")))
+        XCTAssertNil(resolver.imageCacheKey(for: picture("c", "")), "nothing says where it is")
+    }
+
+    /// Issue 5366: a clip was known by its path alone, so the same path on
+    /// two dashboards, or one named from two chats' folders, shared a player.
+    func testAClipIsKnownByWhoseFileItIs() throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        let here = appState.gatewayMediaResolver
+        let far = appState.keptGatewayMediaResolver(dashboardID: vps.id, profile: here.profile)
+        let atlas = appState.gatewayMediaResolver(for: "atlas")
+        XCTAssertNotEqual(here.clipID("/w/take.m4a"), far.clipID("/w/take.m4a"), "another dashboard's")
+        XCTAssertNotEqual(here.clipID("/w/take.m4a"), atlas.clipID("/w/take.m4a"), "another profile's")
+        XCTAssertNotEqual(here.clipID("take.m4a", in: "41-gateway-file-0"), here.clipID("take.m4a", in: "52-gateway-file-0"),
+                          "another message's folder")
+        XCTAssertEqual(here.clipID("/w/take.m4a", in: "41-gateway-file-0"), here.clipID("/w/take.m4a"), "one file is one clip")
+    }
+
+    /// A kept chat's files are looked up and read as the profile it runs in
+    /// (a voice job's own), on its own dashboard, and nowhere once that
+    /// dashboard's connection is gone.
+    func testAKeptChatsFilesAreReadAsTheProfileItRunsInOnItsOwnDashboard() async throws {
+        let (appState, held, vps) = heldSwitchFixture()
+        appState.setNotifierPluginStateForTesting(.reported(
+            version: "0.132.0",
+            capabilities: [WorkspaceFilesClient.capability, WorkspaceFilesClient.resolveCapability]
+        ))
+        func chat(on dashboard: UUID) -> BackgroundChat {
+            BackgroundChat(sessionIDs: ["job-1"], durableSessionID: "job-1", title: "Job", dashboardID: dashboard,
+                           profile: appState.activeProfile, runsIn: "atlas", isBotChat: false, state: ChatState())
+        }
+        appState.besideChatIDs = ["job-1"]
+        let here = chat(on: try XCTUnwrap(appState.dashboardIDOnScreen))
+        let resolver = appState.keptChatMediaResolver(here)
+        XCTAssertEqual(resolver.profile, "atlas")
+        XCTAssertEqual(resolver.dashboardID, here.dashboardID)
+        XCTAssertTrue(appState.keptChatMediaResolver(here) === resolver, "one instance, so its rows don't redraw")
+        let found = Task { await resolver.hostPaths(ofSentFile: "brief/a.pdf", keptChat: here) }
+        try await held.answer(["ok": true, "path": "/atlas/brief/a.pdf", "via": "chat"], toPathEnding: "/workspace/resolve")
+        let paths = await found.value
+        XCTAssertEqual(paths, ["/atlas/brief/a.pdf"])
+        let query = try XCTUnwrap(held.sent.last { $0.path.hasSuffix("/workspace/resolve") }?.query)
+        XCTAssertTrue(query.contains("profile=atlas"), query)
+
+        let asked = held.sent.count
+        let gone = appState.keptChatMediaResolver(chat(on: vps.id))
+        XCTAssertEqual(gone.dashboardID, vps.id)
+        let read = await gone.dataURL(for: "/vps/a.png")
+        XCTAssertNil(read)
+        XCTAssertEqual(held.sent.count, asked, "nothing is asked of the dashboard on screen")
+
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
+        addTeardownBlock { @MainActor in farHeld.releaseAll() }
+        appState.keptDashboardRuntimes[vps.id] = KeptDashboardRuntime(
+            client: HermesClient(connection: connection, profile: "default"),
+            bridge: farHeld.bridge, connection: connection, keptAt: Date())
+        let far = appState.keptChatMediaResolver(chat(on: vps.id))
+        XCTAssertEqual(far.dashboardID, vps.id)
+        // The pane and the screen read one profile's files on two dashboards:
+        // neither's reader replaces the other's, or their rows would redraw
+        // on every publish (issue 5366).
+        XCTAssertTrue(appState.keptChatMediaResolver(here) === resolver)
+        XCTAssertTrue(appState.keptChatMediaResolver(chat(on: vps.id)) === far)
+        let farRead = Task { await far.dataURL(for: "/vps/a.txt") }
+        try await farHeld.answer(["dataUrl": "data:text/plain;base64,aGk="], toPathEnding: "/api/fs/read-data-url")
+        let dataURL = await farRead.value
+        XCTAssertEqual(dataURL, "data:text/plain;base64,aGk=")
+        XCTAssertEqual(held.sent.count, asked, "nor here")
+    }
+
+    /// #5258's review: another combined dashboard's chat, open in place, has
+    /// its files on that dashboard: found and read there, never on the one
+    /// on screen.
+    func testAFarChatsFilesAreReadFromItsOwnDashboard() async throws {
+        let (appState, held, vps) = heldSwitchFixture()
+        let connection = HermesConnection(baseUrl: vps.normalizedURL, ticket: "held")
+        let farHeld = HeldDashboardRequests(baseURL: vps.normalizedURL)
+        addTeardownBlock { @MainActor in farHeld.releaseAll() }
+        let kept = KeptDashboardRuntime(client: HermesClient(connection: connection, profile: "default"),
+                                        bridge: farHeld.bridge, connection: connection, keptAt: Date())
+        appState.keptDashboardRuntimes[vps.id] = kept
+        XCTAssertTrue(appState.chatMediaResolver === appState.gatewayMediaResolver, "the screen's own chat")
+
+        appState.runtime.cwd = "/mac/app"
+        kept.runtime.runtime.cwd = "/vps/app"
+        appState.farChat = FarChatOwner(dashboardID: vps.id, profile: "work")
+        addTeardownBlock { @MainActor in appState.farChat = nil }
+        let resolver = appState.chatMediaResolver
+        XCTAssertEqual(resolver.dashboardID, vps.id)
+        XCTAssertEqual(resolver.profile, "work")
+        XCTAssertTrue(appState.chatMediaResolver === resolver, "one instance, so its rows don't redraw")
+
+        let paths = await resolver.hostPaths(ofSentFile: ".hermes/attachments/a.txt")
+        XCTAssertEqual(paths, ["/vps/app/.hermes/attachments/a.txt", "~/.hermes/attachments/a.txt"])
+        let elsewhere = await appState.gatewayMediaResolver.hostPaths(ofSentFile: ".hermes/attachments/a.txt")
+        XCTAssertEqual(elsewhere, [".hermes/attachments/a.txt"], "the screen's reader isn't given the far host's paths")
+
+        let read = Task { await resolver.dataURL(for: "/vps/app/a.txt") }
+        try await farHeld.answer(["dataUrl": "data:text/plain;base64,aGk="], toPathEnding: "/api/fs/read-data-url")
+        let dataURL = await read.value
+        XCTAssertEqual(dataURL, "data:text/plain;base64,aGk=")
+        XCTAssertFalse(held.sent.contains { $0.path.hasPrefix("/api/fs/") }, "nothing was asked of the dashboard on screen")
+    }
+
     func testAVoiceCallTranscriptOpenOnTheOldDashboardIsClosedBySwitching() async {
         let (appState, _, vps) = heldSwitchFixture()
         appState.chatCallTranscript = VoiceChatCall(callID: "mac-call", turns: [])
@@ -4378,6 +5805,45 @@ extension AppStateMultiDashboardTests {
         let settings = await second.value
         XCTAssertEqual(settings["display.skin"], .text("slate"), "The page shows Hermes' answer")
         XCTAssertNil(appState.keptProfileSettings(keys: ["display.skin"]), "but a read the delete overtook keeps nothing")
+    }
+
+    /// Delete Saved Chats takes the ring's quota copied from the kept
+    /// answer too, so the dot it drew doesn't outlive the delete.
+    func testDeleteSavedChatsTakesTheRingsKeptQuota() throws {
+        let (appState, _, _) = heldSwitchFixture()
+        let owner = PlanLimitsOwner(dashboardID: try XCTUnwrap(appState.activeDashboardID), profile: appState.activeProfile)
+        let quotas = ProviderQuota.list(from: ["providers": [["slug": "openai", "name": "OpenAI", "usage": ["windows": [["label": "5h", "used_percent": 90]]]]]])
+        let asked = Date()
+        let far = PlanLimitsOwner(dashboardID: UUID(), profile: "work")
+        appState.planLimits[owner] = PlanLimitsRead(quotas: quotas, askedAt: asked)
+        appState.planLimits[far] = PlanLimitsRead(quotas: quotas, askedAt: asked)
+
+        appState.deleteSavedChats()
+        XCTAssertNil(appState.planLimits[owner]?.quotas, "Deleted with the saved chats")
+        XCTAssertNil(appState.planLimits[far]?.quotas, "every dashboard's and profile's")
+        XCTAssertEqual(appState.planLimits[owner]?.askedAt, asked, "when it was asked stays, so reads keep their pace")
+    }
+
+    /// A sign-out's wipe takes that dashboard's ring quota with when it was
+    /// asked, so the next sign-in reads anew; another dashboard's stays.
+    func testASignOutsWipeTakesTheDashboardsRingQuota() throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        let mac = PlanLimitsOwner(dashboardID: try XCTUnwrap(appState.activeDashboardID), profile: "default")
+        let macWork = PlanLimitsOwner(dashboardID: mac.dashboardID, profile: "work")
+        let far = PlanLimitsOwner(dashboardID: vps.id, profile: "default")
+        for owner in [mac, macWork, far] {
+            appState.planLimits[owner] = PlanLimitsRead(quotas: [], askedAt: Date())
+            appState.narrowedReasoning[owner] = []
+        }
+
+        appState.wipeOfflineChatCache(dashboardID: mac.dashboardID)
+        XCTAssertNil(appState.planLimits[mac], "the wiped dashboard's quota goes")
+        XCTAssertNil(appState.planLimits[macWork], "every profile's on it")
+        XCTAssertNotNil(appState.planLimits[far], "another dashboard's stays")
+        XCTAssertEqual(Array(appState.narrowedReasoning.keys), [far], "with the reasoning levels read there")
+
+        appState.wipeOfflineChatCache(dashboardID: nil)
+        XCTAssertTrue(appState.planLimits.isEmpty, "a wipe of every dashboard takes them all")
     }
 
     /// Delegation's pause holds every profile on a Hermes, so every
@@ -4840,6 +6306,70 @@ extension AppStateMultiDashboardTests {
         appState.setActiveProfileForTesting("work")
         XCTAssertNil(appState.keptUsageReport(days: 30), "Another profile")
         XCTAssertNil(appState.keptProviderQuotas())
+    }
+
+    /// While the ring's read waits for the chat on screen to be read back,
+    /// the kept quota stands in, never counted as asked (#4820 review).
+    func testTheKeptDotShowsWhileTheRingsReadWaits() async throws {
+        let (appState, _, _) = heldSwitchFixture()
+        let mac = try XCTUnwrap(appState.activeDashboardID)
+        appState.offlineChatCacheForTesting.recordAnswer(
+            ["providers": [["slug": "openai", "name": "OpenAI", "usage": ["windows": [["label": "5h", "used_percent": 40]]]]]],
+            route: AppState.KeptRoute.providerQuotas, dashboardID: mac, profile: "default"
+        )
+        appState.isConnected = true
+        appState.turnState = .reconnecting
+        let owner = PlanLimitsOwner(dashboardID: mac, profile: "default")
+
+        let read = Task { await appState.refreshPlanLimits(maxAge: AppState.planLimitsRingMaxAge, afterChatOnScreen: true) }
+        for _ in 0..<40 where appState.planLimits[owner] == nil {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertEqual((appState.planLimits[owner]?.quotas ?? []).map(\.slug), ["openai"], "the kept quota shows while it waits")
+        XCTAssertEqual(appState.planLimits[owner]?.askedAt, .distantPast, "not counted as asked")
+
+        // Once the chat is read back, the read goes (its answer is held, so
+        // the test doesn't wait for it).
+        appState.turnState = .idle
+        for _ in 0..<40 where appState.planLimits[owner]?.askedAt == .distantPast {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertGreaterThan(appState.planLimits[owner]?.askedAt ?? .distantPast, .distantPast, "asked once the chat was read back")
+        XCTAssertEqual((appState.planLimits[owner]?.quotas ?? []).map(\.slug), ["openai"], "the kept quota stays up while asked")
+        read.cancel()
+    }
+
+    /// A chat opened in place from another combined dashboard shows its own
+    /// dashboard's kept quota while the ring's read waits (#4820 review).
+    func testAFarChatsKeptDotShowsWhileTheRingsReadWaits() async throws {
+        let (appState, _, vps) = heldSwitchFixture()
+        appState.offlineChatCacheForTesting.recordAnswer(
+            ["providers": [[
+                "slug": "anthropic", "name": "Anthropic", "usage": ["windows": [["label": "5h", "used_percent": 90]]],
+                "capabilities": ["opus": ["reasoning_efforts": ["none", "high"]]],
+            ] as [String: Any]]],
+            route: AppState.KeptRoute.providerQuotas, dashboardID: vps.id, profile: "work"
+        )
+        appState.farChat = FarChatOwner(dashboardID: vps.id, profile: "work")
+        appState.isConnected = true
+        appState.turnState = .reconnecting
+        let far = PlanLimitsOwner(dashboardID: vps.id, profile: "work")
+
+        let read = Task { await appState.refreshPlanLimits(maxAge: AppState.planLimitsRingMaxAge, afterChatOnScreen: true) }
+        for _ in 0..<40 where appState.planLimits[far] == nil {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertEqual((appState.planLimits[far]?.quotas ?? []).map(\.slug), ["anthropic"], "the far chat's kept quota shows while it waits")
+        XCTAssertEqual(appState.planLimits[far]?.askedAt, .distantPast, "not counted as asked")
+        XCTAssertEqual(
+            appState.reasoningLevels(dashboardID: vps.id, profile: "work", provider: "anthropic", model: "opus"),
+            [.off, .high], "so do the reasoning levels its models take"
+        )
+        XCTAssertNil(appState.planLimits[PlanLimitsOwner(dashboardID: appState.activeDashboardID, profile: appState.activeProfile)], "the dashboard on screen's kept quota isn't put up for it")
+
+        appState.turnState = .idle
+        read.cancel()
+        appState.farChat = nil
     }
 }
 

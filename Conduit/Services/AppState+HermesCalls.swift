@@ -448,8 +448,57 @@ extension AppState {
     /// Answers a call from Hermes (#449). Its chat is on screen: voice opens
     /// there and starts with what came of the job instead of a greeting.
     /// False when it can't open the call's own voice.
+    ///
+    /// Its chat opened in place on another combined dashboard (a far
+    /// call's push, `openFarNotificationInPlace`): the call is answered
+    /// there, on that dashboard's runtime and the profile the chat opened
+    /// on, with no switch, as a far live start is (`onFarCallDashboard`).
+    /// Only in a live mode that says the call's news itself: Classic voice
+    /// talks through the dashboard on screen's voice, so a far call in it
+    /// switches before its chat opens, and one that reads Classic here
+    /// after all isn't opened.
     @discardableResult
     func answerHermesCall(_ call: HermesCallRequest) -> Bool {
+        if let far = farChat, far.dashboardID != activeDashboardID {
+            guard case .far(let runtime) = chatRuntimeRoute,
+                  act(onRuntime: runtime, { hermesCallOpensLive(profile: activeProfile) }) else {
+                HermesCallTrace.shared.note("Voice not opened (another dashboard's chat, not connected or in classic voice)")
+                return false
+            }
+            return act(onRuntime: runtime) { answerHermesCallInScope(call, farOwner: far) }
+        }
+        return answerHermesCallInScope(call, farOwner: nil)
+    }
+
+    /// Whether a call from Hermes to `profile` opens in a live mode, which
+    /// says the call's news itself: Local Live only in agent mode, whose
+    /// fast model says it (#1376); classic voice takes it otherwise.
+    func hermesCallOpensLive(profile: String) -> Bool {
+        guard let engine = configuredLiveVoiceEngine(profile: profile) else { return false }
+        return engine != .localLive || usesLocalLiveAgent(profile: profile)
+    }
+
+    func phoneHermesCallOpening(for call: HermesCallRequest, thread: VoiceThreadTarget?) -> HermesCallOpening {
+        // Every id the chat is known by, so a spoken answer finds its cards
+        // there and nowhere else.
+        let chatIDs = activeSessionId.map { hermesCallChatIDs(for: $0) } ?? []
+        return HermesCallOpening(
+            kind: call.kind,
+            title: call.title ?? thread?.title,
+            result: thread.flatMap { latestReplyMessageInOpenChat($0) }.flatMap {
+                $0.isAssistantReply ? $0.content : nil
+            },
+            reason: call.reason,
+            sessionIDs: call.sessionIDs + chatIDs.subtracting(call.sessionIDs).sorted(),
+            ringID: call.id.isEmpty ? "hermes-call" : call.id,
+            scheduled: call.scheduled
+        )
+    }
+
+    /// `answerHermesCall` in the scope it runs in: the dashboard on screen,
+    /// or `farOwner`'s, whose runtime the voice's open runs on across its
+    /// awaits and holds from its start.
+    private func answerHermesCallInScope(_ call: HermesCallRequest, farOwner: FarChatOwner?) -> Bool {
         // Voice already running (or no gateway): the job's news reaches the
         // user the usual way.
         guard isConnected, !isVoiceInUse else {
@@ -462,18 +511,7 @@ extension AppState {
         // announces it again.
         voiceBackgroundJobSupervisor.noteCallAnswered(sessionIDs: call.sessionIDs)
         let thread = liveVoiceThreadForOpenChat()
-        // Every id the chat is known by, so a spoken answer finds its cards
-        // there and nowhere else.
-        let chatIDs = activeSessionId.map { hermesCallChatIDs(for: $0) } ?? []
-        let opening = HermesCallOpening(
-            kind: call.kind,
-            title: call.title ?? thread?.title,
-            result: thread.flatMap { latestReplyInOpenChat($0) },
-            reason: call.reason,
-            sessionIDs: call.sessionIDs + chatIDs.subtracting(call.sessionIDs).sorted(),
-            ringID: call.id.isEmpty ? "hermes-call" : call.id,
-            scheduled: call.scheduled
-        )
+        let opening = phoneHermesCallOpening(for: call, thread: thread)
         let profile = activeProfile
         let intent = PendingVoiceIntent(profile: profile, startsFreshConversation: false, source: .hermesCall)
         // Classic talks in the chat it opens in, and a scheduled run's chat
@@ -497,45 +535,24 @@ extension AppState {
                 return
             }
             let errorBefore = self.errorMessage
-            let opened: Bool
-            var classicBrief: String?
-            // Local Live outside agent mode has no model of its own to say
-            // the call's news: classic voice takes it, as
-            // openVoiceConversation does. In agent mode its fast model does.
-            if let engine = self.configuredLiveVoiceEngine(profile: profile),
-               engine != .localLive || self.usesLocalLiveAgent(profile: profile) {
-                HermesCallTrace.shared.note("Opening live voice (\(engine))")
-                self.pendingHermesCall = opening
-                opened = await self.openVoiceConversation(intent)
-                // Starting the call took it; a later unrelated call must not.
-                if self.pendingHermesCall == opening { self.pendingHermesCall = nil }
-            } else {
-                HermesCallTrace.shared.note("Opening classic voice")
-                // Classic voice says it at its first listening window, with
-                // the question's choices when its card is in the chat.
-                let brief = opening.spokenBrief(waiting: self.hermesCallWaiting(opening), name: self.hermesCallContactName(profile))
-                classicBrief = brief
-                self.voiceBackgroundJobSupervisor.queueCallOpening(brief)
-                if call.scheduled {
-                    opened = await self.openVoiceConversation(PendingVoiceIntent(profile: profile, startsFreshConversation: true, source: .hermesCall))
-                    // Only once Classic is really open: a preparation that failed
-                    // shows its error and answers true with no sheet.
-                    if opened, self.showVoiceSheet, let classicRunContext {
-                        self.classicCallRunContext = classicRunContext
-                        self.classicCallRunLines = classicRunLines
-                        self.classicCallRun = thread
-                    }
-                } else {
-                    opened = await self.openVoiceConversation(intent)
-                }
-                if !opened || !self.showVoiceSheet {
-                    self.voiceBackgroundJobSupervisor.clearCallOpening(brief)
-                } else {
-                    // Off screen the sheet may not run its own auto-listen;
-                    // the answered call lets it start from here.
-                    self.startDeferredVoiceSheetAutoListen()
-                }
+            // Another combined dashboard's call opens on its runtime, held
+            // from here (`onFarCallDashboard`); one whose kept connection
+            // went meanwhile opens nothing.
+            let open = {
+                await self.openHermesCallVoice(
+                    opening: opening, intent: intent, profile: profile, scheduled: call.scheduled,
+                    thread: thread, classicRunContext: classicRunContext, classicRunLines: classicRunLines
+                )
             }
+            let result: (opened: Bool, classicBrief: String?)
+            if let farOwner {
+                result = await self.onFarCallDashboard(farOwner.dashboardID, profile: farOwner.profile) { await open() }
+                    ?? (opened: false, classicBrief: nil)
+            } else {
+                result = await open()
+            }
+            let opened = result.opened
+            let classicBrief = result.classicBrief
             let shown = self.errorMessage != nil && self.errorMessage != errorBefore
             HermesCallTrace.shared.note(
                 "Voice open \(opened ? "done" : "not done")\(shown ? ", error shown" : "") (\(self.hermesCallVoiceTraceSummary))"
@@ -562,6 +579,60 @@ extension AppState {
         return true
     }
 
+    /// Opens an answered call's voice in the scope it runs in: live, with
+    /// the call's opening waiting for it, or classic voice saying the brief
+    /// at its first listening window (the brief it returns, which a
+    /// hang-up during the open clears). Whether it opened.
+    private func openHermesCallVoice(
+        opening: HermesCallOpening,
+        intent: PendingVoiceIntent,
+        profile: String,
+        scheduled: Bool,
+        thread: VoiceThreadTarget?,
+        classicRunContext: String?,
+        classicRunLines: String?
+    ) async -> (opened: Bool, classicBrief: String?) {
+        let opened: Bool
+        var classicBrief: String?
+        // Local Live outside agent mode has no model of its own to say
+        // the call's news: classic voice takes it, as
+        // openVoiceConversation does. In agent mode its fast model does.
+        if hermesCallOpensLive(profile: profile), let engine = configuredLiveVoiceEngine(profile: profile) {
+            HermesCallTrace.shared.note("Opening live voice (\(engine))")
+            self.pendingHermesCall = opening
+            opened = await self.openVoiceConversation(intent)
+            // Starting the call took it; a later unrelated call must not.
+            if self.pendingHermesCall == opening { self.pendingHermesCall = nil }
+        } else {
+            HermesCallTrace.shared.note("Opening classic voice")
+            // Classic voice says it at its first listening window, with
+            // the question's choices when its card is in the chat.
+            let brief = opening.spokenBrief(waiting: self.hermesCallWaiting(opening), name: self.hermesCallContactName(profile))
+            classicBrief = brief
+            self.voiceBackgroundJobSupervisor.queueCallOpening(brief)
+            if scheduled {
+                opened = await self.openVoiceConversation(PendingVoiceIntent(profile: profile, startsFreshConversation: true, source: .hermesCall))
+                // Only once Classic is really open: a preparation that failed
+                // shows its error and answers true with no sheet.
+                if opened, self.showVoiceSheet, let classicRunContext {
+                    self.classicCallRunContext = classicRunContext
+                    self.classicCallRunLines = classicRunLines
+                    self.classicCallRun = thread
+                }
+            } else {
+                opened = await self.openVoiceConversation(intent)
+            }
+            if !opened || !self.showVoiceSheet {
+                self.voiceBackgroundJobSupervisor.clearCallOpening(brief)
+            } else {
+                // Off screen the sheet may not run its own auto-listen;
+                // the answered call lets it start from here.
+                self.startDeferredVoiceSheetAutoListen()
+            }
+        }
+        return (opened, classicBrief)
+    }
+
     // MARK: Presence (#449)
 
     /// How long the host holds calls back past a renewal: the most a lost
@@ -569,20 +640,42 @@ extension AppState {
     static let hermesCallPresenceSeconds = 90
     static let hermesCallPresenceRenewal: Duration = .seconds(30)
 
-    /// A live call is starting: nothing Hermes calls about rings over it
-    /// (it sends the usual notification instead). Renewed while voice is
-    /// in use.
+    /// Holds the presence while a live or Classic call runs, and lets go of
+    /// it otherwise. Run as Classic starts or stops being in use, and when
+    /// the plugin's report lands: a call begun before it (a CarPlay cold
+    /// start) couldn't tell yet that the host takes one (issue 5271).
+    func syncHermesCallPresence() {
+        if hermesCallbackEngine != nil {
+            // The report read is the dashboard on screen's.
+            if callDashboardOffScreen == nil { beginHermesCallPresence() }
+        } else if voiceConversationController.isConversationInUse {
+            beginHermesCallPresence()
+        } else {
+            endHermesCallPresence()
+        }
+    }
+
+    /// Classic ended or went to the background: what its supervisor knew of
+    /// its chat's turns goes, and what an ended call never got to say.
+    func forgetPausedClassicCall() {
+        guard !voiceConversationController.isConversationInUse else { return }
+        voiceBackgroundJobSupervisor.classicCallPaused(ended: !voiceConversationController.hasConversationSession)
+    }
+
+    /// A call is starting: nothing Hermes calls about rings over it (it
+    /// sends the usual notification instead). Renewed while voice is in use.
     func beginHermesCallPresence() {
         guard supportsHermesCallPresence else { return }
-        // The call's profile, read once as it starts: the renewals keep
-        // naming it across a profile switch the call goes on over.
+        // The call's profile and dashboard, read once as it starts: the
+        // renewals and the "away" keep naming them across a switch.
         let profile = voiceCallProfile
+        let dashboardID = voiceCallDashboardID
         // The same call reconnecting keeps the presence it has.
-        if hermesCallPresenceTask != nil, hermesCallPresenceProfile == profile { return }
+        if hermesCallPresenceTask != nil, hermesCallPresenceProfile == profile,
+           hermesCallPresenceDashboardID == dashboardID { return }
         endHermesCallPresence()
         hermesCallPresenceProfile = profile
-        // On the call's own dashboard, which another may cover meanwhile.
-        let client = callHermesCallsClient
+        hermesCallPresenceDashboardID = dashboardID
         // A call started right after the last one hung up: its "away" lands
         // first, never over this call's presence.
         let release = hermesCallPresenceRelease
@@ -590,7 +683,10 @@ extension AppState {
             await release?.value
             while !Task.isCancelled {
                 do {
-                    try await client.setPresence(profile: profile, seconds: Self.hermesCallPresenceSeconds)
+                    // Read each time: a reconnect can replace it.
+                    guard let bridge = self?.callPresenceBridge(on: dashboardID) else { throw DashboardTicketBridgeError.notReady }
+                    try await Self.callPresenceClient(over: bridge)
+                        .setPresence(profile: profile, seconds: Self.hermesCallPresenceSeconds)
                 } catch {
                     hermesCallsStateLogger.notice("Call presence not set: \(LogRedaction.message(error), privacy: .public)")
                 }
@@ -605,22 +701,52 @@ extension AppState {
         }
     }
 
-    /// The live call hung up: Hermes may call again. Sent after any renewal
-    /// still on its way, so it lands last.
+    /// The call hung up: Hermes may call again. Sent after any renewal still
+    /// on its way, so it lands last.
     func endHermesCallPresence() {
         guard let task = hermesCallPresenceTask, let profile = hermesCallPresenceProfile else { return }
         task.cancel()
+        // Taken now: the dashboard on screen can change before it's sent.
+        let bridge = callPresenceBridge(on: hermesCallPresenceDashboardID)
         hermesCallPresenceTask = nil
         hermesCallPresenceProfile = nil
-        let client = callHermesCallsClient
+        hermesCallPresenceDashboardID = nil
         let end = beginVoiceTranscriptBackgroundTask(named: "conduit.hermesCalls.presence")
         let previous = hermesCallPresenceRelease
         hermesCallPresenceRelease = Task {
             await previous?.value
             await task.value
-            try? await client.setPresence(profile: profile, seconds: 0)
+            if let bridge { try? await Self.callPresenceClient(over: bridge).setPresence(profile: profile, seconds: 0) }
             end()
         }
+    }
+
+    /// How long a dashboard switch waits for the "away" of the call it ends.
+    static let hermesCallPresenceSwitchWait: Duration = .seconds(2)
+
+    /// A switch to `id` ends the call: its "away" goes first, since the
+    /// switch retires the connection it goes over. True when there was one to
+    /// send. Past the wait the switch goes on, and the presence runs out.
+    func releaseHermesCallPresence(beforeSwitchTo id: UUID) async -> Bool {
+        guard id != activeDashboardID, !callSurvivesDashboardSwitch(to: id) else { return false }
+        let held = hermesCallPresenceTask != nil
+        endHermesCallPresence()
+        // One a hang-up just before sent may still be on its way too.
+        if let release = hermesCallPresenceRelease {
+            await LocationSharingController.waitAtMost(Self.hermesCallPresenceSwitchWait, for: release)
+        }
+        return held
+    }
+
+    /// The bridge to one dashboard, whichever is on screen.
+    private func callPresenceBridge(on dashboardID: UUID?) -> DashboardTicketBridge? {
+        dashboardID == nil ? callBridge : runtime(for: dashboardID)?.dashboardTicketBridge
+    }
+
+    private static func callPresenceClient(over bridge: DashboardTicketBridge) -> HermesCallsClient {
+        HermesCallsClient(request: { path, method, body in
+            try await bridge.requestJSON(path: path, method: method, body: body)
+        })
     }
 
     // MARK: Answering by voice (#449 step 4)

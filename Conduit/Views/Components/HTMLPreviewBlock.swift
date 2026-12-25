@@ -68,6 +68,8 @@ struct HTMLPreviewBlock<Fallback: View>: View {
     @State private var isCut = false
     /// A Live Page's title, once its page on the host is read.
     @State private var hostedTitle: String?
+    @State private var hostedFailure: HTMLPreviewDocuments.Failure?
+    @State private var retries = 0
 
     struct SheetPage: Identifiable {
         let id = UUID()
@@ -142,23 +144,21 @@ struct HTMLPreviewBlock<Fallback: View>: View {
             // frame.
             if state == .unavailable || (isComplete && !drawsInPlace)
                 || (draws && gatewayMediaDataURL == nil && written == nil && hosted == nil) {
-                fallback()
+                if hosted != nil, draws {
+                    PageUnavailableCard(reason: .read(hostedFailure ?? .unreachable)) {
+                        HTMLPreviewDocuments.shared.retry(heightKey)
+                        state = .loading
+                        retries += 1
+                    }
+                } else {
+                    fallback()
+                }
             } else {
                 card
             }
         }
-        .task(id: LoadKey(path: written != nil || hosted != nil ? heightKey : path, draws: draws)) {
+        .task(id: LoadKey(path: written != nil || hosted != nil ? heightKey : path, draws: draws, retries: retries)) {
             await loadDocument()
-        }
-        // A Live Page's title; one the host no longer has gives its place
-        // to the card that says so.
-        .task(id: hosted?.id) {
-            guard let hosted, draws else { return }
-            do {
-                hostedTitle = try await hosted.client.meta(hosted.id).summary.title
-            } catch PagesClient.Failure.gone {
-                fallBack()
-            } catch {}
         }
         // On the block, not the card: a page that falls back to the file
         // card while the sheet is open leaves the sheet up.
@@ -352,7 +352,21 @@ struct HTMLPreviewBlock<Fallback: View>: View {
             return
         }
         if let hosted {
+            hostedTitle = nil
+            // Fetch in parallel, but apply the title after the HTML so a
+            // definitive removal also wins over a still-fresh cached page.
+            async let metadata = hosted.client.meta(hosted.id)
             await loadHosted(hosted)
+            do {
+                let meta = try await metadata
+                guard !Task.isCancelled else { return }
+                hostedTitle = meta.summary.title
+            } catch PagesClient.Failure.gone {
+                guard !Task.isCancelled else { return }
+                HTMLPreviewDocuments.shared.markGone(heightKey)
+                hostedFailure = .gone
+                fallBack()
+            } catch {}
             return
         }
         guard let gatewayMediaDataURL else {
@@ -411,40 +425,36 @@ struct HTMLPreviewBlock<Fallback: View>: View {
     private func loadHosted(_ hosted: HostedPage) async {
         let documents = HTMLPreviewDocuments.shared
         let key = heightKey
-        let read: () async -> (html: String?, gone: Bool) = {
-            do {
-                let html = try await hosted.client.html(hosted.id, version: hosted.version)
-                return (html.utf8.count <= HTMLPreviewPage.maximumDocumentBytes ? html : nil, false)
-            } catch PagesClient.Failure.gone {
-                return (nil, true)
-            } catch {
-                return (nil, false)
-            }
-        }
-        if let kept = documents.kept(key) {
+        hostedFailure = nil
+        let kept = documents.kept(key)
+        if let kept {
             if state != .loaded(kept.html) { show(kept.html) }
             guard !documents.isFresh(kept) else { return }
-            let html = await documents.read(key, page: read)
-            guard !Task.isCancelled else { return }
-            guard let html else {
-                if documents.kept(key) == nil { fallBack() }
-                return
+        } else {
+            state = .loading
+        }
+        let answer = await documents.read(key, page: {
+            do {
+                let html = try await hosted.client.html(hosted.id, version: hosted.version)
+                guard html.utf8.count <= HTMLPreviewPage.maximumDocumentBytes else { return .failure(.tooLarge) }
+                return .success(html)
+            } catch PagesClient.Failure.gone {
+                return .failure(.gone)
+            } catch PagesClient.Failure.tooLarge {
+                return .failure(.tooLarge)
+            } catch {
+                return .failure(.failed(String(PagesListModel.describe(error).prefix(512))))
             }
-            if html != kept.html { show(html) }
-            return
-        }
-        let showsFallback = state == .unavailable
-        if !showsFallback { state = .loading }
-        load += 1
-        isCut = false
-        cardHeight.pageReplaced()
-        let html = await documents.read(key, page: read)
+        })
         guard !Task.isCancelled else { return }
-        guard let html else {
-            if !showsFallback { fallBack() }
-            return
+        switch answer {
+        case .success(let html):
+            if state != .loaded(html) { show(html) }
+        case .failure(let reason):
+            if reason != .gone, kept != nil { return }
+            hostedFailure = reason
+            fallBack()
         }
-        state = .loaded(html)
     }
 
     /// Draws `html` as a new page, measured afresh.
@@ -523,6 +533,7 @@ struct HTMLPreviewBlock<Fallback: View>: View {
     private struct LoadKey: Hashable {
         let path: String
         let draws: Bool
+        let retries: Int
     }
 }
 
@@ -609,11 +620,16 @@ final class HTMLPreviewDocuments {
     private var pages: [String: Kept] = [:]
     /// Least recently read first.
     private var order: [String] = []
-    private var inFlight: [String: (id: UUID, task: Task<(html: String?, gone: Bool), Never>)] = [:]
+    enum Failure: Error, Equatable {
+        case gone, tooLarge, unreachable
+        case failed(String)
+    }
+    typealias Answer = Result<String, Failure>
+    private var inFlight: [String: (id: UUID, task: Task<Answer, Never>)] = [:]
     /// Files that couldn't be read just now: not asked again until they're
     /// `freshFor` old. A file Hermes can't give drops its kept page too;
     /// one it couldn't be asked for keeps it (issue 2015).
-    private var failedAt: [String: Date] = [:]
+    private var failedAt: [String: (date: Date, reason: Failure)] = [:]
     private let now: () -> Date
 
     init(now: @escaping () -> Date = { Date() }) {
@@ -641,42 +657,53 @@ final class HTMLPreviewDocuments {
     /// Nil when there's no page: the file's kept page is still there when
     /// Hermes only couldn't be asked.
     func read(_ key: String, fetch: @escaping () async -> GatewayMediaRead) async -> String? {
-        await read(key, page: {
+        let answer = await read(key, page: {
             let answer = await fetch()
-            if case .gone = answer { return (nil, true) }
-            guard case .dataURL(let dataURL) = answer else { return (nil, false) }
+            if case .gone = answer { return .failure(.gone) }
+            guard case .dataURL(let dataURL) = answer else { return .failure(.unreachable) }
             let html = await Task.detached(priority: .userInitiated) {
                 HTMLPreviewPage.decodedDocument(fromDataURL: dataURL)
             }.value
-            return (html, html == nil)
+            guard let html else { return .failure(.gone) }
+            return .success(html)
         })
+        return try? answer.get()
     }
 
-    /// As `read(_:fetch:)`, for a page read as text (a Live Page's): `gone`
-    /// when Hermes says there's no such page, nil HTML otherwise when it
-    /// couldn't be asked.
-    func read(_ key: String, page fetch: @escaping () async -> (html: String?, gone: Bool)) async -> String? {
-        if let running = inFlight[key] { return await running.task.value.html }
-        // A row that asks just after another's read finished takes its page.
-        if let page = pages[key], isFresh(page) { return page.html }
-        if let failed = failedAt[key], now().timeIntervalSince(failed) < Self.freshFor { return nil }
+    func markGone(_ key: String) {
+        drop(key)
+        failedAt[key] = (now(), .gone)
+    }
+
+    /// Explicit retry bypasses negative caching, but still joins a read in flight.
+    func retry(_ key: String) {
+        failedAt[key] = nil
+    }
+
+    func read(_ key: String, page fetch: @escaping () async -> Answer) async -> Answer {
+        if let running = inFlight[key] { return await running.task.value }
+        if let page = pages[key], isFresh(page) { return .success(page.html) }
+        if let failed = failedAt[key], now().timeIntervalSince(failed.date) < Self.freshFor {
+            return .failure(failed.reason)
+        }
         let id = UUID()
         let task = Task { await fetch() }
         inFlight[key] = (id, task)
         let answer = await task.value
         if inFlight[key]?.id == id {
             inFlight[key] = nil
-            if let html = answer.html {
+            switch answer {
+            case .success(let html):
                 keep(html, for: key)
-            } else {
+            case .failure(let reason):
                 // A kept page of a file that no longer reads is dropped, so
                 // no row shows it again (issue 2003); one Hermes couldn't
                 // be asked for stays (issue 2015).
-                if answer.gone { drop(key) }
-                failedAt[key] = now()
+                if reason == .gone { drop(key) }
+                failedAt[key] = (now(), reason)
             }
         }
-        return answer.html
+        return answer
     }
 
     /// Every page and read: they go with the saved chats, since the next
@@ -787,10 +814,11 @@ enum HTMLPreviewPage {
     /// `storage`: a Live Page opened by its id, handed `window.hermes`
     /// with its storage before its own scripts run (PageStorageBridge).
     static func framed(_ document: String, theme: HTMLPreviewTheme, presentation: Presentation,
-                       storage: Bool = false) -> String {
-        let prelude = themePrelude(theme, presentation: presentation) + (storage ? PageStorageBridge.script : "")
+                       storage: Bool = false, headAddition: String = "") -> String {
+        let prelude = themePrelude(theme, presentation: presentation) + (storage ? PageStorageBridge.script : "") + headAddition
         let withPrelude: String
-        if let headEnd = openingTagEnd("head", in: document) ?? openingTagEnd("html", in: document) {
+        let tags = HTMLTagScan(document)
+        if let headEnd = tags.head ?? tags.html {
             withPrelude = String(document[..<headEnd]) + prelude + String(document[headEnd...])
         } else if let doctypeEnd = doctypeEnd(in: document) {
             withPrelude = String(document[..<doctypeEnd]) + prelude + String(document[doctypeEnd...])
@@ -799,8 +827,10 @@ enum HTMLPreviewPage {
         }
         let scripts = bridgeScript(reportsHeight: presentation == .inline, definesHermes: !storage)
         let page: String
-        if let bodyClose = withPrelude.range(of: "</body", options: [.caseInsensitive, .backwards]) {
-            page = String(withPrelude[..<bodyClose.lowerBound]) + scripts + String(withPrelude[bodyClose.lowerBound...])
+        let framedTags = HTMLTagScan(withPrelude)
+        // Before the body's end, else before a `<plaintext>`, whose text runs to the end.
+        if let at = framedTags.bodyClose ?? framedTags.plaintext {
+            page = String(withPrelude[..<at]) + scripts + String(withPrelude[at...])
         } else {
             page = withPrelude + scripts
         }
@@ -810,7 +840,9 @@ enum HTMLPreviewPage {
     /// The policy goes before anything of the file's but a leading doctype
     /// (moving that would change how the page lays out), so no script of
     /// the file's runs before it. The `<head>` the theme looks for can sit
-    /// after a script, or inside one.
+    /// after a script, or inside one. A doctype after a comment or a byte
+    /// order mark still leads: putting the policy before it would turn a
+    /// standards-mode page into a quirks-mode one (Yelan audit 4903).
     private static func withPolicyFirst(_ page: String) -> String {
         let policy = #"<meta http-equiv="Content-Security-Policy" content="\#(contentSecurityPolicy)">"#
         guard let doctypeEnd = doctypeEnd(in: page) else { return policy + page }
@@ -843,32 +875,8 @@ enum HTMLPreviewPage {
         """
     }
 
-    /// Where the first `<tag>` outside an HTML comment ends. One written
-    /// in a comment (`<!-- <head> goes here -->`) would take the prelude
-    /// into the comment, and the page would get no theme and no storage.
-    private static func openingTagEnd(_ tag: String, in document: String) -> String.Index? {
-        var search = document.startIndex..<document.endIndex
-        while let range = document.range(of: "<\(tag)(\\s[^>]*)?>", options: [.regularExpression, .caseInsensitive], range: search) {
-            guard isInComment(range.lowerBound, in: document) else { return range.upperBound }
-            // No tag in this comment is one: on from where it closes, which
-            // may be inside the match (`<!-- <head -->`).
-            guard let close = document.range(of: "-->", range: range.lowerBound..<document.endIndex) else { return nil }
-            search = close.upperBound..<document.endIndex
-        }
-        return nil
-    }
-
-    /// Whether `index` follows a `<!--` that no `-->` has closed.
-    private static func isInComment(_ index: String.Index, in document: String) -> Bool {
-        guard let open = document.range(of: "<!--", options: .backwards, range: document.startIndex..<index) else { return false }
-        return document.range(of: "-->", range: open.upperBound..<index) == nil
-    }
-
     private static func doctypeEnd(in document: String) -> String.Index? {
-        // Only HTML whitespace may precede the doctype. Other Unicode
-        // whitespace starts the body, where a CSP meta would be ignored.
-        guard let range = document.range(of: #"^[\t\n\f\r ]*<!doctype[^>]*>"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
-        return range.upperBound
+        HTMLTagScan.leadingDoctypeEnd(in: document)
     }
 
     /// The page itself stays; frames (which the policy blocks too) and
@@ -1066,5 +1074,7 @@ struct HTMLPreviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
         }
+        // A wide page can fill the phone turned sideways (issue 5184).
+        .turnsWithPhone()
     }
 }

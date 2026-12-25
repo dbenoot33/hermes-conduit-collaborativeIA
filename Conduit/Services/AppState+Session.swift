@@ -328,6 +328,7 @@ extension AppState {
                 && !BotChatHygiene.isCanonicalBotChatRow($0, roster: botRoster)
                 && !BotChatHygiene.isBotOwnedRow($0, botOwnedSessionIDs: botOwned)
                 && !isWorkstreamRow($0)
+                && !isGuestPrivateRow($0)
         }
         if cacheable { activeProfileSessionsCache = (key, rows) }
         return rows
@@ -362,7 +363,8 @@ extension AppState {
     /// decision reads `activeProfileSessions`.
     var listedSessions: [SessionSummary] {
         guard let saved = savedChatListForActiveScope else { return activeProfileSessions }
-        guard let kept = saved.keptPinnedRows else { return saved.list.sessions }
+        // Saved before a Private guest's chat was known as one: it stays out now.
+        guard let kept = saved.keptPinnedRows else { return saved.list.sessions.filter { !isGuestPrivateRow($0) } }
         guard !kept.isEmpty else { return activeProfileSessions }
         let key = ListedSessionsKey(
             rows: ActiveProfileSessionsKey(
@@ -374,7 +376,7 @@ extension AppState {
             savedChatListRevision: savedChatListRevision
         )
         if let cached = listedSessionsCache, cached.key == key { return cached.rows }
-        let rows = saved.listedRows(live: activeProfileSessions)
+        let rows = saved.listedRows(live: activeProfileSessions).filter { !isGuestPrivateRow($0) }
         listedSessionsCache = (key, rows)
         return rows
     }
@@ -510,7 +512,10 @@ extension AppState {
         deferringOlderPages: Bool = false,
         joinsReadInFlight: Bool = false,
         listedChange: (_ changed: Bool) -> Void = { _ in },
-        listedNewestPageOnly: (_ olderPagesDeferred: Bool) -> Void = { _ in }
+        cronFollowsTheTap: Bool = false,
+        cronWaitsAfterFailure: Bool = false,
+        listedNewestPageOnly: (_ olderPagesDeferred: Bool) -> Void = { _ in },
+        listedBeforeCron: (_ cronDeferred: Bool) -> Void = { _ in }
     ) async -> Bool {
         if let requiredViewportTransitionGeneration,
            !chatViewportTransitionIsCurrent(generation: requiredViewportTransitionGeneration) {
@@ -522,6 +527,7 @@ extension AppState {
         guard actingOnRuntimeOnScreen else { return false }
         let activeClient = client
         guard activeClient != nil || sessionCatalogLoaderOverride != nil else { return false }
+        refreshGuestPrivateSessionsWithList()
         let profile = activeProfile
         let dashboardID = activeDashboardID
         let retainedActiveTurn = activeTurnCatalogSession()
@@ -544,7 +550,9 @@ extension AppState {
                     forceRefresh: forceRefresh,
                     deferringOlderPages: deferringOlderPages,
                     yieldsToNewerReads: yieldsToNewerReads,
-                    joinsReadInFlight: joinsReadInFlight
+                    joinsReadInFlight: joinsReadInFlight,
+                    cronFollowsTheTap: cronFollowsTheTap,
+                    cronWaitsAfterFailure: cronWaitsAfterFailure
                 )
                 loadedSessions = catalogLoad.sessions
                 olderPagesDeferred = catalogLoad.olderPagesDeferred
@@ -597,6 +605,7 @@ extension AppState {
             }
             listedChange(listChanged)
             listedNewestPageOnly(olderPagesDeferred)
+            listedBeforeCron(dashboardLoad?.cronDeferred ?? false)
             if listedSessions != sessions { sessions = listedSessions }
             if listedCron != cronSessions { cronSessions = listedCron }
             catalogCommitOwner = owner
@@ -905,9 +914,10 @@ extension AppState {
         if canStartNewChatNow {
             isStartingNewChat = true
             let hold = chatListHoldID
+            let draftID = newChatModelDraft?.id
             Task {
                 // Only the chat this New Chat created, while it's open.
-                guard let created = await createNewSessionMarkingStart() else {
+                guard let created = await createNewSessionMarkingStart(modelDraftID: draftID) else {
                     // Nothing opens: the chat the list closed over shows again.
                     releaseChatListHold(hold: hold)
                     return
@@ -977,6 +987,10 @@ extension AppState {
         widgetLease: WidgetLaunchLease? = nil
     ) async -> Bool {
         let cwd = openNewChatAwaitingListing?.cwd
+        let choice = shownChat.newChatModelChoice
+        if let choice {
+            guard choice.owner.dashboard == activeDashboardID, choice.owner.profile == profile else { return false }
+        }
         // New Chat's chat is listed at once; one a sync opened because there
         // was nothing to resume waits for Hermes, and so does its stand-in.
         let listsBeforeHermes = openNewChatAwaitingListing != nil
@@ -991,7 +1005,8 @@ extension AppState {
             requiredViewportTransitionGeneration: requiredViewportTransitionGeneration,
             cwd: cwd,
             widgetLease: widgetLease,
-            listsBeforeHermes: listsBeforeHermes
+            listsBeforeHermes: listsBeforeHermes,
+            modelDraft: choice
         )
         guard let created else { return false }
         // A fresh chat lost in its turn still answers for the first one's
@@ -1049,12 +1064,20 @@ extension AppState {
     /// Returns the chat this call created and opened, nil when it opened
     /// none (refused, failed, or replaced by a newer navigation).
     @discardableResult
-    func createNewSession(cwd: String? = nil, widgetLease: WidgetLaunchLease? = nil) async -> String? {
+    func createNewSession(
+        cwd: String? = nil, widgetLease: WidgetLaunchLease? = nil, modelDraftID: UUID? = nil
+    ) async -> String? {
         guard !isProfileSwitching, isConnected, !isConnecting, let client else {
             if isProfileSwitching || isConnecting {
                 errorMessage = AppLocalization.string("Wait for the workspace switch to finish before starting a conversation.")
             }
             return nil
+        }
+        // Only the empty editor's own send or explicit New Chat opts in.
+        // Voice, Screen Question, Pulse and other starts keep their defaults.
+        let newChatDraft = modelDraftID.flatMap { currentModelDraft(id: $0) }
+        if modelDraftID != nil {
+            guard newChatDraft != nil, widgetLease != nil || newChatDraft == newChatModelDraft else { return nil }
         }
         // A new conversation takes the viewport back from an open room, the
         // same as a session open: otherwise the room stays on screen while
@@ -1112,7 +1135,8 @@ extension AppState {
             cwd: cwd,
             widgetLease: widgetLease,
             listsBeforeHermes: true,
-            survivesReconnect: true
+            survivesReconnect: true,
+            modelDraft: newChatDraft
         )
         // No chat started: the one still open is on screen, not left. A
         // New Chat tapped again meanwhile still leaves it, so it stays until
@@ -1141,7 +1165,27 @@ extension AppState {
             activeSessionTitle = previousTitle
         }
         guard widgetLease?.isCurrent != false else { return nil }
+        if created != nil, let newChatDraft { consumeNewChatModel(newChatDraft) }
         return created
+    }
+
+    /// The Retry on the chat's restore pill. Rows of the live chat stay
+    /// where they are while it is read again, as a refresh reads it: a full
+    /// open would clear them, and the older ones Load earlier brought in.
+    /// Only a saved copy opens again from the start.
+    func retryOpenChatRead() {
+        guard let sessionId = activeSessionId else { return }
+        if showsOfflineChatCopy || messages.isEmpty {
+            // On the chat's own runtime: another combined dashboard's chat
+            // opens on its Hermes, never the screen's. A Bot Chat opens in
+            // its bot's profile, as the bot's own tap does.
+            onChatRuntimeNow {
+                let botProfile = botScopeProfile(forSessionIDs: [sessionId], workspaceProfile: activeProfile)
+                _ = requestOpenSession(sessionId, conversationProfile: botProfile)
+            }
+        } else {
+            Task { await self.refreshActiveSession() }
+        }
     }
 
     /// Re-resume the currently visible conversation. This uses the same
@@ -1168,8 +1212,13 @@ extension AppState {
         let transitionGeneration = beginExplicitChatViewportTransition(navigates: false)
         markChatViewportReplacement()
         isChatRefreshing = true
+        shownChat.waitingSendOwedRead = false
         defer {
             isChatRefreshing = false
+            if shownChat.waitingSendOwedRead {
+                shownChat.waitingSendOwedRead = false
+                readFailedChatForWaitingSend()
+            }
             // A turn that ended while this read may have been read before
             // its reply was stored.
             runHeldTurnEndRead()
@@ -1227,6 +1276,7 @@ extension AppState {
         // Another combined dashboard's chat opened in place isn't this
         // dashboard's selection: a launch or a switch here never resumes it.
         guard actingOnRuntimeOnScreen else {
+            if id != nil { chatResumeCoordinator.noteChatOpen() }
             if let title { activeSessionTitle = title }
             return
         }

@@ -16,7 +16,8 @@ import WebKit
 extension AppState {
     // MARK: - Connection
 
-    /// For status words and dots only: connecting now, or between the first
+    /// What waits on a connection attempt (status words and dots read
+    /// `showsRecoveringConnection`): connecting now, or between the first
     /// few retries after a dropped connection. A drop waits a few seconds
     /// before each early retry with `isConnecting` false, which would
     /// otherwise read as "Disconnected" on every short network blip. After
@@ -26,6 +27,14 @@ extension AppState {
         isConnecting
             || (networkPathUsable && !isConnected && connection != nil
                 && turnState == .reconnecting && reconnectAttempts < Self.quietReconnectAttempts)
+    }
+
+    /// `isRecoveringConnection` for the status words and dots: with no
+    /// network they say so and keep saying it, so an attempt made anyway
+    /// (the timer stands in for a path report that never comes) doesn't
+    /// flip them to Reconnecting… and back.
+    var showsRecoveringConnection: Bool {
+        networkPathUsable && isRecoveringConnection
     }
 
     /// The retries after a drop that still read as reconnecting, before
@@ -91,33 +100,47 @@ extension AppState {
     static let defaultSessionFilterOrder: [SessionSource] =
         [.chat, .voice, .voiceJob, .discord, .telegram] + SessionSource.gatewayPlatforms + [.api, .webhook, .cron, .other]
 
-    /// Stable per-profile gateway-media resolver for settled row content.
-    /// Created lazily on first read and reused while the active profile is
-    /// unchanged, so ChatView's first body pass already has a resolver
-    /// identity (no nil → resolver invalidation sweep over the settled
-    /// transcript) and rows' Equatable gates only open on genuine profile
-    /// changes. The resolver holds this AppState weakly, so caching it here
-    /// creates no retain cycle.
-    var gatewayMediaResolver: GatewayMediaDataURLResolver {
-        if let cached = cachedGatewayMediaResolver,
-           cached.profile == activeProfile,
-           cached.resolver.dashboardID == activeDashboardID {
-            return cached.resolver
+    /// The profile in use's media resolver, for settled row content.
+    var gatewayMediaResolver: GatewayMediaDataURLResolver { gatewayMediaResolver(for: activeProfile) }
+
+    /// Where the chat on screen's files are read: the resolver above, or a
+    /// far chat's (another combined dashboard's, open in place) own
+    /// dashboard's, as its profile there. One instance per far chat, so its
+    /// rows compare equal from one draw to the next.
+    var chatMediaResolver: GatewayMediaDataURLResolver {
+        guard let far = farChat, far.dashboardID != dashboardIDOnScreen else { return gatewayMediaResolver }
+        // Its connection is gone: a reader that finds no file, never the
+        // dashboard on screen's.
+        guard let runtime = runtime(for: far.dashboardID) else {
+            return keptGatewayMediaResolver(dashboardID: far.dashboardID, profile: far.profile)
         }
-        let resolver = GatewayMediaDataURLResolver(appState: self, profile: activeProfile)
-        cachedGatewayMediaResolver = (activeProfile, resolver)
+        return act(onRuntime: runtime) { gatewayMediaResolver(for: far.profile) }
+    }
+
+    /// A profile's media resolver on the dashboard acted on: one instance
+    /// for each dashboard and profile, made on first read, so ChatView's
+    /// first body pass already has a resolver identity (no nil → resolver
+    /// invalidation sweep over the settled transcript) and rows' Equatable
+    /// gates only open on genuine profile changes. A chat kept beside on
+    /// another combined dashboard has its own, so it and the chat on screen
+    /// never replace each other's (issue 5366). The resolver holds this
+    /// AppState weakly, so caching it here creates no retain cycle.
+    func gatewayMediaResolver(for profile: String) -> GatewayMediaDataURLResolver {
+        let owner = GatewayMediaOwner(dashboardID: activeDashboardID, profile: profile)
+        if let cached = gatewayMediaResolvers[owner] { return cached }
+        let resolver = GatewayMediaDataURLResolver(appState: self, profile: profile)
+        gatewayMediaResolvers[owner] = resolver
         return resolver
     }
 
-    /// A stable resolver for another profile's media (a Live Voice job that
-    /// ran there), cached so views read the same instance on every pass.
-    func gatewayMediaResolver(for profile: String) -> GatewayMediaDataURLResolver {
-        if profile == activeProfile { return gatewayMediaResolver }
-        if let cached = otherProfileGatewayMediaResolvers[profile],
-           cached.dashboardID == activeDashboardID { return cached }
-        let resolver = GatewayMediaDataURLResolver(appState: self, profile: profile)
-        otherProfileGatewayMediaResolvers[profile] = resolver
-        return resolver
+    /// A stable media resolver for a specific dashboard (such as a live call
+    /// or Pulse screen showing another combined dashboard) and profile.
+    func gatewayMediaResolver(forDashboard dashboardID: UUID?, profile: String? = nil) -> GatewayMediaDataURLResolver {
+        let resolvedProfile = (profile?.isEmpty == false ? profile : nil) ?? activeProfile
+        if let dashboardID, dashboardID != activeDashboardID {
+            return keptGatewayMediaResolver(dashboardID: dashboardID, profile: resolvedProfile)
+        }
+        return gatewayMediaResolver(for: resolvedProfile)
     }
 
     /// The dashboard the app acts on: the one in scope while another
@@ -202,7 +225,7 @@ extension AppState {
             return
         }
         lifecycleLog.notice("Launch waits for a dashboard to be picked (Ask Which Dashboard at Launch)")
-        serverSignOutQueue.retryPending()
+        forgetUnusedClientCertificatesAfterSignOuts()
         launchAwaitsDashboardChoice = true
         // Opened in the background (the Watch, a call from Hermes, a place
         // or Health data woke it), no phone screen comes: what woke Conduit
@@ -287,7 +310,9 @@ extension AppState {
 
     /// `trigger` names what started the restore in the connection
     /// timeline and the call trace.
-    func loadSavedConnection(trigger: String = "cold launch") {
+    static let coldLaunchTrigger = "cold launch"
+
+    func loadSavedConnection(trigger: String = AppState.coldLaunchTrigger) {
         #if DEBUG
         if let stub = Self.uiTestFailedConnectionStub() {
             let failureKind = Self.uiTestFailureKind()
@@ -314,8 +339,9 @@ extension AppState {
             return
         }
         #endif
-        // A sign-out that couldn't reach Hermes tries again.
-        serverSignOutQueue.retryPending()
+        // A sign-out that couldn't reach Hermes tries again, then a client
+        // certificate nothing uses any more is forgotten.
+        forgetUnusedClientCertificatesAfterSignOuts()
         guard let activeID = savedDashboardRegistry.activeDashboardID,
               let dashboard = dashboardForSignIn(activeID) else {
             // No saved dashboards (clean install) or none selected: present
@@ -328,8 +354,10 @@ extension AppState {
         // retried on screen, then the user picked another dashboard) owns
         // the flow.
         let switchGeneration = dashboardSwitchGeneration
+        // A cold launch's timeline may count from the process start.
+        let coldLaunch = trigger == Self.coldLaunchTrigger
         if KeychainHelper.loadNativeOAuthTokens(dashboardID: activeID) != nil {
-            beginConnectionTimeline("\(trigger), browser sign-in (OAuth)")
+            beginSignInTimeline("\(trigger), browser sign-in (OAuth)", coldLaunch: coldLaunch)
             presentOfflineChatIfAvailable(dashboardID: activeID)
             showLogin = false
             isConnecting = true
@@ -341,11 +369,12 @@ extension AppState {
                     switchGeneration: switchGeneration
                 )
             }
-        } else if let credentials = KeychainHelper.loadCredentials(dashboardID: activeID) {
-            beginConnectionTimeline(
+        } else if let credentials = savedSignInCredentials(dashboardID: activeID) {
+            beginSignInTimeline(
                 credentials.requiresFaceID
                     ? "\(trigger), password sign-in with Face ID"
-                    : "\(trigger), password sign-in"
+                    : "\(trigger), password sign-in",
+                coldLaunch: coldLaunch
             )
             // A Face ID-protected dashboard reveals its saved copy only after
             // this launch's Face ID succeeds (restoreSavedCredentials).
@@ -366,7 +395,7 @@ extension AppState {
                 )
             }
         } else if let saved = KeychainHelper.loadConnection(dashboardID: activeID) {
-            beginConnectionTimeline("\(trigger), browser sign-in (saved ticket)")
+            beginSignInTimeline("\(trigger), browser sign-in (saved ticket)", coldLaunch: coldLaunch)
             presentOfflineChatIfAvailable(dashboardID: activeID)
             // Keep the authenticated app shell in place while WebKit restores
             // its cookie process. A cold WebKit launch is not evidence that the
@@ -403,7 +432,7 @@ extension AppState {
             await connect(with: HermesConnection(baseUrl: baseURL, ticket: ticket), profile: activeProfile)
             if isConnected {
                 clearSavedPassword(dashboardID: dashboardID)
-                KeychainHelper.clearDashboardCookies(dashboardID: dashboardID)
+                clearDashboardCookiesIncludingLegacy(dashboardID)
             }
         } catch is CancellationError {
             if restoreOwnsFlow(switchGeneration) {
@@ -529,8 +558,7 @@ extension AppState {
             sessions = []
             cronSessions = []
             archivedSessions = []
-            slashCommands = Self.builtInSlashCommands
-            slashSubcommands = Self.conduitSlashSubcommands
+            resetSlashCatalog()
         }
         // Fence deferred presentation-cache writes created under the
         // previous profile before transcripts change over.
@@ -626,6 +654,14 @@ extension AppState {
                 async let rosterLoad: Void = self.loadChatResumeBotRoster()
                 _ = await (profilesLoad, rosterLoad)
             }
+            // The chat on screen has opened (or there was none to open):
+            // the rest of the group signs in now, beside this one's lists
+            // and history page, not after them. Each has its own socket, so
+            // none goes out ahead of this chat's requests.
+            botEvidence.onChatOpened = { [weak self] in
+                guard let self, self.client === client else { return }
+                self.connectOtherCombinedDashboards()
+            }
             let synced = await withTaskCancellationHandler {
                 await synchronizeTransportContinuation(
                     purpose: continuationPurpose,
@@ -665,8 +701,14 @@ extension AppState {
                 || continuation.handedOffAutomaticIntent
             Task { await loadChatResumeSlashCommands() }
             Task { await refreshNotifierPluginStatus() }
-            // The dashboard on screen first, then the rest of the group.
-            connectOtherCombinedDashboards()
+            // The dashboard on screen first, then the rest of the group:
+            // most started once its chat opened (onChatOpened above); this
+            // catches any that pass left, such as one past the cap. A sync
+            // that stopped before its chat opened never ran that pass, so
+            // this one is the first and tries a waiting retry at once.
+            connectOtherCombinedDashboards(
+                leavingWaitingRetries: botEvidence.ranChatOpenedHook
+            )
         } catch {
             guard let continuation = transportContinuation(
                     purpose: syncPurpose,
@@ -945,11 +987,11 @@ extension AppState {
             )
             guard candidateConnected else { return false }
             clearSavedPassword(dashboardID: dashboardID)
-            KeychainHelper.clearDashboardCookies(dashboardID: dashboardID)
+            clearDashboardCookiesIncludingLegacy(dashboardID)
             return true
         }
         clearSavedPassword(dashboardID: dashboardID)
-        KeychainHelper.clearDashboardCookies(dashboardID: dashboardID)
+        clearDashboardCookiesIncludingLegacy(dashboardID)
         return true
     }
 
@@ -1086,7 +1128,7 @@ extension AppState {
             rememberDashboardURL(baseURL)
             if let dashboardID = resolveDashboardID(forURL: baseURL, registerIfMissing: false) {
                 clearSavedPassword(dashboardID: dashboardID)
-                KeychainHelper.clearDashboardCookies(dashboardID: dashboardID)
+                clearDashboardCookiesIncludingLegacy(dashboardID)
             }
         }
     }
@@ -1100,6 +1142,8 @@ extension AppState {
         sessionMutationID = nil
         sessionMutationToken = nil
         // Its waits belong to the signed-out user (issue 1705).
+        needsYouWidgetRequest = nil
+        clearNeedsYouWidget()
         needsYou.reset(dashboardID: nil)
         Self.clearWatchAgentPictures()
         // A dashboard signed out of is no longer one to open another
@@ -1109,6 +1153,8 @@ extension AppState {
         gatewayRestartNowFailure = nil
         // Its turns' Lock Screen progress has nothing left to follow.
         liveTurnActivitiesEndDashboard(activeDashboardID?.uuidString, false)
+        // A floated live card from this dashboard has nothing left to follow.
+        floatingLiveCard.clearForDashboard(activeDashboardID)
         // Drafts shared for this dashboard belong to the signed-out user,
         // including one whose chat was opening. Whatever this run was
         // opening is left cleanly, so a draft kept for another dashboard
@@ -1191,6 +1237,7 @@ extension AppState {
                 dashboardID: dashboardID,
                 baseURL: connection?.baseUrl ?? savedDashboardRegistry.dashboard(with: dashboardID)?.normalizedURL
             )
+            cancelLegacySessionRetry(for: dashboardID)
             KeychainHelper.clearConnection(dashboardID: dashboardID)
             forgetLocationHostPass(dashboardID: dashboardID)
             keepUsernameForNextSignIn(dashboardID: dashboardID)
@@ -1238,11 +1285,13 @@ extension AppState {
         showVoiceSheet = false
         clearClassicVoiceCards()
         voiceCapabilitySnapshot = .unavailable
+        voiceCapabilityProfile = nil
         isVoiceEnabled = false
         voiceTranscriptionMode = .hermes
         continuousConversationEnabled = true
         keepVoiceListeningWhenLocked = false
         voicePushToTalkEnabled = false
+        voiceTurnPause = .standard
         chatVoiceButtonOverride = nil
         voiceCallSaveBlockedKeys = []
         pendingVoiceCallSaves = 0
@@ -1346,7 +1395,14 @@ extension AppState {
     func handleDisconnect() {
         let wasRunning = isBusy
         let wasConnected = isConnected
+        // The chat on screen as it stands, saved while it still counts as
+        // connected: leaving it offline and coming back shows these rows.
+        if wasConnected, connection != nil {
+            flushPendingPresentationCache()
+            keepOpenRoomOnPhone()
+        }
         isConnected = false
+        hideRestoreErrorUnderCopyWaitingForHermes()
         settleKeptChatTurnsAfterDisconnect()
         // Gateway compaction lifecycle state is unverifiable across a socket
         // loss (the orphan reaper may have torn the compressing session
@@ -1633,7 +1689,7 @@ extension AppState {
             guard refreshTransportContinuation() else { return }
             if let bridgeError = error as? DashboardTicketBridgeError, case .signInRequired = bridgeError {
                 var silentRenewalReauthError: Error?
-                let scopedCredentials = activeDashboardID.flatMap { KeychainHelper.loadCredentials(dashboardID: $0) }
+                let scopedCredentials = activeDashboardID.flatMap { savedSignInCredentials(dashboardID: $0) }
                 if let credentials = scopedCredentials,
                    credentials.baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/")) == savedConnection.baseUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")) {
                     do {
@@ -1680,6 +1736,9 @@ extension AppState {
                         return
                     } catch {
                         guard refreshTransportContinuation() else { return }
+                        // Another dashboard's now: this one's re-auth says
+                        // nothing about it.
+                        guard switchGenerationIsCurrent(renewalSwitchGeneration) else { return }
                         // A re-auth the network cut off (a slow link just
                         // after a resume) says nothing about the sign-in:
                         // retry quietly, as a failed ticket does (#1624).
@@ -1698,6 +1757,8 @@ extension AppState {
                     }
                 }
                 guard refreshTransportContinuation() else { return }
+                // Nor does its sign-in, once another dashboard is on screen.
+                guard switchGenerationIsCurrent(renewalSwitchGeneration) else { return }
                 // The dashboard's session is gone (sign-in required): the
                 // typed classification routes Repair toward browser sign-in.
                 // This connection worked before, so without a re-auth error
@@ -1713,6 +1774,10 @@ extension AppState {
                 )
             } else {
                 guard refreshTransportContinuation() else { return }
+                // A failure of the dashboard switched away from (or
+                // disconnected) says nothing about the one on screen now:
+                // it would start the combined group's fail-over there.
+                guard switchGenerationIsCurrent(renewalSwitchGeneration) else { return }
                 retryQuietlyAfterFailedRenewal(error)
             }
             return
@@ -1774,6 +1839,14 @@ extension AppState {
                 async let rosterLoad: Void = self.loadChatResumeBotRoster()
                 _ = await (profilesLoad, rosterLoad)
             }
+            // The chat on screen has opened (or there was none to open):
+            // the rest of the group signs in now, beside this one's lists
+            // and history page, not after them. Each has its own socket, so
+            // none goes out ahead of this chat's requests.
+            botEvidence.onChatOpened = { [weak self] in
+                guard let self, self.client === client else { return }
+                self.connectOtherCombinedDashboards()
+            }
             let synced = await withTaskCancellationHandler {
                 await synchronizeTransportContinuation(
                     purpose: continuationPurpose,
@@ -1806,8 +1879,12 @@ extension AppState {
             Task { await loadChatResumeSlashCommands() }
             Task { await refreshNotifierPluginStatus() }
             // The rest of the combined group connects beside it, as after a
-            // sign-in (the background grace may have let them go).
-            connectOtherCombinedDashboards()
+            // sign-in (the background grace may have let them go); most
+            // started once its chat opened (onChatOpened above), and when
+            // that pass never ran this one tries a waiting retry at once.
+            connectOtherCombinedDashboards(
+                leavingWaitingRetries: botEvidence.ranChatOpenedHook
+            )
         } catch {
             guard refreshTransportContinuation(),
                   let activeClient = self.client, activeClient === client else { return }

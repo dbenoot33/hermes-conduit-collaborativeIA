@@ -88,6 +88,9 @@ extension AppState {
     /// sent just before the chat was left, whose row is here already
     /// without Hermes' id: the same words with no reply after them yet are
     /// that row. The same words again after a reply are a new message.
+    /// Any kept copy (pane, window, Work panel or Studio Room) mirrors the
+    /// message even when the chat on screen has its own row (#5082),
+    /// and the copy follows the same turn's replies (#5023).
     /// `anchor`, the chat's last row as the message's turn began, puts it
     /// right after that row, ahead of the turn's rows that came since (a
     /// message read from the stored rows after its turn started; with no
@@ -97,7 +100,10 @@ extension AppState {
     /// false only while it isn't this turn's yet, so the read goes on.
     @discardableResult
     func noteUserMessageInBesideChat(sessionId: String, rowId: Int?, text: String, after anchor: String? = nil, fromStore: Bool = false) -> Bool {
-        guard let chat = keptChat(answering: sessionId), !eventBelongsToActiveSession(sessionId),
+        // Even while the same chat is the one on screen: the copy the screen also shows (Studio's Room, a
+        // chat window) needs the user row for the turn whose replies already reach it, and the screen's own
+        // transcript keeps its own copy of the row.
+        guard let chat = keptChat(answering: sessionId),
               text.contains(where: { !$0.isWhitespace }) else { return true }
         // Its next message from the box goes where this one came.
         noteKeptChatEvent(chat, sessionID: sessionId)
@@ -134,7 +140,7 @@ extension AppState {
         // A named bot's note went with it (`keptChatMentionAnnotated`); the
         // row has the words alone.
         let words = OpenChatSync.wordsOnly(BotMentions.strippingAnnotation(MessageNormalizer.visibleUserText(text)))
-        let sinceReply = rows.lastIndex(where: { $0.role == .assistant }).map { $0 + 1 } ?? rows.startIndex
+        let sinceReply = rows.lastIndex(where: { $0.isAssistantReply }).map { $0 + 1 } ?? rows.startIndex
         if let own = rows[sinceReply...].indices.first(where: { index in
             rows[index].role == .user
                 && (rowId == nil || rows[index].rowId == nil)
@@ -373,6 +379,10 @@ extension AppState {
         if let workBeside, !workBeside.isOpening, workBesideChat == nil {
             self.workBeside = nil
         }
+        // So does the film chat in Studio's Room: the Room offers it again.
+        if let studioRoom, !studioRoom.isOpening, studioRoomChat == nil {
+            self.studioRoom = nil
+        }
         closeChatWindowsWithoutTheirChats()
     }
 
@@ -415,6 +425,7 @@ extension AppState {
         backgroundChats.removeAll {
             $0.dashboardID == ownerDashboard && $0.profile == ownerProfile && !$0.sessionIDs.isDisjoint(with: kept)
                 && !isWorkBesideChat($0)
+                && !isStudioRoomChat(dashboardID: $0.dashboardID, profile: $0.profile, answering: $0.sessionIDs)
         }
     }
 
@@ -422,7 +433,8 @@ extension AppState {
     /// the Work panel adopted stays followed: a chat window or the pane that
     /// held it closing doesn't take it from the panel, which would otherwise
     /// sit on its opening spinner (Yelan audit, issue 3815). Closing the
-    /// panel lets it go (`closeWorkBeside` clears `workBeside` first).
+    /// panel lets it go (`closeWorkBeside` clears `workBeside` first). The
+    /// film chat in Studio's Room stays the same way (`closeStudioRoomChat`).
     func letGoOfIdleFollowedChat(answering ids: Set<String>, dashboardID: UUID? = nil, profile: String? = nil) {
         let targetDashboard = dashboardID ?? activeDashboardID
         func goes(_ chat: BackgroundChat) -> Bool {
@@ -431,6 +443,7 @@ extension AppState {
                 && !chat.sessionIDs.isDisjoint(with: ids)
                 && !chat.isRunning
                 && !isWorkBesideChat(chat)
+                && !isStudioRoomChat(dashboardID: chat.dashboardID, profile: chat.profile, answering: chat.sessionIDs)
         }
         // Words a failed send put back in the pane's composer that it hadn't
         // taken yet go to the chat's draft, as when the pane went mid-send.

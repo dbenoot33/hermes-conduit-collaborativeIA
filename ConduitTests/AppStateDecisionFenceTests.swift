@@ -1905,6 +1905,243 @@ final class AppStateDecisionFenceTests: XCTestCase {
         XCTAssertEqual(appState.messages.first?.approval?.status, .approved)
     }
 
+    // MARK: - Slash catalog scope (issue 4808)
+
+    /// A gateway serving several profiles on one socket finds a specialist's
+    /// Bot Chat only by its `profile`: the catalog read names the bot's, and
+    /// the default profile's commands make way for the bot's own.
+    func testABotChatsSlashCatalogNamesItsBotsProfile() async throws {
+        let botSessionID = "bot-session-catalog"
+        let botProfile = "specialist"
+        let appState = makeAppState()
+        appState.setActiveProfileForTesting("default")
+        appState.activeSessionId = botSessionID
+        appState.noteBotChatSessionForTesting(botSessionID, profile: botProfile)
+        let socket = ClarifyFakeSocket()
+        _ = try await installConnectedClient(appState, socket: socket, transport: ClarifyFakeTransport())
+        // The catalog read while the profile in use's chat was open.
+        appState.slashCommands = AppState.builtInSlashCommands + [SlashCommand(name: "default-only", description: "x", category: "User commands")]
+        appState.slashCatalogOwner = "default"
+
+        let sent = ClarifyGate()
+        socket.onSend = { sent.signal() }
+        appState.readSlashCatalogIfItIsAnotherProfiles()
+        try await sent.wait("commands.catalog to be sent")
+
+        let request = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(try XCTUnwrap(socket.sentTexts.last).utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(request["method"] as? String, "commands.catalog")
+        let params = try XCTUnwrap(request["params"] as? [String: Any])
+        XCTAssertEqual(params["profile"] as? String, botProfile)
+        XCTAssertEqual(params["session_id"] as? String, botSessionID)
+        XCTAssertFalse(appState.slashCommands.contains { $0.name == "default-only" },
+                       "another profile's commands don't stand in for the bot's")
+
+        deliverResult(socket, rpcID: try XCTUnwrap(request["id"] as? Int), result: [
+            "categories": [["name": "User commands", "pairs": [["/specialist-action", "The specialist's quick action"]]]]
+        ])
+        for _ in 0..<200 where appState.slashCatalogOwner != botProfile {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(appState.slashCatalogOwner, botProfile)
+        XCTAssertTrue(appState.slashCommands.contains { $0.name == "specialist-action" })
+    }
+
+    /// The Model sheet's read names the profile its chat's session was
+    /// opened for, and its models' reasoning levels are that profile's.
+    func testTheModelSheetsReadIsItsChatsOwnProfiles() async throws {
+        let appState = makeAppState()
+        appState.setActiveProfileForTesting("default")
+        appState.activeSessionId = "job"
+        appState.updateChatRuntimeState {
+            $0.provider = "gufo"
+            $0.model = "qwen"
+        }
+        let socket = ClarifyFakeSocket()
+        _ = try await installConnectedClient(appState, socket: socket, transport: ClarifyFakeTransport())
+        appState.client?.noteSessionProfile("atlas", for: ["job"])
+
+        let sent = ClarifyGate()
+        socket.onSend = { sent.signal() }
+        let read = Task { await appState.loadModelProviders(sessionId: "job") }
+        try await sent.wait("model.options to be sent")
+        let request = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(try XCTUnwrap(socket.sentTexts.last).utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(request["method"] as? String, "model.options")
+        XCTAssertEqual((request["params"] as? [String: Any])?["profile"] as? String, "atlas")
+        deliverResult(socket, rpcID: try XCTUnwrap(request["id"] as? Int), result: ["providers": [[
+            "slug": "gufo", "name": "Gufo", "models": ["qwen"],
+            "capabilities": ["qwen": ["reasoning": true, "reasoning_efforts": ["none", "low"]] as [String: Any]],
+        ] as [String: Any]]])
+        let providers = await read.value
+
+        XCTAssertEqual(providers?.first?.reasoningLevels(for: "qwen"), [.off, .low])
+        XCTAssertEqual(appState.reasoningLevelsOnScreen, [.off, .low])
+        XCTAssertEqual(
+            appState.reasoningLevels(dashboardID: appState.activeDashboardID, profile: "default", provider: "gufo", model: "qwen"),
+            ReasoningEffortLevel.allCases, "never the profile in use's"
+        )
+    }
+
+    /// A Bot Chat's catalog that fails leaves the built-in commands, never
+    /// the profile in use's list.
+    func testAFailedSlashCatalogForABotChatLeavesTheBuiltInCommands() async throws {
+        let botSessionID = "bot-session-catalog-fails"
+        let appState = makeAppState()
+        appState.setActiveProfileForTesting("default")
+        appState.activeSessionId = botSessionID
+        appState.noteBotChatSessionForTesting(botSessionID, profile: "specialist")
+        let socket = ClarifyFakeSocket()
+        _ = try await installConnectedClient(appState, socket: socket, transport: ClarifyFakeTransport())
+        appState.slashCommands = AppState.builtInSlashCommands + [SlashCommand(name: "default-only", description: "x", category: "User commands")]
+        appState.slashCatalogOwner = "default"
+
+        let sent = ClarifyGate()
+        socket.onSend = { sent.signal() }
+        let load = Task { await appState.loadSlashCommands() }
+        try await sent.wait("commands.catalog to be sent")
+        deliverError(socket, rpcID: try rpcID(try XCTUnwrap(socket.sentTexts.last)), code: 4001, message: "not_found")
+        await load.value
+
+        XCTAssertEqual(appState.slashCommands.map(\.name), AppState.builtInSlashCommands.map(\.name))
+        XCTAssertNil(appState.slashCatalogOwner)
+    }
+
+    /// A chat beside the open one suggests its own profile's commands,
+    /// never the open Bot Chat's bot's.
+    func testAKeptChatSuggestsItsOwnProfilesSlashCommands() {
+        let defaults = [SlashCommand(name: "default-only", description: "x")]
+        let specialist = [SlashCommand(name: "specialist-action", description: "x")]
+        XCTAssertEqual(AppState.slashCommands(for: "default", shownOwner: "specialist", shown: specialist,
+                                              byOwner: ["default": defaults, "specialist": specialist]), defaults)
+        XCTAssertEqual(AppState.slashCommands(for: "specialist", shownOwner: "specialist", shown: specialist,
+                                              byOwner: [:]), specialist)
+        XCTAssertEqual(AppState.slashCommands(for: "default", shownOwner: "specialist", shown: specialist,
+                                              byOwner: ["specialist": specialist]).map(\.name),
+                       AppState.builtInSlashCommands.map(\.name))
+    }
+
+    /// A kept chat on the dashboard on screen, with the open chat's
+    /// catalog the workspace's and each bot's last read kept.
+    private func keptChatSlashAppState() -> (appState: AppState, dashboardID: UUID) {
+        KeychainHelper.useBackendForTesting(InMemoryKeychainBackend())
+        addTeardownBlock { KeychainHelper.useBackendForTesting(KeychainHelper.SystemKeychainBackend()) }
+        let appState = makeAppState()
+        let mac = SavedDashboard(id: UUID(), label: "Mac", normalizedURL: "https://127.0.0.1:1")
+        appState.savedDashboardRegistry = SavedDashboardRegistry(activeDashboardID: mac.id, dashboards: [mac])
+        appState.setActiveProfileForTesting("default")
+        appState.slashCommands = [SlashCommand(name: "default-only", description: "x")]
+        appState.slashCatalogOwner = "default"
+        appState.slashCommandsByOwner = [
+            "specialist": [SlashCommand(name: "specialist-action", description: "x")],
+            "other": [SlashCommand(name: "other-action", description: "x")],
+        ]
+        return (appState, mac.id)
+    }
+
+    /// A kept Bot Chat suggests its own bot's commands, even when one of its
+    /// ids is an alias of a chat it replaced that names another bot and
+    /// sorts first (issue 4819); a chat whose copy names no bot falls back
+    /// to the bot its ids name, and an ordinary chat to its profile's.
+    func testAKeptBotChatSuggestsItsOwnBotsSlashCommands() {
+        let (appState, dashboardID) = keptChatSlashAppState()
+        appState.noteBotChatSessionForTesting("a-replaced", profile: "other")
+        appState.noteBotChatSessionForTesting("b-bot", profile: "specialist")
+        let bot = BackgroundChat(
+            sessionIDs: ["a-replaced", "b-bot"], durableSessionID: nil, title: "Specialist", dashboardID: dashboardID,
+            profile: "default", isBotChat: true,
+            botChatCopyOwner: BackgroundChat.BotChatCopyOwner(bot: "specialist", openAs: "b-bot"), state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(bot).map(\.name), ["specialist-action"])
+
+        let unnamed = BackgroundChat(
+            sessionIDs: ["b-bot"], durableSessionID: nil, title: "Specialist", dashboardID: dashboardID,
+            profile: "default", isBotChat: true, state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(unnamed).map(\.name), ["specialist-action"])
+
+        let workspace = BackgroundChat(
+            sessionIDs: ["plain"], durableSessionID: "plain", title: "Plain", dashboardID: dashboardID,
+            profile: "default", isBotChat: false, state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(workspace).map(\.name), ["default-only"])
+
+        // A voice job's chat suggests the profile's its session was opened for.
+        let client = HermesClient(connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"), profile: "default")
+        client.noteSessionProfile("specialist", for: ["job"])
+        appState.client = client
+        let job = BackgroundChat(
+            sessionIDs: ["job"], durableSessionID: "job", title: "Job", dashboardID: dashboardID,
+            profile: "default", isBotChat: false, state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(job).map(\.name), ["specialist-action"])
+    }
+
+    /// A kept chat on another combined dashboard suggests what that
+    /// dashboard's own runtime read for it, never the screen's.
+    func testAKeptChatOnAKeptDashboardSuggestsThatRuntimesSlashCommands() async throws {
+        let (appState, _) = keptChatSlashAppState()
+        let far = UUID()
+        let connection = HermesConnection(baseUrl: "https://two.example", ticket: "ticket")
+        let transport = ClarifyFakeTransport()
+        let socket = ClarifyFakeSocket()
+        transport.nextSocket = { socket }
+        let client = HermesClient(connection: connection, profile: "default", transportFactory: { transport })
+        let connectTask = Task { try await client.connect() }
+        transport.open(socket)
+        _ = try await connectTask.value
+        addTeardownBlock { @MainActor in client.disconnect() }
+        let kept = KeptDashboardRuntime(
+            client: client, bridge: DashboardTicketBridge(baseURL: connection.baseUrl, dashboardID: far),
+            connection: connection, keptAt: Date())
+        kept.runtime.slashCommands = [SlashCommand(name: "far-default", description: "x")]
+        kept.runtime.slashCatalogOwner = "default"
+        kept.runtime.slashCommandsByOwner = ["specialist": [SlashCommand(name: "far-specialist", description: "x")]]
+        appState.keptDashboardRuntimes[far] = kept
+        addTeardownBlock { @MainActor in appState.keptDashboardRuntimes[far] = nil }
+
+        let bot = BackgroundChat(
+            sessionIDs: ["far-bot"], durableSessionID: nil, title: "Specialist", dashboardID: far,
+            profile: "default", isBotChat: true,
+            botChatCopyOwner: BackgroundChat.BotChatCopyOwner(bot: "specialist", openAs: "far-bot"), state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(bot).map(\.name), ["far-specialist"])
+        let plain = BackgroundChat(
+            sessionIDs: ["far-plain"], durableSessionID: "far-plain", title: "Plain", dashboardID: far,
+            profile: "default", isBotChat: false, state: ChatState()
+        )
+        XCTAssertEqual(appState.keptChatSlashCommands(plain).map(\.name), ["far-default"])
+    }
+
+    /// A reset catalog doesn't come back on an App Language change, and a
+    /// profile's last read shows again once its chat is open.
+    func testAResetSlashCatalogStaysGoneAndAProfilesLastReadComesBack() {
+        let appState = makeAppState()
+        let payload: AnyCodable = .object(["categories": .array([.object([
+            "name": .string("User commands"),
+            "pairs": .array([.array([.string("/specialist-action"), .string("x")])])
+        ])])])
+        appState.slashCatalogPayloads = ["specialist": payload]
+        appState.showSlashCatalog(of: "specialist")
+        XCTAssertTrue(appState.slashCommands.contains { $0.name == "specialist-action" })
+        appState.showSlashCatalog(of: "default")
+        XCTAssertFalse(appState.slashCommands.contains { $0.name == "specialist-action" })
+        appState.showSlashCatalog(of: "specialist")
+        XCTAssertEqual(appState.slashCatalogOwner, "specialist")
+
+        appState.resetSlashCatalog()
+        appState.appLanguageDidChange()
+        XCTAssertEqual(appState.slashCommands.map(\.name), AppState.builtInSlashCommands.map(\.name))
+        XCTAssertNil(appState.slashCatalogOwner)
+        XCTAssertTrue(appState.slashCatalogPayloads.isEmpty)
+        XCTAssertTrue(appState.slashCommandsByOwner.isEmpty)
+        appState.showSlashCatalog(of: "specialist")
+        XCTAssertEqual(appState.slashCommands.map(\.name), AppState.builtInSlashCommands.map(\.name),
+                       "a reset forgets every profile's last list")
+    }
+
     // MARK: - Live Legacy Submission & Error State Precedence Tests
 
     func testLiveLegacySubmissionSurvivesAuthoritativeResumeOmission() async throws {

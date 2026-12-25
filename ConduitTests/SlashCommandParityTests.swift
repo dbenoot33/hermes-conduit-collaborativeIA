@@ -243,11 +243,13 @@ extension ComposerDraftStoreTests {
 
         func accepts(
             sendInFlight: Bool = false, pending: Bool = false, isCopy: Bool = false,
-            copyTakesPosts: Bool = false, hostSends: Bool = true, isDisbanded: Bool? = false
+            copyTakesPosts: Bool = false, hostSends: Bool = true, isDisbanded: Bool? = false,
+            showsSavedCopy: Bool = false
         ) -> Bool {
             GroupRoomComposer.roomAccepts(
                 sendInFlight: sendInFlight, hasPendingMessage: pending, isCopy: isCopy,
-                copyTakesPosts: copyTakesPosts, hostSends: hostSends, isDisbanded: isDisbanded
+                copyTakesPosts: copyTakesPosts, hostSends: hostSends, isDisbanded: isDisbanded,
+                showsSavedCopy: showsSavedCopy
             )
         }
         XCTAssertTrue(accepts())
@@ -258,6 +260,8 @@ extension ComposerDraftStoreTests {
         XCTAssertFalse(accepts(isDisbanded: nil), "no room showing")
         XCTAssertTrue(accepts(isCopy: true, copyTakesPosts: true, hostSends: false, isDisbanded: nil), "a copy follows its host")
         XCTAssertFalse(accepts(isCopy: true, copyTakesPosts: false))
+        XCTAssertFalse(accepts(showsSavedCopy: true), "nothing goes from the phone's saved copy")
+        XCTAssertFalse(accepts(isCopy: true, copyTakesPosts: true, showsSavedCopy: true))
     }
 
     func testMCPReloadThatLeftServersOutNamesThem() {
@@ -395,6 +399,28 @@ extension ComposerDraftStoreTests {
         XCTAssertNil(SessionRewindSnapshot.text(of: .string(
             "look\n[screenshot]\n<memory-context>\n[System note: recalled]\n</memory-context>\n\nA plugin note."
         )))
+        // So did a clip turn: /retry and /undo never take Hermes' hint
+        // lines for the person's words.
+        XCTAssertNil(SessionRewindSnapshot.text(of: .string(
+            "[Audio attached at: /root/.hermes/media/song.mp3 | 0:42]\nWhat is this song?"
+        )))
+        XCTAssertNil(SessionRewindSnapshot.text(of: .string(
+            "[The user attached an audio file at: /root/.hermes/media/song.mp3]\nWhat is this song?"
+        )))
+        XCTAssertNil(SessionRewindSnapshot.text(of: .string(
+            "Look\n[Video frames from /root/.hermes/media/clip_walk.mov | 32 frames]"
+        )), "a frame group alone is Hermes' too")
+        XCTAssertNil(SessionRewindSnapshot.text(of: .string(
+            "Listen\n[audio omitted: not kept in saved history]"
+        )), "so is the soundtrack's marker alone")
+        // A parts row's text parts get the same check (#4698's review).
+        XCTAssertNil(SessionRewindSnapshot.text(of: .array([
+            .object(["type": .string("text"), "text": .string("Listen")]),
+            .object(["type": .string("text"), "text": .string("[audio omitted: not kept in saved history]")]),
+        ])))
+        XCTAssertTrue(MessageNormalizer.holdsClipLines("Look\n[Video frames from /root/.hermes/media/clip.mov | 32 frames]"),
+                      "a row like this one offers no Edit and resend")
+        XCTAssertFalse(MessageNormalizer.holdsClipLines("Look at this"))
         XCTAssertEqual(
             SessionRewindSnapshot.text(of: .string("redo this\n\n<memory-context>\nrecalled\n</memory-context>")),
             "redo this"
@@ -409,6 +435,15 @@ extension ComposerDraftStoreTests {
                 "notice": .string("↶ Undid 2 turns (4 message(s)). Edit and resubmit, or send a new message.")
             ])),
             SessionRewindReceipt(rewoundCount: 4, text: "two")
+        )
+        XCTAssertEqual(
+            SessionRewindReceipt(undoPrefill: .object([
+                "type": .string("prefill"),
+                "message": .string("[Audio attached at: /root/.hermes/media/song.mp3 | 0:42]\nWhat is this song?"),
+                "notice": .string("↶ Undid 1 turn (2 message(s)).")
+            ])),
+            SessionRewindReceipt(rewoundCount: 2, text: nil),
+            "a clip turn's prefill is Hermes' lines, never put back as the person's words"
         )
         XCTAssertEqual(
             SessionRewindReceipt(undoPrefill: .object(["type": .string("exec"), "output": .string("done")])),

@@ -10,8 +10,9 @@ either "Ready to talk." or only the steps that still need a fix. Then come
 Voice mode and the chosen mode's own settings. In Classic those are
 **Listens with** and **Speaks with**, each a page of its own that lists every
 choice by where it runs (On this iPhone, On Hermes, Your own service) with
-the chosen one's setup under it, then Push to talk, Continuous Conversation
-and Keep listening when locked. After the mode come the cards every mode
+the chosen one's setup under it, then Push to talk, Pause before sending (how
+long a pause ends a hands-free turn: about 1 second, 3.5 or 5),
+Continuous Conversation and Keep listening when locked. After the mode come the cards every mode
 shares: Read Aloud (its voice row opens Speaks with), Microphone and output,
 Calls (talking over Hermes, keeping the phone awake, the call orb), the wake
 phrase, spoken controls and the voice models. Each setting has one place;
@@ -213,6 +214,8 @@ GPT-Live's settings have a **Billing** choice, per profile:
 - **ChatGPT plan** (the default): the call bills the ChatGPT subscription the Hermes server is signed in to (`hermes auth`, OpenAI Codex), with ChatGPT's voices. Haetsal and Hanul are ChatGPT's Korean voices; like the others they speak the call's language, not only Korean. A call with a voice your plan doesn't offer doesn't start; when you picked the voice in Conduit, it says which one to change. It never switches to another voice or to the API key.
 - **API key · billed per minute**: the call uses the public GPT-Live API (`gpt-live-1`, the same one Hermes desktop's voice mode uses) on the server's OpenAI API key. OpenAI bills that key per minute of call time, separately from any ChatGPT plan. It has its own voices (marin, cedar, …) and needs the Hermes notifier plugin 0.22 or newer.
 
+On either one, Custom voice… in the Voice picker takes the ID of a voice you made in your OpenAI account (`voice_…`). An API-key call with one runs on `gpt-live-1.1`, the model OpenAI names for custom voices, unless the profile's config sets a model. Your ChatGPT plan may not offer it. Custom voices need plugin 0.338.0 or newer.
+
 The two are kept apart so nobody pays for the one they didn't pick:
 
 - Choosing the API key asks first and says what it costs. Anything Conduit can't read back from an older or newer build counts as the ChatGPT plan.
@@ -233,6 +236,19 @@ speaks as a bot; the initiating profile's sharing choice still controls it.
 The call keeps that source when you switch profiles in the UI. If the Dashboard
 signs in again during the same call, new reads use the renewed connection and
 old replies are dropped.
+
+Turning on memory during an iPhone or iPad call takes effect on your next
+new call. A reconnect continues the same call. Transcript events can arrive
+late, even several turns at a time, so a switch cannot safely separate old
+speech from new. Turning memory off stops searches immediately, discards
+pending results and removes memory from unsent briefing text without changing
+the call rules or language. It cannot retract facts already sent. Turning it
+back on does not restore memory for the rest of this call.
+
+On iPhone, iPad and desktop, resuming a saved call after hang-up opens a new
+microphone session. The model receives the saved conversation as history,
+but only new speech can trigger a memory search. Reconnecting an active
+call or retrying on its call sheet does not grant new permission.
 
 Reads are optional context and never hold the voice conversation. Conduit
 keeps the user's fragments together when the assistant speaks mid-turn. With GA
@@ -272,8 +288,33 @@ Queued context is not confirmation that the model used it. GPT-Live cannot be
 reliably paused before every answer, so a late lookup may help a later part of
 the conversation rather than its first words.
 
-Watch GPT-Live and desktop automatic recall are not connected in this phone
-change. Gemini, Qwen and Grok retain their existing model-triggered recall.
+On desktop, choose **Settings → Voice → GPT-Live → Use Hermes memory** for
+this dashboard and profile. **Off** shares no memory. **At start only** keeps
+the previous startup behavior. **Automatic** also uses new speech to search
+Hermes memory during a call and sends matching facts to OpenAI. An existing
+startup preference never opts you into those searches.
+
+Switching away from Automatic stops searches and discards pending results;
+it cannot retract context already sent. Switching to Automatic, including
+turning it back on, starts searches only on the next new call. A reconnect
+resets the reference but never grants permission. Changes for another profile
+do not affect this call.
+
+On Apple Watch, Gemini, Qwen, Grok and GPT-Live use the bot’s memory setting
+when a new call starts. The iPhone still helps start the call. With a notifier
+that supports Watch memory controls, the Watch then gets fresh context over
+Wi-Fi or cellular without needing the phone nearby. Gemini, Qwen and Grok
+can also look up memories. Watch GPT-Live does not search transcripts. Local
+Live has no memory note and still uses the previous call link.
+
+Tap the brain on the Watch to stop sharing immediately for this call only.
+Turning memory off on your iPhone stops sharing there immediately. If either
+device is offline, a pending change can take time to reach the other device.
+Turning it back on applies to the next new call, not a reconnect. Facts already
+sent can’t be withdrawn. Audio and jobs continue. With a confirmed older plugin,
+memory requires a reachable phone; an unconfirmed or denied permission skips
+memory rather than stopping the call.
+Update the Watch and iPhone apps together for this version of the call link.
 Apple device audio, ASR accuracy and actual model memory use require separate
 validation; portable coordinator tests do not establish those outcomes.
 
@@ -321,10 +362,22 @@ If a reading skips part of a reply, Diagnostics & logs (Last connection) shows t
 
 The composer has two buttons on the right of its bottom row: its one mic, and the waveform or Send. The mic does what Chat voice button says, the same with the keyboard up or down (issue 4082). Set to Dictation, the default, it dictates: tap it and the words appear in the draft as you speak, after anything already typed. Nothing is sent until you send it: while you dictate, a wide Stop takes Send's place (and the mic's); tap it to stop. Send comes back once the words are in the draft, so you can read them over or fix them first. With Return sends on, Return stops the dictation too. To talk and send in one go, use Voice message or Voice instead. The waveform button (in the same spot Send takes) opens Voice, and with the keyboard down the round button beside the composer does: a live call is always at the bottom right. On an iPad whose chat has the room, the composer stays expanded and the round call button stays beside it instead, and the row leaves out the waveform button. On a Mac a live call is always in the chat's top bar, where a minimised call shows in gold, and no round button stands beside the composer. Recognition uses Apple's speech recognizer, on the device when the language supports it. Settings > Voice > Dictation picks the engine (Apple, Apple's new model, or Hermes). Voice messages use the same one unless you pick another on the Voice message row there, so dictation can stay on the iPhone while the transcript Hermes reads with each voice message comes from Hermes, or the other way round. Dictation is unavailable while a voice conversation has the microphone. A phone call, Siri, an audio route change or a voice conversation taking the microphone ends dictation, keeping the words so far. With Hermes as the dictation engine, the recording stays on the iPhone until its words are in the draft: an upload that fails on a dropped connection is tried again a few times over about two minutes, and one that still can't go is offered above the composer (in chats and group rooms) with Retry and Delete, after Conduit restarts too. Retry puts the words in the draft of the chat or room you tapped it in. Kept recordings are deleted once two weeks old (the next time Conduit opens or a recording is delivered or deleted), and never backed up.
 
+### Your words and corrections
+
+Settings > Voice > Dictation has your own words (names, product codes, terms, up to 100) and corrections (what speech to text heard, and what you meant, up to 100). Every engine is told your words and each correction's meaning to expect them: Apple's recognizers, Apple's new model, and Hermes' own speech to text, whose provider gets them as its prompt. Then the corrections fix what comes back, whichever engine wrote it: dictation, voice messages' transcripts, Classic voice turns and what live calls write down of what you said. Every live call (Gemini, Qwen, Grok, GPT-Live and Local Live) is told both, so it says and writes your words your way in the jobs it starts. A correction matches whole words, ignoring case; in Chinese, Japanese and Thai it matches anywhere.
+
+When you dictate a message and fix a few words before sending it, "Remember for dictation?" offers those fixes above the composer (in chats and group rooms). Remember keeps them; nothing is learned unless you say yes, and the offer goes away by itself after 20 seconds. Capitalizing a sentence's first word, adding words or punctuation, and rewriting most of the message aren't offered.
+
+With the Conduit plugin on your Hermes (it says so under the lists), the list is kept by that Hermes, one for all its profiles and bots: your iPhone, your iPad and Conduit for desktop share it, and Hermes' own speech to text reads it on every recording and live transcription, from Telegram and the dashboard too. This device keeps a copy for dictating without a connection, and the first time it reaches such a Hermes, what it had on its own is added to that Hermes' list. Without the plugin, each device keeps its own.
+
 ## Record a voice message
 
 With Chat voice button set to Voice message (Settings > Appearance, or per profile in Settings > Voice), the mic in a chat's message box records voice messages, with the keyboard up or down; set to Dictation, the default, it types what you say into the message. A chat beside the one on screen (the beside pane, a workstream, a chat window) always dictates, as a voice message goes to the chat on screen. The composer has that one mic, and a live call is always the round button beside it (the waveform at the bottom right while you type; a Mac's is in the chat's top bar). Hold the mic to record and let go to send; slide away from it before letting go to throw the recording away. To keep recording without holding on, slide up onto the lock above the mic: the recording is locked, and lifting your finger no longer sends it. While it's locked the mic is Send, the round button above it pauses the recording (the microphone stops and the time stands still) and resumes it into the same message, and Cancel throws it away. Send works while recording or paused and sends once; the message's length and transcript leave the pauses out. Tapping the mic instead of holding it records until Stop, then lets you listen back before Send, as before. A locked recording ends as any other does when a phone call or Siri takes the microphone or you leave the chat; it isn't a way to record with the phone locked or Conduit in the background.
 
+While Hermes is still replying, a voice message follows the chat's During a response (Settings > Chat), as a typed message does: with Steer or Interrupt what you said goes into the reply as text, without the audio, and with Queue the recording waits its turn. One Conduit heard no words in, or only some of them, always waits its turn with its audio. If you had already opened another chat, it waits its turn in its own chat. The desktop app does the same.
+
+With Hermes as the voice message engine (Settings > Voice > Dictation) and an up-to-date Conduit plugin, a voice message goes as soon as you send it, the way a voice note does in Telegram: the recording goes up once, and Hermes writes the words when it arrives and starts on the reply. The bubble shows the recording right away and its words a moment later. If Hermes can't, the message goes the way it always did. The desktop app does the same.
+
 Once you tap Send you can lock the phone or switch apps: the last words and the send keep going for a while in the background (iOS allows about 30 seconds), and Hermes dictation's upload does too. If Conduit is stopped before the message went (iOS ends it in the background, or you close it), the recording isn't lost: the next time you open that chat it's back, ready to send or throw away, with a line saying why. It's never sent on its own; if the send had already started, the line says to check the chat first, since the message may have gone.
 
-Once you tap Send the message belongs to the chat you recorded it in: opening another chat before it has gone doesn't stop it or move it, and it finishes sending in its own chat. If it can't get there (that chat is on another server or profile than the one now on screen, or the send fails), the message box says so (that it may already have gone, that it wasn't sent, or why it couldn't go when Conduit knows) and the recording waits in its chat, ready to send. If the microphone never started before you left the chat, nothing was recorded and there's nothing to send. On the desktop app the same holds: the message goes to its chat as you click Send, and what Hermes heard joins it once the transcription comes back.
+Once you tap Send the message belongs to the chat you recorded it in: opening another chat before it has gone doesn't stop it or move it, and it finishes sending in its own chat. If it can't get there (that chat is on another server or profile than the one now on screen, or the send fails), the message box says so (that it may already have gone, that it wasn't sent, or why it couldn't go when Conduit knows) and the recording waits in its chat, ready to send. If the microphone never started before you left the chat, nothing was recorded and there's nothing to send. On the desktop app the same holds: the message goes to its chat as you click Send, with what Hermes heard in it.

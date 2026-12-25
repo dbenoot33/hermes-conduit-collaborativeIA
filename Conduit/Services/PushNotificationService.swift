@@ -66,7 +66,18 @@ struct ConduitNotificationTarget: Equatable, Identifiable {
     /// The words a reply push's Reply sent (issue 3607): sent in the chat
     /// once the route has opened it. Nil for a tap.
     var reply: String?
+    /// The row a tap in All's list opened, read from Hermes for its own
+    /// profile: once the route has switched to that profile, the open
+    /// takes the chat as listed rather than waiting for that profile's
+    /// list (the 115-row list took 2.6-2.8 s on Gridania). Its stored id
+    /// goes in `durableSessionID` with it. Nil for a push and for a link
+    /// from outside the list.
+    var listedRow: SessionSummary?
     var id: String { "\(dashboardID?.uuidString ?? "none"):\(relayGatewayID ?? "nogw"):\(profile ?? "default"):\(sessionId):\(type ?? "")" }
+
+    /// The clarify request id a question's decision card answers, when it
+    /// carries one (nil for approvals and non-decision notifications).
+    var decisionRequestID: String? { decision?.requestID }
 
     init(
         profile: String?,
@@ -379,11 +390,84 @@ struct NotificationDashboardPairings: Equatable {
     }
 }
 
+/// Live guest protection for a relay sweep: reads the app's real store (never a
+/// temporary store that could apply/consume pending removals) and refreshes the
+/// key snapshot whenever the store changed, so a registration completing between
+/// awaited DELETEs is checked against its live record and key.
+@MainActor
+final class GuestPairingProtection {
+    private let store: GuestAccessStore
+    private let readKeys: () -> [E2EKeyRecord]?
+    private var guests: [GuestAccess]
+    private var unreadable: Bool
+    private var keys: [E2EKeyRecord]?
+    private var registering: Set<UUID>?
+
+    init(store: GuestAccessStore, readKeys: @escaping () -> [E2EKeyRecord]?) {
+        self.store = store
+        self.readKeys = readKeys
+        self.guests = store.all
+        self.unreadable = store.unreadable
+    }
+
+    func protected(_ gateways: [RelayMetaInfo.Gateway], registering: Set<UUID>, removed: Set<String>,
+                   now: Date = Date()) -> Set<String> {
+        if keys == nil || store.all != guests || store.unreadable != unreadable || self.registering != registering {
+            guests = store.all
+            unreadable = store.unreadable
+            self.registering = registering
+            keys = readKeys()
+        }
+        return RemovedDashboardPairings.protectedGuestGateways(
+            gateways, guests: store, registering: registering, removed: removed,
+            readKeys: { keys }, now: now
+        )
+    }
+}
+
 /// Which of this iPhone's relay pairings belong to dashboards removed from
 /// it, so Conduit drops them at the relay and their hosts' pushes stop. A
 /// host can't be told: it's signed out of at removal, and may never be
 /// reachable again.
 enum RemovedDashboardPairings {
+    /// How long a record whose notification registration started and died before
+    /// saving its key shields a fresh relay gateway. Bounded so an abandoned
+    /// claim is eventually dropped instead of living on the synthetic binding.
+    static let guestRegistrationWindow: TimeInterval = 300
+
+    /// During registration only the synthetic binding is known. Once claimed, protect
+    /// the exact active gateway so a failed Off, rollback or old key can be swept later.
+    @MainActor
+    static func protectedGuestGateways(_ gateways: [RelayMetaInfo.Gateway], guests: GuestAccessStore,
+                                       registering: Set<UUID>, removed: Set<String>, readKeys: () -> [E2EKeyRecord]?,
+                                       now: Date = Date()) -> Set<String> {
+        let active = guests.all.filter { $0.pushKid != nil && $0.pushDashboardID != nil }
+        let interrupted = guests.all.filter { access in
+            guard access.pushKid == nil, let started = access.pushStartedAt else { return false }
+            let age = now.timeIntervalSince(started)
+            return age >= 0 && age < guestRegistrationWindow
+        }
+        let keys: [E2EKeyRecord]? = active.isEmpty ? [] : readKeys()
+        var protected = Set<String>()
+        for gateway in gateways {
+            let raw = gateway.dashboardID?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard let id = UUID(uuidString: raw) else { continue }
+            // A locked guest store makes only unknown bindings ambiguous, not a
+            // gateway explicitly reported by a removed dashboard. With a readable
+            // guest store but locked keys, defer only its active bindings.
+            let unknown = guests.unreadable && !removed.contains(gateway.id)
+            if registering.contains(id) || interrupted.contains(where: { $0.pushDashboardID == id })
+                || unknown || active.contains(where: { access in
+                guard access.pushDashboardID == id else { return false }
+                guard let keys else { return true }
+                return keys.contains { $0.kid == access.pushKid && $0.gatewayID == gateway.id }
+            }) {
+                protected.insert(gateway.id)
+            }
+        }
+        return protected
+    }
+
     /// A pairing bound to a dashboard no longer saved, or one a removed
     /// dashboard's host reported (`removedGatewayIDs`: a pairing from before
     /// dashboard binding has only that). Never one bound to a saved
@@ -1182,7 +1266,7 @@ final class PushNotificationService: ObservableObject {
     /// Where pairing keys live: the Keychain, shared with the Notification
     /// Service Extension. The unsigned simulator host has no keychain access
     /// group, so tests pass records to the parameterized functions instead.
-    static let e2eKeyStore: E2EKeyStoring = KeychainE2EKeyStore()
+    static var e2eKeyStore: E2EKeyStoring = KeychainE2EKeyStore()
     /// Messages already routed from a tap, shared with the extension's
     /// delivery records.
     static let e2eSeenStore: E2ESeenStore = .shared
@@ -1690,11 +1774,14 @@ final class PushNotificationService: ObservableObject {
     }
 
     /// Forgets the keys of an installation this iPhone no longer uses.
-    private func removeEncryptionKeys(installationID: String) {
+    func removeEncryptionKeys(installationID: String) {
         // Unreadable now: the keys stay inert (no envelope matches them) and
         // go on the next removal.
         if let stored = Self.e2eKeyStore.readRecords() {
+            // A guest's key goes too; a push sealed for it, tapped later, still opens the guest home.
+            let guestKids = Set(GuestAccessStore(appliesPending: false).all.compactMap(\.pushKid))
             for record in stored where record.installationID == installationID {
+                if guestKids.contains(record.kid) { GuestNotifications.retire(kid: record.kid) }
                 Self.e2eKeyStore.remove(kid: record.kid)
             }
         }
@@ -2441,6 +2528,83 @@ final class PushNotificationService: ObservableObject {
 
     /// This iPhone's relay installation, which a profile's pairing names.
     var installationID: String? { registration?.installationID }
+
+    // MARK: - Guest notifications (guest access stage 3)
+
+    /// A pairing code for a guest's notifications from one owner, minted under that owner's own
+    /// `dashboardID` (a UUID made for this pairing only). Turns notifications on first when this
+    /// device has no relay registration, asking iOS as the full app does.
+    func guestPairing(dashboardID: UUID) async throws -> (code: String, relayURL: URL, installationID: String) {
+        if registration == nil { await enable() }
+        guard let registration else { throw PushNotificationError.permissionDenied }
+        let relayAtStart = relayURL
+        // The first key freezes the keyless pairings plaintext may still come from (#431): read
+        // the relay's list first, so a dashboard here that sends plaintext keeps its words.
+        if relayMeta == nil { await refreshMeta() }
+        // A relay change during that read: this registration's credential is never sent to another relay.
+        guard relayURL == relayAtStart, self.registration?.installationID == registration.installationID, !isPairing else {
+            throw PushNotificationError.permissionDenied
+        }
+        let relay = relayURL
+        // Held as the dashboard pairing holds it, so a relay change waits for this request.
+        isPairing = true
+        defer { isPairing = false }
+        let pairing = try await requestPairingCode(registration: registration, dashboardID: dashboardID)
+        return (pairing.pairingCode, relay, registration.installationID)
+    }
+
+    /// Saves a guest pairing's key under the gateway the owner's reply named. Its profile is nil:
+    /// a guest push names its bot inside, never a profile of a dashboard here.
+    @discardableResult
+    func saveGuestKey(kid: String, secret: Data, installationID: String, gatewayID: String, dashboardID: UUID) -> Bool {
+        // Notifications turned off, or moved relays, while the owner claimed the code: that
+        // installation's keys are gone, so none is saved for it.
+        guard registration?.installationID == installationID else { return false }
+        let record = E2EKeyRecord(kid: kid, secret: secret, installationID: installationID, gatewayID: gatewayID,
+                                  dashboardID: dashboardID.uuidString, profile: nil, createdAt: Date())
+        let markerWasSet = NotificationSharedSettings.keysProvisioned
+        // A store that can't be read (locked) isn't known to be empty: nothing is saved, as for a dashboard's key.
+        guard let existing = Self.e2eKeyStore.readRecords() else { return false }
+        let firstKey = existing.isEmpty
+        if firstKey {
+            // The first key on this iPhone, as a dashboard's would: it freezes the keyless pairings
+            // plaintext may still come from, from the relay's list.
+            guard let relayMeta else { return false }
+            NotificationSharedSettings.knownGatewayIDs = NotificationE2E.knownGatewayIDs(
+                listed: Set(relayMeta.gateways.map(\.id)),
+                previous: NotificationSharedSettings.knownGatewayIDs,
+                holdsKeys: markerWasSet
+            )
+        }
+        // The marker first: with it unwritten, no key may be stored.
+        guard NotificationSharedSettings.markKeysProvisioned() else { return false }
+        guard Self.e2eKeyStore.save(record) else {
+            // No key stored after all: a marker this save set would refuse every plaintext push.
+            if firstKey && !markerWasSet { NotificationSharedSettings.clearKeysProvisioned() }
+            return false
+        }
+        return true
+    }
+
+    func removeGuestKey(kid: String) {
+        Self.e2eKeyStore.remove(kid: kid)
+    }
+
+    func dropGuestPairing(kid: String) async {
+        let records = Self.e2eKeyStore.records()
+        guard let gatewayID = records.first(where: { $0.kid == kid })?.gatewayID,
+              registration?.installationID == records.first(where: { $0.kid == kid })?.installationID,
+              !records.contains(where: { $0.kid != kid && $0.gatewayID == gatewayID }) else { return }
+        await dropGuestGateway(gatewayID)
+    }
+
+    func dropGuestGateway(_ gatewayID: String) async {
+        _ = await dropRelayPairings([gatewayID])
+    }
+
+    func holdsGuestKey(kid: String) -> Bool {
+        Self.e2eKeyStore.records().contains { $0.kid == kid }
+    }
 
     static let pairPath = "/api/plugins/conduit_push/pair"
     static let pairRemovePath = "/api/plugins/conduit_push/pair/remove"
@@ -4099,7 +4263,7 @@ private struct RelayErrorBody: Decodable {
     let message: String?
 }
 
-private enum PushNotificationError: LocalizedError {
+enum PushNotificationError: LocalizedError {
     case permissionDenied
     case tokenTimeout
     case tokenRequestPending

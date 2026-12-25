@@ -55,7 +55,10 @@ extension AppState {
         let lastReference = chatResumeWidgetReference(for: activeProfile).flatMap { reference in
             let value = Self.widgetReference(from: reference)
             // A bot hidden since is neither the last chat nor a choice.
-            return Self.isWidgetSafe(value) && Self.offersLastChat(botName: reference.botName, hiddenBots: Self.hiddenBotNames(botRoster)) ? reference : nil
+            // Nor is a Private guest's chat (design: Private guests).
+            let isPrivate = guestPrivateSessions[dashboardID]?.contains(value.sessionID) ?? false
+            return Self.isWidgetSafe(value) && !isPrivate
+                && Self.offersLastChat(botName: reference.botName, hiddenBots: Self.hiddenBotNames(botRoster)) ? reference : nil
         }
         var choices = activeProfileSessions.compactMap { session -> WidgetConversationChoice? in
             guard !session.isArchived,
@@ -151,12 +154,12 @@ extension AppState {
                 dashboardID: dashboard.id,
                 dashboardLabel: dashboard.label,
                 profiles: chats.profiles,
-                sessions: chats.sessions,
+                sessions: chats.sessions.filter { !GuestsClient.isPrivate($0, in: guestPrivateSessions[dashboard.id] ?? []) },
                 bots: combinedDashboardBots[dashboard.id]?.bots,
                 hiddenBots: combinedDashboardBots[dashboard.id]?.hiddenBots ?? [],
-                workstreamIDs: (combinedDashboardBotWork[dashboard.id] ?? [:]).values
-                    .reduce(into: Set<String>()) { $0.formUnion($1.sessionIDs) },
+                workstreamIDs: knownWorkstreams(on: dashboard.id),
                 botsProfile: rememberedActiveProfile(for: dashboard.id) ?? "default",
+                privateSessions: guestPrivateSessions[dashboard.id] ?? [],
                 unreadProfiles: chats.unreadProfiles,
                 previous: previous
             )
@@ -187,6 +190,7 @@ extension AppState {
         hiddenBots: [BotProfile] = [],
         workstreamIDs: Set<String> = [],
         botsProfile: String,
+        privateSessions: Set<String> = [],
         unreadProfiles: Set<String> = [],
         previous: [WidgetWorkspaceID: WidgetWorkspaceSnapshot]
     ) -> [WidgetWorkspaceSnapshot] {
@@ -200,6 +204,8 @@ extension AppState {
         func offers(_ reference: WidgetConversationReference, title: String? = nil) -> Bool {
             guard offersLastChat(botName: reference.botName, hiddenBots: hiddenNames) else { return false }
             if let id = ChatScrollIdentityNormalization.sessionID(reference.sessionID), hiddenChats.contains(id) { return false }
+            // A Private guest's chat: theirs, even as one stored before it was known.
+            if privateSessions.contains(reference.sessionID) { return false }
             if title?.trimmingCharacters(in: .whitespacesAndNewlines) == BotMode.canonicalChatTitle,
                hiddenNames.contains(reference.scopeProfile.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) {
                 return false
@@ -275,6 +281,8 @@ extension AppState {
     }
 
     func publishWidgetLanguage() {
+        // Live Pages reads the language from the shared file, so it reloads only after the write.
+        defer { WidgetCenter.shared.reloadTimelines(ofKind: ConduitWidgetKind.livePages) }
         guard let store = widgetStore else { return }
         if canPublishWidgetSnapshot {
             // Single write and reload carrying both the new language and
@@ -285,10 +293,11 @@ extension AppState {
             do { try publisher.updateLanguage(AppLanguageStore.shared.selection.rawValue) }
             catch { /* Retain the last valid snapshot if the cache cannot be written. */ }
         }
-        // The Pulse, Plan limits and Inbox widgets word what they show in the app's language.
+        // The Pulse, Plan limits, Inbox and Needs you widgets word what they show in the app's language.
         reloadPulseWidget()
         reloadUsageWidget()
         reloadInboxWidget()
+        reloadNeedsYouWidget()
     }
 
     func publishWidgetCurrentWorkspace(dashboardID: UUID?, profile: String) {
@@ -308,6 +317,9 @@ extension AppState {
     }
 
     func removeWidgetSnapshot(dashboardID: UUID) {
+        // The Live Pages listing has a file of its own, gone or revoked
+        // whatever becomes of this one.
+        removeLivePagesWidget(dashboardID: dashboardID)
         guard let store = widgetStore else { return }
         let publisher = WidgetSnapshotPublisher(store: store, reloadWithBots: widgetReload)
         do { try publisher.remove(dashboardID: dashboardID) }

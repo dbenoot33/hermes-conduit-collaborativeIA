@@ -318,8 +318,9 @@ struct V2PlacesPage: View {
             openPage = nil
         }
         .onChange(of: appState.activeProfile) { _, _ in
-            // nor another bot's files and cards under this one, even when its read fails
+            // nor another bot's files, cards and pages under this one, even when its read fails
             model.reset()
+            pages.reset()
         }
         .onAppear {
             defer { appeared = true }
@@ -334,7 +335,7 @@ struct V2PlacesPage: View {
             V2StudioScreen(appState: appState, opening: opening.film)
         }
         .sheet(item: $openPage) { row in
-            PageViewerSheet(summary: row.page, client: appState.pagesClient(for: row.source))
+            appState.pageViewer(row)
         }
     }
 
@@ -345,7 +346,7 @@ struct V2PlacesPage: View {
 
     private func read() async {
         if appState.offersPages {
-            await pages.reload(appState.pageSources, client: appState.pagesClient(for:))
+            await pages.reloadAvailablePages(in: appState)
         }
         await model.reload(appState)
     }
@@ -729,6 +730,12 @@ struct V2PlacesPage: View {
                                 .scaledFont(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.primary)
                                 .lineLimit(1)
+                            if let profile = appState.hermesInboxProfileLabel(item) {
+                                Text(verbatim: profile)
+                                    .scaledFont(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
                             if !item.trimmedPreview.isEmpty {
                                 Text(verbatim: item.trimmedPreview)
                                     .scaledFont(.caption)

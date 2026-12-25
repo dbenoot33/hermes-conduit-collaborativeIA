@@ -115,14 +115,9 @@ enum KeyboardCommands {
     /// A menu shortcut works whatever is on screen, and so does a key a
     /// screen behind a sheet keeps: nothing should change behind a sheet,
     /// an alert or the call screen. Every presentation is a presented view
-    /// controller on the key window's root.
+    /// controller on the main window's root, which these all act on.
     static var nothingInFront: Bool {
-        let scenes = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .filter { $0.session.role == .windowApplication }
-        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        guard let window = scene?.windows.first(where: \.isKeyWindow) ?? scene?.windows.first,
-              let root = window.rootViewController else { return true }
+        guard let root = WindowInUse.mainWindow?.rootViewController else { return true }
         guard let presented = root.presentedViewController else { return true }
         return presented.isBeingDismissed
     }
@@ -167,11 +162,23 @@ enum KeyboardCommands {
     }
 }
 
+private struct CodeTabSelectedKey: FocusedValueKey {
+    typealias Value = Bool
+}
+
+extension FocusedValues {
+    var codeTabSelected: Bool? {
+        get { self[CodeTabSelectedKey.self] }
+        set { self[CodeTabSelectedKey.self] = newValue }
+    }
+}
+
 /// The menu bar on a Mac and an iPad (and ⌘ held on an iPad). Observes
 /// nothing of AppState's, so its publishes never rebuild the menus; each
 /// command checks what it needs when it's pressed. The tabs' items follow
 /// the saved tab layout, which publishes only when the user changes it.
 struct ConduitKeyboardCommands: Commands {
+    @FocusedValue(\.codeTabSelected) private var codeTabSelected
     @ObservedObject private var tabLayout = V2TabLayoutStore.shared
 
     var body: some Commands {
@@ -180,6 +187,7 @@ struct ConduitKeyboardCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button(ConduitKeyboardShortcut.newChat.title) { KeyboardCommands.newChat() }
                 .keyboardShortcut(ConduitKeyboardShortcut.newChat.shortcut)
+                .disabled(codeTabSelected == true)
         }
         CommandGroup(replacing: .appSettings) {
             Button(AppLocalization.string("Settings…", table: .settings)) { KeyboardCommands.show(.settings) }
@@ -196,10 +204,13 @@ struct ConduitKeyboardCommands: Commands {
             Divider()
             Button(ConduitKeyboardShortcut.biggerText.title) { KeyboardCommands.changeChatTextSize(by: 1) }
                 .keyboardShortcut(ConduitKeyboardShortcut.biggerText.shortcut)
+                .disabled(codeTabSelected == true)
             Button(ConduitKeyboardShortcut.smallerText.title) { KeyboardCommands.changeChatTextSize(by: -1) }
                 .keyboardShortcut(ConduitKeyboardShortcut.smallerText.shortcut)
+                .disabled(codeTabSelected == true)
             Button(ConduitKeyboardShortcut.normalText.title) { KeyboardCommands.changeChatTextSize(by: 0) }
                 .keyboardShortcut(ConduitKeyboardShortcut.normalText.shortcut)
+                .disabled(codeTabSelected == true)
             Divider()
         }
         CommandGroup(replacing: .help) {

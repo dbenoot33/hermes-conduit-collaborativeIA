@@ -161,6 +161,19 @@ final class BotModeTests: XCTestCase {
         XCTAssertEqual(resolution, .failure(.unconfirmedAbsence))
     }
 
+    func testResolverCreatesWhenTheHostItselfSaidNotFound() throws {
+        // A title lookup answered not_found is the host saying no chat is
+        // there to open, even beside an older roster pointer: create the
+        // one hidden chat instead of refusing the open.
+        let resolution = BotChatResolver.resolve(
+            rows: [],
+            rosterCanonicalID: "stored-stale",
+            lookupConfirmedMissing: true
+        )
+
+        XCTAssertEqual(try resolution.get(), .create)
+    }
+
     // MARK: - adopt-before-mint classification
 
     func testTitleCollisionClassifierMatchesGatewayRejection() {
@@ -417,6 +430,52 @@ final class BotModeTests: XCTestCase {
         XCTAssertNil(harness.appState.activeSessionId)
         XCTAssertNotNil(harness.appState.errorMessage)
         XCTAssertEqual(harness.appState.botModePhase, .idle, "an ordinary lookup failure is not a gateway gap")
+    }
+
+    func testNotFoundLookupCreatesCanonicalChat() async throws {
+        var created = 0
+        var titled = 0
+        var resumedIDs: [String] = []
+        var resumeProfiles: [String?] = []
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            openSessionWithProfile: { _, id, _, profile in
+                resumedIDs.append(id)
+                resumeProfiles.append(profile)
+                return SessionResumeResult(
+                    sessionId: "runtime-new",
+                    storedSessionId: "stored-new",
+                    messages: [],
+                    snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+                )
+            },
+            refreshContext: { _, _ in },
+            findBotChat: { _, _ in
+                throw RpcError(code: 4001, message: "not_found", reason: "not_found")
+            },
+            createBotChat: { _, _ in
+                created += 1
+                return ("runtime-new", "stored-new")
+            },
+            titleBotChat: { _, _, _, _ in titled += 1 }
+        ))
+        harness.appState.client = HermesClient(
+            connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"),
+            profile: "default"
+        )
+        // A stale roster pointer (an empty Bot Chat row the host let go)
+        // must not turn the host's clear not_found into a refusal.
+        let bot = makeBot(name: "atlas", canonicalID: "stored-stale")
+
+        let opened = await harness.appState.openBotChat(for: bot)
+
+        XCTAssertTrue(opened, "a never-spoken bot's not_found lookup creates its Bot Chat")
+        XCTAssertEqual(created, 1)
+        XCTAssertEqual(titled, 1)
+        XCTAssertEqual(resumedIDs, ["stored-new"], "the created chat opens by its stored id")
+        XCTAssertEqual(resumeProfiles, ["atlas"], "the resume rides the bot's profile")
+        XCTAssertEqual(harness.appState.activeSessionId, "runtime-new")
+        XCTAssertEqual(harness.appState.activeBotChatProfile, "atlas")
+        XCTAssertNil(harness.appState.errorMessage)
     }
 
     func testMissingMethodLookupMarksGatewayUnsupportedWithoutCreating() async {
@@ -2504,6 +2563,83 @@ final class BotModeTests: XCTestCase {
         XCTAssertFalse(shown.contains("a-question") || shown.contains("a-reply"), "none of A's rows in B")
     }
 
+    /// A route that switches profile to open its chat (a tap on another
+    /// profile's chat in All, a link, a push) keeps the chat view saying
+    /// it's opening through the switch, which puts the profile's last chat
+    /// up below: that chat showed for 2.6 s first on Gridania (Furina's Bot
+    /// Chat under a Raiden chat's tap, 2026-12-17). The note goes once the
+    /// route's own open replaces the chat, or when the route ends without
+    /// it, and Back still stands the open down meanwhile.
+    func testARoutesProfileSwitchKeepsTheChatItOpensComing() async throws {
+        let harness = makeBotHarness(lifecycleOperations: .live)
+        let appState = harness.appState
+        appState.activeSessionId = "chat-a"
+        appState.messages = [ChatMessage(id: "a-reply", role: .assistant, content: "A's reply", timestamp: "1")]
+
+        let toB = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["chat-b"]), generation: toB)
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat)
+        // The switch: held, then its replacement puts the profile's last chat up.
+        appState.holdChatScreenOpeningThroughSwitch(generation: toB)
+        appState.markChatViewportReplacement()
+        appState.activeSessionId = "profiles-last-chat"
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat, "the profile's last chat stays hidden")
+        // The switch's sync of that chat replaces nothing of the route's.
+        appState.markChatViewportReplacement()
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat)
+        // The switch's chat laid out: the route's transition waits on.
+        appState.noteChatViewportTranscriptReplacement()
+        XCTAssertNotNil(appState.chatViewportTransition?.expectedTranscriptRevision)
+        // The route's own open of B lets go of it, and of what the switch's
+        // chat laid out, so an open that fails here can still finish.
+        appState.markChatViewportReplacement(opensNotedChat: true)
+        XCTAssertNil(appState.chatScreenOpening)
+        XCTAssertNil(appState.chatViewportTransition?.expectedTranscriptRevision)
+        appState.finishChatViewportTransitionIfNoTranscriptReplacement(generation: toB)
+        XCTAssertNil(appState.chatViewportTransition, "a failed open doesn't leave the viewport frozen")
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat)
+
+        // A route that ends without opening B shows what its switch put up.
+        let toC = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["chat-c"]), generation: toC)
+        appState.holdChatScreenOpeningThroughSwitch(generation: toC)
+        appState.markChatViewportReplacement()
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat)
+        // The switch's chat lays out: that settles nothing of the route's.
+        appState.noteChatViewportTranscriptReplacement()
+        let laidOut = try XCTUnwrap(appState.chatViewportTransition)
+        appState.chatViewportLayoutDidSettle(
+            sessionKey: try XCTUnwrap(laidOut.expectedSessionKey),
+            transitionGeneration: toC,
+            transcriptRevision: try XCTUnwrap(laidOut.expectedTranscriptRevision),
+            renderRevision: 1,
+            receivedScopedPreference: true
+        )
+        XCTAssertEqual(appState.chatViewportTransition?.generation, toC, "the route's transition waits on its own chat")
+        XCTAssertTrue(appState.chatScreenAwaitsAnotherChat)
+        // The route ends without opening C.
+        appState.endNotificationOpenAttempt(id: UUID(), transitionGeneration: toC)
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat)
+        XCTAssertNil(appState.chatViewportTransition, "the chat the switch put up isn't left frozen")
+
+        // The profile's last chat is the one the route opens: nothing hides.
+        let toLast = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["profiles-last-chat"]), generation: toLast)
+        appState.holdChatScreenOpeningThroughSwitch(generation: toLast)
+        appState.markChatViewportReplacement()
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat)
+        appState.finishChatViewportTransition(generation: toLast)
+
+        // Back during the switch's wait stands the route's open down.
+        let toD = appState.beginExplicitChatViewportTransition()
+        appState.noteChatScreenOpening(.chat(["chat-d"]), generation: toD)
+        appState.holdChatScreenOpeningThroughSwitch(generation: toD)
+        appState.markChatViewportReplacement()
+        appState.standDownChatOpenOnItsWay()
+        XCTAssertFalse(appState.chatScreenAwaitsAnotherChat)
+        XCTAssertFalse(appState.chatViewportTransitionIsCurrent(generation: toD), "the route's open is superseded")
+    }
+
     /// Issue 4354: Back from the coming chat's screen before it replaced
     /// the chat it leaves stands its open down, so it can't land later and
     /// push the screen back over the list with A on it. A shows again,
@@ -2566,6 +2702,83 @@ final class BotModeTests: XCTestCase {
         XCTAssertEqual(harness.appState.activeSessionId, "chat-a")
         XCTAssertEqual(harness.appState.chatRowsOnScreen.map(\.id), ["a-reply"])
         XCTAssertNil(harness.appState.errorMessage, "standing down is no failure")
+    }
+
+    /// A workstream tapped in the bar is the open chat before Hermes has
+    /// sent it. Back meanwhile leaves the screen for good: the open lands
+    /// under the list rather than push the workstream back over it. A plain
+    /// chat's link does the same (issue 5365). With no Back, an open still
+    /// comes forward over a list, as a link's does.
+    func testBackWhileAWorkstreamOpensStaysOnTheList() async throws {
+        let resume = ControlledSuspension()
+        var asked: Set<String> = []
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            openSessionWithProfile: { _, id, _, _ in
+                // An open that resumes a second time (no history to read)
+                // waits on its first alone.
+                if asked.insert(id).inserted { await resume.suspend() }
+                return SessionResumeResult(
+                    sessionId: id, storedSessionId: id,
+                    messages: [ChatMessage(id: "\(id)-reply", role: .assistant, content: "Done", timestamp: "1")],
+                    snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+                )
+            },
+            refreshContext: { _, _ in }
+        ))
+        let appState = harness.appState
+        appState.client = HermesClient(
+            connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"),
+            profile: "default"
+        )
+        appState.botWork.set(try XCTUnwrap(BotWorkSnapshot(response: [
+            "ok": true, "policy": "strict", "bot": "Atlas", "bot_chat": "botchat",
+            "counts": ["working": 2, "needs_you": 0, "ready": 0, "waiting": 0],
+            "work": ["1", "2"].map {
+                ["ref": "W\($0)", "kind": "workstream", "status": "running", "title": "Job \($0)",
+                 "session_id": "work\($0)", "closed": false, "actions": ["send"]] as [String: Any]
+            },
+        ], profile: "default")))
+        func landed(_ id: String) async {
+            let deadline = Date().addingTimeInterval(5)
+            while appState.explicitSessionOpenRequestID != nil || appState.messages.first?.id != "\(id)-reply",
+                  Date() < deadline { try? await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(appState.messages.first?.id, "\(id)-reply", "\(id) landed")
+        }
+
+        appState.showSidebar = false
+        appState.openLinkedSession("work1", unavailable: "gone")
+        await resume.waitUntilSuspended()
+        XCTAssertEqual(appState.activeSessionId, "work1", "on screen before Hermes sent it")
+        // Back: the shell shows the list and says the screen was left.
+        appState.showSidebar = true
+        appState.noteChatScreenLeft()
+        appState.standDownBotChatOnItsWay()
+        appState.standDownChatOpenOnItsWay()
+        resume.resume()
+        await landed("work1")
+        // The open's own last step, after its task's value.
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertTrue(appState.showSidebar, "Back stands")
+
+        appState.sessions = [makeSessionSummary(id: "plain", title: "Trip")]
+        appState.showSidebar = false
+        appState.openLinkedSession("plain", unavailable: "gone")
+        await resume.waitUntilSuspended()
+        appState.showSidebar = true
+        appState.noteChatScreenLeft()
+        resume.resume()
+        await landed("plain")
+        try? await Task.sleep(for: .milliseconds(100))
+        XCTAssertTrue(appState.showSidebar, "Back stands for a plain chat's link")
+
+        appState.openLinkedSession("work2", unavailable: "gone")
+        await resume.waitUntilSuspended()
+        resume.resume()
+        await landed("work2")
+        let forward = Date().addingTimeInterval(5)
+        while appState.showSidebar, Date() < forward { try? await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(appState.showSidebar, "a later open comes forward over the list")
+        appState.activeSessionId = nil
     }
 
     /// Issue 4458: another combined dashboard's chat is another chat, even
@@ -2791,6 +3004,27 @@ final class BotModeTests: XCTestCase {
             harness.appState.botsListNotice,
             "Could not check Atlas's Bot Chat — not starting a new chat."
         )
+    }
+
+    /// A bot whose profile this gateway doesn't serve says what to do about
+    /// it, not that its Bot Chat couldn't be checked (issue 5233).
+    func testABotOnAProfileTheGatewayDoesNotServeSaysWhatToDo() async {
+        let refusal = RpcError(code: 4001, message: "profile_mismatch", reason: "profile_mismatch", method: "session.list")
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            refreshContext: { _, _ in },
+            findBotChat: { _, _ in throw refusal }
+        ))
+        harness.appState.client = HermesClient(
+            connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"),
+            profile: "default"
+        )
+        harness.appState.showSidebar = true
+
+        let opened = await harness.appState.openBotChatFromList(makeBot(name: "atlas"))
+
+        XCTAssertFalse(opened)
+        XCTAssertEqual(harness.appState.botsListNotice, refusal.localizedDescription)
+        XCTAssertTrue(harness.appState.botsListNotice?.contains("hermes gateway migrate --multiplex") == true)
     }
 
     /// #442: going atlas → scout → atlas used to leave scout's chat as the
@@ -3185,6 +3419,43 @@ final class BotModeTests: XCTestCase {
 
         XCTAssertEqual(resumedIDs, ["ordinary-stored"])
         XCTAssertEqual(harness.appState.activeSessionId, "ordinary-stored")
+    }
+
+    /// Issue 5227: a Bot Chat opened before this connection's bots were read
+    /// (a push, a link) went out in the dashboard's profile, where Hermes has
+    /// no such chat. The bots are read and it opens in its bot's.
+    func testABotChatRefusedInTheDashboardsProfileOpensInItsBots() async {
+        var asked: [String] = []
+        weak var loading: AppState?
+        let bot = makeBot(name: "atlas", canonicalID: "stored-atlas")
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            openSessionWithProfile: { _, id, _, profile in
+                asked.append("\(id):\(profile ?? "nil")")
+                guard profile == "atlas" else {
+                    throw RpcError(code: 4007, message: "session not found")
+                }
+                return SessionResumeResult(
+                    sessionId: "runtime-atlas",
+                    storedSessionId: "stored-atlas",
+                    messages: [],
+                    snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+                )
+            },
+            refreshContext: { _, _ in },
+            loadBotRoster: { loading?.botRoster = [bot] }
+        ))
+        loading = harness.appState
+        harness.appState.client = HermesClient(
+            connection: HermesConnection(baseUrl: "https://one.example", ticket: "ticket"),
+            profile: "default"
+        )
+
+        let opened = await harness.appState.requestOpenSession("stored-atlas").value
+
+        XCTAssertTrue(opened)
+        XCTAssertEqual(asked, ["stored-atlas:nil", "stored-atlas:atlas"])
+        XCTAssertEqual(harness.appState.activeBotChatProfile, "atlas")
+        XCTAssertNil(harness.appState.errorMessage)
     }
 
     /// The stored conversation was deleted while the app was away: the 4007
@@ -5017,6 +5288,36 @@ final class BotModeTests: XCTestCase {
         XCTAssertEqual(harness.appState.activeBotChatProfile, "default")
     }
 
+    /// A push's chat the session authority didn't find is tried again with the
+    /// route's other passing failures; one Hermes refused for good isn't.
+    func testAPushForAChatNotFoundForAMomentIsTriedAgain() async {
+        let delay = AppState.resumeAskAgainDelay
+        AppState.resumeAskAgainDelay = .zero
+        defer { AppState.resumeAskAgainDelay = delay }
+        var refusal = RpcError(code: 4001, message: "not_found", reason: "not_found", method: "session.resume")
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            loadCatalog: { _, _ in [self.makeSessionSummary(id: "ordinary-1", title: "Design review")] },
+            openSessionWithProfile: { _, _, _, _ in throw refusal },
+            refreshContext: { _, _ in },
+            botRoster: { _ in BotRosterSnapshot(bots: [], supportsBotProtocol: false) },
+            findBotChat: { _, _ in [] }
+        ))
+        let connection = HermesConnection(baseUrl: "https://one.example", ticket: "ticket")
+        harness.appState.client = HermesClient(connection: connection, profile: "default")
+        harness.appState.connection = connection
+        await harness.appState.refreshBotRoster()
+        let target = ConduitNotificationTarget(profile: "default", sessionId: "ordinary-1", type: "response")
+
+        let passing = await harness.appState.openNotificationTargetOutcome(target)
+        XCTAssertEqual(passing, .retry)
+        XCTAssertEqual(harness.appState.notificationRouteFailure?.target, target, "its words wait for the retries' end")
+
+        refusal = RpcError(code: 4007, message: "session not found")
+        let refused = await harness.appState.openNotificationTargetOutcome(target)
+        XCTAssertEqual(refused, .failed)
+        XCTAssertNil(harness.appState.notificationRouteFailure)
+    }
+
     /// Crossing into another profile that is on the roster is still a workspace
     /// switch when the conversation is not that profile's Bot Chat.
     func testPushForOtherWorkspaceIsNotRefusedBecauseItsProfileIsOnTheRoster() async {
@@ -5056,6 +5357,76 @@ final class BotModeTests: XCTestCase {
             harness.appState.errorMessage,
             "Could not verify that workspace for this notification. Reconnect and try again."
         )
+    }
+
+    /// A push for the profile on screen whose chat the list on hand shows
+    /// as an ordinary chat opens without asking the profile for its Bot
+    /// Chat: that lookup only finds a compacted Bot Chat's tip, which the
+    /// list hides, and it held every tap a round trip first. A chat the
+    /// list doesn't show still asks.
+    func testASameProfilePushListedAsAnOrdinaryChatSkipsTheBotChatLookup() async {
+        var lookups = 0
+        var resumedIDs: [String] = []
+        let harness = makeBotHarness(lifecycleOperations: ChatResumeLifecycleOperations(
+            loadCatalog: { _, _ in [self.makeSessionSummary(id: "ordinary-1", title: "Design review", storedID: "ordinary-1")] },
+            openSessionWithProfile: { _, id, _, _ in
+                resumedIDs.append(id)
+                return SessionResumeResult(
+                    sessionId: id,
+                    messages: [],
+                    snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+                )
+            },
+            refreshContext: { _, _ in },
+            botRoster: { _ in
+                BotRosterSnapshot(
+                    bots: [self.makeBot(name: "Atlas", canonicalID: "stored-atlas")],
+                    supportsBotProtocol: false
+                )
+            },
+            findBotChat: { _, _ in
+                lookups += 1
+                return []
+            }
+        ))
+        let connection = HermesConnection(baseUrl: "https://one.example", ticket: "ticket")
+        harness.appState.client = HermesClient(connection: connection, profile: "default")
+        harness.appState.connection = connection
+        await harness.appState.refreshBotRoster()
+        harness.appState.sessions = [
+            self.makeSessionSummary(id: "ordinary-1", title: "Design review", storedID: "ordinary-1"),
+            self.makeSessionSummary(id: "ordinary-2", title: "Budget")
+        ]
+
+        let opened = await harness.appState.openNotificationTarget(
+            ConduitNotificationTarget(profile: "default", sessionId: "ordinary-1", type: "response.ready")
+        )
+        XCTAssertTrue(opened)
+        XCTAssertEqual(resumedIDs, ["ordinary-1"])
+        XCTAssertEqual(lookups, 0, "the list on hand already says it's an ordinary chat")
+
+        _ = await harness.appState.openNotificationTarget(
+            ConduitNotificationTarget(profile: "default", sessionId: "unlisted-1", type: "response.ready")
+        )
+        XCTAssertEqual(lookups, 1, "a chat the list doesn't show is looked up")
+
+        // A push naming a stored chat its listed row doesn't list: the
+        // route opens that stored chat, which the row doesn't vouch for.
+        // (The last open's list read left only the catalog's row.)
+        harness.appState.sessions = [self.makeSessionSummary(id: "ordinary-2", title: "Budget")]
+        _ = await harness.appState.openNotificationTarget(
+            ConduitNotificationTarget(profile: "default", sessionId: "ordinary-2", durableSessionID: "stored-elsewhere",
+                                      type: "response.ready")
+        )
+        XCTAssertEqual(lookups, 2, "a row without the push's stored id doesn't vouch for it")
+
+        // A runtime id alone, listed on a row stored under another id: one
+        // Hermes may have reused, so the row doesn't vouch for it either.
+        harness.appState.sessions = [self.makeSessionSummary(id: "ordinary-3", title: "Notes", storedID: "stored-notes")]
+        _ = await harness.appState.openNotificationTarget(
+            ConduitNotificationTarget(profile: "default", sessionId: "ordinary-3", type: "response.ready")
+        )
+        XCTAssertEqual(lookups, 3, "a runtime id alone needs a row stored under it")
     }
 
     /// The same compaction gap on the profile already on screen: the Bot

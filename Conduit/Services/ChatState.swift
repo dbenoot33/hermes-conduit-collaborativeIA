@@ -7,6 +7,9 @@ struct ChatErrorShown: Equatable {
     let message: String
     /// A failed restore's, which the chat resuming takes down.
     let isRestoreFailure: Bool
+    /// One that can pass on another try, over rows that stay on screen: the
+    /// reconcile put no line up for it, and the chat's pill says so instead.
+    var isQuiet = false
 }
 
 /// One chat's own state: its transcript, and the reply streaming into it.
@@ -208,11 +211,25 @@ final class ChatState {
     /// that its requested session no longer exists. Callers use this to
     /// retire a saved automatic-return target instead of retrying it forever.
     var reconciliationSessionWasNotFound = false
+    /// Set with `reconciliationSessionWasNotFound` when the session
+    /// authority said so (`not_found`): it also answers that while it hands
+    /// a chat over, so on its own it isn't proof the chat was deleted.
+    var reconciliationNotFoundMayPass = false
+    /// Whether a chat the list still has is gone all the same: refused for
+    /// good (4007, a Kanban worker). The authority's `not_found` about a
+    /// listed chat is tried again instead (issue 5227).
+    var reconciliationListedSessionIsGone: Bool {
+        reconciliationSessionWasNotFound && !reconciliationNotFoundMayPass
+    }
     /// Set when the resume RPC refused a Kanban worker's transcript (4132).
     /// Hermes never reopens one as a chat, so it also counts as not found:
     /// a saved automatic-return target is retired and a notification isn't
     /// retried. This flag keeps its own message from being reworded.
     var reconciliationWasKanbanWorker = false
+    /// Set when the resume failed because Hermes couldn't be reached (the
+    /// socket down, no answer in time), not because Hermes refused the
+    /// chat: its saved copy stays up, for the reconnect to replace.
+    var reconciliationCouldNotReachHermes = false
     var reconciliation: AppState.Reconciliation?
     /// Side-agent answers that came in while a reconciliation was open.
     /// Hermes keeps no copy of them, so unlike the buffered stream they
@@ -325,10 +342,16 @@ final class ChatState {
     /// New Chat draft and a message that waited for it.
     var newChatOpenedSessionID: String? {
         didSet {
-            if newChatOpenedSessionID == nil { newChatOpenedDurableSessionID = nil }
+            if newChatOpenedSessionID == nil {
+                newChatOpenedDurableSessionID = nil
+                newChatModelChoice = nil
+            }
         }
     }
     var newChatOpenedDurableSessionID: String?
+    // If Hermes loses this empty chat, recreate it with its own choice,
+    // not the draft of a later composer or another workspace.
+    var newChatModelChoice: AppState.NewChatModelDraft?
     /// The ids of an empty chat Hermes lost and of the fresh chat Conduit
     /// opened in its place (replaceLostEmptyNewChat): a draft typed in the
     /// lost one is the fresh one's, as the New Chat draft is its chat's.
@@ -383,7 +406,7 @@ final class ChatState {
     /// while a held send waited behind them (#3420): a read bringing their
     /// words in later doesn't wait for that start again.
     var otherAppStartsSeen: [String] = []
-    /// The user's sends the authority took as a new turn, by admission id,
+    /// The user's sends the authority took (`noteOwnSend`), by admission id,
     /// with their bubble's id: one Hermes then lists as waiting behind
     /// another client's turn moves to the dock too. Cleared when it starts.
     var ownSendRowIDs: [String: String] = [:]
@@ -394,6 +417,28 @@ final class ChatState {
     /// turn began after (nil, an empty transcript), so a late bubble goes
     /// above its reply.
     var startedAdmissionAnchors: [String: String?] = [:]
+    /// The bubble each started admission's turn brought back (or kept) in
+    /// the chat, by admission: a later message Hermes runs in that same
+    /// turn joins it (`joinBatchedQueuedSends`, Hermes 1.0.7).
+    var startedAdmissionRowIDs: [String: String] = [:]
+    /// The admission the running turn's `message.start` named: the turn a
+    /// batch's later messages run in.
+    var turnAdmissionID: String?
+    /// A batched turn's later messages whose bubble wasn't here when the
+    /// queue listed them started (an Edit's receipt still on its way): the
+    /// turn's first admission, and whether they join its bubble.
+    var batchFollowerHeads: [String: BatchFollowerHead] = [:]
+    /// A batched turn's later messages placed on their own because the
+    /// turn's first bubble wasn't here yet (an Edit's receipt still on its
+    /// way), by that first admission: they join its bubble when it comes.
+    var batchFollowersAwaitingHead: [String: Set<String>] = [:]
+    /// Where Hermes ran each batched message placed on its own, by its row:
+    /// a late one goes in among them at its place, not after them.
+    var batchFollowerSequences: [String: Int] = [:]
+    /// The words a batched turn's first bubble holds, by that bubble's row:
+    /// its own, then each later message's at its place in the queue Hermes
+    /// ran, so one whose receipt comes early doesn't go ahead of the rest.
+    var batchJoinedParts: [String: [BatchJoinedPart]] = [:]
     /// What the row asks the composer to do: send, edit or insert a guess.
     var predictiveComposerRequest: PredictiveComposerRequest?
     /// The reply suggested replies were last asked for (asked once each).
@@ -444,6 +489,9 @@ final class ChatState {
     let chatCards = ChatCardsModel()
     var activeSessionTitle = AppLocalization.string("New conversation")
     var isChatRefreshing = false
+    /// A message sent into the chat after its restore failed, while that
+    /// read was still finishing: its end starts one read for it.
+    var waitingSendOwedRead = false
     var isBranchingChat = false
     /// An Edit and resend, /undo or /retry reading the chat's turns, taking
     /// them back and reopening the chat. Another rewind is refused and the
@@ -483,4 +531,24 @@ final class ChatState {
     var lastReactionRequestGeneration = 0
     @ObservationIgnored var inlineImageRowFetches: [String: Task<AppState.InlineImageRowFetch, Never>] = [:]
     var inlineImageRowsUnavailable: Set<String> = []
+}
+
+/// One message's words in a batched turn's first bubble.
+struct BatchJoinedPart: Equatable {
+    /// Its place in the queue Hermes ran; the first bubble's own words are first.
+    let sequence: Int
+    let content: String
+    let rawContent: String?
+    /// The admission whose words these are (nil for the first bubble's own),
+    /// so a receipt come again for it is known as joined.
+    var admissionID: String? = nil
+}
+
+/// The turn a batched message ran in (Hermes 1.0.7): its first admission,
+/// and whether the message joins that one's bubble.
+struct BatchFollowerHead: Equatable {
+    let admissionID: String
+    let joins: Bool
+    /// The later message's own place in the queue Hermes ran.
+    var sequence: Int = 0
 }

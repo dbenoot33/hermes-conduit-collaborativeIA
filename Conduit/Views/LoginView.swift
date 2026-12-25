@@ -355,6 +355,15 @@ struct AuthWebView: UIViewRepresentable {
             self.parent = parent
         }
 
+        /// A proxy in front of the dashboard that asks for a client certificate gets the one chosen for it (ClientCertificates.swift).
+        func webView(
+            _ webView: WKWebView,
+            didReceive challenge: URLAuthenticationChallenge,
+            completionHandler: @escaping @MainActor @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+        ) {
+            ClientCertificateChallenge.answerWebView(challenge, completionHandler: completionHandler)
+        }
+
         private var expectedURL: URL? {
             guard let normalized = try? ConnectionURLPolicy.normalizedBaseURL(parent.url) else { return nil }
             return URL(string: normalized)
@@ -419,8 +428,13 @@ struct AuthWebView: UIViewRepresentable {
                 // completed dashboard sign-in that fails to mint a ticket is
                 // a session-ticket failure regardless of what the payload
                 // says. Payload text is carried as diagnostic detail only.
-                let detail = payload["error"] as? String
-                    ?? AppLocalization.string("Unable to start the Hermes session\(status == 0 ? "" : " (\(status))")", table: .connection)
+                // Worded as a saved password's failed ticket is.
+                let detail = payload["error"] as? String ?? AuthClientError.ticketFailed(
+                    status: status == 0 ? nil : status,
+                    detail: status == 0 ? AppLocalization.string("No response", table: .connection)
+                        : (200...299).contains(status) ? AppLocalization.string("No ticket in response", table: .connection)
+                        : "HTTP \(status)"
+                ).localizedDescription
                 parent.onError(.sessionTicketFailure, detail)
                 return
             }

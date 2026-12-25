@@ -179,6 +179,89 @@ final class AppStateScreenQuestionTests: XCTestCase {
         )
     }
 
+    func testAudioAndVideoGoAsClipsNotFiles() async throws {
+        let recorder = ScreenQuestionCallRecorder()
+        let harness = makeRoutingHarness(recorder: recorder)
+        openChat("composer-origin", in: harness)
+        let song = try stagedFile(named: "song.mp3", mimeType: "audio/mpeg")
+        let video = try stagedFile(named: "video.mov", mimeType: "video/quicktime", kind: .video)
+
+        let sent = await harness.appState.submitComposer(text: "What do you hear and see?", attachments: [song, video])
+
+        XCTAssertTrue(sent)
+        XCTAssertEqual(recorder.mediaUploads, ["song.mp3", "video.mov"])
+        XCTAssertTrue(recorder.fileUploads.isEmpty, "Hermes 1.0.4 holds a clip for the prompt, as a picture")
+        XCTAssertEqual(recorder.prompts.map { $0.text }, ["What do you hear and see?"])
+    }
+
+    func testVoiceMessageFromTheOpenChatStaysAFile() async throws {
+        // The open chat's voice message goes through submitComposer, as a
+        // typed send does: its recording still goes as a file.
+        let recorder = ScreenQuestionCallRecorder()
+        let harness = makeRoutingHarness(recorder: recorder)
+        openChat("composer-origin", in: harness)
+        let voice = try stagedFile(named: "voice-message-2026-12-15-1200.m4a", mimeType: "audio/mp4")
+
+        let sent = await harness.appState.submitComposer(text: "Call me back", attachments: [voice])
+
+        XCTAssertTrue(sent)
+        XCTAssertTrue(recorder.mediaUploads.isEmpty, "Hermes keeps a voice note on speech to text")
+        XCTAssertEqual(recorder.fileUploads.map(\.name), ["voice-message-2026-12-15-1200.m4a"])
+        XCTAssertEqual(
+            recorder.prompts.map { $0.text },
+            ["@file:/root/.hermes/attachments/voice-message-2026-12-15-1200.m4a\n\nCall me back"]
+        )
+    }
+
+    func testClipGoesAsAFileOnAHermesWithoutClips() async throws {
+        let recorder = ScreenQuestionCallRecorder()
+        let harness = makeRoutingHarness(
+            recorder: recorder,
+            mediaError: RpcError(code: -32601, message: "unknown method: media.attach_bytes")
+        )
+        openChat("composer-origin", in: harness)
+        let song = try stagedFile(named: "song.mp3", mimeType: "audio/mpeg")
+
+        let sent = await harness.appState.submitComposer(text: "Listen", attachments: [song])
+
+        XCTAssertTrue(sent)
+        XCTAssertEqual(recorder.mediaUploads, ["song.mp3"])
+        XCTAssertEqual(recorder.fileUploads.map(\.name), ["song.mp3"])
+        XCTAssertEqual(recorder.prompts.map { $0.text }, ["@file:/root/.hermes/attachments/song.mp3\n\nListen"])
+    }
+
+    func testClipUploadThatFailsStillReturnsTheDraft() async throws {
+        let recorder = ScreenQuestionCallRecorder()
+        let harness = makeRoutingHarness(
+            recorder: recorder,
+            mediaError: RpcError(code: 5027, message: "write failed: disk full")
+        )
+        openChat("composer-origin", in: harness)
+        let song = try stagedFile(named: "song.mp3", mimeType: "audio/mpeg")
+
+        let sent = await harness.appState.submitComposer(text: "Listen", attachments: [song])
+
+        XCTAssertFalse(sent, "Only a refusal to take it as a clip falls back")
+        XCTAssertTrue(recorder.fileUploads.isEmpty)
+        XCTAssertTrue(recorder.prompts.isEmpty)
+    }
+
+    func testOnlyAMissingMethodOrAClipRefusalFallsBackToAFile() {
+        XCTAssertTrue(HermesClient.isNativeClipRefusal(RpcError(code: -32601, message: "unknown method")))
+        XCTAssertTrue(HermesClient.isNativeClipRefusal(RpcError(code: 4016, message: "unsupported media: .mp3")))
+        XCTAssertTrue(HermesClient.isNativeClipRefusal(RpcError(code: 4001, message: "invalid params", reason: "invalid_params")))
+        XCTAssertTrue(HermesClient.isNativeClipRefusal(RpcError(code: 4018, message: "clip too large")))
+        XCTAssertFalse(HermesClient.isNativeClipRefusal(RpcError(code: 4001, message: "session not found")))
+        XCTAssertFalse(
+            HermesClient.isNativeClipRefusal(RpcError(code: 4001, message: "resume required", reason: "permission_denied")),
+            "Only the authority's contract check refuses a clip; a file wouldn't go either"
+        )
+        XCTAssertFalse(HermesClient.isNativeClipRefusal(RpcError(code: 5027, message: "write failed")))
+        XCTAssertTrue(HermesClient.isNativeClip(filename: "Memo.M4A"))
+        XCTAssertTrue(HermesClient.isNativeClip(filename: "video.mov"))
+        XCTAssertFalse(HermesClient.isNativeClip(filename: "report.pdf"))
+    }
+
     func testImageUploadThatFailsStillReturnsTheDraft() async throws {
         let recorder = ScreenQuestionCallRecorder()
         let harness = makeRoutingHarness(
@@ -997,6 +1080,95 @@ final class AppStateScreenQuestionTests: XCTestCase {
         XCTAssertTrue(harness.appState.isWatchVoiceCallActive, "The call goes on")
     }
 
+    // This seam handles only creates without a composer model. A leaked pick
+    // would bypass it and try the unconnected HermesClient instead.
+    func testScreenQuestionRetryLeavesTheEmptyComposersModelAlone() async throws {
+        var attempts = 0
+        var operations = ChatResumeLifecycleOperations(sendPrompt: { _, _, _ in .accepted })
+        operations.createSession = { _, _ in
+            attempts += 1
+            if attempts == 1 { throw URLError(.networkConnectionLost) }
+            return ("screen-runtime", "screen-stored", "default")
+        }
+        let harness = makeHarness(lifecycleOperations: operations)
+        installComposerClient(in: harness)
+        let state = harness.appState
+        state.isConnected = true
+        XCTAssertTrue(state.stageNewChatModel("first", provider: "a"))
+        let shot = try stagedScreenshot()
+        let opened = await state.openScreenQuestion(intent(for: shot, startWith: .keyboard, startsNewChat: true))
+        XCTAssertTrue(opened)
+        XCTAssertEqual(attempts, 1)
+        XCTAssertEqual(state.parkedScreenQuestion?.request.attachment, shot)
+        XCTAssertEqual(state.newChatModelDraft?.model, "first")
+        XCTAssertTrue(state.stageNewChatModel("replacement", provider: "b"))
+        let replacement = try XCTUnwrap(state.newChatModelDraft)
+        await state.resumeParkedScreenQuestion()
+        XCTAssertEqual(attempts, 2)
+        XCTAssertNil(state.parkedScreenQuestion)
+        XCTAssertEqual(state.activeSessionId, "screen-runtime")
+        XCTAssertEqual(state.shownChat.newChatOpenedDurableSessionID, "screen-stored")
+        XCTAssertEqual(state.pendingScreenshot(forSession: "screen-runtime"), shot)
+        XCTAssertNil(state.newChatModelDraft)
+        state.activeSessionId = nil
+        XCTAssertEqual(state.newChatModelDraft, replacement)
+    }
+
+    func testVoiceTurnWithoutASessionDoesNotUseTheEmptyComposersModel() async throws {
+        var sentTo: [String] = []
+        var operations = ChatResumeLifecycleOperations(sendPrompt: { _, sessionID, _ in
+            sentTo.append(sessionID)
+            return .accepted
+        })
+        operations.createSession = { _, _ in ("spoken-runtime", "spoken-stored", "default") }
+        let harness = makeHarness(lifecycleOperations: operations)
+        installComposerClient(in: harness)
+        let state = harness.appState
+        state.isConnected = true
+        XCTAssertTrue(state.stageNewChatModel("typed-only", provider: "a"))
+        let draft = try XCTUnwrap(state.newChatModelDraft)
+        let sent = await state.submitComposer(text: "Spoken question", voiceTurn: true)
+        XCTAssertTrue(sent)
+        XCTAssertEqual(sentTo, ["spoken-runtime"])
+        XCTAssertEqual(state.activeSessionId, "spoken-runtime")
+        XCTAssertEqual(state.shownChat.newChatOpenedDurableSessionID, "spoken-stored")
+        state.activeSessionId = nil
+        XCTAssertEqual(state.newChatModelDraft, draft)
+    }
+
+    func testFreshClassicVoiceOwnsItsSessionButNotTheEmptyComposersModel() async throws {
+        var attempts = 0
+        var operations = ChatResumeLifecycleOperations(sendPrompt: { _, _, _ in .accepted })
+        operations.createSession = { _, _ in
+            attempts += 1
+            return ("voice-runtime", "voice-stored", "default")
+        }
+        let harness = makeHarness(lifecycleOperations: operations)
+        installComposerClient(in: harness)
+        let state = harness.appState
+        state.isConnected = true
+        state.voiceStartRefreshEndedForTesting = { [weak state] in
+            state?.installVoiceCapabilityStateForTesting(
+                bridge: DashboardTicketBridge(baseURL: "https://one.example"),
+                snapshot: VoiceCapabilitySnapshot(isGatewayConnected: true, supportsTranscription: true,
+                                                  supportsSpeech: true, unavailableReason: nil),
+                isVoiceEnabled: true, transcriptionMode: .hermes, speechOutput: .hermes
+            )
+        }
+        defer { state.voiceConversationController.endVoiceSession() }
+        XCTAssertTrue(state.stageNewChatModel("first", provider: "a"))
+        let draft = try XCTUnwrap(state.newChatModelDraft)
+        let outcome = await state.prepareVoiceConversation(profile: nil, startsFreshConversation: true)
+        XCTAssertEqual(outcome, .handled)
+        XCTAssertEqual(attempts, 1)
+        XCTAssertEqual(state.activeSessionId, "voice-runtime")
+        XCTAssertEqual(state.classicVoiceChatToArchive?.chatID, "voice-runtime")
+        XCTAssertEqual(state.shownChat.newChatOpenedDurableSessionID, "voice-stored")
+        XCTAssertNil(state.newChatModelDraft)
+        state.activeSessionId = nil
+        XCTAssertEqual(state.newChatModelDraft, draft)
+    }
+
     func testNewChatThatCannotStartKeepsTheScreenshot() async throws {
         let harness = makeHarness(recorder: ScreenQuestionCallRecorder())
         // Connected, but no client: no chat can be started.
@@ -1453,7 +1625,7 @@ final class AppStateScreenQuestionTests: XCTestCase {
         // A new connection's instructions: it was never sent the photo.
         let tools = harness.appState.liveVoiceThreadInstructions(delegation: false)
         XCTAssertTrue(tools.contains("took a photo"))
-        XCTAssertTrue(tools.contains("You can't see it, but Hermes can"))
+        XCTAssertTrue(tools.contains("You can't see it yourself, but it goes with what you send to the chat"))
         XCTAssertFalse(tools.contains("screenshot"))
         XCTAssertTrue(harness.appState.liveVoiceThreadInstructions(delegation: true).contains("delegate their question about it"))
 
@@ -1758,7 +1930,9 @@ final class AppStateScreenQuestionTests: XCTestCase {
     /// The production upload routing, with the two upload RPCs recorded:
     /// files come back with a reference, images throw `imageError` if set.
     /// A failed upload's recovery resumes the chat through the seams.
-    private func makeRoutingHarness(recorder: ScreenQuestionCallRecorder, imageError: RpcError? = nil) -> Harness {
+    private func makeRoutingHarness(
+        recorder: ScreenQuestionCallRecorder, imageError: RpcError? = nil, mediaError: RpcError? = nil
+    ) -> Harness {
         let origin = session("composer-origin")
         var operations = ChatResumeLifecycleOperations(
             loadCatalog: { _, _ in [origin] },
@@ -1783,6 +1957,11 @@ final class AppStateScreenQuestionTests: XCTestCase {
         operations.attachFileData = { _, _, dataUrl, name in
             recorder.fileUploads.append((dataUrl, name))
             return "@file:/root/.hermes/attachments/\(name)"
+        }
+        operations.attachMediaBytes = { _, _, _, filename in
+            recorder.mediaUploads.append(filename)
+            if let mediaError { throw mediaError }
+            return "/root/.hermes/cache/images/clip_\(filename)"
         }
         return makeHarness(lifecycleOperations: operations)
     }
@@ -1921,6 +2100,7 @@ private final class ScreenQuestionCallRecorder {
     var uploads: [(sessionID: String, attachment: Attachment)] = []
     var imageUploads: [String] = []
     var fileUploads: [(dataUrl: String, name: String)] = []
+    var mediaUploads: [String] = []
     var prompts: [(sessionID: String, text: String)] = []
     var steers: [(sessionID: String, text: String)] = []
     var compressions = 0

@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 
 // Conduit Studio on the phone (stage 2 of Studio on iPhone). A film lives
@@ -112,7 +113,7 @@ struct StudioChange: Identifiable, Equatable {
 struct StudioShelfItem: Identifiable, Equatable {
     let id: String
     let title: String
-    /// `image`, `video`, `audio` or another kind Studio named.
+    /// `image`, `video` or `audio`, else what Studio named (`media(_:file:)`).
     let kind: String
     let note: String
     /// Who made it: an agent's name, or the person's own.
@@ -130,7 +131,7 @@ struct StudioShelfItem: Identifiable, Equatable {
         self.id = id
         self.file = file
         title = StudioFilmsClient.text(raw["title"]) ?? (file as NSString).lastPathComponent
-        kind = raw["kind"] as? String ?? ""
+        kind = Self.media(raw["kind"] as? String ?? "", file: file)
         note = StudioFilmsClient.text(raw["note"]) ?? ""
         by = StudioFilmsClient.text(raw["by"]) ?? ""
         version = (raw["version"] as? NSNumber)?.intValue ?? 1
@@ -142,6 +143,21 @@ struct StudioShelfItem: Identifiable, Equatable {
 
     /// Waiting for the person's answer.
     var isOpen: Bool { !approved && !declined }
+
+    /// What a Shelf file is to the phone. Studio names a file's kind by its
+    /// format (`mp4`, `png`, `wav`: production.ts's publish), so it's read
+    /// from the file's name, as Studio does when it makes the previews
+    /// (mirror.ts's SHELF_KIND); one already named as media stays, and any
+    /// other keeps Studio's word for it.
+    static func media(_ kind: String, file: String) -> String {
+        if ["image", "video", "audio"].contains(kind) { return kind }
+        switch (file as NSString).pathExtension.lowercased() {
+        case "mp4", "mov", "webm", "m4v", "mkv", "avi": return "video"
+        case "png", "jpg", "jpeg", "webp", "gif", "heic", "avif": return "image"
+        case "mp3", "wav", "m4a", "aac", "ogg", "flac": return "audio"
+        default: return kind
+        }
+    }
 }
 
 /// Something the phone sent, as the film's inbox keeps it.
@@ -419,9 +435,14 @@ struct StudioFilmsClient {
         case full(String?)
     }
 
+    /// A dashboard path as an asset that plays while it arrives (range
+    /// requests); nil when the route sends files only whole.
+    typealias Stream = @MainActor (_ path: String, _ filename: String) async throws -> AVURLAsset?
+
     let request: Request
     let download: Download
     var upload: Upload = { _, _ in throw DashboardTicketBridgeError.notReady }
+    var stream: Stream = { _, _ in nil }
 
     @MainActor
     func list() async throws -> [StudioFilmSummary] {
@@ -462,13 +483,56 @@ struct StudioFilmsClient {
     @MainActor
     func preview(_ id: String, file: String) async throws -> URL {
         guard let encoded = DashboardPath.encodedQueryComponent(file) else { throw Failure.malformed }
-        let name = (file as NSString).lastPathComponent
         do {
-            return try await download(route(id, "preview") + "?f=" + encoded, name.isEmpty ? "preview" : name,
-                                      Self.maxPreviewBytes)
+            return try await download(route(id, "preview") + "?f=" + encoded, Self.previewName(file), Self.maxPreviewBytes)
         } catch DashboardTicketBridgeError.http(let status, _) where status == 404 {
             throw Failure.gone
         }
+    }
+
+    /// The name a preview plays or is kept under. A clip's preview is an
+    /// MP4 and a sound's an M4A whatever the file itself is (media.ts's
+    /// PROXY_EXT), and the player goes by the name of a file on the phone.
+    static func previewName(_ file: String) -> String {
+        let name = (file as NSString).lastPathComponent
+        let stem = (name as NSString).deletingPathExtension
+        guard !stem.isEmpty else { return name.isEmpty ? "preview" : name }
+        switch StudioShelfItem.media("", file: file) {
+        case "video": return stem + ".mp4"
+        case "audio": return stem + ".m4a"
+        default: return name
+        }
+    }
+
+    /// The film's video or sound `file`, playing as it arrives: the host's
+    /// preview of it when `preview`, else (a film on the host) the file
+    /// itself at full quality from Studio's engine (`/studio/films/{film}/file`).
+    /// Nil when the route sends files only whole; throws `gone` for none.
+    @MainActor
+    func stream(_ id: String, file: String, preview: Bool) async throws -> AVURLAsset? {
+        guard let encoded = DashboardPath.encodedQueryComponent(file) else { throw Failure.malformed }
+        // The preview is an MP4 or an M4A whatever the file is.
+        let name = preview ? Self.previewName(file) : (file as NSString).lastPathComponent
+        do {
+            return try await stream(route(id, preview ? "preview" : "file") + "?f=" + encoded, name.isEmpty ? "media" : name)
+        } catch DashboardTicketBridgeError.http(let status, _) where status == 404 || status == 410 {
+            throw Failure.gone
+        }
+    }
+
+    /// Whether Studio's engine on the host serves `file` itself: one of the
+    /// film's folders it plays from (studio_engine.py's FILE_DIRS).
+    static func isHostFile(_ file: String) -> Bool {
+        let parts = file.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count >= 2, let top = parts.first,
+              ["cuts", "renders", "shelf", "frames"].contains(String(top)) else { return false }
+        return !parts.contains { $0.isEmpty || $0 == "." || $0 == ".." }
+    }
+
+    /// Whether the phone's player opens `file` as it is (a WebM or MKV
+    /// master doesn't), so a film on the host can play it without a preview.
+    static func playsOnPhone(_ file: String) -> Bool {
+        DashboardStreamLoader.playsOnPhone(file)
     }
 
     /// A file of the person's own for the film's Shelf, as theirs (for the

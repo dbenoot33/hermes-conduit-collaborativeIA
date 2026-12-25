@@ -251,6 +251,11 @@ struct Attachment: Codable, Identifiable, Equatable {
     /// Hermes kept the picture's reference instead (#887). Shown on a long
     /// press and read by VoiceOver.
     var imageDescription: String? = nil
+    /// Set on a voice message whose words Hermes writes when it arrives
+    /// (VoiceMessageArrival): how long the recording is.
+    var voiceSeconds: TimeInterval? = nil
+    /// The words heard as it was recorded, when they don't cover all of it.
+    var voiceHeard: String? = nil
 
     enum Kind: String, Codable {
         case image
@@ -322,6 +327,17 @@ struct LocalChatNoteRecord: Codable, Identifiable, Equatable {
     var displayKind: String? = nil
     /// A Hermes notice's longer explanation.
     var detail: String? = nil
+    /// The dashboard whose chat saved a notice: its clear only takes its
+    /// own records (issue 4299). Nil on older records and command notes.
+    var dashboardID: UUID? = nil
+    /// Captured when the row arrived. A copied bot can share the same chat ID.
+    var noticeBot: String? = nil
+
+    /// Pre-scope records were shown to the matching chat regardless of its
+    /// bot. Accept the same record for update and removal, not just display.
+    func matchesNoticeOwner(_ bot: String?) -> Bool {
+        noticeBot == bot || (dashboardID == nil && noticeBot == nil)
+    }
 }
 
 struct ClarifyChoice: Codable, Equatable, Identifiable {
@@ -884,6 +900,27 @@ struct ChatMessage: Identifiable, Equatable {
     /// addresses the message. Nil for a live row that hasn't been reloaded
     /// yet and for rows Conduit split off (reasoning, tool calls).
     var rowId: Int?
+    /// Display-only assistant text. Even a host without durable row IDs
+    /// can project a note; its source, when known, is NOT its own address.
+    struct HistoryCommentary: Codable, Equatable {
+        let sourceRowId: Int?
+        /// The source as displayed, including opaque or positional IDs. Never a reaction address.
+        var sourceTranscriptID: String? = nil
+    }
+    var historyCommentary: HistoryCommentary? = nil
+    /// Words said on the way to more work: live, Hermes' `message.interim`;
+    /// in history, a row whose tool calls came next. Fold progress notes
+    /// folds them (ChatStepGroup.workFlags); everywhere else the row is a
+    /// reply like any other.
+    enum Aside: String, Codable {
+        case live
+        case beforeTool
+    }
+    var aside: Aside? = nil
+    /// Hermes' own duration for the row's turn, in seconds (`_turnDuration`).
+    var turnDuration: TimeInterval? = nil
+    /// Saved commentary reads like assistant text but isn't a reply row.
+    var isAssistantReply: Bool { role == .assistant && historyCommentary == nil }
     /// Tapback reactions persisted on the row, at most one per author.
     var reactions: [MessageReaction]
     /// How long a thinking step took, in seconds, when Conduit watched it
@@ -900,6 +937,13 @@ struct ChatMessage: Identifiable, Equatable {
     /// stands between that turn's prompt and its reply
     /// (`display_metadata._queued_prompt`, issue 2764).
     var isQueuedPrompt = false
+    /// Whether a persisted user row was the operator's own submission
+    /// (`display_metadata.submission_id`): true for a client's row, false
+    /// for one Hermes kept without a submission, nil when the payload
+    /// carried no `display_metadata` to check or the row is live. Only a
+    /// false row can take a gateway DM's other writer's name
+    /// (InboundDMAuthor), so missing evidence never misattributes one.
+    var operatorSubmitted: Bool? = nil
     /// A queued prompt whose own turn has started (its `message.start`
     /// arrived while the row was in the transcript). Until then the row
     /// waits inside the running turn and doesn't start one (issue 3769).
@@ -971,10 +1015,14 @@ struct ChatMessage: Identifiable, Equatable {
             rowId: rowId,
             reactions: reactions
         )
+        copy.historyCommentary = historyCommentary
+        copy.aside = aside
+        copy.turnDuration = turnDuration
         copy.stepDuration = stepDuration
         copy.connection = connection
         copy.delegationReport = delegationReport
         copy.isQueuedPrompt = isQueuedPrompt
+        copy.operatorSubmitted = operatorSubmitted
         copy.queuedTurnStarted = queuedTurnStarted
         copy.turnFailure = turnFailure
         return copy
@@ -1337,6 +1385,11 @@ struct SessionSummary: Identifiable, Equatable, Codable {
     /// 4b): the dashboard it was read from, through its kept connection.
     /// Nil for every row of the dashboard on screen.
     var combinedDashboardID: UUID? = nil
+    /// The one other writer of a gateway direct message, from the row's
+    /// `origin_json` (InboundDMAuthor): the name its inbound rows are
+    /// labelled with. Nil for a group or channel, a local chat, and a row
+    /// whose listing carried no origin, which are never labelled.
+    var inboundDMAuthor: String? = nil
 }
 
 /// A server-owned workspace from Hermes' `projects.*` capability. Projects are
@@ -1504,9 +1557,16 @@ struct CronRun: Codable, Identifiable {
     /// session; `cron_output` for a fire with no session, only its output
     /// document (a script job's every run). Nil when the row doesn't say.
     var source: String?
+    /// The scheduler's execution this run is (`cron_execution_id`), when the
+    /// row says: how its push outcome names it.
+    var executionID: String?
+    /// What the run's notification came to, from the notifier plugin's
+    /// record (notifier issue 1490); nil when it has none for the run.
+    var pushOutcome: CronPushOutcome?
 
     enum CodingKeys: String, CodingKey {
         case id, model, preview, profile, source
+        case executionID = "cron_execution_id"
         case lastActive = "last_active"
         case startedAt = "started_at"
         case title
@@ -1514,7 +1574,7 @@ struct CronRun: Codable, Identifiable {
         case cronJobID = "cron_job_id"
     }
 
-    init(id: String, lastActive: Int?, model: String?, preview: String?, profile: String?, startedAt: Int?, title: String?, jobID: String? = nil, source: String? = nil) {
+    init(id: String, lastActive: Int?, model: String?, preview: String?, profile: String?, startedAt: Int?, title: String?, jobID: String? = nil, source: String? = nil, executionID: String? = nil, pushOutcome: CronPushOutcome? = nil) {
         self.id = id
         self.lastActive = lastActive
         self.model = model
@@ -1524,6 +1584,8 @@ struct CronRun: Codable, Identifiable {
         self.title = title
         self.jobID = jobID
         self.source = source
+        self.executionID = executionID
+        self.pushOutcome = pushOutcome
     }
 
     init(from decoder: Decoder) throws {
@@ -1543,6 +1605,7 @@ struct CronRun: Codable, Identifiable {
             .compactMap { try? container.decodeIfPresent(String.self, forKey: $0) }
             .first { !$0.isEmpty }
         source = try? container.decodeIfPresent(String.self, forKey: .source)
+        executionID = (try? container.decodeIfPresent(String.self, forKey: .executionID)).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Whether the run has a chat to open (issue 3455): an agent run
@@ -1592,6 +1655,7 @@ struct CronRun: Codable, Identifiable {
         try container.encodeIfPresent(title, forKey: .title)
         try container.encodeIfPresent(jobID, forKey: .jobID)
         try container.encodeIfPresent(source, forKey: .source)
+        try container.encodeIfPresent(executionID, forKey: .executionID)
     }
 
     /// Whether this is a run of the job (#1707): the job the gateway names,
@@ -1672,9 +1736,14 @@ enum TurnState: Equatable {
 /// A control that only a resync turns off (every return to the app has
 /// one) keeps its look through a resync shorter than `duration`, then
 /// dims; a tap meanwhile does nothing. Without it the composer's controls
-/// blinked on each return.
+/// blinked on each return. The chat's call button holds a tap instead
+/// (`ResyncHeldTap`), so it keeps its look for `heldTapLimit`.
 enum ResyncGrace {
     static let duration: Duration = .milliseconds(500)
+    /// How long a control that holds a tap through a resync keeps its look
+    /// and the tap: past it the link is slow, and a call starting by itself
+    /// that much later would surprise.
+    static let heldTapLimit: Duration = .seconds(10)
 
     /// Off only until the chat has been read back.
     static func waits(canAct: Bool, canActOnceSynced: Bool) -> Bool {
@@ -1683,6 +1752,38 @@ enum ResyncGrace {
 
     static func looksAvailable(canAct: Bool, canActOnceSynced: Bool, outlastedGrace: Bool) -> Bool {
         canAct || (waits(canAct: canAct, canActOnceSynced: canActOnceSynced) && !outlastedGrace)
+    }
+}
+
+/// A tap on the chat's call button while the chat is read back (a return
+/// to the app, a reconnect): the call starts once the chat is ready, in the
+/// chat it was tapped in. A move to another chat meanwhile, or a resync
+/// past `ResyncGrace.heldTapLimit`, drops it.
+struct ResyncHeldTap: Equatable {
+    /// `AppState.chatNavigationGeneration` at the tap: the user's own moves.
+    let navigation: UInt64
+    /// The chat on screen at the tap, by its durable draft key.
+    let chat: ComposerDraftKey
+    var at: ContinuousClock.Instant = .now
+
+    /// Whether the tap still starts the call, now that the button can act:
+    /// in the same chat, within `ResyncGrace.heldTapLimit` of the tap.
+    /// `sameChat`: the chat's key under the stored id the read back
+    /// established is still its chat (`AppState.composerDraftKeysAreSameChat`).
+    func fires(
+        navigation: UInt64, chat: ComposerDraftKey, now: ContinuousClock.Instant = .now,
+        sameChat: (ComposerDraftKey, ComposerDraftKey) -> Bool = (==)
+    ) -> Bool {
+        isFor(navigation: navigation, chat: chat, sameChat: sameChat) && now - at < ResyncGrace.heldTapLimit
+    }
+
+    /// Whether it was made on the screen as it is: a tap on another chat's
+    /// button replaces it.
+    func isFor(
+        navigation: UInt64, chat: ComposerDraftKey,
+        sameChat: (ComposerDraftKey, ComposerDraftKey) -> Bool = (==)
+    ) -> Bool {
+        self.navigation == navigation && sameChat(self.chat, chat)
     }
 }
 
@@ -1832,6 +1933,20 @@ struct ProfileDisplayPreferences: Equatable, Codable {
     /// `display.conduit_open_thinking`: whether a thought's text opens
     /// before the reader picks (ThinkingOpenMode).
     var openThinking = ThinkingOpenMode.never
+    /// `display.conduit_fold_progress_notes`: a turn's progress notes fold
+    /// with its steps behind one worked row. Conduit's own key; unset is off.
+    var foldsProgressNotes = false
+    /// `display.conduit_proactive_boards`: Hermes draws a board proactively
+    /// when a visual materially improves understanding, even without an
+    /// explicit request. Conduit's own key; unset is off.
+    var proactiveBoards = false
+
+    static let foldNotesConfigName = "conduit_fold_progress_notes"
+    /// The settings row's key, the config value itself.
+    static let foldNotesConfigKey = "display.\(foldNotesConfigName)"
+    static let proactiveBoardsConfigName = "conduit_proactive_boards"
+    /// The settings row's key, the config value itself.
+    static let proactiveBoardsConfigKey = "display.\(proactiveBoardsConfigName)"
 
     /// Hermes' reading of `display.memory_notifications`: a YAML bool is
     /// on or off, anything else but "off" (unset, "default", "verbose")
@@ -1881,12 +1996,14 @@ extension ProfileDisplayPreferences {
             expandToolsByDefault: display["expand_tools"] as? Bool ?? false,
             showReviews: Self.showsReviews(display["memory_notifications"]),
             openRunningSteps: display[ToolCardsOpenMode.openRunningConfigKey] as? Bool ?? true,
-            openThinking: ThinkingOpenMode(configValue: display[ThinkingOpenMode.configName])
+            openThinking: ThinkingOpenMode(configValue: display[ThinkingOpenMode.configName]),
+            foldsProgressNotes: display[Self.foldNotesConfigName] as? Bool ?? false,
+            proactiveBoards: display[Self.proactiveBoardsConfigName] as? Bool ?? false
         )
     }
 
     private enum CodingKeys: String, CodingKey {
-        case showReasoning, thinkingOnRequest, showToolProgress, expandToolsByDefault, showReviews, openRunningSteps, openThinking
+        case showReasoning, thinkingOnRequest, showToolProgress, expandToolsByDefault, showReviews, openRunningSteps, openThinking, foldsProgressNotes, proactiveBoards
     }
 
     /// Kept on the device: a field an older Conduit didn't keep takes its
@@ -1901,7 +2018,9 @@ extension ProfileDisplayPreferences {
             expandToolsByDefault: try container.decodeIfPresent(Bool.self, forKey: .expandToolsByDefault) ?? defaults.expandToolsByDefault,
             showReviews: try container.decodeIfPresent(Bool.self, forKey: .showReviews) ?? defaults.showReviews,
             openRunningSteps: try container.decodeIfPresent(Bool.self, forKey: .openRunningSteps) ?? defaults.openRunningSteps,
-            openThinking: ThinkingOpenMode(configValue: try container.decodeIfPresent(String.self, forKey: .openThinking))
+            openThinking: ThinkingOpenMode(configValue: try container.decodeIfPresent(String.self, forKey: .openThinking)),
+            foldsProgressNotes: try container.decodeIfPresent(Bool.self, forKey: .foldsProgressNotes) ?? defaults.foldsProgressNotes,
+            proactiveBoards: try container.decodeIfPresent(Bool.self, forKey: .proactiveBoards) ?? defaults.proactiveBoards
         )
     }
 }

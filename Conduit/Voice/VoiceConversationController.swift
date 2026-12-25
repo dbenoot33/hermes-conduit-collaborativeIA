@@ -13,6 +13,7 @@ final class VoiceConversationController: ObservableObject {
         /// legacy single VAD threshold. Listening-side speech detection no
         /// longer uses this value; it adapts via `speechDetector` instead.
         var bargeInActivityThreshold: Float = 0.075
+        /// The Standard pause; `VoiceTurnPause` has the longer ones.
         var trailingSilence: TimeInterval = 1.25
         var idleSilence: TimeInterval = 12
         var maximumUtterance: TimeInterval = 60
@@ -74,7 +75,7 @@ final class VoiceConversationController: ObservableObject {
     /// state rejects capture events outright: `hasLiveVoiceSession` remains
     /// LOGICAL ownership (the conversation is restorable) and must never be
     /// read as a claim that capture is live.
-    private(set) var isRuntimeSuspended = false { didSet { syncHeadsetMute() } }
+    private(set) var isRuntimeSuspended = false { didSet { syncHeadsetMute(); noteUseChanged() } }
     private var preferences = VoiceProfilePreferences()
 
     let configuration: Configuration
@@ -102,6 +103,9 @@ final class VoiceConversationController: ObservableObject {
     /// turn instead; a failed steer is dropped and the turn carries on.
     /// Nil turns speech while Hermes thinks off: it is then ignored.
     private let steerTurn: (@MainActor (String) async -> VoiceSteerOutcome)?
+    /// Whether words sent now wait for a turn of their own behind the
+    /// running one (a busy chat set to Queue).
+    private let queuesBehindRunningTurn: @MainActor () -> Bool
     /// A steer that reaches Hermes after its last tool call runs as its own
     /// turn once the reply finishes. Set when the steered turn completes,
     /// so the conversation adopts that follow-up reply while it listens.
@@ -152,7 +156,7 @@ final class VoiceConversationController: ObservableObject {
     /// transcript still shows the full reply.
     private var spokenTextFilter = SpokenTextFilter()
     /// The last reply this conversation took as its own turn's (or said
-    /// as a Bot Chat's report), so its replay isn't said again.
+    /// as one Hermes started itself), so its replay isn't said again.
     private var lastOwnReply: String?
     private var isDrainingSpeech = false
     private var speechStream: VoiceSpeechStream?
@@ -188,9 +192,13 @@ final class VoiceConversationController: ObservableObject {
     /// false even before AppState restates the gate.
     var isBackgroundListening: Bool { isBackgroundListeningRequested && isConversationRunning }
     private var isBackgroundListeningRequested = false
-    private var isVoiceSessionActive = false { didSet { syncHeadsetMute() } }
+    private var isVoiceSessionActive = false { didSet { syncHeadsetMute(); noteUseChanged() } }
     private var isAwaitingVoiceAssistant = false
     private var awaitedAssistantResponseStarted = false
+    /// The words this conversation waits on were queued behind a turn
+    /// Hermes started itself: until that one ends its reply isn't theirs
+    /// (issue 5278). Set only while `isAwaitingVoiceAssistant` is.
+    private var waitsBehindUnaskedTurn = false
     /// Every session id POSITIVELY confirmed to route this conversation's
     /// assistant stream: the id captured at `beginVoiceTurn` plus any runtime
     /// rebind admitted while the turn is live. Hermes events carry runtime
@@ -222,15 +230,12 @@ final class VoiceConversationController: ObservableObject {
     /// window, so a failed open isn't retried on every level event.
     private var liveTranscriptionAttemptedWindow: UInt64?
     private var liveTranscriptionSentBytes = 0
-    /// This profile has no live speech-to-text (stt.streaming off, an old
-    /// Hermes): stop asking until the conversation ends or the gateway changes.
-    private var liveTranscriptionUnavailable = false
     /// Why the user's speech server failed this utterance, for the error.
     private var speechServerFailure: String?
     private var bargeInTask: Task<Void, Never>?
     private var speechDrainTask: Task<Void, Never>?
     private var speechDrainRevision: UInt64 = 0
-    private var isProviderTestRunning = false { didSet { syncHeadsetMute() } }
+    private var isProviderTestRunning = false { didSet { syncHeadsetMute(); noteUseChanged() } }
     private let headsetMute: HeadsetMicrophoneMute
     private var activeAssistantTranscriptEntryID: UUID?
     /// Adaptive listening-side speech detector (issue #130). Acoustic
@@ -256,12 +261,15 @@ final class VoiceConversationController: ObservableObject {
         submit: @escaping @MainActor (String) async -> Bool,
         interrupt: @escaping @MainActor () async -> Bool,
         steer: (@MainActor (String) async -> VoiceSteerOutcome)? = nil,
+        queuesBehindRunningTurn: (@MainActor () -> Bool)? = nil,
         onEndConversation: (@MainActor () -> Void)? = nil,
         backgroundJobs: VoiceBackgroundJobHandling? = nil,
         pushToTalkSurfaceAvailable: (@MainActor () -> Bool)? = nil,
         submitRefusal: (@MainActor () -> String?)? = nil,
-        headsetMute: HeadsetMicrophoneMute? = nil
+        headsetMute: HeadsetMicrophoneMute? = nil,
+        onUseChanged: (@MainActor () -> Void)? = nil
     ) {
+        self.onUseChanged = onUseChanged
         let capture = capture ?? AVAudioCaptureService()
         self.capture = capture
         self.playback = playback ?? AVSpeechPlaybackService()
@@ -281,6 +289,7 @@ final class VoiceConversationController: ObservableObject {
         self.submitRefusal = submitRefusal ?? { nil }
         self.interrupt = interrupt
         self.steerTurn = steer
+        self.queuesBehindRunningTurn = queuesBehindRunningTurn ?? { false }
         self.endConversationRequest = onEndConversation
         self.backgroundJobs = backgroundJobs
         self.pushToTalkSurfaceAvailable = pushToTalkSurfaceAvailable ?? { true }
@@ -307,7 +316,6 @@ final class VoiceConversationController: ObservableObject {
     /// and profile) mid-conversation by design, so pointer inequality is not
     /// a signal that the old operation's server authority ended.
     func setGateway(_ gateway: VoiceGatewayService?) {
-        if gateway !== self.gateway { liveTranscriptionUnavailable = false }
         self.gateway = gateway
     }
 
@@ -491,6 +499,23 @@ final class VoiceConversationController: ObservableObject {
     /// A conversation runs (a call), not a provider test, which raises
     /// isVoiceSessionActive too.
     var hasConversationSession: Bool { isVoiceSessionActive && !isProviderTestRunning }
+
+    /// The user is in this conversation now: not one kept open while the
+    /// app is in the background, where Hermes may ring (issue 5271).
+    var isConversationInUse: Bool { hasConversationSession && !isRuntimeSuspended }
+
+    /// Told each time `hasConversationSession` or `isConversationInUse`
+    /// changed. A provider test raises its two flags one after the other, so
+    /// a listener reads the settled state a main-actor turn later.
+    private let onUseChanged: (@MainActor () -> Void)?
+    private var notedUse = (session: false, inUse: false)
+
+    private func noteUseChanged() {
+        let use = (session: hasConversationSession, inUse: isConversationInUse)
+        guard use != notedUse else { return }
+        notedUse = use
+        onUseChanged?()
+    }
 
     /// Observability seam: whether a gateway reference is currently installed.
     /// The server-replacement boundary clears this reference; tests pin the
@@ -827,7 +852,6 @@ final class VoiceConversationController: ObservableObject {
     func stop() {
         failedForAudioInterruption = false
         releaseRuntimeResources()
-        liveTranscriptionUnavailable = false
         isMicrophonePaused = false
         isVoiceSessionActive = false
         isAwaitingVoiceAssistant = false
@@ -974,7 +998,8 @@ final class VoiceConversationController: ObservableObject {
             // Recording is done: the settings meter must not freeze at the
             // last captured level while the provider transcribes.
             resetMicrophoneMeter()
-            let transcript = try await transcribe(audio, gateway: gateway)
+            let heard = try await engineTranscript(audio, gateway: gateway, live: nil)
+            let transcript = DictationCorrections.apply(heard.text)
             guard isCurrent(generation) else {
                 return .failure(AppLocalization.string("The speech-to-text test was cancelled.", table: .voice))
             }
@@ -1075,6 +1100,13 @@ final class VoiceConversationController: ObservableObject {
         }
     }
 
+    /// The silence after speech that ends a hands-free turn: the profile's
+    /// choice, read as each level arrives, so a change applies at once.
+    private var turnEndingPause: TimeInterval {
+        guard let pause = preferences.turnPause, pause != .standard else { return configuration.trailingSilence }
+        return pause.seconds
+    }
+
     /// Public for deterministic state-machine tests and for capture services
     /// which coalesce level events differently on route changes.
     func ingestAudioLevel(_ level: Float, at date: Date = Date()) {
@@ -1093,11 +1125,11 @@ final class VoiceConversationController: ObservableObject {
                 // sends, and the hold ends with the finger.
                 if let started = utteranceStartedAt,
                    date.timeIntervalSince(started) >= configuration.pushToTalkMaximumUtterance {
-                    scheduleFinishUtterance()
+                    scheduleFinishUtterance(capped: true)
                 }
             } else if let started = utteranceStartedAt, date.timeIntervalSince(started) >= configuration.maximumUtterance {
-                scheduleFinishUtterance()
-            } else if let speech = lastSpeechAt, date.timeIntervalSince(speech) >= configuration.trailingSilence {
+                scheduleFinishUtterance(capped: true)
+            } else if let speech = lastSpeechAt, date.timeIntervalSince(speech) >= turnEndingPause {
                 scheduleFinishUtterance()
             } else if lastSpeechAt == nil, let started = utteranceStartedAt,
                       date.timeIntervalSince(started) >= configuration.idleSilence {
@@ -1164,21 +1196,16 @@ final class VoiceConversationController: ObservableObject {
             sessionID = id
         }
         if routePromotedSteerReply(event, sessionID: sessionID) { return }
-        // A turn in this chat Classic didn't ask for: in a Bot Chat, its
-        // coordinator reporting work (Eric 2026-11-02), said when it's quiet.
+        // A turn in this chat Classic didn't ask for. One Hermes started
+        // itself (a background agent finished, or a Bot Chat's coordinator
+        // reports work, Eric 2026-11-02) is said when it's quiet, in any
+        // chat (issue 5271).
+        if case .started = event, expectedAssistantSessionIDs.contains(sessionID) {
+            lastOwnReply = nil  // a new turn: the same words again are its own, no replay
+        }
         if case .completed(_, let content, _) = event, isVoiceSessionActive, !isAwaitingVoiceAssistant,
            expectedAssistantSessionIDs.contains(sessionID), let backgroundJobs {
-            let reply = (content ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            // The supervisor filters it for speech, as for every mode.
-            if reply.isEmpty {
-            } else if reply == lastOwnReply {
-                lastOwnReply = nil  // only its replay is skipped: the same words later are new
-            } else if backgroundJobs.noteChatReport(reply, sessionID: sessionID) {
-                lastOwnReply = reply  // a replay of it isn't said twice
-                deliverPendingBackgroundJobNoticeIfIdle()
-            } else {
-                lastOwnReply = nil
-            }
+            noteUnaskedReply(content, sessionID: sessionID, backgroundJobs: backgroundJobs)
             return
         }
         guard isVoiceSessionActive,
@@ -1186,6 +1213,21 @@ final class VoiceConversationController: ObservableObject {
               expectedAssistantSessionIDs.contains(sessionID) else { return }
         if case .idle = state { return }
         if case .failed = state { return }
+        if waitsBehindUnaskedTurn {
+            switch event {
+            case .started:
+                waitsBehindUnaskedTurn = false  // the next turn: the user's words'
+            case .delta, .interim:
+                return
+            case .completed(_, let content, _):
+                waitsBehindUnaskedTurn = false
+                if let backgroundJobs { noteUnaskedReply(content, sessionID: sessionID, backgroundJobs: backgroundJobs) }
+                return
+            case .failed, .interrupted:
+                waitsBehindUnaskedTurn = false
+                return
+            }
+        }
         switch event {
         case .started:
             awaitedAssistantResponseStarted = true
@@ -1286,6 +1328,28 @@ final class VoiceConversationController: ObservableObject {
             endPlaybackCaptureSuspensionWithoutRelistening()
             state = .idle
         }
+    }
+
+    /// A turn this conversation didn't ask for ended: its reply waits for
+    /// the next quiet moment when Hermes started the turn itself.
+    private func noteUnaskedReply(_ content: String?, sessionID: String, backgroundJobs: VoiceBackgroundJobHandling) {
+        let reply = (content ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        // The supervisor filters it for speech, as for every mode.
+        if reply.isEmpty {
+        } else if reply == lastOwnReply {
+            lastOwnReply = nil  // only its replay is skipped: the same words later are new
+        } else if backgroundJobs.noteChatReport(reply, sessionID: sessionID) {
+            lastOwnReply = reply  // a replay of it isn't said twice
+            deliverPendingBackgroundJobNoticeIfIdle()
+        } else {
+            lastOwnReply = nil
+        }
+    }
+
+    /// Words sent now go behind a turn Hermes started itself, not into it.
+    private func wouldWaitBehindUnaskedTurn() -> Bool {
+        guard let backgroundJobs, queuesBehindRunningTurn() else { return false }
+        return backgroundJobs.hermesStartedLatestTurn(in: expectedAssistantSessionIDs)
     }
 
     private func handleCaptureEvent(_ event: VoiceCaptureEvent) {
@@ -1393,17 +1457,20 @@ final class VoiceConversationController: ObservableObject {
         }
     }
 
-    private func scheduleFinishUtterance() {
+    private func scheduleFinishUtterance(capped: Bool = false) {
+        // The task claims the window synchronously, before another level or
+        // button release can finish it. A cancelled task may still run after
+        // a new call starts: don't let it consume that call's recording.
         guard utteranceTask == nil else { return }
         let generation = operationGeneration
         utteranceTask = Task { [weak self] in
-            await self?.finishUtterance(generation: generation)
+            await self?.finishUtterance(generation: generation, capped: capped)
         }
     }
 
-    private func finishUtterance(generation: UInt64) async {
+    private func finishUtterance(generation: UInt64, capped: Bool) async {
         defer { if operationGeneration == generation { utteranceTask = nil } }
-        guard state == .listening, let gateway else { return }
+        guard isCurrent(generation), !Task.isCancelled, state == .listening, let gateway else { return }
         do {
             let live = detachLiveTranscription()
             let audio: VoiceCapturedAudio
@@ -1419,7 +1486,8 @@ final class VoiceConversationController: ObservableObject {
             // into the next one.
             resetMicrophoneMeter()
             speechDetector.reset()
-            let transcript = try await transcribe(audio, gateway: gateway, live: live)
+            let heard = try await engineTranscript(audio, gateway: gateway, live: live)
+            let transcript = DictationCorrections.apply(heard.text)
             guard isCurrent(generation) else { return }
             latestTranscript = transcript
             // The final words replace the live ones on screen.
@@ -1437,7 +1505,9 @@ final class VoiceConversationController: ObservableObject {
             // existing transcription completion path, never during raw
             // capture. End Conversation is checked first so a phrase present
             // in both lists deterministically takes the stronger action.
-            if isWholeUtteranceEndConversationCommand(transcript) {
+            // A length cutoff or a vocabulary replacement cannot authorize a hang-up.
+            if !capped, heard.complete, isWholeUtteranceEndConversationCommand(heard.text),
+               isWholeUtteranceEndConversationCommand(transcript) {
                 await endConversationForSpokenCommand()
                 return
             }
@@ -1466,6 +1536,8 @@ final class VoiceConversationController: ObservableObject {
                     guard isCurrent(generation) else { return }
                     switch outcome {
                     case .steered:
+                        // The words went into the turn, so its reply is theirs.
+                        waitsBehindUnaskedTurn = false
                         if isAwaitingVoiceAssistant {
                             steerSentThisTurn = true
                         } else {
@@ -1559,6 +1631,7 @@ final class VoiceConversationController: ObservableObject {
             cancelBackgroundHandBackWatchdog()
             isAwaitingVoiceAssistant = true
             awaitedAssistantResponseStarted = false
+            waitsBehindUnaskedTurn = wouldWaitBehindUnaskedTurn()
             steerSentThisTurn = false
             dropPromotedSteerReply()
             guard await submit(transcript) else {
@@ -1569,6 +1642,8 @@ final class VoiceConversationController: ObservableObject {
                 return
             }
             guard isCurrent(generation) else { return }
+            // The gateway turned out to have no Queue, or the turn is over.
+            if waitsBehindUnaskedTurn, !wouldWaitBehindUnaskedTurn() { waitsBehindUnaskedTurn = false }
         } catch is CancellationError {
             isSteeringTurn = false
             if isCurrent(generation) {
@@ -1594,11 +1669,13 @@ final class VoiceConversationController: ObservableObject {
         }
     }
 
-    private func transcribe(
+    /// Keep the original final for spoken controls. A speech server can
+    /// salvage words on timeout without having heard the whole utterance.
+    private func engineTranscript(
         _ audio: VoiceCapturedAudio,
         gateway: VoiceGatewayService,
-        live: VoiceLiveTranscription? = nil
-    ) async throws -> String {
+        live: VoiceLiveTranscription?
+    ) async throws -> (text: String, complete: Bool) {
         switch preferences.resolvedTranscriptionMode {
         case .hermes:
             if let live {
@@ -1607,13 +1684,13 @@ final class VoiceConversationController: ObservableObject {
                 finishingLiveTranscription = live
                 let text = await live.finish()
                 if finishingLiveTranscription === live { finishingLiveTranscription = nil }
-                if let text { return text }
+                if let text { return (text, (live as? HermesLiveTranscription)?.finalAfterEnd ?? true) }
                 try Task.checkCancellation()
             }
-            return try await gateway.transcribe(audio)
+            return (try await gateway.transcribe(audio), true)
         case .appleOnDevice:
             live?.cancel()
-            return try await deviceTranscriber.transcribe(audio)
+            return (try await deviceTranscriber.transcribe(audio), true)
         case .speechServer:
             // No upload fallback: the user chose their own server so their
             // voice stays off other services. A session that wasn't open
@@ -1636,11 +1713,11 @@ final class VoiceConversationController: ObservableObject {
             let text = await server.finish()
             if finishingLiveTranscription === server { finishingLiveTranscription = nil }
             try Task.checkCancellation()
-            if let text { return text }
+            if let text { return (text, (server as? SpeechServerTranscription)?.completeForCommands ?? false) }
             // A failure is shown; an utterance with no words (a noise the
             // server's detector skipped) just keeps listening.
             if let speechServerFailure { throw VoiceSpeechServerError.message(speechServerFailure) }
-            return ""
+            return ("", false)
         }
     }
 
@@ -1672,13 +1749,11 @@ final class VoiceConversationController: ObservableObject {
         let opener: (@MainActor (@escaping @MainActor (String) -> Void) async -> VoiceLiveTranscription?)
         switch mode {
         case .hermes:
-            guard !liveTranscriptionUnavailable,
-                  let liveGateway = gateway as? VoiceLiveTranscriptionGateway else { return }
-            opener = { [weak self] onPartial in
+            guard let liveGateway = gateway as? VoiceLiveTranscriptionGateway else { return }
+            opener = { onPartial in
                 await liveGateway.openLiveTranscription(
                     sampleRate: VoiceAudioSessionConfiguration.capture.outputSampleRate,
-                    onPartial: onPartial,
-                    onUnavailable: { [weak self] in self?.liveTranscriptionUnavailable = true }
+                    onPartial: onPartial
                 )
             }
         case .speechServer:
@@ -2104,6 +2179,7 @@ final class VoiceConversationController: ObservableObject {
             promotedSteerReplyDeadline = nil
             isAwaitingVoiceAssistant = true
             awaitedAssistantResponseStarted = false
+            waitsBehindUnaskedTurn = false
             state = .thinking
             beginBargeInMonitoring()
             return false
@@ -2273,6 +2349,7 @@ final class VoiceConversationController: ObservableObject {
             // the hand-back is spoken like any other assistant turn.
             isAwaitingVoiceAssistant = true
             awaitedAssistantResponseStarted = false
+            waitsBehindUnaskedTurn = wouldWaitBehindUnaskedTurn()
             backgroundNoticeTask = Task { [weak self] in
                 guard let self else { return }
                 let submitted = await self.submit(prompt)
@@ -2301,6 +2378,12 @@ final class VoiceConversationController: ObservableObject {
                   self.state == .thinking,
                   self.isAwaitingVoiceAssistant,
                   !self.awaitedAssistantResponseStarted else { return }
+            // Queued behind a turn of Hermes' own still running: its time starts
+            // after that one, also when nothing told the call it ended.
+            guard !self.waitsBehindUnaskedTurn || !self.wouldWaitBehindUnaskedTurn() else {
+                self.startBackgroundHandBackWatchdog(generation: generation, fallback: fallback)
+                return
+            }
             // The hand-back was accepted but its reply never began. Drop
             // ownership (a late reply stays unowned) and say where the
             // result is, which relistens like any finished reply.
@@ -2335,7 +2418,7 @@ final class VoiceConversationController: ObservableObject {
     }
 
     private func isWholeUtteranceEndConversationCommand(_ transcript: String) -> Bool {
-        VoiceSpokenCommands.matches(transcript, phrases: preferences.resolvedSpokenEndConversationPhrases)
+        ClassicEndCommand.matches(transcript, endPhrases: preferences.resolvedSpokenEndConversationPhrases)
     }
 
     private func isWholeUtteranceStopCommand(_ transcript: String) -> Bool {

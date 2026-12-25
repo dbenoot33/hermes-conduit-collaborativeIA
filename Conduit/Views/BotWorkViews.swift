@@ -2,13 +2,13 @@
 //  BotWorkViews.swift
 //  Conduit
 //
-//  Bot workstreams in the app: the line under a Bot Chat's title ("2
-//  working · 1 needs you"), the Work panel it opens (a sheet on a phone, a
-//  column beside the chat on a wide window), with Pinned, Active, Recent and
-//  the Resolved list, and what a workstream's own chat shows: whose work it
-//  is under its title, and Stop, Continue or Check first while it needs
-//  them. The user's actions go straight to the workstream through the
-//  plugin, with no Bot Chat turn.
+//  Bot workstreams in the app: the Work panel All opens from the bar over a
+//  bot's composer (BotWorkBar.swift; a sheet on a phone, a column beside the
+//  chat on a wide window), with Pinned, Active, Recent and the Resolved
+//  list, and what a workstream's own chat shows: where it stands under its
+//  title, and Stop, Continue or Check first while it needs them. The user's
+//  actions go straight to the workstream through the plugin, with no Bot
+//  Chat turn.
 //
 
 import SwiftUI
@@ -116,7 +116,8 @@ enum BotWorkLook {
         case "failed": return "xmark"
         case "ready", "done": return "checkmark"
         case "stopped": return "stop.fill"
-        case "waiting": return "hourglass"
+        case "waiting": return item.isForItsBot ? "eye" : "hourglass"
+        case "running" where item.isHeldUp: return "hourglass"
         case "starting", "running": return workingSymbol
         default: return "circle"
         }
@@ -149,170 +150,45 @@ enum BotWorkLook {
     }
 }
 
-/// Under a Bot Chat's title while the bot has work: what's working and
-/// what needs the user. It opens the Work panel.
-struct BotWorkTitleLine: View {
-    @ObservedObject var work: BotWorkStore
-    let profile: String
-    var farDashboardID: UUID? = nil
-    let isPanelOpen: Bool
-    let onOpen: () -> Void
-
-    var body: some View {
-        // A stack, not a Group, so the read runs while nothing shows yet.
-        VStack(spacing: 0) {
-            if let snapshot = work.snapshot(profile), snapshot.isOn, let text = snapshot.stripText {
-                let needsYou = snapshot.needsYouCount > 0
-                Button {
-                    Haptics.light()
-                    onOpen()
-                } label: {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(needsYou ? Color.orange : snapshot.workingCount > 0 ? Color.blue : Color.secondary)
-                            .frame(width: 7, height: 7)
-                            .accessibilityHidden(true)
-                        Text(text)
-                            .scaledFont(.caption.weight(.semibold))
-                            .foregroundStyle(needsYou ? Color.orange : Color.secondary)
-                            .lineLimit(1)
-                        Image(systemName: isPanelOpen ? "chevron.up" : "chevron.down")
-                            .scaledFont(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(minHeight: 18)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                // Capped as the chat's other title lines are: the title
-                // bar has one line's room; the panel it opens scales fully.
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .accessibilityLabel(text)
-                .accessibilityHint(AppLocalization.string("Shows this agent's work", table: .bots))
-                .accessibilityIdentifier("botWork.titleLine")
-            }
-        }
-        .refreshesBotWork(profile: profile, farDashboardID: farDashboardID)
-    }
-}
-
-/// A Bot Chat's running workstreams in the deck under a Duo's laptop
-/// crease (issue 3593, mockup E1): a chip each, which opens its chat, by
-/// the thumbs with the composer. Only work still the bot's or the user's
-/// to finish, and only workstreams, which have a chat to open; the Work
-/// panel keeps the rest.
-struct ChatDeckWorkRow: View {
-    @EnvironmentObject private var appState: AppState
-    @ObservedObject var work: BotWorkStore
-    let profile: String
-    var farDashboardID: UUID? = nil
-
-    static func items(_ snapshot: BotWorkSnapshot?) -> [BotWorkItem] {
-        guard let snapshot, snapshot.isOn else { return [] }
-        let chips = snapshot.items.filter { $0.kind == .workstream && $0.isActive && !$0.sessionID.isEmpty }
-        // What waits on the user first, as the Work panel's Active does.
-        return chips.filter(\.needsYou) + chips.filter { !$0.needsYou }
-    }
-
-    var body: some View {
-        let items = Self.items(work.snapshot(profile))
-        // Always in the deck, at no height while there are no chips, so it
-        // keeps the bot's work read itself: the classic shell's Bot Chat has
-        // no work line or panel to do it, and a workstream started meanwhile
-        // gets its chip.
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(items, id: \.ref) { item in
-                    let title = item.shownTitle
-                    Button {
-                        Haptics.light()
-                        appState.openWorkstream(item, profile: profile, in: farDashboardID)
-                    } label: {
-                        HStack(spacing: 6) {
-                            BotWorkGlyph(item: item, orbSize: 15, relativeTo: .footnote)
-                            Text(verbatim: title)
-                                .lineLimit(1)
-                        }
-                        .scaledFont(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: 220)
-                        .background(.thinMaterial, in: Capsule())
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(verbatim: "\(title), \(item.statusText)"))
-                    .accessibilityHint(AppLocalization.string("Open \(item.ref)’s chat", table: .bots))
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        // A horizontal scroll takes the height it's offered: only its chips',
-        // so the waiting card above keeps the deck's room.
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, items.isEmpty ? 0 : 6)
-        .frame(height: items.isEmpty ? 0 : nil)
-        .accessibilityHidden(items.isEmpty)
-        .accessibilityIdentifier("chat.deckWork")
-        .refreshesBotWork(profile: profile, farDashboardID: farDashboardID)
-    }
-}
-
-/// Under a workstream's title: whose work it is and where it stands. It
-/// goes back to the Bot Chat coordinating it.
+/// Under a workstream's title: where it stands, and how far its checklist
+/// got. Words only: Back and the bar over the composer go to its agent, and a
+/// thin line to tap against the title scrolled the chat to its top.
 struct WorkstreamTitleLine: View {
-    @EnvironmentObject private var appState: AppState
-    @ObservedObject var work: BotWorkStore
-    let profile: String
     let item: BotWorkItem
-    var farDashboardID: UUID? = nil
-
-    private var botName: String {
-        appState.workBotDisplayName(profile: profile, work: work, farDashboardID: farDashboardID)
-    }
+    let botName: String
 
     var body: some View {
-        let text = AppLocalization.string("\(botName)’s work · \(item.ref) · \(item.statusText)", table: .bots)
-        Button {
-            Haptics.light()
-            appState.openCoordinator(profile: profile)
-        } label: {
-            HStack(spacing: 5) {
-                BotWorkGlyph(item: item, orbSize: 13, relativeTo: .caption2)
-                    .scaledFont(.caption2.weight(.bold))
-                Text(text)
-                    .scaledFont(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .frame(minHeight: 18)
-            .contentShape(Rectangle())
+        HStack(spacing: 5) {
+            BotWorkGlyph(item: item, orbSize: 13, relativeTo: .caption2)
+                .scaledFont(.caption2.weight(.bold))
+            Text(item.titleStatus)
+                .scaledFont(.caption.weight(.semibold))
+                .foregroundStyle(item.needsYou ? Color.orange : Color.secondary)
+                .lineLimit(1)
         }
-        .buttonStyle(.plain)
+        .frame(minHeight: 18)
         // Capped as the chat's other title lines are (one line's room).
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityLabel(text)
-        .accessibilityHint(AppLocalization.string("Back to \(botName)", table: .bots))
-        .accessibilityIdentifier("workstream.back")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(AppLocalization.string("\(botName)’s work · \(item.ref) · \(item.titleStatus)", table: .bots))
+        .accessibilityIdentifier("workstream.status")
     }
 }
 
-/// What the chat's title shows of a bot's work: the Bot Chat's line, or a
-/// workstream's. Watches the bots' work itself, so the toolbar redraws only
-/// when this does.
+/// What a workstream's title shows of it. Watches the bots' work itself, so
+/// the toolbar redraws only when this does. A Bot Chat's work is in the bar
+/// over its composer (BotWorkBar).
 struct BotWorkTitleStatus: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject var work: BotWorkStore
     var farDashboardID: UUID? = nil
-    let isPanelOpen: Bool
-    let onOpenPanel: () -> Void
 
     var body: some View {
-        if let profile = appState.chatBotChatProfile {
-            BotWorkTitleLine(work: work, profile: profile, farDashboardID: farDashboardID, isPanelOpen: isPanelOpen, onOpen: onOpenPanel)
-        } else if let workstream = appState.activeWorkstream {
-            WorkstreamTitleLine(work: work, profile: workstream.profile, item: workstream.item, farDashboardID: farDashboardID)
+        if appState.chatBotChatProfile == nil, let workstream = appState.activeWorkstream {
+            WorkstreamTitleLine(
+                item: workstream.item,
+                botName: appState.workBotDisplayName(profile: workstream.profile, work: work, farDashboardID: farDashboardID)
+            )
         }
     }
 }
@@ -346,10 +222,61 @@ struct BotWorkPanel: View {
     var opensWorkstreamsBeside = false
 
     static let recentShown = 3
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The list as it was when a card was swiped, shown until the swipe has
+    /// closed. iOS keeps a swiped row in its place until then: moved sooner it
+    /// was thrown down the list, hung over the others and jumped, and fading
+    /// out and in it smeared through them (Eric on Gridania, 2026-12-24).
+    @State private var held: BotWorkSnapshot?
+    @State private var holds = 0
+    /// iOS lets go of the row 0.79 s after the tap (measured on iOS 27.2).
+    static let swipeCloses: Duration = .milliseconds(850)
+
+    private func holdUntilSwipeCloses() {
+        held = held ?? work.snapshot(profile)
+        holds += 1
+        let hold = holds
+        Task {
+            try? await Task.sleep(for: Self.swipeCloses)
+            // Another card was swiped meanwhile: its own hold ends this one.
+            if holds == hold { held = nil }
+        }
+    }
+
+    /// A line of the open list: a section's heading, or a card, which keeps
+    /// its id whatever section it's in, so it glides there.
+    enum Line: Identifiable, Equatable {
+        enum Section: String { case pinned, active, recent }
+        case heading(Section)
+        case card(BotWorkItem)
+
+        var id: String {
+            switch self {
+            case .heading(let section): return "heading:\(section.rawValue)"
+            case .card(let item): return "card:\(item.id)"
+            }
+        }
+    }
+
+    /// Pinned, active and recent work under their headings, only the newest
+    /// of recent until Show all.
+    static func lines(_ snapshot: BotWorkSnapshot, allRecent: Bool = false) -> [Line] {
+        let sections: [(Line.Section, [BotWorkItem])] = [
+            (.pinned, snapshot.pinned), (.active, snapshot.active),
+            (.recent, allRecent ? snapshot.recent : Array(snapshot.recent.prefix(recentShown))),
+        ]
+        return sections.flatMap { section, items in items.isEmpty ? [] : [.heading(section)] + items.map(Line.card) }
+    }
 
     /// Opens a row's workstream: here when the panel is beside its Bot
     /// Chat, else in the chat's own column.
     private func open(_ item: BotWorkItem) {
+        // Opened over that workstream's own chat: it's under the list.
+        if !opensWorkstreamsBeside, appState.isOnScreen(workstream: item.sessionID, profile: profile, in: farDashboardID) {
+            onClose()
+            return
+        }
         onWillOpen?()
         if opensWorkstreamsBeside {
             appState.openWorkstreamBeside(item, profile: profile, in: farDashboardID)
@@ -393,9 +320,9 @@ struct BotWorkPanel: View {
         .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if item.manage.contains(.pin) {
-                manageButton(item, .pin)
+                manageButton(item, .pin, swiped: true)
             } else if item.manage.contains(.unpin) {
-                manageButton(item, .unpin)
+                manageButton(item, .unpin, swiped: true)
             }
         }
         // Resolve takes a tap after the swipe, so a long swipe never files
@@ -421,12 +348,12 @@ struct BotWorkPanel: View {
         }
     }
 
-    private func manageButton(_ item: BotWorkItem, _ action: BotWorkItem.Action) -> some View {
+    private func manageButton(_ item: BotWorkItem, _ action: BotWorkItem.Action, swiped: Bool = false) -> some View {
         let (title, symbol, tint): (String, String, Color) = {
             switch action {
             case .pin: return (AppLocalization.string("Pin"), "pin", .orange)
             case .unpin: return (AppLocalization.string("Unpin"), "pin.slash", .gray)
-            case .resolve: return (AppLocalization.string("Resolve", table: .bots), "checkmark.circle", .green)
+            case .resolve: return (AppLocalization.string("Mark as resolved", table: .bots), "checkmark.circle", .green)
             case .leaveAlone: return (AppLocalization.string("Keep \(botName) out of this", table: .bots), "hand.raised", .gray)
             case .coordinate: return (AppLocalization.string("Let \(botName) coordinate this", table: .bots), "point.3.connected.trianglepath.dotted", .blue)
             default: return (AppLocalization.string("Reopen", table: .bots), "arrow.uturn.backward.circle", .conduitAccent)
@@ -434,6 +361,7 @@ struct BotWorkPanel: View {
         }()
         return Button {
             Haptics.light()
+            if swiped { holdUntilSwipeCloses() }
             Task {
                 await appState.runOnWorkDashboard(farDashboardID) {
                     await appState.actOnWorkstream(item, profile: profile, action: action)
@@ -605,7 +533,7 @@ struct BotWorkPanel: View {
 
     private var openList: some View {
         List {
-            if let snapshot = work.snapshot(profile) {
+            if let snapshot = held ?? work.snapshot(profile) {
                 // A question alone is something that needs them, and processes still run with no
                 // workstream (a Bot Chat can start one itself): never "No work yet" above either.
                 if snapshot.items.isEmpty == false || snapshot.questionCount > 0 || snapshot.backgroundCount > 0 {
@@ -648,35 +576,37 @@ struct BotWorkPanel: View {
                         .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                     }
                 }
-                if !snapshot.pinned.isEmpty {
-                    sectionHeader(AppLocalization.string("Pinned"), symbol: "pin.fill", tint: .orange)
-                    ForEach(snapshot.pinned) { row($0) }
-                }
-                if !snapshot.active.isEmpty {
-                    sectionHeader(AppLocalization.string("Active"), symbol: "bolt.fill", tint: .conduitAccent)
-                    ForEach(snapshot.active) { row($0) }
+                // One run of rows, headings and all: a card that finishes is
+                // the same row in its new section, so it glides there.
+                ForEach(Self.lines(snapshot, allRecent: showsAllRecent)) { line in
+                    switch line {
+                    case .heading(.pinned):
+                        sectionHeader(AppLocalization.string("Pinned"), symbol: "pin.fill", tint: .orange)
+                    case .heading(.active):
+                        sectionHeader(AppLocalization.string("Active"), symbol: "bolt.fill", tint: .conduitAccent)
+                    case .heading(.recent):
+                        sectionHeader(AppLocalization.string("Recent"), symbol: "clock.fill", tint: .green)
+                    case .card(let item):
+                        row(item)
+                    }
                 }
                 let recent = snapshot.recent
-                if !recent.isEmpty {
-                    sectionHeader(AppLocalization.string("Recent"), symbol: "clock.fill", tint: .green)
-                    ForEach(showsAllRecent ? recent : Array(recent.prefix(Self.recentShown))) { row($0) }
-                    if recent.count > Self.recentShown {
-                        Button {
-                            Haptics.light()
-                            withAnimation(ConduitMotion.response) { showsAllRecent.toggle() }
-                        } label: {
-                            Text(showsAllRecent ? AppLocalization.string("Show less")
-                                 : AppLocalization.string("Show all \(String(recent.count))", table: .bots))
-                                .scaledFont(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.conduitAccent)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 16))
+                if recent.count > Self.recentShown {
+                    Button {
+                        Haptics.light()
+                        withAnimation(ConduitMotion.response) { showsAllRecent.toggle() }
+                    } label: {
+                        Text(showsAllRecent ? AppLocalization.string("Show less")
+                             : AppLocalization.string("Show all \(String(recent.count))", table: .bots))
+                            .scaledFont(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.conduitAccent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 16))
                 }
                 if let done = snapshot.coordination?.items, !done.isEmpty {
                     Button {
@@ -773,6 +703,7 @@ struct BotWorkPanel: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .reorderMotion((held ?? work.snapshot(profile)).map { Self.lines($0, allRecent: showsAllRecent).map(\.id) }, reduceMotion: reduceMotion)
     }
 
     /// What the Bot Chat did to keep the work in step over the last day,
@@ -944,11 +875,11 @@ private struct BotWorkQuestionCard: View {
                     .scaledFont(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            if question.answersInWords {
+            if question.answersInWords && !question.canAnswerInOwnWords {
                 Text(AppLocalization.string("Answer it in its chat, in your own words.", table: .bots))
                     .scaledFont(.caption)
                     .foregroundStyle(.secondary)
-            } else {
+            } else if !question.answersInWords {
                 BotQuestionAnswerButtons(question: question) { given in
                     Task {
                         await appState.runOnWorkDashboard(farDashboardID) {
@@ -957,6 +888,15 @@ private struct BotWorkQuestionCard: View {
                     }
                 }
                 .disabled(isActing || !targetIsConnected)
+            }
+            if question.canAnswerInOwnWords {
+                BotQuestionOwnWordsField(question: question, disabled: isActing || !targetIsConnected) { text in
+                    var sent = false
+                    await appState.runOnWorkDashboard(farDashboardID) {
+                        sent = await appState.answerBotQuestion(question, profile: profile, with: .words(text))
+                    }
+                    return sent
+                }
             }
             if question.canDismiss {
                 BotQuestionDismissButton {
@@ -998,6 +938,86 @@ struct BotQuestionDismissButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text(AppLocalization.string("Takes it off your list without answering", table: .bots)))
+    }
+}
+
+/// The user's own answer on a question's card, past its choices or its yes
+/// or no, like the "Other" of Hermes' clarify (plugin 0.306.0+, issue
+/// 4965): Other… opens a field, and what they write is sent as their
+/// answer; the bot is told they picked none of what it offered. A question
+/// with nothing to tap (a kept clarify with no choices) shows the field at
+/// once.
+struct BotQuestionOwnWordsField: View {
+    let question: BotWorkCoordination.Item
+    let disabled: Bool
+    /// Sends the words; true when the plugin took them.
+    let send: (String) async -> Bool
+    @State private var open = false
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        if open || question.answersInWords {
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(AppLocalization.string("Your answer…", table: .bots), text: $text, axis: .vertical)
+                    .scaledFont(.body)
+                    .lineLimit(1...6)
+                    .padding(.vertical, 6)
+                    .focused($focused)
+                    .disabled(disabled)
+                Button {
+                    let words = trimmed
+                    guard !words.isEmpty else { return }
+                    Haptics.light()
+                    Task {
+                        if await send(words) {
+                            text = ""
+                            open = false
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Color.black.opacity(0.85))
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(Color.orange))
+                        // A 44 pt tap area around the 32 pt circle.
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(disabled || trimmed.isEmpty)
+                .accessibilityLabel(AppLocalization.string("Send your answer", table: .bots))
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 6)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
+            .onAppear { if open { focused = true } }
+            .accessibilityIdentifier("botWork.question.words.\(question.id)")
+        } else {
+            Button {
+                Haptics.light()
+                open = true
+            } label: {
+                Text(AppLocalization.string("Other…", table: .bots))
+                    .scaledFont(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .padding(.horizontal, 8)
+                    .foregroundStyle(Color.primary)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.primary.opacity(0.08)))
+                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .disabled(disabled)
+            .accessibilityHint(Text(AppLocalization.string("Answer in your own words", table: .bots)))
+            .accessibilityIdentifier("botWork.question.other.\(question.id)")
+        }
     }
 }
 
@@ -1067,6 +1087,7 @@ struct BotWorkWhySheet: View {
         case .flag: return "eye"
         case .sent: return "paperplane"
         case .proposal: return "questionmark.bubble"
+        case .passed: return "arrow.turn.up.right"
         }
     }
 
@@ -1093,6 +1114,12 @@ struct BotWorkWhySheet: View {
                                 .scaledFont(.caption)
                         }
                         .foregroundStyle(.secondary)
+                        if let passedBy = item.passedBy {
+                            Text(passedBy)
+                                .scaledFont(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if !item.answer.isEmpty {
                             Text(item.answer)
                                 .scaledFont(.footnote)
@@ -1247,6 +1274,13 @@ private struct BotWorkRow: View {
     /// Bot Chat, or in the chat's own column); `willOpen` runs first.
     var open: (() -> Void)? = nil
     @State private var screenTarget: BotScreenTarget?
+    /// Counts the replies sent from here, and whether the last one shows as
+    /// sent for a moment.
+    @State private var sends = 0
+    @State private var showsSent = false
+    /// The reply field is on screen, so what became of it is read out.
+    @State private var isShown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tint: Color { BotWorkLook.tint(item) }
 
@@ -1335,6 +1369,9 @@ private struct BotWorkRow: View {
                     checklist
                 }
                 actions
+            }
+            if let filing = item.filing {
+                fileButton(filing)
             }
         }
         .padding(14)
@@ -1681,6 +1718,27 @@ private struct BotWorkRow: View {
         }
     }
 
+    /// Puts it away, or takes it back: on the card itself, in one tap, as
+    /// the swipe and the long press do. No turn runs and no work stops.
+    private func fileButton(_ filing: BotWorkItem.Action) -> some View {
+        Button {
+            Haptics.light()
+            Task {
+                await appState.runOnWorkDashboard(farDashboardID) {
+                    await appState.actOnWorkstream(item, profile: profile, action: filing)
+                }
+            }
+        } label: {
+            Label(filing == .resolve ? AppLocalization.string("Mark as resolved", table: .bots)
+                      : AppLocalization.string("Reopen", table: .bots),
+                  systemImage: filing == .resolve ? "checkmark.circle" : "arrow.uturn.backward.circle")
+        }
+        .buttonStyle(.settings)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .disabled(isActing || !targetIsConnected)
+        .accessibilityIdentifier("botWork.file.\(item.ref)")
+    }
+
     private func handOverCaption(_ handOver: BotWorkItem.Action) -> String {
         handOver == .leaveAlone ? AppLocalization.string("\(botName) won’t message or stop it. You still can.", table: .bots)
             : AppLocalization.string("\(botName) can message or stop it again.", table: .bots)
@@ -1733,28 +1791,56 @@ private struct BotWorkRow: View {
                          : prominent ? SettingsButtonStyle.settingsPrimary : SettingsButtonStyle.settings)
     }
 
+    /// Not the field's own task: folding the card away and opening it again
+    /// would show an old reply as sent once more.
+    private func confirmSent() {
+        sends += 1
+        let send = sends
+        withAnimation(reduceMotion ? nil : ConduitMotion.settle) { showsSent = true }
+        Task {
+            try? await Task.sleep(for: .seconds(2.5))
+            // Another reply went meanwhile: it has its own moment.
+            guard sends == send else { return }
+            withAnimation(reduceMotion ? nil : ConduitMotion.settle) { showsSent = false }
+        }
+    }
+
     private var replyField: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField(AppLocalization.string("Reply to \(item.ref)…", table: .bots), text: $reply, axis: .vertical)
+            TextField(showsSent ? AppLocalization.string("Sent") : AppLocalization.string("Reply to \(item.ref)…", table: .bots),
+                      text: $reply, axis: .vertical)
                 .scaledFont(.body)
                 .lineLimit(2...6)
                 .padding(.vertical, 6)
+                // Whose field it is, also while it reads Sent.
+                .accessibilityLabel(AppLocalization.string("Reply to \(item.ref)…", table: .bots))
             Button {
-                let text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+                let draft = reply
+                let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { return }
                 Task {
                     var sent = false
                     await appState.runOnWorkDashboard(farDashboardID) {
                         sent = await appState.actOnWorkstream(item, profile: profile, action: .send, text: text)
                     }
-                    if sent { reply = "" }
+                    if sent {
+                        // Words typed while it was on its way are the next reply.
+                        if reply == draft { reply = "" }
+                        confirmSent()
+                        if isShown {
+                            UIAccessibility.post(notification: .announcement,
+                                                 argument: "\(item.ref): \(AppLocalization.string("Sent"))")
+                        }
+                    }
                 }
             } label: {
-                Image(systemName: "arrow.up")
+                let isSent = showsSent && reply.isEmpty
+                Image(systemName: isSent ? "checkmark" : "arrow.up")
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Color.black.opacity(0.85))
+                    .foregroundStyle(isSent ? Color.white : Color.black.opacity(0.85))
                     .frame(width: 32, height: 32)
-                    .background(Circle().fill(Color.conduitAccent))
+                    .background(Circle().fill(isSent ? Color.green : Color.conduitAccent))
             }
             .buttonStyle(.plain)
             .padding(.bottom, 4)
@@ -1762,6 +1848,8 @@ private struct BotWorkRow: View {
                       || reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityLabel(AppLocalization.string("Send to \(item.ref)", table: .bots))
         }
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
         .padding(.leading, 14)
         .padding(.trailing, 6)
         .padding(.vertical, 4)
@@ -1889,7 +1977,7 @@ struct BotWorkHeader: View {
 
     var body: some View {
         if appState.chatBotChatProfile != nil {
-            // Its work shows under the title.
+            // Its work shows in the bar over the composer.
             EmptyView()
         } else if let workstream = appState.activeWorkstream {
             // One bar per workstream: another's refusal never shows on it.
@@ -1943,6 +2031,8 @@ struct WorkstreamBriefCard: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     /// The row's key in `disclosure`, so a rebuilt row stays open.
     let disclosureID: String
+    /// The message it's in, where a row draws several cards.
+    var rowID: String?
     @Environment(\.chatRowDisclosure) private var disclosure
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Nil until tapped here: a rebuilt row takes what the reader chose
@@ -1958,12 +2048,14 @@ struct WorkstreamBriefCard: View {
             Haptics.selection()
             let opens = !expanded
             // Tells the scroller first, as every row that opens does.
-            disclosure?.willToggle(disclosureID, to: opens)
+            disclosure?.willToggle(disclosureID, row: rowID, to: opens)
             withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) { tapped = opens }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(brief.isFollowUp
+                    Text(brief.isAnswer
+                         ? AppLocalization.string("\(brief.bot) answered", table: .bots)
+                         : brief.isFollowUp
                          ? AppLocalization.string("\(brief.bot) passes on", table: .bots)
                          : AppLocalization.string("Brief from \(brief.bot)", table: .bots))
                         .scaledFont(.caption.weight(.bold))
@@ -2076,6 +2168,8 @@ struct BotWorkLinkCard: View {
     @ObservedObject var work: BotWorkStore
     let link: BotWorkLinks.Link
     let profile: String
+    /// False in a chat kept beside the open one, where the card only reads.
+    var opens = true
     let open: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.v2Shell) private var shell
@@ -2086,47 +2180,55 @@ struct BotWorkLinkCard: View {
     }
 
     var body: some View {
-        Button(action: open) {
-            HStack(spacing: 12) {
-                let item = item
-                Group {
-                    if let item, BotWorkLook.drawsOrb(item) {
-                        ConduitOrb(state: .working, displaySize: 18, moving: shell.isTabActive)
-                    } else {
-                        Image(systemName: item.map(BotWorkLook.symbol) ?? "arrow.triangle.branch")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(item.map(BotWorkLook.tint) ?? .conduitAccent)
-                    }
-                }
-                .frame(width: 30, height: 30)
-                .background((item.map(BotWorkLook.tint) ?? .conduitAccent).opacity(0.16), in: Circle())
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(verbatim: link.ref)
-                            .scaledFont(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        Text(item?.shownTitle ?? AppLocalization.string("Open \(link.ref)’s chat", table: .bots))
-                            .scaledFont(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                    }
-                    WorkStartStatusLine(work: work, profile: profile, ref: link.ref)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
+        Group {
+            if opens {
+                Button(action: open) { card }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(AppLocalization.string("Open \(link.ref)’s chat", table: .bots))
+            } else {
+                card.accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.primary.opacity(0.06)))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(AppLocalization.string("Open \(link.ref)’s chat", table: .bots))
         .accessibilityIdentifier("botWork.link.\(link.ref)")
+    }
+
+    private var card: some View {
+        HStack(spacing: 12) {
+            let item = item
+            Group {
+                if let item, BotWorkLook.drawsOrb(item) {
+                    ConduitOrb(state: .working, displaySize: 18, moving: shell.isTabActive)
+                } else {
+                    Image(systemName: item.map(BotWorkLook.symbol) ?? "arrow.triangle.branch")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(item.map(BotWorkLook.tint) ?? .conduitAccent)
+                }
+            }
+            .frame(width: 30, height: 30)
+            .background((item.map(BotWorkLook.tint) ?? .conduitAccent).opacity(0.16), in: Circle())
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: link.ref)
+                        .scaledFont(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    Text(item?.shownTitle ?? AppLocalization.string("Open \(link.ref)’s chat", table: .bots))
+                        .scaledFont(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                }
+                WorkStartStatusLine(work: work, profile: profile, ref: link.ref)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -2179,7 +2281,7 @@ private struct WorkstreamApprovalBox: View {
                     if approval.isApprovable {
                         answerButton(approval, AppLocalization.string("Approve"), approve: true)
                     }
-                    answerButton(approval, AppLocalization.string("Deny", table: .bots), approve: false)
+                    answerButton(approval, AppLocalization.string("Deny"), approve: false)
                 }
                 .disabled(isActing || !targetIsConnected)
             }

@@ -83,6 +83,8 @@ extension AppState {
         controller.keepLedgers(dashboardIDs: Set(savedDashboardRegistry.dashboards.map(\.id.uuidString)))
 
         let profile = activeProfile
+        let owedDashboard = activeDashboardID
+        let owed = owedSyncedKeys(owedDashboard)
         let path = DashboardPath.withProfile(SyncedPreferencesEngine.path, profile: profile)
         // Another host or profile by the time an answer comes: its values
         // aren't this one's.
@@ -122,9 +124,20 @@ extension AppState {
             let before = SyncedPreferencesEngine.snapshot(slots)
             var changes = SyncedPreferencesEngine.changes(slots: slots, ledger: ledger, host: host, start: start)
             if sendsUnsentCategories { changes[ChatCategories.syncKey] = chatCategories.value ?? NSNull() }
+            // Changed here while this dashboard was off screen: sent over the
+            // host's copy on a first sync too (a later one already sends
+            // what differs from its ledger).
+            if ledger == nil, start == .useHost {
+                for slot in slots where owed.contains(slot.key) && changes[slot.key] == nil {
+                    changes[slot.key] = slot.read() ?? NSNull()
+                }
+            }
             // A value held back during a call isn't owed here: syncWhenReleased
             // brings it once the call ends.
-            if onlyIfChanged, ledger != nil, changes.isEmpty { return }
+            if onlyIfChanged, ledger != nil, changes.isEmpty {
+                if isCurrent() { await syncSharedChats() }
+                return
+            }
             controller.status = .syncing
             // Sent even with nothing to upload: the answer is the host's
             // current set, which is what gets applied.
@@ -143,6 +156,7 @@ extension AppState {
                 slots: slots, uploaded: Set(changes.keys), ledger: ledger, before: before
             )
             controller.setLedger(entry, for: scope)
+            clearSyncedKeysOwed(owed, dashboardID: owedDashboard)
             noteScreenChatCategoriesSynced(host: values, sentUnsent: sendsUnsentCategories, profile: profile)
             if !(entry.held?.isEmpty ?? true) {
                 controller.syncWhenReleased(isHeld: { [weak self] in self?.holdsSyncedVoicePreferences ?? false }) { [weak self] in
@@ -150,6 +164,8 @@ extension AppState {
                 }
             }
             controller.status = .synced(entry.syncedAt ?? Date())
+            // Drafts and stars share the plugin connection after preferences.
+            if isCurrent() { await syncSharedChats() }
         } catch {
             guard isCurrent() else { return }
             controller.status = .failed(UserFacingError.message(for: error))
@@ -165,6 +181,7 @@ extension AppState {
             .defaults("app.chat_text_size", ChatTypography.preferenceKey, .int, in: defaults),
             .defaults("app.chat_font_style", ChatTypography.fontStylePreferenceKey, .string, in: defaults),
             .defaults("app.haptics", Haptics.preferenceKey, .bool, in: defaults),
+            .defaults("app.tool_step_haptics", Haptics.toolStepsPreferenceKey, .bool, in: defaults),
             .defaults("app.return_key_sends", ComposerReturnKey.preferenceKey, .bool, in: defaults),
             .defaults("app.stop_at_reply_start", ChatReplyStartPreference.key, .bool, in: defaults),
             .defaults("app.main_button_new_chat", V2MainButtonPreference.key, .bool, in: defaults),
@@ -177,7 +194,8 @@ extension AppState {
             .defaults("app.live_activities", LiveTurnActivities.enabledDefaultsKey, .bool, in: defaults),
             .defaults("dictation.engine", DictationEngine.preferenceKey, .string, in: defaults),
             .defaults("voice_message.engine", VoiceMessageEngine.preferenceKey, .string, in: defaults),
-            .defaults("dictation.custom_words", DictationCustomWords.preferenceKey, .strings, in: defaults),
+            // Custom words and corrections are kept by the plugin itself, one
+            // list per Hermes (DictationVocabularyStore, issue 4858).
             .defaults("voice.read_aloud_speed", ReadAloudSpeed.preferenceKey, .double, in: defaults),
             .defaults("voice.read_replies_aloud", ReadRepliesAloud.preferenceKey, .bool, in: defaults),
             .defaults("voice.keep_screen_awake", VoiceScreenAwake.preferenceKey, .bool, in: defaults),

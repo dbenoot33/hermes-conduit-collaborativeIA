@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Observation
 import SwiftUI
@@ -433,12 +434,26 @@ final class KanbanStore {
         )
     }
 
+    /// A video or sound attachment playing as it arrives; nil when it
+    /// doesn't stream (the caller downloads it).
+    func streamAttachment(_ attachment: KanbanAttachment) async -> AVURLAsset? {
+        guard let service else { return nil }
+        return try? await service.streamAttachment(attachment, board: loadedBoardSlug ?? effectiveBoardSlug)
+    }
+
     /// Provider/model roster for the per-task override picker. Read-only
     /// auxiliary data: failures are surfaced to the caller (the picker falls
     /// back to free-text entry) but never touch board state.
     func fetchModelOptions() async throws -> [KanbanModelProviderOption] {
         guard let service else { throw KanbanServiceError.invalidResponse(AppLocalization.string("Kanban is not connected.", table: .tasks)) }
         return try await service.fetchModelOptions()
+    }
+
+    /// The models of the profile that runs a task, for the reasoning levels
+    /// each takes; none when they can't be read, and the picker then offers
+    /// every level.
+    func modelProviders(of profile: String) async -> [ProviderInfo] {
+        (try? await service?.fetchModelProviders(profile: profile)) ?? []
     }
 
     /// The roster the override picker listed last time on this dashboard,

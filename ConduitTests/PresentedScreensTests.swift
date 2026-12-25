@@ -450,7 +450,7 @@ extension AppStateVoiceCapabilityTests {
             sent = body
             return ["ok": true, "prompts": []]
         }
-        XCTAssertEqual(sent["features"] as? [String], ["maps-navigate", "show-cards", "chat-cards", "info-cards", "media-cards", "live-cards", "text-drafts", "email-texts", "board-cards", "room-boards", "diff-cards", "composed-cards", "review-cards", "room-asks", "link-asks", "room-work", "pulse-looks", "pulse-more-shapes", "placed-boards", "reply-html", "pc-asks", "pulse-added"])
+        XCTAssertEqual(sent["features"] as? [String], ["maps-navigate", "show-cards", "chat-cards", "info-cards", "media-cards", "live-cards", "text-drafts", "email-texts", "board-cards", "room-boards", "diff-cards", "composed-cards", "review-cards", "room-asks", "link-asks", "room-work", "pulse-looks", "pulse-more-shapes", "placed-boards", "reply-html", "pc-asks", "run-asks", "pulse-added", "local-card-media", "live-card-frames", "pulse-prep", "card-code", "ui-cards", "card-pictures", "card-data", "card-pages", "card-charts"])
     }
 
     func testRunWorksAskIsARoomsAskToStartWork() throws {
@@ -735,6 +735,90 @@ extension AppStateVoiceCapabilityTests {
         XCTAssertTrue(PresentedScreensSync.features.contains("pc-asks"))
     }
 
+    /// notifier#1748: Run on this computer's ask, kept by Conduit for
+    /// desktop, is answered here as on the computer: Allow Once goes as a
+    /// confirm for that one action, and only on that ask.
+    func testRunOnThisComputersAskTakesAllowOnceAndOnlyItDoes() async throws {
+        let suite = "present-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sync = PresentedScreensSync(defaults: defaults)
+        var bodies: [[String: Any]] = []
+        let listed: [[String: Any]] = [
+            ["id": "run-1", "title": "Allow Atlas to work on Asuka?", "action_label": "Allow",
+             "pc": ["computer": "asuka-1", "name": "Asuka", "bot": "Atlas", "kind": "run"]],
+            ["id": "pc-1", "title": "Allow Atlas to control Asuka?", "action_label": "Allow",
+             "pc": ["computer": "asuka-1", "name": "Asuka", "bot": "Atlas"]],
+        ]
+        let exchange: PresentedScreensSync.Request = { _, body in
+            bodies.append(body)
+            return ["ok": true, "prompts": bodies.count == 1 ? listed : []]
+        }
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        let run = try XCTUnwrap(sync.prompts.first { $0.id == "run-1" })
+        let control = try XCTUnwrap(sync.prompts.first { $0.id == "pc-1" })
+        XCTAssertEqual(run.computer, PresentedComputer(id: "asuka-1", name: "Asuka", bot: "Atlas", run: true))
+        XCTAssertEqual(control.computer?.run, false)
+        // Control from Hermes has no Allow Once: it stays waiting.
+        sync.answer(control, outcome: .allowOnce, via: .tap)
+        XCTAssertTrue(sync.prompts.contains { $0.id == "pc-1" })
+        sync.answer(run, outcome: .allowOnce, via: .tap)
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        let results = try XCTUnwrap(bodies.last?["results"] as? [[String: Any]])
+        let sent = try XCTUnwrap(results.first { $0["id"] as? String == "run-1" })
+        XCTAssertEqual(sent["outcome"] as? String, "confirmed")
+        XCTAssertEqual(sent["scope"] as? String, "once")
+        XCTAssertNil(results.first { $0["id"] as? String == "pc-1" })
+        XCTAssertTrue(PresentedScreensSync.features.contains("run-asks"))
+    }
+
+    /// #5338 review: a spoken yes to Run on this computer's ask is Allow
+    /// Once, never the chat-wide Allow the button names.
+    func testASpokenYesToRunOnThisComputerAllowsOnlyThatAction() async throws {
+        let suite = "present-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sync = PresentedScreensSync(defaults: defaults)
+        var bodies: [[String: Any]] = []
+        let exchange: PresentedScreensSync.Request = { _, body in
+            bodies.append(body)
+            return ["ok": true, "prompts": bodies.count == 1 ? [[
+                "id": "run-2", "title": "Allow Atlas to work on Asuka?", "action_label": "Allow",
+                "pc": ["computer": "asuka-1", "name": "Asuka", "bot": "Atlas", "kind": "run"],
+            ]] : []]
+        }
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        // The call is told a yes allows this one action.
+        XCTAssertEqual(PresentVoiceTool.describe(try XCTUnwrap(sync.prompts.first))["action"] as? String, "Allow Once")
+        sync.answer(try XCTUnwrap(sync.prompts.first), outcome: .confirmed, via: .voice)
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        let sent = try XCTUnwrap((bodies.last?["results"] as? [[String: Any]])?.first)
+        XCTAssertEqual(sent["outcome"] as? String, "confirmed")
+        XCTAssertEqual(sent["scope"] as? String, "once")
+        XCTAssertEqual(sent["via"] as? String, "voice")
+    }
+
+    func testATapOnRunOnThisComputersPrimaryAllowsTheChat() async throws {
+        let suite = "present-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sync = PresentedScreensSync(defaults: defaults)
+        var bodies: [[String: Any]] = []
+        let exchange: PresentedScreensSync.Request = { _, body in
+            bodies.append(body)
+            return ["ok": true, "prompts": bodies.count == 1 ? [[
+                "id": "run-3", "title": "Allow Atlas to work on Asuka?", "action_label": "Allow",
+                "pc": ["computer": "asuka-1", "name": "Asuka", "bot": "Atlas", "kind": "run"],
+            ]] : []]
+        }
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        sync.answer(try XCTUnwrap(sync.prompts.first), outcome: .confirmed, via: .tap)
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange)
+        let sent = try XCTUnwrap((bodies.last?["results"] as? [[String: Any]])?.first)
+        XCTAssertEqual(sent["outcome"] as? String, "confirmed")
+        XCTAssertNil(sent["scope"])
+    }
+
     func testTheOpenChatsComputerIsFoundByAnyIdItGoesBy() {
         let list = PcControlling.all(response: ["controlling": [
             ["computer": "asuka-1", "name": "Asuka", "session": "durable-1", "chat": "Tidy", "used": 1],
@@ -841,6 +925,66 @@ extension AppStateVoiceCapabilityTests {
                         request: exchange("code"))
         XCTAssertEqual(sent["code"]?.first?["id"] as? String, "b1")
         XCTAssertEqual(sent["code"]?.first?["outcome"] as? String, "confirmed")
+    }
+
+    /// #4551's gap: another combined dashboard's confirmations, exchanged
+    /// through its kept connection, show beside the screen's, marked with
+    /// it; its answer goes back to it alone; its cards are never handed on;
+    /// a call never hears it; and it goes once that dashboard isn't kept.
+    func testAnotherCombinedDashboardsConfirmationsShowBesideTheScreensAndGoBackToIt() async throws {
+        let suite = "present-tests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let sync = PresentedScreensSync(defaults: defaults)
+        var handed: [String] = []
+        sync.onCards = { cards in handed += cards.map(\.id) }
+        let far = UUID()
+        var listed: [String: [[String: Any]]] = [
+            "host": [["id": "a1", "title": "Send to Mei?", "action_label": "Send"]],
+            far.uuidString: [["id": "a1", "title": "Book the table?", "action_label": "Book"]],
+        ]
+        var sent: [String: [[String: Any]]] = [:]
+        func exchange(_ dashboard: String) -> PresentedScreensSync.Request {
+            { _, body in
+                sent[dashboard] = body["results"] as? [[String: Any]] ?? []
+                return ["ok": true, "prompts": listed[dashboard] ?? [],
+                        "cards": [["id": "card-\(dashboard)", "title": "T", "markdown": "| a |"]]]
+            }
+        }
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange("host"))
+        await sync.sync(dashboard: far.uuidString, profile: "default", installationID: "i", far: far,
+                        request: exchange(far.uuidString))
+        XCTAssertEqual(sync.prompts.map(\.title), ["Send to Mei?", "Book the table?"], "the far one beside the screen's")
+        XCTAssertEqual(sync.prompts.map(\.farDashboard), [nil, far])
+        XCTAssertFalse(sync.prompts[0].isSame(as: sync.prompts[1]), "the same id on another dashboard is another")
+        XCTAssertNotEqual(sync.prompts[0].panelKey, sync.prompts[1].panelKey)
+        XCTAssertEqual(sync.prompts(from: "default").map(\.title), ["Send to Mei?"], "a call hears only the screen's")
+
+        // The screen's next exchange leaves the far one alone, and its cards
+        // were never handed on.
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange("host"))
+        XCTAssertEqual(sync.prompts.count, 2)
+        XCTAssertFalse(handed.contains("card-\(far.uuidString)"))
+
+        // A tap on the far one goes back to its own dashboard.
+        let farPrompt = try XCTUnwrap(sync.prompts.last)
+        sync.answer(farPrompt, outcome: .confirmed, via: .tap)
+        XCTAssertEqual(sync.prompts.map(\.title), ["Send to Mei?"])
+        await sync.sync(dashboard: "host", profile: "default", installationID: "i", request: exchange("host"))
+        XCTAssertEqual(sent["host"]?.count, 0, "not the screen's")
+        listed[far.uuidString] = []
+        await sync.sync(dashboard: far.uuidString, profile: "default", installationID: "i", far: far,
+                        request: exchange(far.uuidString))
+        XCTAssertEqual(sent[far.uuidString]?.first?["id"] as? String, "a1")
+        XCTAssertEqual(sent[far.uuidString]?.first?["outcome"] as? String, "confirmed")
+
+        // Let go: its confirmations go, the screen's stay.
+        listed[far.uuidString] = [["id": "a2", "title": "Again?", "action_label": "Go"]]
+        await sync.sync(dashboard: far.uuidString, profile: "default", installationID: "i", far: far,
+                        request: exchange(far.uuidString))
+        XCTAssertEqual(sync.prompts.count, 2)
+        sync.forget(farDashboardsOtherThan: [])
+        XCTAssertEqual(sync.prompts.map(\.title), ["Send to Mei?"])
     }
 
     /// Profiles' exchanges run side by side (issue 4579): two in flight at
@@ -1045,6 +1189,45 @@ extension AppStateVoiceCapabilityTests {
         XCTAssertEqual(state.answerPresentedConfirmBySpeech(front, outcome: .declined, turnEntries: [UUID()]), false)
     }
 
+    /// A confirmation already on screen as a call begins is told to its
+    /// model as the call starts, so a yes doesn't answer a panel the model
+    /// never named (issue 4682): GPT-Live, which answers from the user's
+    /// words, has it in its briefing, before its opening; the other live
+    /// modes get the note a panel shown during the call gets. Another bot's
+    /// waits on its panel for a tap and isn't told.
+    func testConfirmationsWaitingFromBeforeTheCallAreToldAsItStarts() async {
+        let state = AppState(defaults: makeScratchDefaults("PresentedScreensBeforeCall"), loadSavedConnection: false)
+        state.activeProfile = "default"
+        for (profile, title) in [("code", "Their draft?"), ("default", "Delete the draft?")] {
+            await state.presentedScreens.sync(dashboard: "host", profile: profile, installationID: "i",
+                                              takesCards: { false }) { _, _ in
+                ["ok": true, "prompts": [["id": "x", "title": title, "action_label": "Delete"]]]
+            }
+        }
+        let supervisor = state.voiceBackgroundJobSupervisor
+        func told() -> [String] { supervisor.pendingChatContext.filter { $0.contains("confirmation on the user's screen") } }
+
+        supervisor.hostToolsMode = .gptLive
+        supervisor.hostTools = [PresentVoiceTool.tool]
+        let gptWatch = state.watchPresentedConfirms(for: .gptLive)
+        XCTAssertTrue(told().isEmpty, "GPT-Live has them in its briefing, not at its first pause")
+        let briefing = state.gptLiveBriefing()
+        XCTAssertTrue(briefing.contains("Delete the draft?"))
+        XCTAssertTrue(briefing.contains("Conduit hears their answer"), "GPT-Live's own wording")
+        XCTAssertFalse(briefing.contains("Their draft?"))
+        gptWatch.cancel()
+        supervisor.hostTools = []
+        XCTAssertEqual(state.livePresentedConfirmsInstructions(mode: .gptLive), "", "a call that takes no confirmations")
+
+        supervisor.hostToolsMode = .geminiLive
+        let watch = state.watchPresentedConfirms(for: .geminiLive)
+        defer { watch.cancel() }
+        XCTAssertEqual(told().count, 1)
+        XCTAssertTrue(told().first?.contains("Delete the draft?") == true)
+        XCTAssertTrue(told().first?.contains("with confirm or decline and its id") == true)
+        XCTAssertFalse(told().contains { $0.contains("Their draft?") })
+    }
+
     /// A call running on another dashboard hears, lists and answers none of
     /// the one on screen's confirmations, even of a profile named the same.
     func testACallOnAnotherDashboardTakesNoneOfThisOnesConfirmations() async {
@@ -1164,8 +1347,7 @@ extension AppStateVoiceCapabilityTests {
 
     func testNoProfilesExchangeStartsAfterThePushWakesDeadline() async throws {
         let (appState, held) = try presentedScheduleApp(profiles: ["default", "a", "b", "c", "d", "e"])
-        // Past the cookie lookups' worst case (2 s each, the first alone,
-        // then four at once), so all five start before it.
+        // Long enough that all five start before it, on a loaded runner too.
         let deadline = Date().addingTimeInterval(8)
         let sweep = Task { await appState.syncPresentedScreens(everyProfile: true, deadline: deadline) }
         try await held.waitForRequests(1)

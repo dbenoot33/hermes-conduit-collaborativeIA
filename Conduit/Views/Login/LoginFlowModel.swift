@@ -94,6 +94,9 @@ struct LoginSeed: Identifiable {
     /// Hermes' session token a computer sent (ComputerSignIn.swift), for the
     /// session token's form.
     var sessionToken: String? = nil
+    /// A sign-in code's name for its dashboard (DashboardConnectLink.name),
+    /// which a dashboard the sign-in saves takes.
+    var name: String? = nil
 
     /// Nothing filled in.
     static var blank: LoginSeed {
@@ -223,6 +226,12 @@ final class LoginFlowModel {
     private(set) var seededSessionToken: String? = nil
     /// The address the session token came with: the token goes to no other.
     @ObservationIgnored private var seededSessionTokenOrigin: String? = nil
+    /// A sign-in code's name and the address it came with (seededName(for:)).
+    @ObservationIgnored private var seededName: String? = nil
+    @ObservationIgnored private var seededNameOrigin: String? = nil
+    /// The dashboards saved when the code was filled in, which keep their
+    /// names whatever the code calls them.
+    @ObservationIgnored private var dashboardsSavedBeforeSeed: Set<UUID> = []
     private static let logger = Logger(subsystem: "com.milim.relay", category: "login")
 
     // The address step. An edit makes any answer still on its way for the
@@ -273,7 +282,11 @@ final class LoginFlowModel {
     var connectionRepairContext: ConnectionRepairContext?
     var extraHeadersRequest: LoginExtraHeadersRequest?
     var extraHeadersRevision = 0
+    /// The client certificate's sheet, for the address typed (ClientCertificates.swift).
+    var clientCertificateRequest: LoginExtraHeadersRequest?
     var showsScanner = false
+    /// The Hermes Cloud agent list, from the address step.
+    var showsHermesCloud = false
     /// Diagnostics & logs, from the sign-in screen's footer.
     var showsDiagnostics = false
     /// A scanned sign-in code, asked about in its own sheet.
@@ -291,6 +304,9 @@ final class LoginFlowModel {
     /// Where the running action's failures belong, also for the ones AppState
     /// hands over after the session starts.
     @ObservationIgnored private var runningPlace: LoginFailurePlace?
+    /// The Hermes Cloud agent picked in its sheet, connected once the sheet
+    /// has closed.
+    @ObservationIgnored private var pickedCloudAddress: String?
     /// What the scanner read, handled once its sheet has closed.
     @ObservationIgnored private var scanResult: DashboardConnectLink.Scan?
     /// The flow signs in from a sign-in code: its retry signs in again
@@ -380,6 +396,10 @@ final class LoginFlowModel {
         password = seed.password
         seededSessionToken = seed.sessionToken
         seededSessionTokenOrigin = seed.sessionToken == nil ? nil : seed.address
+        seededName = seed.name
+        seededNameOrigin = seed.name == nil ? nil : seed.address
+        // Only a dashboard saved after this takes the code's name.
+        dashboardsSavedBeforeSeed = Set(appState?.savedDashboardRegistry.dashboards.map(\.id) ?? [])
         prefilledUsername = nil
         clearFailure()
     }
@@ -394,6 +414,10 @@ final class LoginFlowModel {
         let handoff = LoginCloudflareHandoff.apply(result, to: oldAddress, keeping: cloudflareState)
         let leavesTheCodesDashboard = signsInFromLink
             && !LoginCloudflareHandoff.sameOrigin(oldAddress, handoff.serverURL)
+        // Still the code's flow: what was saved before the code stays the
+        // line, not what an attempt since saved.
+        let savedBeforeSeed = dashboardsSavedBeforeSeed
+        defer { dashboardsSavedBeforeSeed = savedBeforeSeed }
         apply(LoginSeed(
             address: handoff.serverURL,
             username: leavesTheCodesDashboard ? "" : handoff.username,
@@ -401,8 +425,33 @@ final class LoginFlowModel {
             cloudflare: handoff.cloudflare,
             // A computer-sent session token stays with the dashboard it came
             // with, whatever was edited since.
-            sessionToken: seededSessionToken(for: handoff.serverURL)
+            sessionToken: seededSessionToken(for: handoff.serverURL),
+            name: seededName(for: handoff.serverURL)
         ))
+    }
+
+    /// The sign-in code's name, when `baseURL` is the code's own dashboard
+    /// by either scheme, as the saved dashboards count a host that changed
+    /// scheme: a name never follows the address elsewhere.
+    func seededName(for baseURL: String) -> String? {
+        guard let name = seededName, let origin = seededNameOrigin else { return nil }
+        func withoutScheme(_ typed: String) -> Set<String> {
+            Set(LoginAddress.candidates(typed).compactMap { candidate in
+                (try? ConnectionURLPolicy.normalizedBaseURL(candidate))?
+                    .split(separator: "://", maxSplits: 1).last.map(String.init)
+            })
+        }
+        return withoutScheme(origin).isDisjoint(with: withoutScheme(baseURL)) ? nil : name
+    }
+
+    /// A sign-in that worked names the dashboard it saved after the code's
+    /// name, and only that one: a dashboard saved before the code opened
+    /// (by either scheme, or one the person renamed) keeps its name.
+    func nameSavedDashboardFromCode(at baseURL: String) {
+        guard let appState, let name = seededName(for: baseURL),
+              let id = appState.resolveDashboardID(forURL: baseURL, registerIfMissing: false),
+              !dashboardsSavedBeforeSeed.contains(id) else { return }
+        appState.nameDashboardFromSignInCode(id, name)
     }
 
     /// The computer-sent session token, when `baseURL` is the dashboard it
@@ -717,7 +766,7 @@ final class LoginFlowModel {
                 if let cloudflare = target.cloudflare {
                     KeychainHelper.saveCloudflareAccess(cloudflare, origin: target.baseURL, dashboardID: dashboardID)
                 } else {
-                    KeychainHelper.clearCloudflareAccess(dashboardID: dashboardID)
+                    appState.clearCloudflareAccess(dashboardID: dashboardID)
                 }
                 appState.rememberDashboardUsername(username, dashboardID: dashboardID)
                 authenticated.commitCookies(dashboardID: dashboardID)
@@ -778,6 +827,22 @@ final class LoginFlowModel {
 
     /// Handles the scan once the scanner has closed: a sign-in code opens
     /// its own sheet, which can't show over the scanner's.
+    /// A Hermes Cloud agent was picked: its address is connected once the
+    /// sheet has closed, where the dashboard's sign-in (the portal's grant
+    /// for that agent, NativeOAuthSignInSheet) can present.
+    func pickedHermesCloudAgent(at url: String) {
+        pickedCloudAddress = url
+        showsHermesCloud = false
+    }
+
+    func hermesCloudDismissed() {
+        guard let url = pickedCloudAddress else { return }
+        pickedCloudAddress = nil
+        address = url
+        clearFailure()
+        Task { await continueFromAddress() }
+    }
+
     func scannerDismissed() {
         guard let result = scanResult else { return }
         scanResult = nil
@@ -889,6 +954,7 @@ final class LoginFlowModel {
 
     /// A sign-in finished: its dashboard stays whatever happens to the sheet.
     private func finishSignIn(at baseURL: String) {
+        nameSavedDashboardFromCode(at: baseURL)
         if let appState, let id = appState.resolveDashboardID(forURL: baseURL, registerIfMissing: false) {
             unfinishedAddresses = unfinishedAddresses.filter {
                 appState.resolveDashboardID(forURL: $0, registerIfMissing: false) != id
@@ -935,7 +1001,7 @@ final class LoginFlowModel {
             return
         }
         if request.cloudflare == nil {
-            KeychainHelper.clearCloudflareAccess(dashboardID: request.dashboardID)
+            appState.clearCloudflareAccess(dashboardID: request.dashboardID)
         }
         finishSignIn(at: request.baseURL)
     }

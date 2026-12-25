@@ -3,6 +3,51 @@ import XCTest
 
 @MainActor
 final class MessageNormalizerTests: XCTestCase {
+    func testHistoryCommentaryIsReadableButDoesNotSettleOrConsumeAnAnswer() throws {
+        let prompt = ChatMessage(id: "u", role: .user, content: "Look", timestamp: "1", rowId: 41)
+        let note = try XCTUnwrap(MessageNormalizer.normalizeMessages([
+            .object(["role": .string("assistant"), "content": .string(""),
+                     "display_commentary": .array([.string("Checking")])])
+        ]).first)
+        let shown = [prompt, note]
+        XCTAssertEqual(AppState.latestReplyMessage(in: shown), note)
+        let read = VoiceThreadReplyRead.commentary(note.content, partial: false)
+        XCTAssertEqual(read.text, "Checking")
+        XCTAssertEqual(read.settled, .noReply)
+        XCTAssertEqual(VoiceThreadReplyRead.commentary(note.content, partial: true).settled, .failed)
+        XCTAssertEqual(AppState.liveVoiceUnansweredPrompt(in: shown), prompt)
+        XCTAssertTrue(AppState.savedRowsEndMidTurn(shown))
+        XCTAssertEqual(AppState.storedMessageStartingTurn(shown), prompt)
+        var local = prompt
+        local.rowId = nil
+        XCTAssertEqual(AppState.placeMessageOfTurnElsewhere(prompt, in: [local.withID("local-u"), note], after: nil), .adopt(0))
+        XCTAssertNil(AppState.retryableReplyID(in: shown))
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText("Checking now", after: shown), "Checking now")
+        let answer = ChatMessage(id: "a", role: .assistant, content: "Checking", timestamp: "2")
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText("Checking now", after: shown + [answer]), "now")
+        // The saved row leaves off a silence marker the streamed text still opens with.
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText("[SILENT] Checking now", after: shown + [answer]), "now")
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText("[SILENT] Checking now", after: shown), "Checking now")
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText("[SILENT]", after: shown), "")
+        let second = ChatMessage(id: "b", role: .assistant, content: "The logs are clean.", timestamp: "3")
+        XCTAssertEqual(AppState.unpersistedInflightAssistantText(
+            "[SILENT] Checking[SILENT] The logs are clean.[SILENT] Now the tests", after: shown + [answer, second]), "Now the tests")
+        let pin = PinnedReply(sessionID: "chat", message: answer, chatTitle: "Test")
+        XCTAssertTrue(PinnedReplies.resolved([pin], in: shown).isEmpty)
+        XCTAssertEqual(PinnedReplies.resolved([pin], in: shown + [answer])[pin.id], answer.id)
+    }
+
+    func testHistoryCommentaryDoesNotCollectPicturesOrFoldAsATeammateReply() {
+        let delivery = ChatMessage(id: "u", role: .user, content: "Message from 🤖 Atlas (@atlas): hi", timestamp: "1")
+        let answer = ChatMessage(id: "a", role: .assistant, content: "![img](https://example.com/a.png)", timestamp: "2")
+        var note = answer.withID("note")
+        note.historyCommentary = .init(sourceRowId: 42)
+        XCTAssertNil(BotTeammateMessages.runningReplyID(in: [delivery, note]))
+        XCTAssertEqual(BotTeammateMessages.teammateReplies(in: [delivery, note, answer]), [answer.id: "Atlas"])
+        XCTAssertTrue(ChatImageGallery.items(in: [note], resolver: nil).isEmpty)
+        XCTAssertEqual(ChatImageGallery.items(in: [answer], resolver: nil).count, 1)
+    }
+
     func testHistoryCommentaryProjectionPreservesOrderToolsAndFinal() {
         let messages = MessageNormalizer.normalizeMessages([
             .object([
@@ -10,6 +55,7 @@ final class MessageNormalizerTests: XCTestCase {
                 "reasoning": .string("private\nChecking\nReading"),
                 "display_reasoning": .string("private"),
                 "display_commentary": .array([.string("Checking"), .string("Reading")]),
+                "_turnDuration": .number(72),
                 "codex_message_items": .array([.object(["text": .string("secret sidecar")])]),
                 "tool_calls": .array([.object(["id": .string("call-1"), "name": .string("search")])])
             ]),
@@ -18,8 +64,60 @@ final class MessageNormalizerTests: XCTestCase {
         XCTAssertEqual(messages.map(\.role), [.reasoning, .assistant, .assistant, .assistant, .tool])
         XCTAssertEqual(messages.map(\.content), ["private", "Checking", "Reading", "Final answer", ""])
         XCTAssertEqual(messages.map(\.id), ["a-reasoning", "a-commentary-0", "a-commentary-1", "a", "a-tool-0"])
+        XCTAssertEqual(messages.map(\.turnDuration), [nil, 72, 72, 72, nil])
         XCTAssertEqual(messages.last?.tool?.id, "call-1")
         XCTAssertEqual(messages.last?.tool?.output, "result")
+    }
+
+    func testHistoryCarrierKeepsTurnDurationWhenItsEmptyBaseIsOmitted() throws {
+        let reasoningOnly = MessageNormalizer.normalizeMessages([
+            .object([
+                "id": .string("r"), "role": .string("assistant"), "content": .string(""),
+                "reasoning": .string("private"), "display_reasoning": .string("private"),
+                "display_commentary": .array([]), "_turnDuration": .number(72)
+            ])
+        ])
+        XCTAssertEqual(reasoningOnly.map(\.role), [.reasoning])
+        XCTAssertEqual(reasoningOnly.first?.turnDuration, 72)
+
+        let toolsOnly = MessageNormalizer.normalizeMessages([
+            .object([
+                "id": .string("t"), "role": .string("assistant"), "content": .string(""),
+                "tool_calls": .array([.object(["id": .string("call-1"), "name": .string("search")])]),
+                "_turnDuration": .number(72)
+            ])
+        ])
+        XCTAssertEqual(toolsOnly.map(\.role), [.tool])
+        XCTAssertEqual(toolsOnly.first?.turnDuration, 72)
+    }
+
+    /// Fold progress notes finds the words said on the way to a tool, in the
+    /// history route's rows and a resume's compact ones; words before a
+    /// question are part of it.
+    func testWordsStoredWithTheirToolCallAreMarkedAsSaidOnTheWay() {
+        func said(_ tool: String) -> AnyCodable {
+            .object([
+                "id": .string("s-\(tool)"), "role": .string("assistant"), "content": .string("Looking now"),
+                "tool_calls": .array([.object(["id": .string("call-\(tool)"), "name": .string(tool)])])
+            ])
+        }
+        XCTAssertEqual(MessageNormalizer.normalizeMessages([said("search")]).map(\.aside), [.beforeTool, nil])
+        let compact = MessageNormalizer.normalizeMessages([
+            .object(["id": .string("a"), "role": .string("assistant"), "content": .string("Looking now")]),
+            .object(["id": .string("t"), "role": .string("tool"), "name": .string("search"), "context": .string("logs")]),
+            .object(["id": .string("b"), "role": .string("assistant"), "content": .string("Done")])
+        ])
+        XCTAssertEqual(compact.map(\.aside), [.beforeTool, nil, nil])
+    }
+
+    func testOfflineCacheRoundTripsTurnDurationAndAside() throws {
+        var note = ChatMessage(id: "n", role: .assistant, content: "Checking", timestamp: "1")
+        note.aside = .live
+        note.turnDuration = 72
+        let cached = try XCTUnwrap(OfflineCachedMessage(note))
+        let decoded = try JSONDecoder().decode(OfflineCachedMessage.self, from: JSONEncoder().encode(cached))
+        XCTAssertEqual(decoded.chatMessage.turnDuration, 72)
+        XCTAssertEqual(decoded.chatMessage.aside, .live)
     }
 
     func testHistoryEmptyAndMalformedProjectionsNeverFallBackOrPromoteSidecars() {
@@ -2183,6 +2281,108 @@ final class MessageNormalizerTests: XCTestCase {
         XCTAssertEqual(messages[0].rawContent, original)
         XCTAssertEqual(messages[0].attachments?.first?.name, "screenshot.png")
         XCTAssertEqual(messages[0].attachments?.first?.mimeType, "image/png")
+    }
+
+    /// Hermes 1.0.4 names a clip sent to a model that hears or watches it
+    /// (GPT-6.3 Astra) in a hint line, with a video's frames after it: the
+    /// bubble shows the words and the clips as sent files.
+    func testClipHintsBecomeAttachmentsAndAVideosFramesGo() {
+        let original = """
+        What happens here?
+        [Audio attached at: /root/.hermes/cache/images/clip_song.mp3 | 3.1s]
+        [Video attached at: /root/.hermes/cache/images/clip_walk.mov | 2m05s]
+        [Video frames from clip_walk.mov: 32 frames, every 3.9s]
+        [screenshot]
+        [screenshot]
+        [audio omitted: not kept in saved history]
+        """
+        let messages = MessageNormalizer.normalizeMessages([
+            .object([
+                "id": .number(62),
+                "role": .string("user"),
+                "content": .string(original)
+            ])
+        ])
+
+        XCTAssertEqual(messages.count, 1)
+        XCTAssertEqual(messages[0].content, "What happens here?")
+        XCTAssertEqual(messages[0].attachments?.map(\.name), ["clip_song.mp3", "clip_walk.mov"])
+        XCTAssertEqual(messages[0].attachments?.map(\.uri), [
+            "/root/.hermes/cache/images/clip_song.mp3", "/root/.hermes/cache/images/clip_walk.mov"
+        ])
+        XCTAssertEqual(messages[0].attachments?.last?.kind, .video)
+    }
+
+    /// Hermes stores the typed words and a clip-shaped line as separate text
+    /// parts: their boundary reaches the row, so the clip line reads as
+    /// Hermes' own and the message offers no Edit and resend (#4765).
+    @MainActor
+    func testSeparateClipTextPartKeepsItsBoundaryAndHidesEdit() throws {
+        let ordinary = MessageNormalizer.normalizeMessages([.object([
+            "role": .string("user"), "content": .array([.string("hel"), .string("lo")])
+        ])])
+        XCTAssertEqual(ordinary.first?.content, "hello")
+        let marker = MessageNormalizer.normalizeMessages([
+            .object([
+                "id": .number(71),
+                "role": .string("user"),
+                "content": .array([
+                    .object(["type": .string("text"), "text": .string("Lis")]),
+                    .object(["type": .string("text"), "text": .string("ten")]),
+                    .object(["type": .string("text"), "text": .string("[audio omitted: not kept in saved history]")])
+                ])
+            ])
+        ])
+        XCTAssertEqual(marker.count, 1)
+        let markerRow = try XCTUnwrap(marker.first)
+        XCTAssertEqual(markerRow.content, "Listen")
+        XCTAssertEqual(markerRow.rawContent, "Listen\n[audio omitted: not kept in saved history]")
+        XCTAssertNil(markerRow.attachments)
+        XCTAssertTrue(MessageNormalizer.holdsClipLines(markerRow.rawContent ?? markerRow.content))
+        XCTAssertFalse(UserMessageMoreMenu(message: markerRow).canEdit)
+
+        let clip = MessageNormalizer.normalizeMessages([
+            .object([
+                "id": .number(72),
+                "role": .string("user"),
+                "content": .array([
+                    .object(["type": .string("text"), "text": .string("What is this song?")]),
+                    .object(["type": .string("text"), "text": .string("[Audio attached at: /root/.hermes/media/song.mp3 | 0:42]")])
+                ])
+            ])
+        ])
+        XCTAssertEqual(clip.count, 1)
+        let clipRow = try XCTUnwrap(clip.first)
+        XCTAssertEqual(clipRow.content, "What is this song?")
+        XCTAssertEqual(clipRow.rawContent, "What is this song?\n[Audio attached at: /root/.hermes/media/song.mp3 | 0:42]")
+        XCTAssertEqual(clipRow.attachments?.map(\.uri), ["/root/.hermes/media/song.mp3"])
+        XCTAssertFalse(UserMessageMoreMenu(message: clipRow).canEdit)
+    }
+
+    func testMultipartVideoFramesAndMixedClipEdgesKeepOnlyTheWords() throws {
+        func prompt(_ parts: [String]) throws -> ChatMessage {
+            try XCTUnwrap(MessageNormalizer.normalizeMessages([.object([
+                "role": .string("user"), "content": .array(parts.map { .object(["type": .string("text"), "text": .string($0)]) })
+            ])]).first)
+        }
+        let marker = "[audio omitted: not kept in saved history]"
+        let video = try prompt(["Watch", "[Video attached at: /c/w.mov | 4s]", "[Video frames from /c/w.mov | 2 frames]",
+                                "[screenshot]", "[screenshot]", marker])
+        XCTAssertEqual(video.content, "Watch")
+        XCTAssertEqual(video.attachments?.map(\.uri), ["/c/w.mov"])
+        XCTAssertEqual(try prompt(["Hel", "lo\n\(marker)\nwor", "ld"]).content, "Hello\nworld")
+    }
+
+    func testClipOnlyTurnDropsHermesCaptionAndTextModeNote() {
+        let lifted = MessageNormalizer.liftClipHints(
+            "What's in this attachment?\n[The user attached an audio file at: /tmp/memo.m4a]",
+            messageId: "m"
+        )
+        XCTAssertEqual(lifted.content, "")
+        XCTAssertEqual(lifted.attachments.map(\.uri), ["/tmp/memo.m4a"])
+        let plain = MessageNormalizer.liftClipHints("Nothing attached at: all", messageId: "m")
+        XCTAssertEqual(plain.content, "Nothing attached at: all")
+        XCTAssertTrue(plain.attachments.isEmpty)
     }
 
     func testStagedFileReferenceBecomesADocumentAttachment() {

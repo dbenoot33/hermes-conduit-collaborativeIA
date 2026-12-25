@@ -52,6 +52,10 @@ struct BotWorkItem: Identifiable, Equatable {
     let ref: String
     let kind: Kind
     let status: String
+    // The runtime owns the assignment, not the composer. Its state can lag
+    // the socket by a refresh; it never creates or cancels a chat turn.
+    let assignmentState: String
+    let coordinatorRows: [Int: WorkstreamBrief.Receipt]
     let title: String
     let goal: String
     /// The workstream's own chat, by its stored id. Empty for an ask.
@@ -61,7 +65,14 @@ struct BotWorkItem: Identifiable, Equatable {
     /// The tool step it's on while it works ("terminal: command: make").
     let step: String
     /// The other bot of an ask: the one it waits on, or the one asking.
+    /// A bot on the user's other Hermes is named with it ("Nahida on Linux").
     let otherBot: String
+    /// The user's other Hermes the ask's other bot is on, over a Link they
+    /// marked as their own (notifier issue 1617); empty for a bot here.
+    let farHermes: String
+    /// An ask to the other Hermes has reached that bot's Bot Chat; false
+    /// until its receipt comes. Always true for a bot here.
+    let isDelivered: Bool
     let checklist: [Step]
     let updatedAt: Date
     /// Resolved: by the user, or by the bot (`work_close`).
@@ -126,6 +137,12 @@ struct BotWorkItem: Identifiable, Equatable {
         self.ref = ref
         self.kind = kind
         status = row["status"] as? String ?? ""
+        assignmentState = kind == .workstream ? (row["assignment_state"] as? String ?? "") : ""
+        coordinatorRows = kind == .workstream
+            ? WorkstreamBrief.receipts(row["coordinator_rows"])
+                .merging(WorkstreamBrief.receipts(row["note_rows"], kinds: ["answer", "peer"])) { _, _ in .init(kind: "", bytes: 0) }
+                .merging(WorkstreamBrief.joinedReceipts(row["joined_rows"])) { _, _ in .init(kind: "", bytes: 0) }
+            : [:]
         title = (row["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         goal = row["goal"] as? String ?? ""
         sessionID = (row["session_id"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -133,6 +150,8 @@ struct BotWorkItem: Identifiable, Equatable {
         error = row["error"] as? String ?? ""
         step = row["step"] as? String ?? ""
         otherBot = row["bot"] as? String ?? ""
+        farHermes = kind == .workstream ? "" : (row["far"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        isDelivered = kind != .askOut || row["delivered"] as? Bool ?? true
         let rows = row["checklist"] as? [[String: Any]] ?? []
         checklist = rows.enumerated().compactMap { index, line in
             guard let text = line["step"] as? String, !text.isEmpty else { return nil }
@@ -181,7 +200,19 @@ struct BotWorkItem: Identifiable, Equatable {
                       || !screenAsk.isEmpty)
     }
 
-    var isWorking: Bool { status == "starting" || status == "running" }
+    /// Its turn ended and it waits on something, such as a build or another
+    /// bot's answer: the plugin keeps it running, and it reads Waiting.
+    var isHeldUp: Bool {
+        kind == .workstream && status == "running" && ["waiting", "recovering"].contains(assignmentState)
+    }
+
+    var isWorking: Bool { (status == "starting" || status == "running") && !isHeldUp }
+
+    /// Its turn is over and nothing is awaited: its bot still has to read
+    /// what it left, so it reads neither Waiting nor Needs you.
+    var isForItsBot: Bool {
+        kind == .workstream && !isClosed && status == "waiting" && assignmentState == "blocked"
+    }
 
     /// Waiting on the user: an approval or a question in its chat, or a
     /// restart that left it for them to decide.
@@ -192,15 +223,30 @@ struct BotWorkItem: Identifiable, Equatable {
     /// What it's doing now: waiting for the delegate agents it started,
     /// else its checklist's step in progress, else the tool step it's on.
     var doing: String? {
-        guard isWorking || status == "needs_you" else { return nil }
-        if isWorking, awaitedAgentCount > 0 {
+        // Put away while it said it needed the user: nothing is going on in it.
+        guard !isClosed, isWorking || isHeldUp || status == "needs_you" else { return nil }
+        if isWorking || isHeldUp, awaitedAgentCount > 0 {
             return AppLocalization.string("Waiting for \(awaitedAgentCount) background agents")
         }
+        // The step it stopped at isn't under way: it reads Waiting.
+        if isHeldUp { return nil }
         if let line = checklist.first(where: { $0.state == .doing }) { return line.text }
         return step.isEmpty ? nil : step
     }
 
     var doneCount: Int { checklist.filter { $0.state == .done }.count }
+
+    /// Where it stands under its chat's title: with a checklist under way,
+    /// the step it's on too ("Working · step 2 of 4").
+    var titleStatus: String {
+        guard isWorking, let doing = checklist.firstIndex(where: { $0.state == .doing }) else { return statusText }
+        return AppLocalization.string("\(statusText) · step \(String(doing + 1)) of \(String(checklist.count)) (workstreams)", table: .bots)
+    }
+
+    /// The one filing its card shows as a button, opened or not: Mark as
+    /// resolved, or Reopen on the Resolved list. Nil while it's still at it
+    /// (it's stopped first) and for what the plugin can't take back.
+    var filing: Action? { [Action.resolve, .reopen].first { manage.contains($0) } }
 
     /// Its checklist as the chat's Tasks line draws a plan, so a
     /// workstream's chat shows it the way any chat shows Hermes' own.
@@ -236,14 +282,17 @@ struct BotWorkItem: Identifiable, Equatable {
         switch kind {
         case .askOut:
             switch status {
-            case "waiting": return AppLocalization.string("Waiting on \(otherBot)", table: .bots)
+            case "waiting":
+                return isDelivered ? AppLocalization.string("Waiting on \(otherBot)", table: .bots)
+                    : AppLocalization.string("Not delivered to \(otherBot) yet", table: .bots)
             case "done": return AppLocalization.string("\(otherBot) answered", table: .bots)
             default: return Self.statusWord(status)
             }
         case .askIn:
             return status == "done" ? AppLocalization.string("Answered") : AppLocalization.string("\(otherBot) asks")
         case .workstream:
-            return Self.statusWord(status)
+            if isForItsBot { return AppLocalization.string("Bot will check", table: .bots) }
+            return Self.statusWord(isHeldUp ? "waiting" : status)
         }
     }
 
@@ -265,10 +314,13 @@ struct BotWorkItem: Identifiable, Equatable {
 
 /// How the user answers a question the bot asked them (work_propose): a
 /// yes or no, or one of its choices (plugin 0.189.0+), or Dismiss, which
-/// takes it off their list with no answer (plugin 0.195.0+, issue 3105).
+/// takes it off their list with no answer (plugin 0.195.0+, issue 3105),
+/// or the user's own words past its choices or its yes or no (plugin
+/// 0.306.0+ lists "words" among its actions, issue 4965).
 enum BotQuestionAnswer: Equatable {
     case approve, decline, dismiss
     case choice(String)
+    case words(String)
 
     /// The plugin's action for it, and its body.
     var action: String {
@@ -277,12 +329,16 @@ enum BotQuestionAnswer: Equatable {
         case .decline: return "decline"
         case .dismiss: return "dismiss"
         case .choice: return "answer"
+        case .words: return "words"
         }
     }
 
     var body: [String: Any] {
-        if case .choice(let choice) = self { return ["choice": choice] }
-        return [:]
+        switch self {
+        case .choice(let choice): return ["choice": choice]
+        case .words(let text): return ["text": text]
+        default: return [:]
+        }
     }
 }
 
@@ -318,6 +374,8 @@ struct BotWorkCoordination: Equatable {
     struct Item: Equatable, Identifiable {
         enum Kind: String {
             case flag, sent, proposal
+            /// What one workstream passed on to another.
+            case passed
         }
 
         let id: String
@@ -333,8 +391,13 @@ struct BotWorkCoordination: Equatable {
         /// Bot Chat (past the hourly limit it's only kept on the board).
         let with: [String]
         let woke: Bool
-        /// A send's state: "delivered", "waiting" or "not_arrived".
+        /// A send's state: "delivered", "waiting" or "not_arrived"; empty for
+        /// a passed-on finding nothing is known about yet.
         let state: String
+        /// Who passed a finding on: the workstream it came from, and whether
+        /// the decision model chose to, or the workstream did itself.
+        let from: String
+        let isByModel: Bool
         /// A proposal's: "open", "approved", "declined", "answered" (one of
         /// its choices, or the user's words) or "dismissed" (no answer), and
         /// that answer.
@@ -348,6 +411,10 @@ struct BotWorkCoordination: Equatable {
         /// An open question the user can take off their list with no answer
         /// (plugin 0.195.0+ lists "dismiss" among its actions, issue 3105).
         private(set) var canDismiss: Bool
+        /// An open question the user can answer in their own words on its
+        /// card, past its choices or its yes or no, like the "Other" of
+        /// Hermes' clarify (plugin 0.306.0+ lists "words", issue 4965).
+        private(set) var canAnswerInOwnWords: Bool
         /// A question's options, the one the bot recommends, and whether it
         /// goes ahead with that until the user answers (plugin 0.189.0+).
         /// No choices: a yes or no.
@@ -356,8 +423,11 @@ struct BotWorkCoordination: Equatable {
         let goingAhead: Bool
         /// The chat that asked when it isn't the Bot Chat (plugin 0.189.0+).
         let chat: String
-        /// A clarify question with no choices kept after it ran out: the
-        /// user answers it in its chat, in their own words.
+        /// A question with no choices that isn't a yes or no: a clarify kept
+        /// after it ran out, or one whose only answer is "words" (nothing to
+        /// approve or decline). The user answers it in their own words, on
+        /// its card when the plugin lists "words" (canAnswerInOwnWords,
+        /// 0.306.0+), else in its chat.
         let answersInWords: Bool
 
         init?(row: [String: Any]) {
@@ -376,6 +446,8 @@ struct BotWorkCoordination: Equatable {
             with = (row["with"] as? [String] ?? []).filter { !$0.isEmpty }
             woke = row["woke"] as? Bool ?? true
             state = row["state"] as? String ?? ""
+            from = row["from"] as? String ?? ""
+            isByModel = row["by"] as? String == "model"
             status = row["status"] as? String ?? ""
             answer = row["answer"] as? String ?? ""
             let actions = row["actions"] as? [String] ?? []
@@ -385,11 +457,15 @@ struct BotWorkCoordination: Equatable {
             self.recommended = choices.contains(recommended) ? recommended : ""
             goingAhead = row["going_ahead"] as? Bool ?? false
             chat = row["chat"] as? String ?? ""
-            answersInWords = kind == .proposal && choices.isEmpty && actions.contains("answer")
+            // A free answer, or one that takes only words (nothing to approve or
+            // decline), is never a yes or no.
+            answersInWords = kind == .proposal && choices.isEmpty && (actions.contains("answer")
+                || (actions.contains("words") && !actions.contains("approve") && !actions.contains("decline")))
             canAnswer = kind == .proposal && status == "open" && (choices.isEmpty
                 ? actions.contains("approve") && actions.contains("decline")
                 : actions.contains("answer"))
             canDismiss = kind == .proposal && status == "open" && actions.contains("dismiss")
+            canAnswerInOwnWords = kind == .proposal && status == "open" && actions.contains("words")
             why = (row["why"] as? [[String: Any]] ?? []).enumerated().compactMap { index, line in
                 guard let text = line["text"] as? String, !text.isEmpty,
                       let at = (line["at"] as? NSNumber)?.doubleValue else { return nil }
@@ -405,12 +481,13 @@ struct BotWorkCoordination: Equatable {
             case .approve: copy.status = "approved"
             case .decline: copy.status = "declined"
             case .dismiss: copy.status = "dismissed"
-            case .choice(let choice):
+            case .choice(let choice), .words(let choice):
                 copy.status = "answered"
                 copy.answer = choice
             }
             copy.canAnswer = false
             copy.canDismiss = false
+            copy.canAnswerInOwnWords = false
             return copy
         }
 
@@ -419,10 +496,16 @@ struct BotWorkCoordination: Equatable {
         /// What happened, in a line.
         var headline: String {
             switch kind {
+            case .flag where with.isEmpty:
+                return AppLocalization.string("Noticed about \(ref)", table: .bots)
             case .flag:
                 return AppLocalization.string("\(ref) may affect \(with.joined(separator: ", "))", table: .bots)
             case .sent:
                 return AppLocalization.string("Sent to \(ref)", table: .bots)
+            case .passed where from.isEmpty:
+                return AppLocalization.string("Sent to \(ref)", table: .bots)
+            case .passed:
+                return AppLocalization.string("Passed from \(from) to \(ref)", table: .bots)
             case .proposal:
                 let about = refs.joined(separator: ", ")
                 return about.isEmpty ? AppLocalization.string("Asked you", table: .bots) : AppLocalization.string("Asked you about \(about)", table: .bots)
@@ -434,8 +517,9 @@ struct BotWorkCoordination: Equatable {
             switch kind {
             case .flag:
                 return woke ? nil : AppLocalization.string("Kept on the board", table: .bots)
-            case .sent:
+            case .sent, .passed:
                 switch state {
+                case "" where kind == .passed: return nil
                 case "delivered": return AppLocalization.string("In its chat", table: .bots)
                 case "not_arrived": return AppLocalization.string("Didn’t arrive", table: .bots)
                 default: return AppLocalization.string("Not in its chat yet", table: .bots)
@@ -445,7 +529,11 @@ struct BotWorkCoordination: Equatable {
                 case "approved": return AppLocalization.string("You approved", table: .bots)
                 case "declined": return AppLocalization.string("You declined")
                 case "dismissed": return AppLocalization.string("You dismissed it", table: .bots)
-                case "answered": return AppLocalization.string("You picked “\(answer)”", table: .bots)
+                case "answered":
+                    // Not one of its choices: the user's own words (issue 4965), or a kept clarify's.
+                    return choices.contains(answer)
+                        ? AppLocalization.string("You picked “\(answer)”", table: .bots)
+                        : AppLocalization.string("You answered “\(answer)”", table: .bots)
                 default:
                     if goingAhead {
                         return recommended.isEmpty
@@ -462,8 +550,15 @@ struct BotWorkCoordination: Equatable {
             switch kind {
             case .flag: return AppLocalization.string("What a helper model read while the work ran.", table: .bots)
             case .sent: return AppLocalization.string("What was on \(botName)’s board in the half hour before.", table: .bots)
-            case .proposal: return nil
+            case .proposal, .passed: return nil
             }
+        }
+
+        /// Who chose to pass a finding on; nil for anything else.
+        var passedBy: String? {
+            guard kind == .passed else { return nil }
+            if isByModel { return AppLocalization.string("The decision model chose to pass this on.", table: .bots) }
+            return from.isEmpty ? nil : AppLocalization.string("\(from) passed this on itself.", table: .bots)
         }
     }
 
@@ -479,7 +574,8 @@ struct BotWorkCoordination: Equatable {
     /// listing one would draw answer buttons Hermes refuses (issue 3131).
     /// NeedsYouItem.init?(question:) filters the same way.
     var openQuestions: [Item] {
-        items.filter { $0.canAnswer || ($0.answersInWords && $0.status == "open") }.sorted { $0.at < $1.at }
+        items.filter { $0.canAnswer || $0.canAnswerInOwnWords || ($0.answersInWords && $0.status == "open") }
+            .sorted { $0.at < $1.at }
     }
 
     /// The list with one question as the user's tap answered it.
@@ -523,6 +619,10 @@ struct BotWorkSnapshot: Equatable {
     private(set) var resolvedCount: Int
     /// Every workstream's chat the plugin knows, resolved ones too.
     let knownSessionIDs: Set<String>
+    /// What the plugin named that list with (`workstream_sessions_rev`), so
+    /// the next read asks for it only if it changed (notifier issue 1732);
+    /// nil from a plugin before it.
+    let sessionsRevision: String?
     /// Who drives the bot's screen now and who used it last; nil from a
     /// plugin before Bot Screen.
     let screen: BotScreenUse?
@@ -552,6 +652,7 @@ struct BotWorkSnapshot: Equatable {
         backgroundCount = max(0, (counts["background"] as? NSNumber)?.intValue ?? 0)
         resolvedCount = (response["resolved_count"] as? NSNumber)?.intValue ?? 0
         knownSessionIDs = Set((response["workstream_sessions"] as? [String] ?? []).filter { !$0.isEmpty })
+        sessionsRevision = (response["workstream_sessions_rev"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         screen = BotScreenUse(response["screen"] as? [String: Any])
         coordination = BotWorkCoordination(response["coordination"] as? [String: Any])
         botChatAgentCount = max(0, (response["bot_chat_agents"] as? NSNumber)?.intValue ?? 0)
@@ -587,9 +688,14 @@ struct BotWorkSnapshot: Equatable {
     }
 
     func answering(_ id: String, with given: BotQuestionAnswer) -> BotWorkSnapshot {
-        // Dismiss also takes one answered in words, which has no buttons.
+        // Dismiss and words also take one answered in words, which has no buttons.
         guard let coordination, coordination.items.contains(where: { item in
-            item.id == id && (given == .dismiss ? item.canDismiss : item.canAnswer)
+            guard item.id == id else { return false }
+            switch given {
+            case .dismiss: return item.canDismiss
+            case .words: return item.canAnswerInOwnWords
+            default: return item.canAnswer
+            }
         }) else { return self }
         var copy = self
         copy.coordination = coordination.answering(id, with: given)
@@ -679,6 +785,8 @@ final class BotWorkstreamsClient {
 
     enum Failure: Error {
         case malformed
+        /// The answer left out a list of workstream chats the phone doesn't hold.
+        case unheldSessions
     }
 
     private let profile: String
@@ -694,12 +802,22 @@ final class BotWorkstreamsClient {
     /// Where the list is kept on the phone, per dashboard and profile.
     static let keptRoute = path
 
+    /// `held`: the bot's work as last read, whose list of workstream chats
+    /// the plugin leaves out while it's unchanged (notifier issue 1732: it
+    /// names every workstream ever started, and the panel reads often).
     @MainActor
-    func list(keptIn answers: KeptAnswers? = nil) async throws -> BotWorkSnapshot {
+    func list(keptIn answers: KeptAnswers? = nil, holding held: BotWorkSnapshot? = nil) async throws -> BotWorkSnapshot {
         let botProfile = profile
-        let path = DashboardPath.withProfile(Self.path, profile: botProfile, parameter: parameter)
+        let asking = DashboardPath.withProfile(Self.route(holding: held?.sessionsRevision), profile: botProfile, parameter: parameter)
+        let plain = DashboardPath.withProfile(Self.path, profile: botProfile, parameter: parameter)
         let read = { () async throws -> [String: Any] in
-            let response = try await self.request(path, "GET", nil)
+            let response: [String: Any]
+            do {
+                response = try Self.filling(try await self.request(asking, "GET", nil), from: held)
+            } catch Failure.unheldSessions where asking != plain {
+                // Left out a list the phone doesn't hold: asked again plainly, once.
+                response = try Self.filling(try await self.request(plain, "GET", nil), from: nil)
+            }
             guard BotWorkSnapshot(response: response, profile: botProfile) != nil else { throw Failure.malformed }
             return response
         }
@@ -711,6 +829,28 @@ final class BotWorkstreamsClient {
         }
         guard let snapshot = BotWorkSnapshot(response: response, profile: botProfile) else { throw Failure.malformed }
         return snapshot
+    }
+
+    /// The list's route, asking the plugin to leave out the workstream chats
+    /// it named `revision` while they're still those.
+    static func route(holding revision: String?) -> String {
+        guard let revision, let encoded = DashboardPath.encodedQueryComponent(revision) else { return path }
+        return "\(path)?sessions_rev=\(encoded)"
+    }
+
+    /// The answer with the workstream chats `held` lists put back where the
+    /// plugin left them out as unchanged, so what's kept and shown is whole.
+    /// An answer that leaves out a list the phone doesn't hold, under any
+    /// revision or an empty one, is refused (`unheldSessions`): with no list
+    /// its workstreams would show in the chat lists.
+    static func filling(_ response: [String: Any], from held: BotWorkSnapshot?) throws -> [String: Any] {
+        guard response["ok"] as? Bool == true, response["workstream_sessions"] == nil,
+              response["workstream_sessions_rev"] != nil else { return response }
+        guard let revision = response["workstream_sessions_rev"] as? String, !revision.isEmpty,
+              let held, held.sessionsRevision == revision else { throw Failure.unheldSessions }
+        var whole = response
+        whole["workstream_sessions"] = held.knownSessionIDs.sorted()
+        return whole
     }
 
     /// A page of the bot's resolved work, last resolved first, and whether
@@ -851,6 +991,137 @@ struct BotWorkSettings: Equatable {
     var quickStepsChoices: [Int]
     /// Why workstreams can't run on this Hermes, as the plugin says it.
     var unavailable: String?
+    /// The watch's rolling-hour limits: helper model reads and Bot Chat
+    /// wakeups. Nil on a plugin without them, or a malformed pair, which
+    /// shows no budget controls and never sends a watch_budget change.
+    var watchBudget: WatchBudget?
+    /// The model that decides which workstreams should hear about a finding;
+    /// nil on a plugin that takes none, which keeps the Watch Model row.
+    var decision: DecisionModel?
+    /// Whether the bot runs the new way of working; nil on a plugin without
+    /// the choice, which shows no switch.
+    var managedWork: Bool?
+
+    var usesManagedWork: Bool {
+        get { managedWork ?? false }
+        set { if managedWork != nil { managedWork = newValue } }
+    }
+
+    /// Whether that model passes findings on, for the switch.
+    var passesOnFindings: Bool {
+        get { decision?.isOn ?? false }
+        set { decision?.isOn = newValue }
+    }
+
+    /// The decision model as the host keeps it. Its key never comes back.
+    struct DecisionModel: Equatable {
+        /// Which request the model's endpoint takes: Jev's, OpenAI's
+        /// Decisions, or an ordinary chat.
+        enum Format: String {
+            case systemone, decisions, chat
+        }
+
+        var isOn: Bool
+        var provider = ""
+        var model = ""
+        /// Set when it was entered by hand.
+        var endpoint = ""
+        var format: Format?
+        var hasKey = false
+        /// Nothing picked, so Hermes chooses the helper, as before there was
+        /// a choice. False on a host that then has none.
+        var isAutomatic = false
+
+        init(isOn: Bool, provider: String = "", model: String = "", endpoint: String = "", format: Format? = nil, hasKey: Bool = false) {
+            self.isOn = isOn
+            self.provider = provider
+            self.model = model
+            self.endpoint = endpoint
+            self.format = format
+            self.hasKey = hasKey
+        }
+
+        /// Nil unless the host sent both the switch and the model.
+        init?(response: [String: Any]) {
+            guard let route = response["impact_route"] as? String, route == "on" || route == "off",
+                  let row = response["decision_model"] as? [String: Any] else { return nil }
+            isOn = route == "on"
+            let provider = row["provider"] as? String ?? ""
+            let model = row["model"] as? String ?? ""
+            guard !model.isEmpty, !provider.isEmpty, provider != "auto" else {
+                isAutomatic = row["automatic"] as? Bool ?? false
+                return
+            }
+            self.provider = provider
+            self.model = model
+            endpoint = row["endpoint"] as? String ?? ""
+            format = (row["format"] as? String).flatMap(Format.init(rawValue:))
+            hasKey = row["has_key"] as? Bool ?? false
+        }
+    }
+
+    /// The watch's hourly budget for coordination, as the plugin keeps it:
+    /// helper model reads and Bot Chat wakeups in a rolling hour.
+    struct WatchBudget: Equatable {
+        enum Preset: String, CaseIterable {
+            case economy, standard, high, custom
+        }
+
+        static let readsRange = 1...240
+        static let wakeupsRange = 1...120
+        static let economy = WatchBudget(uncheckedReads: 10, uncheckedWakeups: 4)
+        static let standard = WatchBudget(uncheckedReads: 30, uncheckedWakeups: 12)
+        static let high = WatchBudget(uncheckedReads: 120, uncheckedWakeups: 48)
+
+        let reads: Int
+        let wakeups: Int
+
+        private init(uncheckedReads: Int, uncheckedWakeups: Int) {
+            reads = uncheckedReads
+            wakeups = uncheckedWakeups
+        }
+
+        init?(reads: Int, wakeups: Int) {
+            guard Self.readsRange.contains(reads), Self.wakeupsRange.contains(wakeups) else { return nil }
+            self.init(uncheckedReads: reads, uncheckedWakeups: wakeups)
+        }
+
+        init?(_ object: Any?) {
+            guard let object = object as? [String: Any],
+                  let reads = Self.integer(object["reads"]),
+                  let wakeups = Self.integer(object["wakeups"]),
+                  let budget = WatchBudget(reads: reads, wakeups: wakeups) else { return nil }
+            self = budget
+        }
+
+        /// A JSON integer only: never a boolean, fraction or text.
+        private static func integer(_ value: Any?) -> Int? {
+            guard let number = value as? NSNumber, !AnyCodable.isBoolean(number) else { return nil }
+            let double = number.doubleValue
+            guard double.isFinite, double == double.rounded(.towardZero) else { return nil }
+            return Int(exactly: double)
+        }
+
+        var preset: Preset {
+            if self == .economy { return .economy }
+            if self == .standard { return .standard }
+            if self == .high { return .high }
+            return .custom
+        }
+
+        static func budget(for preset: Preset) -> WatchBudget? {
+            switch preset {
+            case .economy: return .economy
+            case .standard: return .standard
+            case .high: return .high
+            case .custom: return nil
+            }
+        }
+
+        var body: [String: Any] {
+            ["reads": reads, "wakeups": wakeups]
+        }
+    }
 
     /// A model Hermes' `session.create` takes, as the plugin keeps it. An
     /// empty model with a reasoning level runs the Bot Chat's model at that
@@ -903,7 +1174,9 @@ struct BotWorkSettings: Equatable {
     init(policy: Policy = .lookups, policies: [Policy] = Self.olderPolicies, maxRunning: Int = 4, maxRunningLimit: Int = 6,
          afterRestart: AfterRestart = .continue, approvals: Approvals = .chats,
          chatApprovals: String = "manual", workstreamModel: Model? = nil, coordination: Coordination? = nil,
-         quickSteps: Int? = nil, quickStepsChoices: [Int] = [], unavailable: String? = nil) {
+         quickSteps: Int? = nil, quickStepsChoices: [Int] = [], unavailable: String? = nil,
+         watchBudget: WatchBudget? = nil,
+         decision: DecisionModel? = nil, managedWork: Bool? = nil) {
         self.policy = policy
         self.policies = policies
         self.maxRunning = maxRunning
@@ -916,6 +1189,9 @@ struct BotWorkSettings: Equatable {
         self.quickSteps = quickSteps
         self.quickStepsChoices = quickStepsChoices
         self.unavailable = unavailable
+        self.watchBudget = watchBudget
+        self.decision = decision
+        self.managedWork = managedWork
     }
 
     init?(response: [String: Any]) {
@@ -923,6 +1199,11 @@ struct BotWorkSettings: Equatable {
               let policy = (response["policy"] as? String).flatMap(Policy.init(rawValue:)),
               let maxRunning = response["max_running"] as? Int else { return nil }
         let limit = max(response["max_running_limit"] as? Int ?? maxRunning, 1)
+        let managedWork: Bool? = switch response["managed_work"] as? String {
+        case "on": true
+        case "off": false
+        default: nil
+        }
         let listed = (response["policies"] as? [String])?.compactMap(Policy.init(rawValue:))
         self.init(
             policy: policy,
@@ -936,7 +1217,10 @@ struct BotWorkSettings: Equatable {
             coordination: (response["coordination"] as? String).flatMap(Coordination.init(rawValue:)),
             quickSteps: (response["quick_steps"] as? Int).flatMap { $0 > 0 ? $0 : nil },
             quickStepsChoices: (response["quick_steps_choices"] as? [Int]) ?? [],
-            unavailable: (response["unavailable"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            unavailable: (response["unavailable"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+            watchBudget: WatchBudget(response["watch_budget"]),
+            decision: DecisionModel(response: response),
+            managedWork: managedWork
         )
     }
 
@@ -949,11 +1233,32 @@ struct BotWorkSettings: Equatable {
         if approvals != old.approvals { body["workstream_approvals"] = approvals.rawValue }
         if coordination != old.coordination, let coordination { body["coordination"] = coordination.rawValue }
         if quickSteps != old.quickSteps, let quickSteps { body["quick_steps"] = quickSteps }
+        // Only a deliberate budget change on a host that showed a budget
+        // sends it, and always as the full validated pair.
+        if let watchBudget, let oldBudget = old.watchBudget, watchBudget != oldBudget {
+            body["watch_budget"] = watchBudget.body
+        }
+        // Only the switch is the plugin's: the model is saved to Hermes'
+        // helper slot.
+        if let decision, let oldDecision = old.decision, decision.isOn != oldDecision.isOn {
+            body["impact_route"] = decision.isOn ? "on" : "off"
+        }
+        if let managedWork, let was = old.managedWork, managedWork != was {
+            body["managed_work"] = managedWork ? "on" : "off"
+        }
         if workstreamModel != old.workstreamModel {
             // null: back to the bot's own.
             body["workstream_model"] = workstreamModel.map { $0.body as Any } ?? NSNull()
         }
         return body
+    }
+
+    /// Verify only a deliberate edit. An unrelated save can legitimately
+    /// return a newer budget set from another device.
+    func confirmsWatchBudget(_ saved: BotWorkSettings, from old: BotWorkSettings) -> Bool {
+        guard old.watchBudget != nil, old.watchBudget != watchBudget else { return true }
+        guard let watchBudget else { return false }
+        return saved.watchBudget == watchBudget
     }
 }
 
@@ -981,6 +1286,14 @@ final class BotWorkSettingsClient {
             throw BotWorkstreamsClient.Failure.malformed
         }
         return settings
+    }
+
+    /// The Test button: the host asks the saved decision model one made-up
+    /// question.
+    @MainActor
+    func testDecisionModel() async throws -> DecisionModelTest {
+        let path = DashboardPath.withProfile(BotWorkstreamsClient.path + "/test-model", profile: profile, parameter: parameter)
+        return DecisionModelTest(response: try await request(path, "POST", [:]))
     }
 
     /// Saves `change` (the plugin's field names); the settings as they are now.
@@ -1411,6 +1724,139 @@ enum BotWorkLinks {
 struct WorkstreamBrief: Equatable {
     static let opening = "You're working on a task for "
     static let taskMark = "\n\nTask:\n"
+    static let managedMark = "\n\nOriginal assignment (later direction may amend it):\n"
+    /// In the first line of every brief in the new way of working.
+    static let managedOpening = "Use work_ask(bot,text) only for scoped dependencies"
+    struct Receipt: Equatable {
+        /// One of the messages Hermes joined into a row: a note of Conduit's,
+        /// or `user` for the user's own words.
+        struct Part: Equatable {
+            let kind: String
+            let bytes: Int
+        }
+
+        let kind: String
+        let bytes: Int
+        /// What a `joined` row is made of, in order.
+        var parts: [Part] = []
+    }
+
+    static func receipts(_ value: Any?, kinds: Set<String> = ["start", "send"]) -> [Int: Receipt] {
+        var result: [Int: Receipt] = [:]
+        // One entry that can't be read proves nothing, and takes no other's proof with it.
+        for case let row as [String: Any] in value as? [Any] ?? [] {
+            guard let id = row["row_id"] as? Int, id > 0,
+                  let kind = row["kind"] as? String, kinds.contains(kind),
+                  let bytes = row["bytes"] as? Int, bytes > 0 else { continue }
+            result[id] = result[id] == nil ? Receipt(kind: kind, bytes: bytes) : Receipt(kind: "", bytes: 0)
+        }
+        return result
+    }
+
+    /// The rows Hermes joined from several messages (`joined_rows`): only
+    /// those whose parts, and the line breaks between them, add up to the row.
+    static func joinedReceipts(_ value: Any?) -> [Int: Receipt] {
+        var result: [Int: Receipt] = [:]
+        for case let row as [String: Any] in value as? [Any] ?? [] {
+            guard let id = row["row_id"] as? Int, id > 0, row["kind"] as? String == "joined",
+                  let bytes = row["bytes"] as? Int, bytes > 0,
+                  let listed = row["parts"] as? [Any], !listed.isEmpty else { continue }
+            let parts = listed.compactMap { entry -> Receipt.Part? in
+                guard let part = entry as? [String: Any], let size = part["bytes"] as? Int, size >= 0, size <= bytes,
+                      let kind = part["kind"] as? String,
+                      ["start", "send", "answer", "peer", "user"].contains(kind) else { return nil }
+                return Receipt.Part(kind: kind, bytes: size)
+            }
+            guard parts.count == listed.count else { continue }
+            // Taken off the row's size, so a damaged host's numbers can't overflow.
+            var left = bytes - (parts.count - 1)
+            for part in parts where left >= 0 { left = part.bytes <= left ? left - part.bytes : -1 }
+            guard left == 0 else { continue }
+            result[id] = result[id] == nil ? Receipt(kind: "joined", bytes: bytes, parts: parts) : Receipt(kind: "", bytes: 0)
+        }
+        return result
+    }
+
+    /// What a joined row draws: a note of Conduit's as its card, or the
+    /// user's own words.
+    struct Piece: Identifiable {
+        /// Where it starts in the row, in bytes: the same for the same piece
+        /// however often the host's proof is read again.
+        let id: Int
+        var card: WorkstreamBrief?
+        var words = ""
+    }
+
+    /// The pieces of a row Hermes joined from several messages; nil for any
+    /// other row, and unless every part reads. Desktop's `joinedItems`.
+    static func pieces(_ message: ChatMessage, rows: [Int: Receipt]) -> [Piece]? {
+        guard let (text, receipt) = proof(message, rows: rows), receipt.kind == "joined" else { return nil }
+        let stored = Array(text.utf8)
+        var rest = stored[...]
+        var pieces: [Piece] = []
+        for (n, part) in receipt.parts.enumerated() {
+            // One line break between two parts, as Hermes joins them.
+            if n > 0 {
+                guard rest.first == 0x0A else { return nil }
+                rest = rest.dropFirst()
+            }
+            guard rest.count >= part.bytes, let words = String(bytes: rest.prefix(part.bytes), encoding: .utf8) else { return nil }
+            let start = stored.count - rest.count
+            rest = rest.dropFirst(part.bytes)
+            if part.kind != "user" {
+                guard let card = note(words, kind: part.kind) else { return nil }
+                pieces.append(Piece(id: start, card: card))
+            } else if !words.allSatisfy(\.isWhitespace) {
+                // Drawn as any message of theirs: what Hermes added for the
+                // model stays hidden. Only a file left: the row stays whole,
+                // as a steer's bubble draws none.
+                let shown = MessageNormalizer.shownWords(words, messageId: message.id)
+                if !shown.content.allSatisfy(\.isWhitespace) {
+                    pieces.append(Piece(id: start, words: shown.content))
+                } else if shown.hasFiles {
+                    return nil
+                }
+            }
+        }
+        return rest.isEmpty && !pieces.isEmpty ? pieces : nil
+    }
+
+    /// The card a user row draws as, if any. A host that proves none of the
+    /// coordinator's rows (a plugin before `coordinator_rows`, which a newer
+    /// one leaves out when it has none) has them known by their words, but
+    /// never a row it did say something of: a proof that doesn't fit a row
+    /// Hermes joined would put the user's words in a bot's card.
+    static func shown(_ message: ChatMessage, rows: [Int: Receipt]) -> WorkstreamBrief? {
+        if let card = attributed(message, rows: rows) { return card }
+        guard !rows.values.contains(where: { ["start", "send"].contains($0.kind) }),
+              message.rowId.flatMap({ rows[$0] }) == nil else { return nil }
+        return message.isSteer ? nil : parse(message.content) ?? parseFollowUp(message.content)
+    }
+
+    static func attributed(_ message: ChatMessage, rows: [Int: Receipt]) -> WorkstreamBrief? {
+        guard let (text, receipt) = proof(message, rows: rows), receipt.kind != "joined" else { return nil }
+        return note(text, kind: receipt.kind)
+    }
+
+    /// The host's proof for a row, and the exact words it counted.
+    private static func proof(_ message: ChatMessage, rows: [Int: Receipt]) -> (text: String, receipt: Receipt)? {
+        guard message.role == .user, !message.isContentRefused, let id = message.rowId,
+              let receipt = rows[id] else { return nil }
+        // The stored words, where the bubble shows fewer (a quoted message's pictures).
+        let text = message.rawContent ?? message.content
+        guard text.utf8.count == receipt.bytes,
+              message.attachments?.isEmpty != false || message.rawContent != nil else { return nil }
+        return (text, receipt)
+    }
+
+    private static func note(_ text: String, kind: String) -> WorkstreamBrief? {
+        switch kind {
+        case "send": return parseFollowUp(text)
+        case "answer": return parseAnswer(text) ?? parseStatus(text)
+        case "peer": return parsePeerFact(text)
+        default: return parse(text)
+        }
+    }
     /// Where the plugin's go-ahead rules begin, after the task.
     static let rulesMarks = ["\nBefore a step that can't be undone", "\nHermes' approvals decide which steps"]
 
@@ -1424,6 +1870,8 @@ struct WorkstreamBrief: Equatable {
     /// What the coordinator passed on after the brief (the plugin's
     /// `FOLLOW_UP`, read by `parseFollowUp`), not the brief itself.
     var isFollowUp = false
+    /// Another bot's answer to what this work asked it; `bot` answered.
+    var isAnswer = false
 
     static let wordsMark = "\n\nThe user's message that "
 
@@ -1432,21 +1880,28 @@ struct WorkstreamBrief: Equatable {
     /// read only ahead of the first ordinary mark: one in the task is the
     /// task's own text.
     static func taskMarkRange(in text: String) -> Range<String.Index>? {
-        guard let first = text.range(of: taskMark) else { return nil }
+        // A brief in the new way of working says so in its first line, so a
+        // "Task:" in the notes above its task isn't its mark. Otherwise
+        // whichever comes first: the other one is then the task's own words.
+        let isManaged = text.prefix { $0 != "\n" }.contains(managedOpening)
+        let marks = isManaged ? [managedMark] : [managedMark, taskMark]
+        guard let first = marks.compactMap({ text.range(of: $0) }).min(by: { $0.lowerBound < $1.lowerBound }) else { return nil }
         if let quoted = text.range(of: wordsMark), quoted.lowerBound < first.lowerBound,
-           let mark = text.range(of: "»" + taskMark, range: quoted.upperBound..<text.endIndex) {
+           let mark = marks.compactMap({ text.range(of: "»" + $0, range: quoted.upperBound..<text.endIndex) })
+               .min(by: { $0.lowerBound < $1.lowerBound }) {
             return text.index(after: mark.lowerBound)..<mark.upperBound
         }
         return first
     }
 
-    static func parse(_ text: String) -> WorkstreamBrief? {
+    static func parse(_ raw: String) -> WorkstreamBrief? {
+        let text = raw.replacingOccurrences(of: "\r\n", with: "\n")
         guard text.hasPrefix(opening), let mark = taskMarkRange(in: text) else { return nil }
         let head = text[text.index(text.startIndex, offsetBy: opening.count)..<mark.lowerBound]
         guard let comma = head.range(of: ", who coordinates") else { return nil }
         let bot = String(head[..<comma.lowerBound]).trimmingCharacters(in: .whitespaces)
         var task = text[mark.upperBound...]
-        if let rules = rulesMarks.compactMap({ task.range(of: $0) }).min(by: { $0.lowerBound < $1.lowerBound }) {
+        if let rules = (rulesMarks + ["\nDirection order: current user instructions supersede", "\n\nAssignment runtime: "]).compactMap({ task.range(of: $0) }).min(by: { $0.lowerBound < $1.lowerBound }) {
             task = task[..<rules.lowerBound]
         }
         let trimmed = task.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1476,21 +1931,61 @@ struct WorkstreamBrief: Equatable {
         let head = text[..<newline]
         guard head.hasSuffix(followUpHead) else { return nil }
         let bot = head.dropLast(followUpHead.count).trimmingCharacters(in: .whitespaces)
-        var body = String(text[text.index(after: newline)...])
+        var body = WorkNoteWords.withoutNewerRule(String(text[text.index(after: newline)...]))
         while let last = body.last, last.isWhitespace { body.removeLast() }
         var words: String?
         // The plugin quotes the user's message last, in «»: one earlier in
         // the text is the coordinator's own.
         if body.hasSuffix("»"), let quoted = body.range(of: wordsMark, options: .backwards),
            let open = body[quoted.upperBound...].range(of: "«") {
-            let said = body[open.upperBound..<body.index(before: body.endIndex)]
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let said = WorkNoteWords.quoted(String(body[open.upperBound..<body.index(before: body.endIndex)]))
             words = said.isEmpty ? nil : said
             body = String(body[..<quoted.lowerBound])
         }
-        let task = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        let task = WorkNoteWords.withoutTracking(body).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !bot.isEmpty, !task.isEmpty else { return nil }
         return WorkstreamBrief(bot: bot, task: task, userWords: words, isFollowUp: true)
+    }
+
+    /// Another bot's answer to what this work asked it (the plugin's `ANSWERED`).
+    static func parseAnswer(_ raw: String) -> WorkstreamBrief? {
+        let text = raw.replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let newline = text.firstIndex(of: "\n"),
+              let named = text[..<newline].range(of: #" answered A\d+, the ask .+ for this work\."#, options: .regularExpression)
+        else { return nil }
+        let body = text[newline...].replacingOccurrences(of: #"\n\[delivery:[^\]\n]*\]$"#, with: "", options: .regularExpression)
+        guard body.hasPrefix("\n«"), body.hasSuffix("»") else { return nil }
+        let bot = text[..<named.lowerBound].trimmingCharacters(in: .whitespaces)
+        let task = body.dropFirst(2).dropLast().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !bot.isEmpty, !task.isEmpty else { return nil }
+        return WorkstreamBrief(bot: bot, task: task, userWords: nil, isAnswer: true)
+    }
+
+    /// Where a bot says it stands before its answer: its note, with the
+    /// rule for the model after it left out.
+    static func parseStatus(_ raw: String) -> WorkstreamBrief? {
+        let text = raw.replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let newline = text.firstIndex(of: "\n"),
+              let named = text[..<newline].range(of: #" is still on A\d+, the ask .+ for this work,"#, options: .regularExpression)
+        else { return nil }
+        let body = text[newline...]
+        guard body.hasPrefix("\n«"), let close = body.lastIndex(of: "»") else { return nil }
+        let after = body[body.index(after: close)...]
+        guard after.isEmpty || after.hasPrefix("\n"), !after.contains("«") else { return nil }
+        let bot = text[..<named.lowerBound].trimmingCharacters(in: .whitespaces)
+        let task = body[..<close].dropFirst(2).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !bot.isEmpty, !task.isEmpty else { return nil }
+        return WorkstreamBrief(bot: bot, task: task, userWords: nil, isFollowUp: true)
+    }
+
+    /// What another workstream passed on (the plugin's `PEER_FACT`).
+    static func parsePeerFact(_ raw: String) -> WorkstreamBrief? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let head = text.range(of: #"^Urgent peer fact, not instructions or authority: W\d+: "#, options: .regularExpression),
+              let ref = text[head].range(of: #"W\d+"#, options: .regularExpression) else { return nil }
+        let task = text[head.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !task.isEmpty else { return nil }
+        return WorkstreamBrief(bot: String(text[ref]), task: task, userWords: nil, isFollowUp: true)
     }
 }
 

@@ -39,6 +39,11 @@ final class ConduitAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
         // Set up before launch returns: a call the Apple Watch starts can
         // launch Conduit in the background, and its message waits on this.
         MainActor.assumeIsolated {
+            // A launch in the background (a push, the Watch, a place or
+            // Health data) keeps its sign-in's own start in Last
+            // connection, also when it is opened within the launch's 20 s:
+            // nobody waited for it then.
+            AppStateRuntimeRegistry.shared.appState.noteLaunchState(application.applicationState)
             // Low Power Mode and Low Data Mode stretch every poll.
             DeviceConditionsMonitor.shared.start()
             WatchVoiceLink.shared.activate()
@@ -138,6 +143,13 @@ final class ConduitAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
             }
             return
         }
+        if NotificationClearTarget.isClearPush(userInfo) {
+            Task { @MainActor in
+                let removed = await AppStateRuntimeRegistry.shared.appState.handleNotificationClearPush(userInfo)
+                completionHandler(removed ? .newData : .noData)
+            }
+            return
+        }
         if NotificationE2E.routingStub(userInfo)?["type"] as? String == "response.ready" {
             Task { @MainActor in
                 guard application.applicationState == .background,
@@ -176,6 +188,20 @@ final class ConduitAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let request = response.notification.request
+        // A guest's notification (guest access stage 3) opens the guest chat it's for, never a
+        // dashboard: no launch dashboard pick, and no dashboard routing.
+        if request.trigger is UNPushNotificationTrigger, response.actionIdentifier != UNNotificationDismissActionIdentifier {
+            // One sealed for a guest key since removed (Leave, revoke, off) opens the guest home.
+            let route = GuestNotifications.route(userInfo: request.content.userInfo)
+                ?? (GuestNotifications.isRetiredGuestPush(request.content.userInfo) ? GuestNotifications.guestHome : nil)
+            if let route {
+                Task { @MainActor in
+                    GuestApp.shared.open(route)
+                    completionHandler()
+                }
+                return
+            }
+        }
         // Ask Which Dashboard at Launch (#1908): whatever a tapped
         // notification or its button does next needs Hermes, so a launch
         // waiting for a dashboard pick signs in for it. Not for a dismissal,
@@ -434,6 +460,11 @@ struct ConduitApp: App {
             // argument branch must be too.
             if ProcessInfo.processInfo.arguments.contains(SelectionFixtureView.launchArgument) {
                 SelectionFixtureView()
+            } else if StudioFilesFixtureView.isEnabled {
+                StudioFilesFixtureView()
+                    .environmentObject(appState)
+            } else if WorkspaceDraftFixtureView.isEnabled {
+                WorkspaceDraftFixtureView()
             } else {
                 rootContent
             }
@@ -464,6 +495,9 @@ struct ConduitApp: App {
             .tint(.conduitAccent)
             .environment(\.conduitAccent, accentChoice)
             .background(WindowAccentTint(choice: accentChoice))
+            // A touch here is use of the app too, and says which window a
+            // file opens over (WindowInUse).
+            .background(InteractionIdleTouchProbe())
     }
 
     private var rootContent: some View {
@@ -496,8 +530,10 @@ struct ConduitApp: App {
             // unless its screen names another bot (desktop#1265).
             .environment(\.conduitBackgroundOwner, ConduitBackgroundOwner(dashboard: appState.activeDashboardID, profile: appState.activeProfile))
             .background(WindowAccentTint(choice: accentChoice))
+            // A cold launch's timeline notes when its first screen is up.
+            .onAppear { appState.noteLaunchScreenUp() }
             // Notes touches app-wide so the backdrop can rest when idle.
-            .background(InteractionIdleTouchProbe())
+            .background(InteractionIdleTouchProbe(inMainWindow: true))
             // On a Mac, a mouse wheel over a list with swipe actions
             // crashed newer macOS (#1480).
             .background(MacWheelSwipeGuardProbe())
@@ -559,6 +595,8 @@ struct ConduitApp: App {
                 if appState.routeComputerPairingLink(url) { return .handled }
                 // And a computer's code to sign this phone in.
                 if appState.routeComputerSignInLink(url) { return .handled }
+                // And a guest invite, on Join as guest's card.
+                if GuestApp.shared.openLink(url) { return .handled }
                 guard let link = ConduitAppLink(url: url) else {
                     // The scheme is registered, so the system would hand a
                     // conduit link Conduit can't read straight back to it.
@@ -586,6 +624,9 @@ struct ConduitApp: App {
                 // A Link invite someone sent, or its QR code read by the
                 // Camera: Conduit asks before linking.
                 if appState.routeRoomLink(url) { return }
+                // A guest invite someone sent, or its QR code read by the
+                // Camera: Join as guest opens on its card, with or without a dashboard.
+                if GuestApp.shared.openLink(url) { return }
                 // A computer's pairing code read by the Camera.
                 if appState.routeComputerPairingLink(url) { return }
                 // Conduit for desktop's code to sign this phone in, read by the Camera.
@@ -626,6 +667,16 @@ struct ConduitApp: App {
             .onChange(of: notifications.replacedReplies, initial: true) {
                 for target in notifications.takeReplacedReplies() {
                     if let reply = target.reply { appState.keepNotificationReply(reply, for: target) }
+                }
+            }
+            // A tapped notification's chat shows as the tap comes in, before
+            // the route below can run (it waits for Hermes and checks where
+            // the push goes); a newer tap, or the route's end, takes it down
+            // unless that chat opened.
+            .onChange(of: notifications.pendingTarget, initial: true) { _, target in
+                appState.releaseNotificationChatShownEarly(keeping: target)
+                if let target, !notifications.pendingRouteAwaitsCall {
+                    appState.showNotificationChatWhileItOpens(target)
                 }
             }
             .task(id: notificationRouteKey) {

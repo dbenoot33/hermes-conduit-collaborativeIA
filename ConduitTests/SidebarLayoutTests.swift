@@ -853,6 +853,110 @@ final class SidebarLayoutTests: XCTestCase {
         XCTAssertEqual(sent, 2)
         updates.isShown = true
         XCTAssertEqual(sent, 3)
+
+        // Its own write of a key it doesn't watch still draws it: a host
+        // that left the key out isn't left showing the old value.
+        updates.set(true, forKey: "list.other")
+        XCTAssertEqual(sent, 4)
+        updates.isShown = false
+        updates.set(false, forKey: "list.other")
+        XCTAssertEqual(sent, 4)
+        updates.isShown = true
+        XCTAssertEqual(sent, 5, "drawn once it shows")
+    }
+
+    @MainActor
+    func testLivePagesLayoutIgnoresScrollWritesAndCatchesUpWhenShown() {
+        let state = makeAppState()
+        let suite = "PagesLayout." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let keys = V2ShownUpdates.pageDefaultsKeys
+        let tab = V2ShownUpdates(state, defaults: defaults, defaultsKeys: keys)
+        let sheet = V2ShownUpdates(state, defaults: defaults, defaultsKeys: keys)
+        var draws = 0
+        let watch = tab.objectWillChange.sink { draws += 1 }
+        defer { watch.cancel() }
+
+        tab.isShown = false
+        defaults.set(1, forKey: "conduit.chatResume.v1")
+        settle()
+        XCTAssertFalse(tab.heldAnUpdate)
+        XCTAssertEqual(draws, 0)
+        sheet.compactPages = true
+        settle()
+        XCTAssertTrue(tab.heldAnUpdate)
+        XCTAssertEqual(draws, 0)
+        tab.isShown = true
+        XCTAssertEqual(draws, 1)
+        XCTAssertTrue(tab.compactPages)
+        XCTAssertTrue(V2ShownUpdates(state, defaults: defaults, defaultsKeys: keys).compactPages)
+        defaults.set(2, forKey: "conduit.chatResume.v1")
+        settle()
+        XCTAssertEqual(draws, 1)
+        tab.compactPages = false
+        settle()
+        XCTAssertEqual(draws, 2)
+        XCTAssertFalse(sheet.compactPages)
+    }
+
+    /// Each tab reads its saved settings through its held updates, so each
+    /// lists the keys its views read, the top bar's Profiles setting
+    /// included: a key left out would keep a hidden tab's view stale until
+    /// the next publish (Gridania, 2026-12-16).
+    @MainActor
+    func testEachTabListsTheSavedSettingsItsViewsRead() {
+        let profiles = V2SessionsBarPreferences.Profiles.key
+        for (tab, keys) in [("Chats", V2ChatsView.defaultsKeys), ("Tasks", V2TasksView.defaultsKeys),
+                            ("Settings", V2SettingsTab.defaultsKeys)] {
+            XCTAssertTrue(keys.contains(profiles), "\(tab)'s top bar reads the Profiles setting")
+        }
+        XCTAssertTrue(V2ChatsView.defaultsKeys.contains(OtherAppOffer.pairedComputerKey))
+        XCTAssertTrue(Set(V2TasksView.defaultsKeys).isSuperset(of: [
+            V2TasksView.segmentKey, V2ScheduledList.pinnedKey, KanbanView.groupRunningByProfileKey,
+        ]))
+        XCTAssertTrue(SidebarKanbanView.defaultsKeys.contains(KanbanView.groupRunningByProfileKey), "the drawer's board")
+        XCTAssertTrue(V2ShownUpdates.pageDefaultsKeys.contains(ArtifactsClient.showMissingKey),
+                      "the Artifacts tab's page and a chat's panel both draw the list")
+        XCTAssertTrue(Set(BotRosterHost.defaultsKeys).isSuperset(of: [
+            BotsHomeLayoutChoice.storageKey, BotCategories.foldedKey, BotPets.shownKey, BotPets.picturesKey,
+        ]))
+    }
+
+    /// The Chats filter menu, held still while open (issue 4891): a pick
+    /// redraws only its own menu's checkmarks, as copies with the titles it
+    /// opened with, and never the submenus, which build their own items as
+    /// they open.
+    @MainActor
+    func testAHeldMenuPickRedrawsOnlyItsOwnMenusCheckmarks() {
+        var picks: [(String, Bool)] = []
+        let refresh: HeldMenu.Refresh = { id, on in picks.append((id, on)) }
+        let starred = HeldMenu.toggle(id: "starred", title: "Starred 3", systemImage: nil, isOn: false, refresh: refresh) { _ in }
+        let all = HeldMenu.toggle(id: "all", title: "All 9", systemImage: nil, isOn: true, keepsOpen: false, refresh: refresh) { _ in }
+        let submenu = HeldMenu.submenu("Show in Chats", systemImage: nil) {
+            [HeldMenu.toggle(id: "shown.telegram", title: "Telegram", systemImage: nil, isOn: true, refresh: refresh) { _ in }]
+        }
+        let menu = UIMenu(children: [all, HeldMenu.section("Sources", [starred, submenu])])
+
+        XCTAssertEqual(HeldMenu.states(in: menu.children), ["all": .on, "starred": .off], "a submenu's items aren't read with its menu's")
+        XCTAssertTrue(HeldMenu.holds("starred", in: menu), "a section's items are its menu's own")
+        XCTAssertFalse(HeldMenu.holds("shown.telegram", in: menu), "a submenu's aren't")
+
+        let redrawn = HeldMenu.restated(menu, ["all": .off, "starred": .on])
+        let section = redrawn.children[1] as? UIMenu
+        let redrawnStarred = section?.children[0] as? UIAction
+        XCTAssertEqual((redrawn.children[0] as? UIAction)?.state, .off)
+        XCTAssertEqual(redrawnStarred?.state, .on)
+        XCTAssertEqual(redrawnStarred?.title, "Starred 3", "the title stays as it opened")
+        XCTAssertFalse(redrawnStarred === starred, "UIKit redraws only new items")
+        XCTAssertTrue(section?.children[1] === submenu, "a submenu is left as it is")
+
+        // A plain item keeps what it opened with, dimmed or not, so a "Show
+        // all" item a pick makes useful mustn't open dimmed.
+        let showAll = HeldMenu.button(title: "Show all", systemImage: nil, disabled: true) {}
+        let withButton = HeldMenu.restated(UIMenu(children: [showAll, starred]), ["starred": .on])
+        XCTAssertTrue(withButton.children[0] === showAll, "a plain item isn't redrawn")
+        XCTAssertTrue((withButton.children[0] as? UIAction)?.attributes.contains(.disabled) == true)
     }
 
     /// The Chats and drawer menus' Needs you entry watches the store: on a
@@ -1097,7 +1201,7 @@ final class SidebarLayoutTests: XCTestCase {
         let keeper = V2ListNavigationBar.KeeperView()
         keeper.retries = 0
         var stackWired = false
-        keeper.findPage = { view in stackWired ? SystemBackSwipeGate.pushedPage(of: view) : nil }
+        keeper.findPage = { view in stackWired ? SystemBackSwipes.pushedPage(of: view) : nil }
         list.view.addSubview(keeper)
         XCTAssertTrue(bar.isUserInteractionEnabled, "no stack found: the bar isn't managed yet")
         XCTAssertEqual(list.additionalSafeAreaInsets.top, 0)

@@ -3,6 +3,20 @@ import OSLog
 
 private let botWorkLogger = Logger(subsystem: "com.milim.relay", category: "BotWork")
 
+/// A Bot Chat hold released while its dashboard was going away: retried when
+/// that dashboard connects again (#5060's leftovers).
+struct PendingVoiceCallLeft: Equatable {
+    let dashboard: UUID
+    /// The dashboard's normalized host when the release was queued: a saved
+    /// dashboard moved to another server doesn't get this server's call
+    /// metadata (#5060's leftovers).
+    let origin: String
+    let profile: String
+    let chat: String
+    let call: String?
+    let at: Date
+}
+
 /// Each bot's work as Conduit last read it, by bot profile, for the Bot
 /// Chat's Work strip and panel and a workstream's bar. It opens on the
 /// answer kept on the phone and asks the plugin again (#1533).
@@ -10,6 +24,7 @@ private let botWorkLogger = Logger(subsystem: "com.milim.relay", category: "BotW
 final class BotWorkStore: ObservableObject {
     @Published private(set) var snapshots: [String: BotWorkSnapshot] = [:] {
         didSet {
+            onWorkChanged?()
             let ids = snapshots.values.reduce(into: Set<String>()) { $0.formUnion($1.sessionIDs) }
             guard ids != workstreamSessionIDs else { return }
             workstreamSessionIDs = ids
@@ -20,6 +35,8 @@ final class BotWorkStore: ObservableObject {
     /// Called when the set of workstream chats changes, so lists already
     /// shown (All profiles, search, the Chats list) leave out one that just became known.
     var onWorkstreamsChanged: (@MainActor () -> Void)?
+    /// Called when any bot's work changes, for a search that names it.
+    var onWorkChanged: (@MainActor () -> Void)?
     /// What the last action on each bot's work said when it did nothing
     /// ("W3 can't continue while it's running"), for its panel to show.
     /// The last refusal per bot, with the workstream it was for.
@@ -192,14 +209,15 @@ final class BotWorkStore: ObservableObject {
         return !workstreamSessionIDs.isDisjoint(with: SessionContentSearch.identities(of: session))
     }
 
-    /// The workstream a chat is, with its bot's profile.
-    func workstream(forSession ids: Set<String>) -> (profile: String, item: BotWorkItem)? {
+    /// The workstream a chat is, with its bot's profile. Of `owner`'s only,
+    /// for a chat whose profile is known: two can hold the same chat id.
+    func workstream(forSession ids: Set<String>, of owner: String? = nil) -> (profile: String, item: BotWorkItem)? {
         guard !ids.isEmpty else { return nil }
-        for (profile, snapshot) in snapshots {
+        for (profile, snapshot) in snapshots where Self.isOwner(owner, profile) {
             if let item = snapshot.item(forSession: ids) { return (profile, item) }
         }
         // A resolved one, opened from the Resolved list.
-        for (profile, list) in resolvedLists {
+        for (profile, list) in resolvedLists where Self.isOwner(owner, profile) {
             if let item = list.items.first(where: { $0.kind == .workstream && $0.fromCall.isEmpty && ids.contains($0.sessionID) }) {
                 return (profile, item)
             }
@@ -210,12 +228,16 @@ final class BotWorkStore: ObservableObject {
     /// The bot whose workstream a chat is, also for one known only by the
     /// plugin's list of every workstream's chat (a resolved one whose
     /// Resolved list wasn't read). Nil for any other chat.
-    func workstreamProfile(forSession ids: Set<String>) -> String? {
+    func workstreamProfile(forSession ids: Set<String>, of owner: String? = nil) -> String? {
         guard !ids.isEmpty else { return nil }
-        if let found = workstream(forSession: ids) { return found.profile }
+        if let found = workstream(forSession: ids, of: owner) { return found.profile }
         return snapshots.keys.sorted().first { profile in
-            snapshots[profile].map { !$0.sessionIDs.isDisjoint(with: ids) } ?? false
+            Self.isOwner(owner, profile) && snapshots[profile].map { !$0.sessionIDs.isDisjoint(with: ids) } ?? false
         }
+    }
+
+    private static func isOwner(_ owner: String?, _ profile: String) -> Bool {
+        owner.map { AppState.profilesMatch($0, profile) } ?? true
     }
 }
 
@@ -295,20 +317,119 @@ extension AppState {
 
     /// A call that kept a job with `chat` ended: the bot's plugin sends what
     /// its Bot Chat's call held (Classic never saves its turns with the
-    /// chat, so this is its only end). Best effort, on the dashboard in use.
+    /// chat, so this is its only end). Best effort, on the dashboard in use;
+    /// a send that can't land while its bridge is torn down (sign-out) waits
+    /// for that dashboard to connect again.
     func voiceCallLeftChat(profile: String?, chat: String, call: String? = nil) {
         guard onCallRuntime({ notifierPlugin.reports(BotWorkstreamsClient.callEndedCapability) }), !chat.isEmpty else { return }
-        let client = callBotWorkClient(profile: profile ?? voiceCallProfile)
-        let dashboard = voiceCallDashboardID
-        Task { @MainActor [weak self] in
-            _ = await AppState.adoptOnce(
-                stillCurrent: { AppState.sameDashboard(madeOn: dashboard, now: self?.liveDashboard(dashboard), appAlive: self != nil) },
-                send: { try await client.callEnded(chat: chat, call: call) },
-                wait: { try? await Task.sleep(for: .seconds(3)) },
-                failed: { attempt, error in
-                    botWorkLogger.notice("Telling the bot's work a call ended failed (try \(attempt, privacy: .public)): \(String(describing: type(of: error)), privacy: .public)")
+        let target = profile ?? voiceCallProfile
+        guard let dashboard = voiceCallDashboardID, let origin = voiceCallLeftOrigin(for: dashboard) else {
+            botWorkLogger.notice("Dropping a call-ended release for a Bot Chat with no connected dashboard to send it to")
+            return
+        }
+        let pending = PendingVoiceCallLeft(dashboard: dashboard, origin: origin, profile: target,
+                                           chat: chat, call: call, at: Date())
+        if !pendingVoiceCallLefts.contains(where: {
+            $0.dashboard == pending.dashboard && $0.origin == pending.origin && $0.profile == pending.profile
+                && $0.chat == pending.chat && $0.call == pending.call
+        }) {
+            pendingVoiceCallLefts.append(pending)
+        }
+        flushPendingVoiceCallLefts(for: dashboard)
+    }
+
+    /// The bridge a release for `dashboard` goes over: the dashboard on
+    /// screen's, a kept combined dashboard's, or the call's off-screen one.
+    private func voiceCallLeftBridge(for dashboard: UUID) -> DashboardTicketBridge? {
+        if dashboard == activeDashboardID { return dashboardTicketBridge }
+        if let kept = keptDashboardRuntimes[dashboard] { return kept.bridge }
+        if dashboard == callDashboardOffScreen { return callRuntimeOffScreen?.dashboardTicketBridge }
+        return nil
+    }
+
+    /// The plugin status that knows `dashboard`'s capabilities.
+    private func voiceCallLeftPlugin(for dashboard: UUID) -> NotifierPluginStatus? {
+        if dashboard == activeDashboardID { return notifierPlugin }
+        if let kept = keptDashboardRuntimes[dashboard] { return kept.runtime.notifierPlugin }
+        if dashboard == callDashboardOffScreen { return callRuntimeOffScreen?.notifierPlugin }
+        return nil
+    }
+
+    /// `dashboard`'s normalized host now, or nil when it isn't connected.
+    private func voiceCallLeftOrigin(for dashboard: UUID) -> String? {
+        let baseURL: String?
+        if dashboard == activeDashboardID {
+            baseURL = connection?.baseUrl
+        } else if let kept = keptDashboardRuntimes[dashboard] {
+            baseURL = kept.connection.baseUrl
+        } else if dashboard == callDashboardOffScreen {
+            baseURL = callRuntimeOffScreen?.connection?.baseUrl
+        } else {
+            baseURL = nil
+        }
+        if let baseURL, let normalized = try? ConnectionURLPolicy.normalizedBaseURL(baseURL) {
+            return normalized
+        }
+        return savedDashboardRegistry.dashboard(with: dashboard)?.normalizedURL
+    }
+
+    /// Sends the call-ended releases waiting for `dashboard` only.
+    /// Each entry is taken off the
+    /// queue before its send, and put back for the next try if it doesn't
+    /// land. Entries whose dashboard moved to another host or outlived the
+    /// plugin's two-hour hold are dropped.
+    func flushPendingVoiceCallLefts(for dashboard: UUID) {
+        let now = Date()
+        pendingVoiceCallLefts.removeAll { entry in
+            if now.timeIntervalSince(entry.at) > 2 * 60 * 60 { return true }
+            // Only an entry whose own dashboard moved to another host is
+            // dropped; other dashboards' queued releases stay.
+            guard let current = voiceCallLeftOrigin(for: entry.dashboard) else { return false }
+            return entry.origin != current
+        }
+        guard voiceCallLeftOrigin(for: dashboard) != nil,
+              let bridge = voiceCallLeftBridge(for: dashboard),
+              let plugin = voiceCallLeftPlugin(for: dashboard),
+              plugin.reports(BotWorkstreamsClient.callEndedCapability) else { return }
+        let waiting = pendingVoiceCallLefts.filter { $0.dashboard == dashboard }
+        guard !waiting.isEmpty else { return }
+        pendingVoiceCallLefts.removeAll { $0.dashboard == dashboard }
+        let parameter = plugin.dashboardProfileParameter
+        for item in waiting {
+            let client = BotWorkstreamsClient(
+                profile: item.profile,
+                parameter: parameter,
+                request: { path, method, body in
+                    try await bridge.requestJSON(path: path, method: method, body: body, timeoutMilliseconds: 30_000)
                 }
             )
+            voiceCallLeftsSending += 1
+            Task { @MainActor [weak self] in
+                defer { self?.voiceCallLeftsSending -= 1 }
+                var landed = false
+                _ = await AppState.adoptOnce(
+                    stillCurrent: { AppState.sameDashboard(madeOn: item.dashboard, now: self?.liveDashboard(item.dashboard), appAlive: self != nil) },
+                    send: { try await client.callEnded(chat: item.chat, call: item.call); landed = true },
+                    wait: { try? await Task.sleep(for: .seconds(3)) },
+                    failed: { attempt, error in
+                        botWorkLogger.notice("Telling the bot's work a call ended failed (try \(attempt, privacy: .public)): \(String(describing: type(of: error)), privacy: .public)")
+                    }
+                )
+                guard let self, !landed else { return }
+                if !self.pendingVoiceCallLefts.contains(where: {
+                    $0.dashboard == item.dashboard && $0.origin == item.origin && $0.profile == item.profile
+                        && $0.chat == item.chat && $0.call == item.call
+                }) {
+                    self.pendingVoiceCallLefts.append(item)
+                }
+                // The dashboard reconnected while this send was failing: try
+                // it once on the replacement bridge, never in a loop on the
+                // same one.
+                if self.voiceCallLeftBridge(for: item.dashboard) !== bridge,
+                   self.liveDashboard(item.dashboard) == item.dashboard {
+                    self.flushPendingVoiceCallLefts(for: item.dashboard)
+                }
+            }
         }
     }
 
@@ -469,11 +590,19 @@ extension AppState {
         let change = settings.change(from: old)
         guard !change.isEmpty else { return settings }
         guard servesBotWorkSettings, isConnected,
-              let saved = try? await botWorkSettingsClient(profile: profile).save(change) else { return nil }
+              let saved = try? await botWorkSettingsClient(profile: profile).save(change),
+              settings.confirmsWatchBudget(saved, from: old) else { return nil }
         if saved.policy != old.policy {
             Task { await refreshBotWork(profile: profile) }
         }
         return saved
+    }
+
+    /// Asks the host to try a bot's saved decision model; nil when the host
+    /// couldn't be asked.
+    func testDecisionModel(profile: String) async -> DecisionModelTest? {
+        guard servesBotWorkSettings, isConnected else { return nil }
+        return try? await botWorkSettingsClient(profile: profile).testDecisionModel()
     }
 
     /// A bot's work as read. The open chat's title reads it too (a
@@ -499,13 +628,19 @@ extension AppState {
 
     /// Runs a change to the bots' work and tells the chat screen when the
     /// open chat's task title changed with it.
-    private func whileKeepingTitle(_ change: () -> Void) {
+    func whileKeepingTitle(_ change: () -> Void) {
+        // A workstream kept beside the chat, or in a window of its own, draws
+        // its bot's words as cards once the host has proved them.
+        let kept = backgroundChats.filter { isKeptChat($0) }
+        let proved = kept.map { keptChatCoordinatorRows($0) }
+        defer { if proved != kept.map({ keptChatCoordinatorRows($0) }) { objectWillChange.send() } }
         guard botWorkIsTheChatOnScreens else { return change() }
+        let receipts = activeWorkstream?.item.coordinatorRows
         let before = activeWorkstream?.item.shownTitle
         let stoppable = workstreamStoppedByComposer != nil
         change()
         // Its title and the composer's Stop both read the open workstream.
-        if activeWorkstream?.item.shownTitle != before || (workstreamStoppedByComposer != nil) != stoppable {
+        if receipts != activeWorkstream?.item.coordinatorRows || activeWorkstream?.item.shownTitle != before || (workstreamStoppedByComposer != nil) != stoppable {
             objectWillChange.send()
         }
     }
@@ -535,7 +670,7 @@ extension AppState {
         repeat {
             let mark = botWork.mark(profile)
             do {
-                let listed = try await client.list(keptIn: answers)
+                let listed = try await client.list(keptIn: answers, holding: botWork.snapshot(profile))
                 // Read before a server change or an action on this bot: the
                 // next read has what came after.
                 guard botWork.isCurrent(mark, profile: profile) else { continue }
@@ -626,6 +761,11 @@ extension AppState {
             Haptics.success()
             // The buttons free up now; the list is read again behind them.
             Task { await refreshBotWork(profile: profile, afterAction: true) }
+            if action == .resolve || action == .reopen {
+                // One that needed the user leaves the Needs you list too, or
+                // is back on it (on the screen's runtime).
+                Task { await self.actAcrossAwaits(onRuntime: self.runtimeOnScreen) { await self.refreshNeedsYou() } }
+            }
             return .done
         } catch {
             outcome = Self.workstreamActMayHaveLanded(error) ? .unknown : .refused
@@ -636,6 +776,10 @@ extension AppState {
         Haptics.warning()
         // The refusal shows now; the row is read again behind it.
         Task { await refreshBotWork(profile: profile, afterAction: true) }
+        if outcome == .unknown, action == .resolve || action == .reopen {
+            // It may have landed with only its answer lost.
+            Task { await self.actAcrossAwaits(onRuntime: self.runtimeOnScreen) { await self.refreshNeedsYou() } }
+        }
         return outcome
     }
 
@@ -806,22 +950,41 @@ extension AppState {
         }
     }
 
+    /// Whether a workstream's chat is the one on screen: its bot's, on its
+    /// dashboard, since two can hold a chat of the same id. A resolved one
+    /// known only by its chat goes by that and the profile it's open on.
+    func isOnScreen(workstream session: String, profile: String, in farDashboardID: UUID?) -> Bool {
+        guard farDashboardID == farChatDashboardID, activeRoomSurface == nil else { return false }
+        let open = activeWorkstream
+        return (open?.item.sessionID ?? activeSessionId) == session
+            && Self.profilesMatch(open?.profile ?? farChat?.profile ?? activeProfile, profile)
+    }
+
     /// The open workstream when the composer's Stop stops it: its turn runs
     /// in the plugin, not on this chat's socket, so the plugin stops it.
     var workstreamStoppedByComposer: (profile: String, item: BotWorkItem)? {
-        guard let open = activeWorkstream, !open.item.isClosed, open.item.actions.contains(.stop) else { return nil }
+        // A managed assignment remains stoppable in Work between gateway turns.
+        // Even a late "working" snapshot must not manufacture a running chat.
+        guard let open = activeWorkstream, open.item.assignmentState.isEmpty,
+              !open.item.isClosed, open.item.actions.contains(.stop) else { return nil }
         return open
     }
 
     /// A workstream's chat, on its bot's profile, as its link opens it.
     func openWorkstream(_ item: BotWorkItem, profile: String, in dashboardID: UUID? = nil) {
-        guard !item.sessionID.isEmpty else { return }
+        openWorkstream(session: item.sessionID, profile: profile, in: dashboardID)
+    }
+
+    /// The same by its chat's id, for one known only by that (a resolved
+    /// one the search found).
+    func openWorkstream(session: String, profile: String, in dashboardID: UUID? = nil) {
+        guard !session.isEmpty else { return }
         let target = dashboardID ?? (activeDashboardID != dashboardIDOnScreen ? activeDashboardID : nil)
         if let target, target != dashboardIDOnScreen {
-            _ = openFarWorkstreamInPlace(item.sessionID, profile: profile, in: target)
+            _ = openFarWorkstreamInPlace(session, profile: profile, in: target)
             return
         }
-        openAppLink(.session(id: item.sessionID, profile: profile))
+        openAppLink(.session(id: session, profile: profile))
     }
 
     /// Opens a workstream's hidden chat on another combined dashboard in
@@ -836,9 +999,11 @@ extension AppState {
         ensureKeptPluginReport(for: dashboardID)
         widgetLaunchCoordinator.supersede()
         errorMessage = nil
+        let leaves = chatScreenLeaves
         let task = act(onRuntime: runtime) {
             requestOpenSession(sessionID, onFailure: { [weak self] sessionWasNotFound in
-                guard let self else { return }
+                // A restore that failed for now says so in the chat, with a Retry.
+                guard let self, !self.openChatOpenFailureCanBeRetried else { return }
                 self.showChatOpenFailure(Self.linkedSessionFailureMessage(
                     current: self.errorMessage,
                     sessionWasNotFound: sessionWasNotFound,
@@ -849,7 +1014,9 @@ extension AppState {
         Task { @MainActor [weak self] in
             guard let self else { return }
             let opened = await task.value
-            if opened, self.explicitSessionOpenRequestID == nil {
+            // Left while it opened, it lands under the list (`openLinkedSession`).
+            if opened || self.openChatOpenFailureCanBeRetried, self.explicitSessionOpenRequestID == nil,
+               self.chatScreenLeaves == leaves {
                 self.dismissSidebarDrawer()
             }
         }
@@ -891,10 +1058,11 @@ extension AppState {
         openAppLink(.bot(profile: profile))
     }
 
-    /// Whether a row is one of a bot's workstreams, left out of Chats,
-    /// search and All profiles here, as a Bot Chat is. Hermes hides an open
-    /// one; a resolved one is shown there so Desktop's links open it
-    /// (notifier #540), so these lists go by the plugin's list of them.
+    /// Whether a row is one of a bot's workstreams, left out of Chats and
+    /// All profiles here, as a Bot Chat is; the search finds them on its own
+    /// (BotWorkSearch). Hermes hides an open one; a resolved one is shown
+    /// there so Desktop's links open it (notifier #540), so these lists go by
+    /// the plugin's list of them.
     func isWorkstreamRow(_ session: SessionSummary) -> Bool {
         botWork.isWorkstream(session)
     }
@@ -908,6 +1076,25 @@ extension AppState {
         for bot in botRoster where botWork.snapshot(bot.name) == nil {
             Task { await refreshBotWork(profile: bot.name) }
         }
+    }
+
+    /// The same for another combined dashboard's bots as its roster lands,
+    /// one after another, the hidden ones too: their chats are listed. The
+    /// widgets, published with the roster, then leave out what this found.
+    func readUnreadBotsWork(on dashboardID: UUID, bots: [BotProfile]) {
+        let unread = bots.filter { combinedDashboardBotWork[dashboardID]?[$0.name.lowercased()] == nil }
+        guard !unread.isEmpty else { return }
+        Task {
+            for bot in unread { await refreshCombinedDashboardBotWork(dashboardID, profile: bot.name) }
+            publishCombinedWidgetWorkspaces()
+        }
+    }
+
+    /// Another combined dashboard's workstreams' chats, as far as its bots'
+    /// work was read, for Bots Home or for a chat or a search there.
+    func knownWorkstreams(on dashboardID: UUID) -> Set<String> {
+        (combinedDashboardBotWork[dashboardID] ?? [:]).values
+            .reduce(into: workStore(for: dashboardID).workstreamSessionIDs) { $0.formUnion($1.sessionIDs) }
     }
 
     func isWorkstreamSession(_ id: String) -> Bool {

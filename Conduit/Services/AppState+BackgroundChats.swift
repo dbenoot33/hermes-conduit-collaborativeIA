@@ -116,7 +116,9 @@ extension AppState {
             // after with no words of its own settles them as its row.
             setRunning(false)
         case .toolStart(_, let name, let input, let eventToolID):
+            finalizePendingStreamingCompletion()
             applyToolStart(name: name, input: input, eventToolID: eventToolID, streamSessionId: sessionID)
+            setRunning(true)
         case .toolComplete(_, let name, let output, let eventToolID):
             applyToolComplete(name: name, output: output, eventToolID: eventToolID, streamSessionId: sessionID)
         case .sessionInfo(_, let snapshot):
@@ -571,12 +573,17 @@ extension AppState {
             .flatMap { durable in ownIDs.map { $0.contains(durable) ? durable : nil } ?? durable }
         // What the caller passed, less any id another listed row owns or
         // carries too, so a borrowed or shared id never reaches this copy.
+        let sessionIDs = ids.union(ownIDs ?? []).union([indexed].compactMap { $0 }).subtracting(others)
+        // The profile it was opened in, as the chat on screen's
+        // (`chatOnScreenRunsIn`), read while its ids are its own.
+        let opened = ([oldID] + sessionIDs.sorted()).lazy.compactMap { self.client?.sessionProfile(for: $0) }.first
         let chat = BackgroundChat(
-            sessionIDs: ids.union(ownIDs ?? []).union([indexed].compactMap { $0 }).subtracting(others),
+            sessionIDs: sessionIDs,
             durableSessionID: isBotChat ? nil : listed.map { $0.storedSessionId ?? $0.id },
             title: activeSessionTitle,
             dashboardID: dashboardID,
             profile: activeProfile,
+            runsIn: opened ?? botChatStoreProfile(forSessionID: oldID) ?? (isBotChat ? nil : activeProfile),
             isBotChat: isBotChat,
             botChatCopyOwner: isBotChat
                 ? ChatResumeStore.rpcProfileName(botChatCopyOwner(openAs: oldID))
@@ -651,6 +658,12 @@ extension AppState {
         left.ownSendRowIDs = screen.ownSendRowIDs
         left.startedAdmissionIDs = screen.startedAdmissionIDs
         left.startedAdmissionAnchors = screen.startedAdmissionAnchors
+        left.startedAdmissionRowIDs = screen.startedAdmissionRowIDs
+        left.turnAdmissionID = screen.turnAdmissionID
+        left.batchFollowerHeads = screen.batchFollowerHeads
+        left.batchFollowersAwaitingHead = screen.batchFollowersAwaitingHead
+        left.batchFollowerSequences = screen.batchFollowerSequences
+        left.batchJoinedParts = screen.batchJoinedParts
         // A send about to start stays about to start, its grace going on here.
         left.authorityQueue.take(from: screen.authorityQueue)
         if !left.authorityQueue.starting.isEmpty { scheduleStartingGrace(for: left) }
@@ -724,6 +737,11 @@ extension AppState {
             // Main Window) reads its turn from the notice: a turn ending
             // now, or an open that fails, leaves its box current (#3180).
             if isKeptChat(chat) {
+                // The screen's stored-row read only updates its own transcript.
+                // The kept copy needs its own anchor when Hermes omits user.message.
+                if case .messageStart = event, !wasRunning {
+                    noteTurnStartedElsewhere(inKeptChat: chat, sessionID: id)
+                }
                 besideChatLive.moved(chat)
             }
             // Still showing the followed copy while its open is in flight:
@@ -820,7 +838,7 @@ extension AppState {
     /// even once the chat is no longer followed. A Bot Chat's go to its own
     /// copy (`keepBotChatCopy`), never a profile's saved chats, and the copy
     /// doesn't become the one a cold launch shows first.
-    private func saveBackgroundChatCopy(_ chat: BackgroundChat) {
+    func saveBackgroundChatCopy(_ chat: BackgroundChat) {
         if chat.isBotChat {
             guard let owner = chat.botChatCopyOwner else { return }
             keepBotChatCopy(
@@ -844,6 +862,7 @@ extension AppState {
             // The list on screen is another scope's when the chat was left
             // by a profile switch: the copy then keeps its scope's own list.
             sessions: chat.profile == activeProfile ? sessions : [],
+            listsEveryChat: chat.profile != activeProfile || savedChatListForActiveScope == nil,
             becomesLastOpened: false
         )
     }

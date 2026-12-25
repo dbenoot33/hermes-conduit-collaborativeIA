@@ -81,6 +81,27 @@ enum DashboardSocketHandshakeError: LocalizedError, Equatable {
 /// each handshake ended. One delegate can serve many tasks (the shared
 /// session) or one (a chat transport's own session).
 final class DashboardWebSocketDelegate: NSObject, URLSessionWebSocketDelegate, @unchecked Sendable {
+    /// A proxy in front of the dashboard that asks for a client certificate gets the one chosen for it (ClientCertificates.swift).
+    func urlSession(
+        _ session: URLSession,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        ClientCertificateChallenge.handle(challenge, completionHandler: completionHandler)
+    }
+
+    /// The async calls (`bytes(for:)`, `upload(for:)`) ask for the client
+    /// certificate here, per task, and never at the session level above:
+    /// without this their handshake fails before any request is sent.
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        urlSession(session, didReceive: challenge, completionHandler: completionHandler)
+    }
+
     /// What a task's owner hears about its handshake. Both run on the
     /// session's delegate queue.
     struct Handlers {

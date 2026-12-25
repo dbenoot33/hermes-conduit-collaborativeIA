@@ -1336,6 +1336,163 @@ final class AppStateChatResumeTests: XCTestCase {
         XCTAssertEqual(appState.messages.map(\.content), ["Hi"])
     }
 
+    /// Issue 4299: a notice first kept under a chat's runtime id moves to
+    /// the durable id Hermes later confirms, so an update replaces that row
+    /// instead of adding a second one, and the saved record moves with it.
+    func testANoticeFollowsTheChatsDurableIDInsteadOfDuplicating() {
+        let harness = makeHarness()
+        let appState = harness.appState
+        appState.sessions = []
+        appState.activeSessionId = "runtime-a"
+        let earlier = ChatMessage(id: "row-1", role: .user, content: "Hi", timestamp: "1700000000")
+        appState.messages = [earlier]
+        appState.handleStreamEvent(.notice(sessionId: "runtime-a", notice: HermesNotice(
+            key: "credits.usage", id: nil, text: "• used $10", level: .info, detail: nil)))
+        XCTAssertEqual(appState.messages.last?.id, "slash-notice-runtime-a-credits.usage")
+
+        // Hermes later confirms the durable id without replacing the transcript.
+        appState.conversationIdentityIndex.recordAuthoritative(
+            runtimeID: "runtime-a", durableID: "stored-a", profile: appState.activeProfile, source: .activeList
+        )
+        appState.handleStreamEvent(.notice(sessionId: "runtime-a", notice: HermesNotice(
+            key: "credits.usage", id: nil, text: "⚠ used $18", level: .warn, detail: "Resets Thursday")))
+        XCTAssertEqual(appState.messages.map(\.content), ["Hi", "⚠ used $18"])
+        XCTAssertEqual(appState.messages.last?.id, "slash-notice-stored-a-credits.usage")
+        XCTAssertEqual(appState.messages.last?.rawContent, "Resets Thursday")
+        XCTAssertEqual(
+            appState.localNotes(where: { $0.id.hasSuffix("-credits.usage") }).map(\.sessionId),
+            ["stored-a"]
+        )
+
+        appState.handleStreamEvent(.noticeClear(sessionId: "runtime-a", key: "credits.usage", everyChat: false))
+        XCTAssertEqual(appState.messages.map(\.content), ["Hi"])
+        XCTAssertTrue(appState.localNotes(where: { $0.id.hasSuffix("-credits.usage") }).isEmpty)
+    }
+
+    /// Issue 4299: saved notices belong to the dashboard that saved them, so
+    /// the home dashboard's account clear doesn't remove a far chat's notice
+    /// of the same key.
+    func testAnAccountClearOnlyRemovesNoticesSavedByItsDashboard() {
+        let harness = makeHarness()
+        let appState = harness.appState
+        let home = SavedDashboard(id: UUID(), label: "Home", normalizedURL: "https://home.example")
+        let far = SavedDashboard(id: UUID(), label: "Far", normalizedURL: "https://far.example")
+        appState.savedDashboardRegistry = SavedDashboardRegistry(activeDashboardID: far.id, dashboards: [home, far])
+        appState.activeSessionId = "far-chat"
+        appState.messages = [ChatMessage(id: "row-far", role: .user, content: "Far", timestamp: "1")]
+        appState.handleStreamEvent(.notice(sessionId: "far-chat", notice: HermesNotice(
+            key: "credits.depleted", id: nil, text: "✕ Far paused", level: .error, detail: nil)))
+
+        appState.savedDashboardRegistry.activeDashboardID = home.id
+        appState.activeSessionId = "home-chat"
+        appState.messages = [ChatMessage(id: "row-home", role: .user, content: "Home", timestamp: "2")]
+        appState.appendSlashOutput("Loading skill: hermes-agent")
+        appState.handleStreamEvent(.notice(sessionId: "home-chat", notice: HermesNotice(
+            key: "credits.depleted", id: nil, text: "✕ Home paused", level: .error, detail: nil)))
+        appState.handleStreamEvent(.noticeClear(sessionId: "", key: "credits.depleted", everyChat: true))
+
+        XCTAssertEqual(appState.messages.map(\.content), ["Home", "Loading skill: hermes-agent"],
+                       "the home notice goes and its command note stays")
+        let remaining = appState.localNotes(where: { $0.id.hasSuffix("-credits.depleted") })
+        XCTAssertEqual(remaining.map(\.sessionId), ["far-chat"])
+        XCTAssertEqual(remaining.first?.dashboardID, far.id)
+        XCTAssertEqual(appState.localNotes(where: { $0.content == "Loading skill: hermes-agent" }).count, 1,
+                       "an unrelated command note isn't cleared with the notice")
+    }
+
+    /// Issue 4299: two dashboards can save a notice under the same chat id
+    /// and key; each dashboard keeps its own record and merge, and a home
+    /// account clear doesn't touch the far chat shown in its place.
+    func testNoticesWithTheSameSessionAndKeyStaySeparatePerDashboard() {
+        let harness = makeHarness()
+        let appState = harness.appState
+        let home = SavedDashboard(id: UUID(), label: "Home", normalizedURL: "https://home.example")
+        let far = SavedDashboard(id: UUID(), label: "Far", normalizedURL: "https://far.example")
+        let noticeID = "slash-notice-shared-session-credits.depleted"
+        appState.savedDashboardRegistry = SavedDashboardRegistry(activeDashboardID: far.id, dashboards: [home, far])
+        appState.activeSessionId = "shared-session"
+        appState.messages = [ChatMessage(id: "row-far", role: .user, content: "Far", timestamp: "1")]
+        appState.handleStreamEvent(.notice(sessionId: "shared-session", notice: HermesNotice(
+            key: "credits.depleted", id: nil, text: "✕ Far paused", level: .error, detail: nil)))
+
+        appState.savedDashboardRegistry.activeDashboardID = home.id
+        appState.activeSessionId = "shared-session"
+        appState.messages = [ChatMessage(id: "row-home", role: .user, content: "Home", timestamp: "2")]
+        appState.handleStreamEvent(.notice(sessionId: "shared-session", notice: HermesNotice(
+            key: "credits.depleted", id: nil, text: "✕ Home paused", level: .error, detail: nil)))
+        let both = appState.localNotes(where: { $0.id == noticeID })
+        XCTAssertEqual(both.count, 2, "one saved record per dashboard under the same id")
+        XCTAssertEqual(Set(both.compactMap(\.dashboardID)), [home.id, far.id])
+
+        // Reopening under home merges only home's notice.
+        let homeRow = ChatMessage(id: "row-home", role: .user, content: "Home", timestamp: "2")
+        appState.messages = []
+        XCTAssertTrue(appState.applyChatResume(SessionResumeResult(
+            sessionId: "shared-session",
+            messages: [homeRow],
+            snapshot: SessionRuntimeSnapshot(object: ["running": .bool(false)])
+        )))
+        XCTAssertEqual(appState.messages.last?.id, noticeID)
+        XCTAssertEqual(appState.messages.last?.content, "✕ Home paused")
+
+        // A far chat shown in place keeps its row and record through home's clear.
+        appState.messages = [
+            ChatMessage(id: "row-far", role: .user, content: "Far", timestamp: "1"),
+            ChatMessage(id: noticeID, role: .system, content: "✕ Far paused", timestamp: "3",
+                        author: nil, displayKind: HermesNotice(key: "credits.depleted", id: nil,
+                                                               text: "✕ Far paused", level: .error, detail: nil).displayKind)
+        ]
+        appState.farChat = FarChatOwner(dashboardID: far.id, profile: appState.activeProfile)
+        appState.handleStreamEvent(.noticeClear(sessionId: "", key: "credits.depleted", everyChat: true))
+        XCTAssertEqual(appState.messages.map(\.content), ["Far", "✕ Far paused"])
+        let remaining = appState.localNotes(where: { $0.id == noticeID })
+        XCTAssertEqual(remaining.map(\.dashboardID), [far.id])
+        XCTAssertEqual(remaining.first?.content, "✕ Far paused")
+    }
+
+    func testNoticeClearDoesNotRemoveAnotherSessionsHyphenatedKey() {
+        let app = makeHarness().appState
+        let both = HermesNotice.rowID(forKey: "c", chat: "a-b")
+        XCTAssertEqual(both, HermesNotice.rowID(forKey: "b-c", chat: "a"))
+        for chat in ["a", "a-b"] {
+            app.persistLocalNote(LocalChatNoteRecord(id: both, profile: app.activeProfile, sessionId: chat,
+                                                     timestamp: "1", content: chat, dashboardID: app.activeDashboardID))
+        }
+        app.clearHermesNotice(key: "c", sessionId: "a-b")
+        XCTAssertEqual(app.localNotes(where: { $0.id == both }).map(\.sessionId), ["a"])
+    }
+
+    /// Issue 4299: notices saved before `dashboardID` existed still decode
+    /// (nil ownership), so those stale records stay readable and clearable.
+    func testALegacySavedNoticeRecordWithoutADashboardStillDecodes() throws {
+        let json = """
+        [{"id":"slash-notice-chat-a-credits.usage","profile":"default","sessionId":"chat-a",
+          "timestamp":"2026-12-10T12:00:00.000Z","content":"• used $10",
+          "displayKind":"conduit.notice.info","detail":"Resets Thursday"}]
+        """
+        let records = try JSONDecoder().decode([LocalChatNoteRecord].self, from: Data(json.utf8))
+        XCTAssertEqual(records.count, 1)
+        XCTAssertNil(records.first?.dashboardID)
+        XCTAssertEqual(records.first?.detail, "Resets Thursday")
+        XCTAssertEqual(HermesNotice.level(displayKind: records.first?.displayKind), .info)
+        let app = makeHarness().appState
+        app.activeSessionId = "chat-a"
+        app.noteBotChatSessionForTesting("chat-a", profile: "atlas")
+        let old = try XCTUnwrap(records.first)
+        app.persistLocalNote(old)
+        app.removeLocalNote(id: old.id)
+        XCTAssertTrue(app.localNotes(where: { $0.id == old.id }).isEmpty)
+        app.persistLocalNote(old)
+        app.clearHermesNotice(key: "credits.usage", sessionId: "chat-a")
+        XCTAssertTrue(app.localNotes(where: { $0.id == old.id }).isEmpty)
+        app.persistLocalNote(old)
+        var updated = old
+        updated.noticeBot = "atlas"
+        updated.dashboardID = UUID()
+        app.persistLocalNote(updated)
+        XCTAssertEqual(app.localNotes(where: { $0.id == old.id }), [updated])
+    }
+
     /// A note removed from its long-press menu leaves the chat on screen and
     /// the device, so a refresh or a later open doesn't put it back; the
     /// chat's other notes and Hermes' rows stay (issue 3696). Delete Saved
@@ -4675,6 +4832,155 @@ final class AppStateChatResumeTests: XCTestCase {
         }
         appState.showWaitingQuestionCards()
         XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["gateway-rid-1"])
+    }
+
+    /// The plugin releases its parked copy as soon as Hermes' card wins, so
+    /// the copy can read "answered elsewhere" before Hermes' card settles:
+    /// it goes then too, and one question shows one card (issue 4683). A
+    /// copy this device answered keeps its answer.
+    func testAPushCopyReleasedAsAnsweredElsewhereGoesWhenHermesCardIsAnswered() async {
+        let harness = makeHarness()
+        let appState = harness.appState
+        appState.activeSessionId = "stored-a"
+        let question = ClarifyQuestion(id: "q0", question: "Which color?",
+                                       choices: [ClarifyChoice(label: "Red", value: "Red")])
+        var released = ClarifyActivity(requestId: "conduit-push-abc123", questions: [question])
+        released.questions[0].status = .expired
+        released.isExpired = true
+        released.error = "This question was already answered elsewhere."
+        var answeredHere = ClarifyActivity(requestId: "conduit-push-def456", questions: [question])
+        answeredHere.questions[0].status = .answered
+        answeredHere.questions[0].answer = "Red"
+        appState.messages = [
+            ChatMessage(id: "user-0", role: .user, content: "Paint it", timestamp: "0"),
+            ChatMessage(id: "clarify-gateway-rid-1", role: .clarify, content: "Which color?", timestamp: "1",
+                        clarify: ClarifyActivity(requestId: "gateway-rid-1", questions: [question])),
+            ChatMessage(id: "clarify-conduit-push-abc123", role: .clarify, content: "Which color?",
+                        timestamp: "2", clarify: released)
+        ]
+        var hermesCard = ClarifyActivity(requestId: "gateway-rid-1", questions: [question])
+        hermesCard.questions[0].status = .answered
+        hermesCard.questions[0].answer = "Red"
+
+        appState.keepQuestionCopiesOut(answeredOn: hermesCard)
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["gateway-rid-1"])
+
+        XCTAssertTrue(AppState.pushCopyGivesWayToHermesCard(released))
+        XCTAssertFalse(AppState.pushCopyGivesWayToHermesCard(answeredHere), "an answer given here stays")
+    }
+
+    func testAPushCopyGoesWhenHermesCardIsWithdrawnAsAnsweredElsewhere() async {
+        // Answered on another device: the plugin releases its copy and
+        // Hermes withdraws its card with clarify.expire "resolved".
+        let harness = makeHarness()
+        let appState = harness.appState
+        appState.activeSessionId = "stored-a"
+        let question = ClarifyQuestion(id: "q0", question: "Which color?",
+                                       choices: [ClarifyChoice(label: "Red", value: "Red")])
+        var released = ClarifyActivity(requestId: "conduit-push-abc123", questions: [question])
+        released.questions[0].status = .expired
+        released.isExpired = true
+        released.error = "This question was already answered elsewhere."
+        appState.messages = [
+            ChatMessage(id: "user-0", role: .user, content: "Paint it", timestamp: "0"),
+            ChatMessage(id: "clarify-conduit-push-abc123", role: .clarify, content: "Which color?",
+                        timestamp: "1", clarify: released),
+            ChatMessage(id: "clarify-gateway-rid-1", role: .clarify, content: "Which color?", timestamp: "2",
+                        clarify: ClarifyActivity(requestId: "gateway-rid-1", questions: [question]))
+        ]
+
+        appState.expireClarifyRequest(requestId: "gateway-rid-1", reason: "resolved")
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["gateway-rid-1"])
+        XCTAssertEqual(appState.messages.last?.clarify?.isExpired, true)
+
+        // A timeout leaves the copy to its Needs you row, which the plugin forgets.
+        appState.messages = [
+            ChatMessage(id: "user-0", role: .user, content: "Paint it", timestamp: "0"),
+            ChatMessage(id: "clarify-conduit-push-abc123", role: .clarify, content: "Which color?",
+                        timestamp: "1", clarify: released),
+            ChatMessage(id: "clarify-gateway-rid-2", role: .clarify, content: "Which color?", timestamp: "2",
+                        clarify: ClarifyActivity(requestId: "gateway-rid-2", questions: [question]))
+        ]
+        appState.expireClarifyRequest(requestId: "gateway-rid-2", reason: "timeout")
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["conduit-push-abc123", "gateway-rid-2"])
+    }
+
+    func testASettledPushCopyFromAnEarlierAskOfTheSameWordsStays() async {
+        // The same words asked again in a later turn are a question of their
+        // own: Hermes' new card takes only the copies of this ask.
+        let harness = makeHarness()
+        let appState = harness.appState
+        appState.activeSessionId = "stored-a"
+        let question = ClarifyQuestion(id: "q0", question: "Which environment?",
+                                       choices: [ClarifyChoice(label: "Staging", value: "Staging")])
+        var earlier = ClarifyActivity(requestId: "conduit-push-old111", questions: [question])
+        earlier.questions[0].status = .expired
+        earlier.isExpired = true
+        earlier.error = "This question ran out of time."
+        var thisAsk = ClarifyActivity(requestId: "conduit-push-new222", questions: [question])
+        thisAsk.questions[0].status = .expired
+        thisAsk.isExpired = true
+        thisAsk.error = "This question was already answered elsewhere."
+        appState.messages = [
+            ChatMessage(id: "clarify-conduit-push-old111", role: .clarify, content: "Which environment?",
+                        timestamp: "1", clarify: earlier),
+            ChatMessage(id: "user-2", role: .user, content: "Try again", timestamp: "2"),
+            ChatMessage(id: "clarify-conduit-push-new222", role: .clarify, content: "Which environment?",
+                        timestamp: "3", clarify: thisAsk)
+        ]
+
+        appState.removePushCardsSuperseded(by: ClarifyActivity(requestId: "gateway-rid-2", questions: [question]))
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["conduit-push-old111"],
+                       "the earlier ask keeps its card; this ask's settled copy gives way")
+
+        // Nor does an earlier turn's Hermes card take a later turn's copy.
+        appState.messages = [
+            ChatMessage(id: "user-1", role: .user, content: "Deploy", timestamp: "1"),
+            ChatMessage(id: "clarify-gateway-rid-1", role: .clarify, content: "Which environment?", timestamp: "2",
+                        clarify: ClarifyActivity(requestId: "gateway-rid-1", questions: [question])),
+            ChatMessage(id: "user-3", role: .user, content: "Again", timestamp: "3"),
+            ChatMessage(id: "clarify-conduit-push-new222", role: .clarify, content: "Which environment?",
+                        timestamp: "4", clarify: thisAsk)
+        ]
+        appState.removePushCardsSuperseded(by: ClarifyActivity(requestId: "gateway-rid-1", questions: [question]))
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["gateway-rid-1", "conduit-push-new222"])
+
+        // A scheduled turn leaves no message from the user, so nothing tells
+        // an earlier ask's settled copy from this one's: it stays.
+        appState.messages = [
+            ChatMessage(id: "clarify-gateway-rid-0", role: .clarify, content: "Which environment?", timestamp: "1",
+                        clarify: ClarifyActivity(requestId: "gateway-rid-0", questions: [question])),
+            ChatMessage(id: "clarify-conduit-push-old111", role: .clarify, content: "Which environment?",
+                        timestamp: "2", clarify: earlier)
+        ]
+        appState.removePushCardsSuperseded(by: ClarifyActivity(requestId: "gateway-rid-2", questions: [question]))
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["gateway-rid-0", "conduit-push-old111"])
+    }
+
+    func testASettledPushCopyWithAnAnswerStillOnItsWayStays() async {
+        // A sibling's release marked it expired while this device's answer
+        // was in flight: the copy waits for that answer to settle it.
+        let harness = makeHarness()
+        let appState = harness.appState
+        appState.activeSessionId = "stored-a"
+        let question = ClarifyQuestion(id: "q0", question: "Which color?",
+                                       choices: [ClarifyChoice(label: "Red", value: "Red")])
+        var released = ClarifyActivity(requestId: "conduit-push-abc123", questions: [question])
+        released.questions[0].status = .expired
+        released.isExpired = true
+        appState.messages = [
+            ChatMessage(id: "user-0", role: .user, content: "Paint it", timestamp: "0"),
+            ChatMessage(id: "clarify-conduit-push-abc123", role: .clarify, content: "Which color?",
+                        timestamp: "1", clarify: released)
+        ]
+        appState.liveClarifySubmissions["conduit-push-abc123"] = 1
+
+        appState.removePushCardsSuperseded(by: ClarifyActivity(requestId: "gateway-rid-1", questions: [question]))
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), ["conduit-push-abc123"])
+
+        appState.liveClarifySubmissions.removeValue(forKey: "conduit-push-abc123")
+        appState.removePushCardsSuperseded(by: ClarifyActivity(requestId: "gateway-rid-1", questions: [question]))
+        XCTAssertEqual(appState.messages.compactMap(\.clarify?.requestId), [], "once its answer settles, it gives way")
     }
 
     func testAResumeDropsACachedPushCopyOfHermesCard() async {
@@ -8554,6 +8860,10 @@ final class AppStateChatResumeTests: XCTestCase {
             query.contains("exclude_sources=") && query.contains("archived=exclude")
         }
         var livePagesSent: [Int] { held.sent.compactMap { $0.query }.filter(isLivePage).map(offset) }
+        func isCronRead(_ query: String) -> Bool {
+            query.contains("source=cron") && !query.contains("exclude_sources=")
+        }
+        var cronReadsSent: Int { held.sent.compactMap { $0.query }.filter(isCronRead).count }
         func target(_ id: String) -> ConduitNotificationTarget {
             let call = HermesCallRequest(id: "call-\(id)", kind: .done, title: nil, sessionIDs: [id])
             return ConduitNotificationTarget(profile: nil, sessionId: id, durableSessionID: id, type: HermesCallRequest.type, call: call)
@@ -8563,6 +8873,7 @@ final class AppStateChatResumeTests: XCTestCase {
         func read(
             _ id: String,
             failingFirstLivePage: Bool = false,
+            cronRows: [[String: Any]] = [],
             livePage: @escaping (Int) -> (rows: [[String: Any]], total: Int)
         ) async throws -> AppState.NotificationOpenListRead {
             let generation = appState.chatViewportTransitionGeneration
@@ -8576,6 +8887,8 @@ final class AppStateChatResumeTests: XCTestCase {
                         } else if isLivePage(query) {
                             let page = livePage(offset(query))
                             try await held.answer(["sessions": page.rows, "total": page.total])
+                        } else if isCronRead(query) {
+                            try await held.answer(["sessions": cronRows, "total": cronRows.count])
                         } else {
                             try await held.answer(["sessions": [Any](), "total": 0])
                         }
@@ -8594,6 +8907,7 @@ final class AppStateChatResumeTests: XCTestCase {
         XCTAssertEqual(newChat, .newestPage)
         XCTAssertEqual(livePagesSent, [0], "the newest page alone, never the 4303 rows behind it")
         XCTAssertTrue(appState.sessions.contains { $0.id == "new-chat" })
+        XCTAssertEqual(cronReadsSent, 0, "the tap never waits for the scheduled runs (issue 5173)")
 
         // Listed now: nothing is read.
         let listed = try await read("new-chat") { _ in ([], 0) }
@@ -8608,6 +8922,7 @@ final class AppStateChatResumeTests: XCTestCase {
         XCTAssertEqual(oldChat, .fullList)
         XCTAssertEqual(Array(livePagesSent.dropFirst(pagesBefore)), [0, 0, 200], "the newest page, then the whole list")
         XCTAssertTrue(appState.sessions.contains { $0.id == "much-older" })
+        XCTAssertEqual(cronReadsSent, 1, "read with the whole list, once the newest page lacks the chat")
 
         // The newest page's read fails: the whole list is read, and the
         // failure it recovered from says nothing in the composer.
@@ -8620,6 +8935,157 @@ final class AppStateChatResumeTests: XCTestCase {
         XCTAssertEqual(livePagesSent.dropFirst(failedBefore).last, 200, "the whole list after the failed newest page")
         XCTAssertTrue(appState.sessions.contains { $0.id == "oldest" })
         XCTAssertNil(appState.errorMessage, "the open's list read recovered: no failure shows")
+
+        // The whole list doesn't wait for a scheduled-run read that just
+        // failed: on a slow host it would hold the tap for it again.
+        appState.sessionCatalogCache.noteCronRead(forKey: "default:cron", failed: true)
+        let cronBefore = cronReadsSent
+        let afterCronFailure = try await read("ancient") { offset in
+            offset == 0 ? (olderRows, 201) : ([row("ancient")], 201)
+        }
+        XCTAssertEqual(afterCronFailure, .fullList)
+        XCTAssertTrue(appState.sessions.contains { $0.id == "ancient" })
+        XCTAssertEqual(cronReadsSent, cronBefore, "a failed cron read waits its minute out")
+
+        // A scheduled run's own notification needs the runs: they're read
+        // beside the newest page, and the whole list isn't, even when their
+        // last read just failed.
+        let runBefore = livePagesSent.count
+        let run = "cron_job1_20261222_080000"
+        var runRow = row(run)
+        runRow["source"] = "cron"
+        let ownRun = try await read(run, cronRows: [runRow]) { _ in (olderRows, 4_303) }
+        XCTAssertEqual(ownRun, .newestPage)
+        XCTAssertEqual(Array(livePagesSent.dropFirst(runBefore)), [0])
+        XCTAssertTrue(appState.cronSessions.contains { $0.id == run })
+    }
+
+    /// A tapped chat's sync sends no cron read before it, even with no cron
+    /// rows on hand yet (a launch from the notification) or on a forced
+    /// read, and says one is still owed (issue 5173).
+    func testATappedChatsListReadLeavesTheCronRowsForAfterIt() async throws {
+        let harness = makeHarness(configureDefaults: { $0.set("default", forKey: "conduit.activeProfile") })
+        let appState = harness.appState
+        let client = HermesClient(connection: HermesConnection(baseUrl: "https://one.example", ticket: "t"), profile: "default")
+        let held = HeldDashboardRequests(baseURL: "http://127.0.0.1:1")
+        defer { held.shutdown() }
+        appState.client = client
+        appState.dashboardTicketBridge = held.bridge
+        let rows: [String: Any] = ["sessions": [
+            ["id": "chat-1", "title": "Release prep", "message_count": 4, "profile": "default", "last_active": 2_000],
+        ], "total": 1]
+        let server = Task { @MainActor in
+            while !Task.isCancelled {
+                if held.waitingQueries.isEmpty {
+                    try await Task.sleep(for: .milliseconds(5))
+                } else {
+                    try await held.answer(rows)
+                }
+            }
+        }
+        defer { server.cancel() }
+        for forced in [false, true] {
+            let sentBefore = held.sent.count
+            let load = try await appState.profileCatalog(
+                using: client, forceRefresh: forced, deferringOlderPages: true, cronFollowsTheTap: true
+            )
+            XCTAssertTrue(load.cronDeferred, "forced: \(forced)")
+            XCTAssertTrue(load.sessions.contains { $0.id == "chat-1" })
+            XCTAssertFalse(held.sent.dropFirst(sentBefore).contains {
+                ($0.query ?? "").contains("source=cron") && !($0.query ?? "").contains("exclude_sources=")
+            }, "forced: \(forced)")
+        }
+        // The list read after the open waits out a failed cron read; a pull
+        // to refresh asks again at once.
+        appState.sessionCatalogCache.noteCronRead(forKey: "default:cron", failed: true)
+        for waits in [true, false] {
+            let sentBefore = held.sent.count
+            _ = try await appState.profileCatalog(using: client, forceRefresh: true, cronWaitsAfterFailure: waits)
+            XCTAssertEqual(held.sent.dropFirst(sentBefore).contains {
+                ($0.query ?? "").contains("source=cron") && !($0.query ?? "").contains("exclude_sources=")
+            }, !waits)
+        }
+    }
+
+    /// A tap on another profile's chat in All: once the route has switched
+    /// to that profile, the open takes the row All read from Hermes, and
+    /// the profile's list is read after it. Reading that list first held
+    /// the tap 1.3-2.8 s on Gridania (2026-12-17). A row of a profile other
+    /// than the one in use isn't taken: its open reads the list as before.
+    func testATapInAllOpensItsRowWithoutReadingItsProfilesListFirst() async throws {
+        let harness = makeHarness(configureDefaults: { $0.set("work", forKey: "conduit.activeProfile") })
+        let appState = harness.appState
+        let held = HeldDashboardRequests(baseURL: "http://127.0.0.1:1")
+        defer { held.shutdown() }
+        appState.client = HermesClient(connection: HermesConnection(baseUrl: "https://one.example", ticket: "t"), profile: "work")
+        appState.dashboardTicketBridge = held.bridge
+        XCTAssertEqual(appState.activeProfile, "work")
+        func tap(_ row: SessionSummary) -> ConduitNotificationTarget {
+            var link = ConduitNotificationTarget(
+                profile: row.profile, sessionId: row.id, durableSessionID: row.storedSessionId, type: nil, isChatLink: true
+            )
+            link.listedRow = row
+            return link
+        }
+
+        let tapped = session("work-runtime", storedID: "work-chat", profile: "work")
+        let read = await appState.notificationOpenListRead(
+            tap(tapped), transitionGeneration: appState.chatViewportTransitionGeneration
+        )
+        XCTAssertEqual(read, .listedByTap)
+        XCTAssertTrue(held.sent.isEmpty, "nothing is read before the open")
+        XCTAssertEqual(appState.sessions.map(\.id), ["work-runtime"], "the tapped row stands in until the list is read after")
+
+        // A row Hermes listed with no stored id is taken too.
+        appState.sessions = []
+        let bare = session("work-bare", profile: "work")
+        let bareRead = await appState.notificationOpenListRead(
+            tap(bare), transitionGeneration: appState.chatViewportTransitionGeneration
+        )
+        XCTAssertEqual(bareRead, .listedByTap)
+        XCTAssertTrue(held.sent.isEmpty)
+
+        // An older row on hand under the same runtime id names another
+        // stored chat (Hermes reused the id): All's row stands in for it.
+        appState.sessions = [session("work-bare", storedID: "older-chat", profile: "work")]
+        let reusedRead = await appState.notificationOpenListRead(
+            tap(bare), transitionGeneration: appState.chatViewportTransitionGeneration
+        )
+        XCTAssertEqual(reusedRead, .listedByTap)
+        XCTAssertEqual(appState.sessions.map(\.id), ["work-bare"])
+        XCTAssertNil(appState.sessions.first?.storedSessionId, "the older chat's row gave way to the tapped one")
+        XCTAssertTrue(held.sent.isEmpty)
+
+        // The cron rows already hold the tapped chat: the older twin still
+        // leaves the list, which the route reads first.
+        appState.sessions = [session("work-bare", storedID: "older-chat", profile: "work")]
+        appState.cronSessions = [bare]
+        let cronRead = await appState.notificationOpenListRead(
+            tap(bare), transitionGeneration: appState.chatViewportTransitionGeneration
+        )
+        XCTAssertEqual(cronRead, .listedByTap)
+        XCTAssertTrue(appState.sessions.isEmpty, "the older chat's row is gone; the cron row stands")
+        appState.cronSessions = []
+
+        // Another profile's row: the list is read, and the row isn't taken.
+        appState.sessions = []
+        let server = Task { @MainActor in
+            while !Task.isCancelled {
+                if !held.waitingQueries.isEmpty {
+                    try await held.answer(["sessions": [Any](), "total": 0])
+                } else {
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+            }
+        }
+        defer { server.cancel() }
+        let elsewhere = session("research-runtime", storedID: "research-chat", profile: "research")
+        let readElsewhere = await appState.notificationOpenListRead(
+            tap(elsewhere), transitionGeneration: appState.chatViewportTransitionGeneration
+        )
+        XCTAssertNotEqual(readElsewhere, .listedByTap)
+        XCTAssertFalse(held.sent.isEmpty, "the profile's list is read")
+        XCTAssertFalse(appState.sessions.contains { $0.id == "research-runtime" })
     }
 
     /// A dashboard read that fails after the dashboard listed this profile
@@ -8866,6 +9332,15 @@ final class AppStateChatResumeTests: XCTestCase {
             )
         }
         try await held.waitForRequests(6)
+        func sentCount(_ fragment: String) -> Int {
+            held.sent.filter { ($0.query ?? "").contains(fragment) }.count
+        }
+        // Six requests can be out before the Cron list's own cron read is
+        // (Nightly 2026-12-16): wait for it, so the count below is the joiner's.
+        for _ in 0..<500 where sentCount("source=cron") < 2 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(sentCount("source=cron"), 2, "the Cron list reads cron itself")
         // A list read meanwhile takes that page and reuses cached cron.
         let joiner = Task { @MainActor in
             await appState.loadSessions(
@@ -8886,9 +9361,6 @@ final class AppStateChatResumeTests: XCTestCase {
             _ = await joiner.value
             _ = await cronList.value
             return
-        }
-        func sentCount(_ fragment: String) -> Int {
-            held.sent.filter { ($0.query ?? "").contains(fragment) }.count
         }
         XCTAssertEqual(sentCount("archived=only"), 2, "the later read sent no page of its own")
         XCTAssertEqual(sentCount("source=cron"), 2, "nor a cron read: it reused the cached one")
@@ -9373,8 +9845,9 @@ final class AppStateChatResumeTests: XCTestCase {
                         snapshot: SessionRuntimeSnapshot(object: [:])
                     )
                 },
-                branchSession: { _, _, _, _, _ in
-                    (sessionId: "branch-runtime", storedSessionId: "branch-stored", profile: "default")
+                branchSession: { _, _, prefix, _, _ in
+                    XCTAssertEqual(prefix.map(\.content), ["Question", "Answer"])
+                    return (sessionId: "branch-runtime", storedSessionId: "branch-stored", profile: "default")
                 },
                 setSessionTitle: { _, _, _ in },
                 refreshContext: { _, _ in }
@@ -9387,11 +9860,16 @@ final class AppStateChatResumeTests: XCTestCase {
         )
         harness.appState.sessions = [parent]
         harness.appState.activeSessionId = parent.id
+        var note = ChatMessage(id: "note", role: .assistant, content: "Checking", timestamp: "1")
+        note.historyCommentary = .init(sourceRowId: 42)
         harness.appState.messages = [
             ChatMessage(id: "user", role: .user, content: "Question", timestamp: "1"),
+            note,
             ChatMessage(id: "assistant", role: .assistant, content: "Answer", timestamp: "2")
         ]
 
+        await harness.appState.branchFromAssistantMessage(note.id)
+        XCTAssertTrue(resumed.isEmpty)
         await harness.appState.branchFromAssistantMessage("assistant")
 
         XCTAssertEqual(resumed, ["branch-stored"])
@@ -10809,6 +11287,359 @@ final class AppStateChatResumeTests: XCTestCase {
         XCTAssertTrue(submitted)
         XCTAssertEqual(interruptSessionIDs, ["runtime-origin"])
         XCTAssertEqual(sendSessionIDs, ["runtime-recovered"])
+    }
+
+    func testInterruptFallsBackToInterruptAndSendOnAuthorityRedirectRefusals() async {
+        for reason in ["execution_not_ready", "unsupported_control"] {
+            var interruptIDs: [String] = []
+            var sentPrompts: [(String, String)] = []
+            let harness = makeHarness(
+                lifecycleOperations: ChatResumeLifecycleOperations(
+                    sendPrompt: { _, sessionID, text in
+                        sentPrompts.append((sessionID, text))
+                        return .accepted
+                    },
+                    redirect: { _, _, _ in
+                        throw RpcError(code: 4001, message: reason, reason: reason)
+                    },
+                    interrupt: { _, sessionID in
+                        interruptIDs.append(sessionID)
+                    },
+                    setBusyInputMode: { _, _ in }
+                )
+            )
+            installComposerClient(in: harness)
+            let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+            XCTAssertTrue(changedMode, reason)
+            let active = session("stored-a")
+            harness.appState.sessions = [active]
+            harness.appState.activeSessionId = active.id
+            harness.appState.handleStreamEvent(.sessionBusy(sessionId: active.id, busy: true))
+
+            let submitted = await harness.appState.submitComposer(text: "Switch course")
+
+            XCTAssertTrue(submitted, reason)
+            XCTAssertNil(harness.appState.errorMessage, reason)
+            XCTAssertEqual(interruptIDs, [active.id], reason)
+            XCTAssertEqual(sentPrompts.map(\.0), [active.id], reason)
+            XCTAssertEqual(sentPrompts.map(\.1), ["Switch course"], reason)
+        }
+    }
+
+    func testInterruptFallsThroughToSendWhenSessionInterruptIsUnsupported() async {
+        for interruptError in [
+            RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control"),
+            RpcError(code: -32601, message: "unknown method: session.interrupt")
+        ] {
+            var sentTexts: [String] = []
+            let harness = makeHarness(
+                lifecycleOperations: ChatResumeLifecycleOperations(
+                    sendPrompt: { _, _, text in
+                        sentTexts.append(text)
+                        return .queued
+                    },
+                    redirect: { _, _, _ in
+                        throw RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control")
+                    },
+                    interrupt: { _, _ in
+                        throw interruptError
+                    },
+                    setBusyInputMode: { _, _ in }
+                )
+            )
+            installComposerClient(in: harness)
+            let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+            XCTAssertTrue(changedMode)
+            let active = session("stored-a")
+            harness.appState.sessions = [active]
+            harness.appState.activeSessionId = active.id
+            harness.appState.handleStreamEvent(.messageDelta(sessionId: active.id, text: "Still streaming"))
+            XCTAssertEqual(harness.appState.turnState, .running)
+
+            let submitted = await harness.appState.submitComposer(text: "Do this next")
+
+            XCTAssertTrue(submitted)
+            XCTAssertNil(harness.appState.errorMessage)
+            XCTAssertEqual(sentTexts, ["Do this next"])
+            XCTAssertEqual(harness.appState.shownChat.streamingBuffer, "Still streaming",
+                           "uninterrupted turn keeps its live reply buffer")
+
+            // Explicit Stop still surfaces the refusal rather than succeeding silently.
+            let stopped = await harness.appState.cancelCurrent()
+            XCTAssertFalse(stopped)
+            XCTAssertNotNil(harness.appState.errorMessage)
+        }
+    }
+
+    func testInterruptSecondSendBeforeMessageStartInterruptsAndSubmits() async {
+        var redirects: [String] = []
+        var interrupts: [String] = []
+        var sentTexts: [String] = []
+        let harness = makeHarness(
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                sendPrompt: { _, _, text in
+                    sentTexts.append(text)
+                    return .accepted
+                },
+                redirect: { _, _, text in
+                    redirects.append(text)
+                    throw RpcError(code: 4001, message: "execution_not_ready", reason: "execution_not_ready")
+                },
+                interrupt: { _, sessionID in
+                    interrupts.append(sessionID)
+                },
+                setBusyInputMode: { _, _ in }
+            )
+        )
+        installComposerClient(in: harness)
+        let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+        XCTAssertTrue(changedMode)
+        let active = session("stored-a")
+        harness.appState.sessions = [active]
+        harness.appState.activeSessionId = active.id
+        harness.appState.turnState = .idle
+
+        // First send submits, before any `message.start` arrives.
+        let firstSent = await harness.appState.submitComposer(text: "First prompt")
+        XCTAssertTrue(firstSent)
+        XCTAssertEqual(harness.appState.turnState, .running)
+
+        // Second send in Interrupt mode routes through redirect -> interrupt -> prompt.submit.
+        let secondSent = await harness.appState.submitComposer(text: "Actually do this")
+        XCTAssertTrue(secondSent)
+        XCTAssertEqual(redirects, ["Actually do this"])
+        XCTAssertEqual(interrupts, [active.id])
+        XCTAssertEqual(sentTexts, ["First prompt", "Actually do this"])
+    }
+
+    func testToolStartAndReasoningDeltaMarkTurnRunningForInterruptRouting() async {
+        var redirects: [String] = []
+        var sentTexts: [String] = []
+        let harness = makeHarness(
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                sendPrompt: { _, _, text in
+                    sentTexts.append(text)
+                    return .accepted
+                },
+                redirect: { _, _, text in
+                    redirects.append(text)
+                    return .redirected
+                },
+                setBusyInputMode: { _, _ in }
+            )
+        )
+        installComposerClient(in: harness)
+        let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+        XCTAssertTrue(changedMode)
+        let active = session("stored-a")
+        harness.appState.sessions = [active]
+        harness.appState.activeSessionId = active.id
+        harness.appState.turnState = .idle
+
+        // `tool.start` without a prior `message.start` marks the turn running.
+        harness.appState.handleStreamEvent(.toolStart(sessionId: active.id, toolName: "terminal", toolInput: "ls", toolID: "t1"))
+        XCTAssertEqual(harness.appState.turnState, .running)
+        let afterTool = await harness.appState.submitComposer(text: "Stop that tool")
+        XCTAssertTrue(afterTool)
+        XCTAssertEqual(redirects, ["Stop that tool"])
+        XCTAssertTrue(sentTexts.isEmpty)
+
+        // A replayed/duplicate `tool.start` on an idle state also marks the turn running.
+        harness.appState.turnState = .idle
+        harness.appState.handleStreamEvent(.toolStart(sessionId: active.id, toolName: "terminal", toolInput: "ls", toolID: "t1"))
+        XCTAssertEqual(harness.appState.turnState, .running)
+
+        // `reasoning.delta` without `message.start` marks the turn running too.
+        harness.appState.turnState = .idle
+        harness.appState.handleStreamEvent(.reasoningDelta(sessionId: active.id, text: "Thinking…"))
+        XCTAssertEqual(harness.appState.turnState, .running)
+        let afterReasoning = await harness.appState.submitComposer(text: "Change direction")
+        XCTAssertTrue(afterReasoning)
+        XCTAssertEqual(redirects, ["Stop that tool", "Change direction"])
+        XCTAssertTrue(sentTexts.isEmpty)
+    }
+
+    func testUnsupportedRedirectIdleBranchCommitsPendingStreamingCompletionBeforeSending() async {
+        let redirectGate = ControlledSuspension()
+        var sentTexts: [String] = []
+        let harness = makeHarness(
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                sendPrompt: { _, _, text in
+                    sentTexts.append(text)
+                    return .accepted
+                },
+                redirect: { _, _, _ in
+                    await redirectGate.suspend()
+                    throw RpcError(code: 4001, message: "execution_not_ready", reason: "execution_not_ready")
+                },
+                setBusyInputMode: { _, _ in }
+            )
+        )
+        installComposerClient(in: harness)
+        let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+        XCTAssertTrue(changedMode)
+        let active = session("stored-a")
+        harness.appState.sessions = [active]
+        harness.appState.activeSessionId = active.id
+        harness.appState.handleStreamEvent(.messageDelta(sessionId: active.id, text: "Finished answer."))
+        XCTAssertEqual(harness.appState.turnState, .running)
+
+        let submission = Task { @MainActor in
+            await harness.appState.submitComposer(text: "Follow-up")
+        }
+        await redirectGate.waitUntilSuspended()
+
+        // The running reply finishes while `redirect` is suspended, leaving its
+        // final tail in `pendingStreamingCompletion` while `turnState` becomes `.idle`.
+        harness.appState.handleStreamEvent(.messageComplete(
+            sessionId: active.id,
+            messageId: "m-done",
+            content: "Finished answer.",
+            reasoning: nil
+        ))
+        XCTAssertEqual(harness.appState.turnState, .idle)
+
+        redirectGate.resume()
+        let submitted = await submission.value
+        XCTAssertTrue(submitted)
+        XCTAssertEqual(sentTexts, ["Follow-up"])
+        let assistantIdx = harness.appState.messages.firstIndex { $0.role == .assistant && $0.content == "Finished answer." }
+        let userIdx = harness.appState.messages.firstIndex { $0.role == .user && $0.content == "Follow-up" }
+        XCTAssertNotNil(assistantIdx, "completed answer must be committed instead of discarded")
+        XCTAssertNotNil(userIdx)
+        if let assistantIdx, let userIdx {
+            XCTAssertLessThan(assistantIdx, userIdx)
+        }
+    }
+
+    func testUnsupportedInterruptFallbackCommitsPendingStreamingCompletionWhenIdle() async {
+        let interruptGate = ControlledSuspension()
+        var sentTexts: [String] = []
+        let harness = makeHarness(
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                sendPrompt: { _, _, text in
+                    sentTexts.append(text)
+                    return .accepted
+                },
+                redirect: { _, _, _ in
+                    throw RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control")
+                },
+                interrupt: { _, _ in
+                    await interruptGate.suspend()
+                    throw RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control")
+                },
+                setBusyInputMode: { _, _ in }
+            )
+        )
+        installComposerClient(in: harness)
+        let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+        XCTAssertTrue(changedMode)
+        let active = session("stored-a")
+        harness.appState.sessions = [active]
+        harness.appState.activeSessionId = active.id
+        harness.appState.handleStreamEvent(.messageDelta(sessionId: active.id, text: "Done during interrupt."))
+        XCTAssertEqual(harness.appState.turnState, .running)
+
+        let submission = Task { @MainActor in
+            await harness.appState.submitComposer(text: "Next question")
+        }
+        await interruptGate.waitUntilSuspended()
+
+        harness.appState.handleStreamEvent(.messageComplete(
+            sessionId: active.id,
+            messageId: "m-done-2",
+            content: "Done during interrupt.",
+            reasoning: nil
+        ))
+        XCTAssertEqual(harness.appState.turnState, .idle)
+
+        interruptGate.resume()
+        let submitted = await submission.value
+        XCTAssertTrue(submitted)
+        XCTAssertEqual(sentTexts, ["Next question"])
+        let assistantIdx = harness.appState.messages.firstIndex { $0.role == .assistant && $0.content == "Done during interrupt." }
+        let userIdx = harness.appState.messages.firstIndex { $0.role == .user && $0.content == "Next question" }
+        XCTAssertNotNil(assistantIdx, "completed answer arriving during interrupt must be committed")
+        XCTAssertNotNil(userIdx)
+        if let assistantIdx, let userIdx {
+            XCTAssertLessThan(assistantIdx, userIdx)
+        }
+    }
+
+    func testAmbiguousFallbackSubmissionDoesNotTreatEarlierRunningTurnAsAcceptance() async {
+        XCTAssertEqual(
+            AppState.classifyAmbiguousSubmission(registryLiveness: .committedBusy, transcript: .indeterminate, joinsRunningTurn: false),
+            .acceptedRunning
+        )
+        XCTAssertEqual(
+            AppState.classifyAmbiguousSubmission(registryLiveness: .committedBusy, transcript: .absent, joinsRunningTurn: true),
+            .unresolved
+        )
+        XCTAssertEqual(
+            AppState.classifyAmbiguousSubmission(registryLiveness: .committedBusy, transcript: .indeterminate, joinsRunningTurn: true),
+            .unresolved
+        )
+        XCTAssertEqual(
+            AppState.classifyAmbiguousSubmission(registryLiveness: .committedBusy, transcript: .present, joinsRunningTurn: true),
+            .acceptedRunning
+        )
+
+        let active = session("stored-a")
+        let harness = makeHarness(
+            lifecycleOperations: ChatResumeLifecycleOperations(
+                openSession: { _, _, _ in
+                    SessionResumeResult(
+                        sessionId: active.id,
+                        messages: [ChatMessage(id: "u-old", role: .user, content: "Earlier prompt", timestamp: "1")],
+                        snapshot: SessionRuntimeSnapshot(object: ["running": .bool(true)])
+                    )
+                },
+                persistedTranscript: { _, _, _ in
+                    .payload([
+                        "messages": [
+                            [
+                                "id": "u-old",
+                                "role": "user",
+                                "content": "Earlier prompt",
+                                "timestamp": "1"
+                            ]
+                        ],
+                        "pagination": [
+                            "limit": 120,
+                            "offset": 0,
+                            "order": "latest",
+                            "returned": 1
+                        ]
+                    ])
+                },
+                sendPrompt: { _, _, _ in
+                    throw HermesError.timeout("prompt.submit")
+                },
+                probeActiveSessions: { _ in
+                    [LiveSessionStatus(runtimeSessionId: active.id, storedSessionId: active.id, status: "working")]
+                },
+                redirect: { _, _, _ in
+                    throw RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control")
+                },
+                interrupt: { _, _ in
+                    throw RpcError(code: 4001, message: "unsupported_control", reason: "unsupported_control")
+                },
+                setBusyInputMode: { _, _ in }
+            )
+        )
+        installComposerClient(in: harness)
+        let changedMode = await harness.appState.setBusyInputMode(.interrupt)
+        XCTAssertTrue(changedMode)
+        harness.appState.sessions = [active]
+        harness.appState.activeSessionId = active.id
+        harness.appState.messages = [ChatMessage(id: "u-old", role: .user, content: "Earlier prompt", timestamp: "1")]
+        harness.appState.shownChat.durablePersistedRowIDs = ["u-old"]
+        harness.appState.handleStreamEvent(.sessionBusy(sessionId: active.id, busy: true))
+
+        let submitted = await harness.appState.submitComposer(text: "Replacement prompt")
+
+        XCTAssertFalse(submitted, "original running turn alone must not confirm an ambiguous replacement")
+        XCTAssertNotNil(harness.appState.errorMessage)
     }
 
     /// Since #1154 a busy attachment goes as Queue; the one the app still

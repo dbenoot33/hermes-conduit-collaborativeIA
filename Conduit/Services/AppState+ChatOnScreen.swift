@@ -52,13 +52,15 @@ extension AppState {
     /// hasn't been read yet.
     var shownChatIsCovered: Bool {
         isModalSheetPresented || chatCoveredBySheet || botScreenSheetsOpen > 0 || sessionUsageSheetsOpen > 0
-            || presentedFeedReport != nil
+            || presentedFeedReport != nil || livePagesWidgetSheetOpen
     }
 
     /// A chat or a group room on screen has been read: its notifications
     /// leave this device's Notification Center, and the Watch's with the
     /// iPhone's (#1579; a room's, issue 2064). Other devices keep theirs.
     func clearShownChatNotifications() {
+        // The room on screen's dot on Bots Home goes with them (issue 4349).
+        noteShownRoomSeen()
         // A sheet over the chat (Settings, a voice sheet, the chat's own
         // Artifacts or Rename, the bot's screen, Usage Details) hides it:
         // what arrives meanwhile hasn't been read. Closing it clears
@@ -66,6 +68,15 @@ extension AppState {
         // Usage Details themselves).
         let sessionID = chatShownOnScreen
         let roomID = roomShownOnScreen
+        // A new chat- or room-open reports its read once; leaving allows
+        // reporting it again when opened afresh. Chat and room keys are
+        // prefixed separately so one never hides the other's report.
+        if sessionID == nil, notificationClearReportKey?.hasPrefix("chat|") == true {
+            notificationClearReportKey = nil
+        }
+        if roomID == nil, notificationClearReportKey?.hasPrefix("room|") == true {
+            notificationClearReportKey = nil
+        }
         guard !shownChatIsCovered, sessionID != nil || roomID != nil else { return }
         // A launch in the background counts the scene active until its
         // first phase change: nobody has read anything then.
@@ -89,10 +100,16 @@ extension AppState {
             return
         }
         #endif
-        let sessionIDs = sessionID.map { chatOwnSessionIDs(for: $0).union(botChatBadgeSessionIDs(for: $0) ?? []) } ?? []
-        let activeDashboardID = activeDashboardID
+        let sessionIDs = sessionID.map { shownChatNotificationSessionIDs(for: $0) } ?? []
+        // Another combined dashboard's chat read here in place clears its
+        // own dashboard's notifications, not the screen's (issue 4703).
+        let activeDashboardID = shownChatNotificationsDashboardID
         let savedDashboardIDs = savedDashboardRegistry.dashboards.map(\.id)
-        let gatewayIDs = activeDashboardRelayGatewayIDs
+        let gatewayIDs = activeDashboardID.map { relayGatewayIDs(of: $0) } ?? []
+        // Tell the host this chat or room was read (deduped once per open),
+        // so the other paired devices clear its completion notifications too.
+        reportShownChatRead(sessionID: sessionID, sessionIDs: sessionIDs, dashboardID: activeDashboardID)
+        reportShownRoomRead(roomID: roomID, dashboardID: activeDashboardID)
         let center = UNUserNotificationCenter.current()
         Task { @MainActor in
             let delivered = await center.deliveredNotifications()
@@ -117,6 +134,181 @@ extension AppState {
                 self.scheduleAppIconBadgeRefresh()
             }
         }
+    }
+
+    /// Reports a completed chat read to the host plugin's clear route so
+    /// the user's other devices clear their completion notifications. A chat
+    /// on the active dashboard goes through this dashboard's bridge; a far
+    /// chat reports on its own dashboard through its kept connection and its
+    /// own profile. At most once per chat-open (dashboard, profile and sorted
+    /// ids). Errors, including a host without the route (404), are ignored;
+    /// the local clear already happened. Internal so the far destination
+    /// seam is testable.
+    func reportShownChatRead(sessionID: String?, sessionIDs: Set<String>, dashboardID: UUID?) {
+        guard let sessionID, !sessionIDs.isEmpty,
+              let currentDashboardID = activeDashboardID,
+              let dashboardID else { return }
+        let isFar = dashboardID != currentDashboardID
+        let profile: String
+        if isFar {
+            guard farChatDashboardID == dashboardID else { return }
+            profile = farBotChatProfile(in: dashboardID) ?? farChat?.profile
+                ?? persistedTailProfile(for: sessionID)
+        } else {
+            guard farChatDashboardID == nil else { return }
+            profile = persistedTailProfile(for: sessionID)
+        }
+        let ids = Array(sessionIDs.sorted().prefix(ChatOnScreen.maximumIDs))
+        guard !ids.isEmpty else { return }
+        let key = NotificationClear.chatReportKey(dashboardID: dashboardID, profile: profile, sessionIDs: ids)
+        let path = DashboardPath.withProfile(NotificationClear.reportPath, profile: profile)
+        sendNotificationClearReport(
+            dashboardID: dashboardID,
+            path: path,
+            body: NotificationClear.chatReadReportBody(sessionIDs: ids),
+            key: key
+        )
+    }
+
+    /// Reports a completed group-room read to the host plugin's clear route
+    /// so the other paired devices clear the room's completion notifications.
+    /// A room on the active dashboard goes through this dashboard's bridge;
+    /// a far room opened in place reports on its own dashboard through its
+    /// kept connection. At most once per room-open. `GroupRoomSurface` has no
+    /// profile field (a hosted room may have several of your agents), so a
+    /// far room prefers that dashboard's bot profile and otherwise both use
+    /// the active profile. Errors, including a host without the route (404),
+    /// are ignored. Internal so the far destination seam is testable.
+    func reportShownRoomRead(roomID: String?, dashboardID: UUID?) {
+        guard let roomID, !roomID.isEmpty,
+              let surface = activeRoomSurface, surface.room.roomID == roomID,
+              let currentDashboardID = activeDashboardID,
+              let dashboardID, surface.dashboardID == dashboardID else { return }
+        let isFar = dashboardID != currentDashboardID
+        if !isFar, dashboardID != currentDashboardID { return }
+        let profile = isFar
+            ? (farBotChatProfile(in: dashboardID) ?? (farChatDashboardID == dashboardID ? farChat?.profile : nil) ?? activeProfile)
+            : activeProfile
+        let key = NotificationClear.roomReportKey(dashboardID: dashboardID, profile: profile, roomID: roomID)
+        let path = DashboardPath.withProfile(NotificationClear.reportPath, profile: profile)
+        sendNotificationClearReport(
+            dashboardID: dashboardID,
+            path: path,
+            body: NotificationClear.roomReadReportBody(roomID: roomID),
+            key: key
+        )
+    }
+
+    /// Sends one read report to the host's clear route at most once per key.
+    /// Uses `notificationClearReportSender` when a test injected it;
+    /// otherwise the POST goes over the dashboard's bridge — the active one,
+    /// or a far chat's kept connection. A thrown error resets the key so a
+    /// later pass can retry while that chat/room is still on screen.
+    /// Internal so the seam, dedupe and retry are testable.
+    func sendNotificationClearReport(
+        dashboardID: UUID,
+        path: String,
+        body: [String: Any],
+        key: String
+    ) {
+        guard notificationClearReportKey != key else { return }
+        let send: (String, [String: Any]) async throws -> Void
+        if let notificationClearReportSender {
+            send = notificationClearReportSender
+        } else if let bridge = notificationClearBridge(for: dashboardID) {
+            let timeout = NotificationClear.reportTimeoutMilliseconds
+            send = { path, body in
+                _ = try await bridge.requestJSON(path: path, method: "POST", body: body,
+                                                 timeoutMilliseconds: timeout)
+            }
+        } else {
+            return
+        }
+        notificationClearReportKey = key
+        Task { @MainActor in
+            do {
+                try await send(path, body)
+            } catch {
+                // Let a later pass retry this still-open chat/room's report.
+                if notificationClearReportKey == key { notificationClearReportKey = nil }
+            }
+        }
+    }
+
+    /// The bridge for a report: the dashboard on screen's, or a far
+    /// dashboard's kept one (nil once it was let go). Internal so tests pin
+    /// the far bridge choice.
+    func notificationClearBridge(for dashboardID: UUID) -> DashboardTicketBridge? {
+        if dashboardID == activeDashboardID { return dashboardTicketBridge }
+        return keptDashboardRuntimes[dashboardID]?.bridge
+    }
+
+    /// The ids a shown chat's notifications go by. A far chat's come from
+    /// its own dashboard's rows, never the screen's, so an id the screen's
+    /// dashboard gives another chat can't clear one of the far dashboard's
+    /// (issue 4703).
+    func shownChatNotificationSessionIDs(for sessionID: String) -> Set<String> {
+        guard let far = farChatDashboardID, far != activeDashboardID else {
+            return chatOwnSessionIDs(for: sessionID).union(botChatBadgeSessionIDs(for: sessionID) ?? [])
+        }
+        // As the screen's chats do: a chat resumed under a new runtime id
+        // the far list may not show yet is known by its durable id too, read
+        // from the far runtime's own identity index.
+        let farRuntime = keptDashboardRuntimes[far]?.runtime
+        // A Bot Chat's resume records under its bot's profile, not the
+        // dashboard's.
+        let bot = farRuntime?.botChatSessionProfiles[ChatScrollIdentityNormalization.sessionID(sessionID) ?? sessionID]
+        let durable = (bot ?? farChat?.profile).flatMap { profile in
+            farRuntime?.conversationIdentityIndex.durableID(forRuntime: sessionID, profile: profile)
+        }
+        // The voice aliases are the phone's, not a dashboard's, so they stay
+        // out: one learned on the screen's dashboard could name a far chat.
+        let seeds = [sessionID, durable].compactMap { $0 }
+        let rows = (combinedDashboardChats[far]?.sessions ?? []) + (farRuntime?.sessions ?? [])
+        var ids = Self.ownSessionIDs(for: seeds, in: rows)
+        // A far Bot Chat goes by its kept copy's ids and its bot's canonical
+        // session too, as the screen's Bot Chats do (botChatBadgeSessionIDs).
+        let prefix = "\(far.uuidString)|"
+        // The bot is the one the far runtime noted for this id; only when it
+        // noted none, the one whose ids it shares (copied bots can share a
+        // stored id, so a known owner is never overridden by an overlap).
+        func owns(_ name: String, _ others: [String]) -> Bool {
+            if let bot { return Self.profilesMatch(name, bot) }
+            return !ids.isDisjoint(with: others)
+        }
+        for (key, copy) in farRuntime?.keptBotChatCopies ?? [:] where key.hasPrefix(prefix) {
+            if owns(String(key.dropFirst(prefix.count)), Array(copy.sessionIDs)) { ids.formUnion(copy.sessionIDs) }
+        }
+        for profile in farBotRoster(in: far) {
+            let canonical = [profile.canonicalSession?.id, profile.canonicalSession?.resolvedID]
+                .compactMap(ChatScrollIdentityNormalization.sessionID)
+            if owns(profile.name, canonical) { ids.formUnion(canonical) }
+        }
+        // And every id the far runtime noted for that bot.
+        if let bot {
+            for (id, owner) in farRuntime?.botChatSessionProfiles ?? [:] where Self.profilesMatch(owner, bot) {
+                ids.insert(id)
+            }
+        }
+        return ids
+    }
+
+    /// The dashboard whose notifications the chat or room on screen reads.
+    var shownChatNotificationsDashboardID: UUID? {
+        Self.shownChatNotificationsDashboardID(
+            roomDashboardID: roomShownOnScreen == nil ? nil : activeRoomSurface?.dashboardID,
+            farChatDashboardID: farChatDashboardID,
+            activeDashboardID: activeDashboardID
+        )
+    }
+
+    /// A room on screen reads its own dashboard's (a far chat can stay set
+    /// under it); else a far chat its own (no-switch stage 2); else the one
+    /// acting now.
+    static func shownChatNotificationsDashboardID(
+        roomDashboardID: UUID?, farChatDashboardID: UUID?, activeDashboardID: UUID?
+    ) -> UUID? {
+        roomDashboardID ?? farChatDashboardID ?? activeDashboardID
     }
 
     /// Brings the host's hold in line with what is on screen. Called on each

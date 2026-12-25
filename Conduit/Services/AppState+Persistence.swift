@@ -183,10 +183,13 @@ extension AppState {
         guard !records.isEmpty else { return history }
         let ownIDs = chatOwnSessionIDs(for: sessionId)
         let shownIDs = Set(history.map(\.id))
+        let bot = ChatResumeStore.rpcProfileName(botChatCopyOwner(openAs: sessionId))
         let rowTexts = Set(history.lazy.filter { $0.role == .system }.map(\.content))
         let notes = records
             .filter { record in
                 record.profile == activeProfile
+                    && localNoteBelongsToDashboard(record, dashboardID: activeDashboardID)
+                    && record.matchesNoticeOwner(bot)
                     && !shownIDs.contains(record.id)
                     && !rowTexts.contains(record.content)
                     && savedRecordBelongs(sessionId: record.sessionId, toOwnIDs: ownIDs)
@@ -493,6 +496,9 @@ extension AppState {
         // request made is its side chat (notifier issue 1247). A scheduled
         // run's call takes that chat as its own (issue 4376).
         if voiceBackgroundJobSupervisor.sideChatHome != nil, !voiceBackgroundJobSupervisor.sideChatHomeTakesNoTurns {
+            // Local Live makes its side chat without a job: keep it for the
+            // Bot Chat's coordinator once, as a job's keep() does (#1785).
+            voiceBackgroundJobSupervisor.noteAdoptedSideChat(thread)
             noteVoiceCallSideChat(thread)
             return
         }
@@ -645,8 +651,13 @@ extension AppState {
     /// Device-local, like the review cache: Hermes never stores the notes.
     func persistLocalNote(_ record: LocalChatNoteRecord) {
         var records = cachedLocalNotes()
-        // A notice Hermes updates in place keeps one record.
-        records.removeAll { $0.id == record.id }
+        // A notice Hermes updates in place keeps one record per dashboard;
+        // another dashboard's notice under the same chat id and key stays
+        // (issue 4299).
+        records.removeAll {
+            $0.id == record.id && $0.sessionId == record.sessionId && localNoteBelongsToDashboard($0, dashboardID: record.dashboardID)
+                && $0.profile == record.profile && $0.matchesNoticeOwner(record.noticeBot)
+        }
         records.append(record)
         records = Self.trimmedLocalNotes(records)
         if let data = try? JSONEncoder().encode(records) {
@@ -657,9 +668,24 @@ extension AppState {
     /// Removes one of the chat's own notes from the chat on screen and from
     /// the device, so no rebuild puts it back (issue 3696). Only a note
     /// Conduit drew (`slash-`); Hermes' rows, questions and approvals stay.
-    func removeLocalNote(id: String) {
+    /// The saved copy of every chat that held it is rewritten too, not only
+    /// the chat on screen; a clear of one dashboard never touches another
+    /// dashboard's record or the far chat it shows (issue 4299).
+    func removeLocalNote(id: String, dashboardID: UUID? = nil, mutatesShownChat: Bool = true,
+                         bot: String? = nil, everyChat: Bool = false, selected: [LocalChatNoteRecord]? = nil) {
         guard id.hasPrefix("slash-") else { return }
-        if messages.contains(where: { $0.id == id }) {
+        // An interactive Remove is the chat on screen's; a clear passes the
+        // dashboard it came through and whether the shown chat is that one.
+        let scope = dashboardID ?? chatOnScreenDashboardID ?? activeDashboardID
+        let owner = dashboardID == nil && id.hasPrefix("slash-notice-")
+            ? activeSessionId.flatMap { ChatResumeStore.rpcProfileName(botChatCopyOwner(openAs: $0)) } : bot
+        let own = activeSessionId.map { chatOwnSessionIDs(for: $0) } ?? []
+        let matchedRecords = selected ?? localNotes(where: {
+            $0.id == id && localNoteBelongsToDashboard($0, dashboardID: scope)
+                && (!id.hasPrefix("slash-notice-") || savedRecordBelongs(sessionId: $0.sessionId, toOwnIDs: own))
+                && (everyChat || ($0.profile == activeProfile && $0.matchesNoticeOwner(owner)))
+        })
+        if mutatesShownChat, messages.contains(where: { $0.id == id }) {
             messages.removeAll { $0.id == id }
             cacheMessagePresentation()
             // The saved copies the chat opens on next follow while connected,
@@ -667,14 +693,87 @@ extension AppState {
             recordOfflineChatCopy()
             keepBotChatCopy()
         }
+        for record in matchedRecords {
+            var resolved = record
+            if resolved.dashboardID == nil {
+                resolved.dashboardID = scope
+                let registered = scope == activeDashboardID ? botChatCopyOwner(openAs: record.sessionId) : nil
+                resolved.noticeBot = resolved.noticeBot ?? (everyChat ? ChatResumeStore.rpcProfileName(registered) : owner)
+            }
+            rewriteSavedChatCopy(removing: [id], for: resolved)
+        }
+        removeStoredLocalNotes(matchedRecords)
+    }
+
+    /// Whether a saved local note belongs to `dashboardID`: notices saved
+    /// since issue 4299 carry their dashboard; nil (older notices, command
+    /// notes) matches any scope, and a nil scope (tests, no saved dashboard)
+    /// matches all.
+    func localNoteBelongsToDashboard(_ record: LocalChatNoteRecord, dashboardID: UUID?) -> Bool {
+        guard let dashboardID else { return true }
+        return record.dashboardID == nil || record.dashboardID == dashboardID
+    }
+
+    /// Display IDs alone are not record keys: session and notice key may
+    /// both contain hyphens. Delete only the records selected by the caller.
+    func removeStoredLocalNotes(_ selected: [LocalChatNoteRecord]) {
+        guard !selected.isEmpty else { return }
         var records = cachedLocalNotes()
         let count = records.count
-        records.removeAll { $0.id == id }
+        records.removeAll { selected.contains($0) }
         guard records.count != count else { return }
         if records.isEmpty {
             defaults.removeObject(forKey: localChatNoteCacheKey)
         } else if let data = try? JSONEncoder().encode(records) {
             defaults.set(data, forKey: localChatNoteCacheKey)
+        }
+    }
+
+    /// Rewrites the saved copy a removed note lived in — a profile's saved
+    /// transcript and, when it is a Bot Chat's, its bot copy too — so an
+    /// offline open doesn't draw it again (issue 4299).
+    private func rewriteSavedChatCopy(removing ids: Set<String>, for record: LocalChatNoteRecord) {
+        guard let dashboardID = record.dashboardID ?? activeDashboardID else { return }
+        let profile = record.noticeBot ?? record.profile
+        let durable = confirmedDurableSessionID(forRuntime: record.sessionId, profile: profile) ?? record.sessionId
+        var identities = Self.ownSessionIDs(for: [record.sessionId, durable], in: sessions + cronSessions)
+        identities.formUnion(conversationIdentityIndex.runtimeIDs(forDurable: durable, profile: profile))
+        guard !identities.isEmpty else { return }
+        removeRowsFromSavedCopies(
+            ids: ids,
+            identities: identities,
+            dashboardID: dashboardID,
+            profile: record.profile, bot: record.noticeBot
+        )
+    }
+
+    /// Rewrites a profile's saved transcript and the Bot Chat copy, when the
+    /// chat has one, without `ids` (issue 4299).
+    func removeRowsFromSavedCopies(
+        ids: Set<String>,
+        replacement: ChatMessage? = nil,
+        identities: Set<String>,
+        dashboardID: UUID,
+        profile: String,
+        bot: String?
+    ) {
+        guard !ids.isEmpty, !identities.isEmpty else { return }
+        // An in-flight reply can publish another copy after this clear.
+        for chat in backgroundChats where chat.dashboardID == dashboardID && chat.profile == profile
+            && chat.botChatCopyOwner?.bot == bot && !chat.sessionIDs.isDisjoint(with: identities) {
+            if let replacement, let index = chat.state.messages.firstIndex(where: { ids.contains($0.id) }),
+               !chat.state.messages.contains(where: { $0.id == replacement.id }) {
+                chat.state.messages[index] = replacement
+            }
+            chat.state.messages.removeAll { ids.contains($0.id) }
+        }
+        let cached = replacement.flatMap(OfflineCachedMessage.init)
+        offlineChatCache.removeRows(ids: ids, replacement: cached, identities: identities,
+                                    dashboardID: dashboardID, profile: profile, bot: bot)
+        guard let bot else { return }
+        let key = Self.keptBotChatCopyKey(dashboardID: dashboardID, bot: bot)
+        if let kept = keptBotChatCopies[key], let transcript = kept.transcript.removingRows(ids, replacement: cached) {
+            keptBotChatCopies[key] = KeptBotChatCopy(sessionIDs: kept.sessionIDs, transcript: transcript)
         }
     }
 
@@ -735,6 +834,12 @@ extension AppState {
 
     func restoreActiveSessionState(for profile: String) {
         clearPendingDecisionRestorationGuard()
+        // A launch that opens a new chat brings none back (issue 5004).
+        guard !chatResumeCoordinator.opensNewChat else {
+            adoptSessionReference(nil, for: profile)
+            activeSessionTitle = AppLocalization.string("New conversation")
+            return
+        }
         // A switch to Pulse's profile doesn't open Pulse's hidden chat either.
         if let home = pulseHomeChat, showsPulseScreen {
             forgetResumedPulseChat(home, profile: profile, among: sessions)
@@ -815,14 +920,20 @@ extension AppState {
               // a stray row of it is in the workspace's list
               // (`keepBotChatCopy` keeps its own).
               botStoreProfile(forSessionIDs: Array(identities)) == nil else { return }
+        // The saved list is kept beside the live one while its older pages
+        // load: a chat not in the live one yet goes by the id on screen, not
+        // by the row that lists it.
+        let listsEveryChat = savedChatListForActiveScope == nil
         offlineChatCache.record(
             dashboardID: dashboardID,
             profile: activeProfile,
             sessionID: offlineChatDurableSessionID(identities: identities),
+            activeID: listsEveryChat ? offlineChatActiveID : ChatScrollIdentityNormalization.sessionID(activeSessionId),
             identities: identities,
             title: activeSessionTitle,
             messages: messages,
-            sessions: sessions
+            sessions: sessions,
+            listsEveryChat: listsEveryChat
         )
     }
 
@@ -834,19 +945,28 @@ extension AppState {
     /// Nil when the live catalog has no row for this conversation: the store
     /// then resolves the key from its saved session list, or skips the write.
     private func offlineChatDurableSessionID(identities: Set<String>) -> String? {
-        let row = sessions.first { session in
-            identities.contains(session.id)
-                || session.storedSessionId.map(identities.contains) == true
-                || !identities.isDisjoint(with: session.alternateIds)
-        }
+        let row = SavedRowIdentity.row(
+            of: offlineChatActiveID,
+            identities: identities,
+            in: sessions,
+            ownIDs: { [$0.id, $0.storedSessionId].compactMap { $0 } },
+            aliases: \.alternateIds
+        )
         return row.map { $0.storedSessionId ?? $0.id }
+    }
+
+    /// The id the on-screen conversation goes by: the one on screen when a
+    /// row has it as its own, since the scroll identity takes the first row
+    /// that has or lists it (issue 5285).
+    private var offlineChatActiveID: String? {
+        let open = ChatScrollIdentityNormalization.sessionID(activeSessionId)
+        if let open, sessions.contains(where: { $0.id == open || $0.storedSessionId == open }) { return open }
+        return ChatScrollIdentityNormalization.sessionID(activeChatScrollSessionIdentity.canonicalSessionID) ?? open
     }
 
     /// Every identity the on-screen conversation is known under.
     func offlineChatIdentities() -> Set<String>? {
-        guard let active = ChatScrollIdentityNormalization.sessionID(
-            activeChatScrollSessionIdentity.canonicalSessionID ?? activeSessionId
-        ) else { return nil }
+        guard let active = offlineChatActiveID else { return nil }
         var identities = acceptedIdentitySessionIDs(forRequested: active)
         identities.formUnion(activeChatScrollSessionIdentity.equivalentSessionIDs)
         return identities
@@ -857,11 +977,21 @@ extension AppState {
     /// live one lands. A no-op once any real transcript is on screen.
     func presentOfflineChatIfAvailable(dashboardID: UUID) {
         presentSavedChatListIfAvailable(dashboardID: dashboardID)
+        // A notification tapped to launch Conduit shows its chat over the
+        // one the launch shows, now that the saved list can name it.
+        defer {
+            let notifications = PushNotificationService.shared
+            if let target = notifications.pendingTarget, !notifications.pendingRouteAwaitsCall {
+                showNotificationChatWhileItOpens(target)
+            }
+        }
         // A message an earlier run, or an earlier visit here, left waiting
         // comes back as a draft, once the chat it goes to shows.
         defer { restorePendingSendsLeftBehind(dashboardID: dashboardID) }
         // The dashboard's Bot Chat copies, for the Bot Chats opened from here.
         defer { readKeptBotChatCopies(dashboardID: dashboardID) }
+        // The other combined dashboards' bots, for Bots Home's first frame.
+        defer { seedOtherCombinedDashboardsBotsFromKept() }
         guard offlineChatPresentation == nil, messages.isEmpty else { return }
         let snapshot = offlineChatCache.load(dashboardID: dashboardID, profile: activeProfile)
         // A launch resuming a Bot Chat shows its bot's copy, never the
@@ -881,7 +1011,8 @@ extension AppState {
         // still standing in: never a workspace transcript that happens to
         // share its id.
         let resumesBotChat = activeSessionId.map { botConversationProfile(for: $0) != nil } ?? false
-        let displayed = resumesBotChat ? nil : Self.launchTranscriptID(in: snapshot, resuming: activeSessionId)
+        // Nor does a launch that opens a new chat show the last one.
+        let displayed = resumesBotChat || chatResumeCoordinator.opensNewChat ? nil : Self.launchTranscriptID(in: snapshot, resuming: activeSessionId)
         offlineChatPresentation = OfflineChatPresentation(
             dashboardID: dashboardID,
             profile: activeProfile,
@@ -907,7 +1038,7 @@ extension AppState {
         // stands in only for one row, as a profile switch's restore reads
         // it (`presentRestoredChatAfterProfileChange`).
         if snapshot.sessions.contains(where: { $0.id == sessionID }) { return nil }
-        let aliasRows = snapshot.sessions.filter { $0.matches([sessionID]) }
+        let aliasRows = snapshot.sessions.filter { $0.aliases.contains(sessionID) }
         guard aliasRows.count == 1, let row = aliasRows.first, snapshot.transcript(for: row.id) != nil else { return nil }
         return row.id
     }

@@ -145,6 +145,9 @@ struct PeopleSettingsPage: View {
     @State private var scanned: RoomLinkURL?
     @State private var opened: RoomLinkURL?
     @State private var pasteError: String?
+    @ObservedObject private var guestApp = GuestApp.shared
+    @State private var joiningAsGuest = false
+    @State private var showsSharedWithYou = false
 
     /// Links are the installation's, so the dashboard is the whole key.
     private var key: String { appState.activeDashboardID?.uuidString ?? "" }
@@ -161,30 +164,53 @@ struct PeopleSettingsPage: View {
     var body: some View {
         let profile = appState.activeProfile
         SettingsDetailContainer {
-            if appState.canSetUpRooms {
-                RoomSetupSection(profile: profile, profileName: appState.profileDisplayName(profile))
-            } else {
-                ConduitSettingsSection(title: AppLocalization.string("This Hermes", table: .rooms), symbol: "server.rack", tint: .conduitAura) {
-                    Text(PluginUpdateAsk.text(AppLocalization.string("Update the Conduit plugin on your Hermes host to set it up for rooms from here.", table: .rooms)))
-                        .scaledFont(.footnote)
-                        .foregroundStyle(.secondary)
+            // Links need the room-links plugin; on a dashboard without it the page still has
+            // Guests and Shared with you (a guest-only way to Join as guest).
+            if appState.canLinkRooms {
+                if appState.canSetUpRooms {
+                    RoomSetupSection(profile: profile, profileName: appState.profileDisplayName(profile))
+                } else {
+                    ConduitSettingsSection(title: AppLocalization.string("This Hermes", table: .rooms), symbol: "server.rack", tint: .conduitAura) {
+                        Text(PluginUpdateAsk.text(AppLocalization.string("Update the Conduit plugin on your Hermes host to set it up for rooms from here.", table: .rooms)))
+                            .scaledFont(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                linksSection
+                // How the people in your rooms see you, on a plugin that carries looks.
+                if appState.canShareRoomLooks {
+                    RoomPersonPictureSection()
+                }
+                // What each linked person's Hermes may ask yours, on a plugin that answers asks.
+                if appState.canSetLinkAsks, let links = shown?.list.links.filter({ $0.status == "linked" }), !links.isEmpty {
+                    LinkAsksSection(linkIDs: links.map(\.id))
+                }
+                if let invites = shown?.list.invites, !invites.isEmpty {
+                    invitesSection(invites)
+                }
+                // Hermes peers in rooms this Hermes hosts, marked as yours here (notifier#1644).
+                if appState.canMarkOwnPeers {
+                    OwnPeersSection(appState: appState)
                 }
             }
-            linksSection
-            // How the people in your rooms see you, on a plugin that carries looks.
-            if appState.canShareRoomLooks {
-                RoomPersonPictureSection()
+            // People this Hermes shares bots with, on a plugin that keeps guests (notifier#1771).
+            if appState.canShareWithGuests {
+                OwnerGuestsSection(client: appState.guestsClient)
+                    .id(key)
             }
-            // What each linked person's Hermes may ask yours, on a plugin that answers asks.
-            if appState.canSetLinkAsks, let links = shown?.list.links.filter({ $0.status == "linked" }), !links.isEmpty {
-                LinkAsksSection(linkIDs: links.map(\.id))
-            }
-            if let invites = shown?.list.invites, !invites.isEmpty {
-                invitesSection(invites)
-            }
+            // Bots other people share with this device as their guest, and Join as guest for another owner's invite.
+            GuestSharedWithYouSection(app: guestApp, open: { showsSharedWithYou = true }, join: { joiningAsGuest = true })
         }
         .navigationTitle(Text(AppLocalization.string("Multiplayer")))
-        .task(id: key) { await load(key) }
+        .sheet(isPresented: $showsSharedWithYou) {
+            GuestRootView(app: guestApp, insideFullApp: true)
+                .environmentObject(appState)
+        }
+        .sheet(isPresented: $joiningAsGuest) {
+            GuestJoinView(app: guestApp)
+                .environmentObject(appState)
+        }
+        .task(id: key) { if appState.canLinkRooms { await load(key) } }
         .task(id: waitingIDs) { await followWaitingLinks() }
         .confirmationDialog(unlinkTitle, isPresented: unlinkPresented, titleVisibility: .visible, presenting: unlinking) { link in
             Button(AppLocalization.string("Unlink", table: .rooms), role: .destructive) { unlink(link) }
@@ -664,7 +690,7 @@ struct LinkAsksSection: View {
                     .foregroundStyle(.orange)
             }
         }
-        .task(id: key) { await load(key) }
+        .task(id: key) { if appState.canLinkRooms { await load(key) } }
     }
 
     private func linkRules(_ link: LinkAskRulesEntry) -> some View {
@@ -747,6 +773,226 @@ struct LinkAsksSection: View {
     }
 }
 
+/// Your other Hermes' marks and ordering, apart from the view (issue 4790):
+/// one read or save at a time, the save holding the switches, and reads that
+/// can't put an older mark back over a saved one.
+@MainActor
+final class OwnPeersModel: ObservableObject {
+    struct Loaded: Equatable {
+        let key: String
+        var peers: [RoomOwnPeer]
+    }
+
+    @Published private(set) var loaded: Loaded?
+    @Published private(set) var loadError: String?
+    @Published private(set) var actionError: String?
+    /// The peer a change is saving: one at a time.
+    @Published private(set) var changingID: String?
+
+    /// The dashboard on screen now: a read or save that comes back for
+    /// another one leaves that one alone.
+    private let dashboardKey: @MainActor () -> String
+    /// The Hermes the row came from. It is taken when a request is made, so a
+    /// dashboard switch before its task runs can't send it to another Hermes.
+    private let linksClient: @MainActor () -> RoomLinksClient
+    /// A saved mark, or the recovery that finds it saved, reads the open
+    /// room's people again (issue 4795), where it's a room of the dashboard
+    /// the mark was saved on, named by its key.
+    private let refreshPeople: @MainActor (String) async -> Void
+
+    /// Bumped by each read and each saved mark, so a read that started before
+    /// a mark was saved can't put the old mark back.
+    private var generation = 0
+    /// The save holding the switches; one a dashboard switch let go of leaves the hold alone.
+    private var changingSave: UUID?
+
+    init(
+        key: @escaping @MainActor () -> String,
+        client: @escaping @MainActor () -> RoomLinksClient,
+        refreshPeople: @escaping @MainActor (String) async -> Void = { _ in }
+    ) {
+        dashboardKey = key
+        linksClient = client
+        self.refreshPeople = refreshPeople
+    }
+
+    /// The marks read for `key`, once they're in.
+    func shown(for key: String) -> [RoomOwnPeer]? {
+        loaded?.key == key ? loaded?.peers : nil
+    }
+
+    func load(_ key: String) async {
+        loadError = nil
+        if loaded?.key != key {
+            actionError = nil
+            // A save still out for the last dashboard doesn't hold this one's switches.
+            changingID = nil
+            changingSave = nil
+        }
+        generation += 1
+        let started = generation
+        let client = linksClient()
+        do {
+            let peers = try await client.ownPeers()
+            guard key == dashboardKey(), started == generation else { return }
+            loaded = Loaded(key: key, peers: peers)
+        } catch {
+            // A read older than a saved mark or a newer read leaves what they show alone.
+            guard !(error is CancellationError), !Task.isCancelled, key == dashboardKey(), started == generation else { return }
+            peopleLogger.notice("Own peers not read: \(LogRedaction.message(error), privacy: .public)")
+            loadError = AppLocalization.string("Could not read your other Hermes: \(RoomLinksClient.message(for: error))", table: .rooms)
+        }
+    }
+
+    /// Sends a mark and returns its task, or nil when a save is already on its
+    /// way or the switch already shows `own`.
+    @discardableResult
+    func change(_ peer: RoomOwnPeer, to own: Bool) -> Task<Void, Never>? {
+        guard changingID == nil, own != peer.own else { return nil }
+        let key = dashboardKey()
+        // The client of the Hermes this row came from, taken now: a dashboard switch before the task runs
+        // can't send the mark to another Hermes.
+        let client = linksClient()
+        let save = UUID()
+        changingID = peer.id
+        changingSave = save
+        actionError = nil
+        return Task { @MainActor in
+            // Only this save frees the switches: one a dashboard switch let go of leaves a newer save's hold alone.
+            defer { if self.changingSave == save { self.changingID = nil; self.changingSave = nil } }
+            do {
+                let marked = try await client.setOwnPeer(peer.id, own: own)
+                // A save a dashboard switch let go of may land after a newer one: read what the plugin keeps.
+                guard self.changingSave == save else {
+                    if key == self.dashboardKey() { await self.load(key) }
+                    Task { @MainActor in await self.refreshPeople(key) }
+                    return
+                }
+                guard key == self.dashboardKey(), let loaded = self.loaded, loaded.key == key else {
+                    // Its room can still be open, over another dashboard's screen.
+                    Task { @MainActor in await self.refreshPeople(key) }
+                    return
+                }
+                self.generation += 1
+                self.loaded = Loaded(key: key, peers: loaded.peers.map {
+                    $0.id == peer.id ? RoomOwnPeer(id: $0.id, handles: $0.handles, rooms: $0.rooms, own: marked) : $0
+                })
+                Haptics.selection()
+                // A room open meanwhile reads who's yours again: its owner chips and Group Info follow the mark (issue 4795).
+                Task { @MainActor in await self.refreshPeople(key) }
+            } catch {
+                guard !(error is CancellationError), key == self.dashboardKey() else { return }
+                guard self.changingSave == save else {
+                    await self.load(key)
+                    Task { @MainActor in await self.refreshPeople(key) }
+                    return
+                }
+                Haptics.error()
+                peopleLogger.notice("Own peer not changed: \(LogRedaction.message(error), privacy: .public)")
+                self.actionError = AppLocalization.string("Could not change \(peer.name): \(RoomLinksClient.message(for: error))", table: .rooms)
+                // The mark may have been saved before the answer was lost: show what the plugin keeps now.
+                await self.load(key)
+                // The re-read shows the mark saved after all: the error no longer holds, unless a newer save owns it now.
+                if self.changingSave == save, let loaded = self.loaded, loaded.key == key,
+                   loaded.peers.first(where: { $0.id == peer.id })?.own == own {
+                    self.actionError = nil
+                    Task { @MainActor in await self.refreshPeople(key) }
+                }
+            }
+        }
+    }
+}
+
+/// Settings > Multiplayer's Your other Hermes (notifier#1644): the Hermes peers
+/// (Hermes' own peering, not Links) in rooms this Hermes hosts, each marked as
+/// yours or not. A room of only your own Hermes runs here without your room
+/// rules. The marks are this Hermes' alone (Eric, 2026-12-17): another Hermes
+/// keeps its own. Hidden while there are none.
+struct OwnPeersSection: View {
+    @ObservedObject private var appState: AppState
+    @StateObject private var model: OwnPeersModel
+
+    init(appState: AppState) {
+        _appState = ObservedObject(wrappedValue: appState)
+        _model = StateObject(wrappedValue: OwnPeersModel(
+            key: { appState.activeDashboardID?.uuidString ?? "" },
+            client: { appState.roomLinksClient },
+            refreshPeople: { await appState.refreshActiveRoomPeople(ofDashboard: $0) }
+        ))
+    }
+
+    private var key: String { appState.activeDashboardID?.uuidString ?? "" }
+
+    private var shown: [RoomOwnPeer]? { model.shown(for: key) }
+
+    var body: some View {
+        Group {
+            if let shown, shown.isEmpty, model.loadError == nil {
+                EmptyView()
+            } else {
+                section
+            }
+        }
+        .task(id: key) { if appState.canLinkRooms { await model.load(key) } }
+    }
+
+    private var section: some View {
+        ConduitSettingsSection(title: AppLocalization.string("Your other Hermes", table: .rooms), symbol: "server.rack", tint: .conduitAccent) {
+            Text(AppLocalization.string("Hermes that joined rooms this Hermes hosts through Hermes' own peering. Mark the ones that are yours: a room with only your own Hermes runs here without your room rules. Each Hermes keeps its own marks.", table: .rooms))
+                .scaledFont(.footnote)
+                .foregroundStyle(.secondary)
+            if let shown {
+                ForEach(shown) { peer in
+                    peerRow(peer)
+                }
+            } else if model.loadError == nil {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+            }
+            if let loadError = model.loadError {
+                Label(loadError, systemImage: "exclamationmark.triangle.fill")
+                    .scaledFont(.footnote)
+                    .foregroundStyle(.orange)
+                Button(AppLocalization.string("Try again")) { Task { await model.load(key) } }
+                    .buttonStyle(.settings)
+                    .disabled(model.changingID != nil)
+            }
+            if let actionError = model.actionError {
+                Label(actionError, systemImage: "exclamationmark.triangle.fill")
+                    .scaledFont(.footnote)
+                    .foregroundStyle(.orange)
+            }
+        }
+    }
+
+    private func peerRow(_ peer: RoomOwnPeer) -> some View {
+        Toggle(isOn: Binding(get: { peer.own }, set: { change(peer, to: $0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: peer.name)
+                        .scaledFont(.subheadline.weight(.semibold))
+                    if model.changingID == peer.id {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                }
+                if !peer.rooms.isEmpty {
+                    Text(verbatim: AppLocalization.string("In \(peer.rooms.joined(separator: ", "))"))
+                        .scaledFont(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .disabled(model.changingID != nil)
+        // VoiceOver reads the switch's state; the hint says what turning it on does.
+        .accessibilityHint(peer.own ? Text(verbatim: "") : Text(AppLocalization.string("Marks this Hermes as yours", table: .rooms)))
+    }
+
+    private func change(_ peer: RoomOwnPeer, to own: Bool) {
+        model.change(peer, to: own)
+    }
+}
+
 /// Settings > Multiplayer's host setup for the profile in use: what this Hermes
 /// needs before rooms with other people's agents can reach the profile's
 /// agent, and Set up, which the plugin does on the host (room_setup.py).
@@ -757,6 +1003,10 @@ struct RoomSetupSection: View {
     @EnvironmentObject private var appState: AppState
     let profile: String
     let profileName: String
+    /// A guest share can be for a kept dashboard rather than the one on screen.
+    @Environment(\.dismiss) private var dismissSetup
+    var guestSetup: RoomSetupClient? = nil
+    private var setupClient: RoomSetupClient { guestSetup ?? appState.roomSetupClient }
 
     private struct Outcome {
         let text: String
@@ -801,7 +1051,7 @@ struct RoomSetupSection: View {
     /// the profile it had then.
     @State private var currentKey: String?
 
-    private var key: String { "\(appState.activeDashboardID?.uuidString ?? "")|\(profile)" }
+    private var key: String { "\(setupClient.dashboardID?.uuidString ?? "")|\(profile)" }
 
     private var shown: RoomSetupState? { loadedKey == key ? state : nil }
 
@@ -846,6 +1096,16 @@ struct RoomSetupSection: View {
             await load(key)
         }
         .task(id: restartWait) { await followRestart() }
+        .interactiveDismissDisabled(guestSetup != nil && working)
+        .toolbar {
+            if guestSetup != nil {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(AppLocalization.string("Done")) { dismissSetup() }
+                        .disabled(working)
+                        .accessibilityIdentifier("guest.setup.done")
+                }
+            }
+        }
         .confirmationDialog(AppLocalization.string("Restart the gateway now?", table: .rooms), isPresented: busyPresented, titleVisibility: .visible) {
             Button(AppLocalization.string("Restart now", table: .rooms), role: .destructive) { setUp(interrupt: true) }
             Button(AppLocalization.string("Later", table: .rooms), role: .cancel) {}
@@ -962,12 +1222,21 @@ struct RoomSetupSection: View {
                         working = true
                         let key = key
                         Task {
+                            // A kept host's rooms aren't listed here. Always ask, without
+                            // borrowing the active host's room names or assuming none.
+                            guard setupClient.dashboardID == appState.activeDashboardID else {
+                                working = false
+                                roomsHeld = nil
+                                confirmsChange = true
+                                return
+                            }
                             await appState.refreshGroupRooms()
                             if appState.canInviteLinkedPeople { await appState.refreshLinkedRoomCopies() }
                             working = false
                             // Another agent or Hermes picked meanwhile: its own Save asks for it.
                             guard key == currentKey else { return }
-                            roomsHeld = appState.roomsHoldingTools(of: profile)
+                            roomsHeld = setupClient.dashboardID == appState.activeDashboardID
+                                ? appState.roomsHoldingTools(of: profile) : nil
                             // No room going on holds it: nothing stops, so nothing to ask.
                             if roomsHeld == [] { setUp() } else { confirmsChange = true }
                         }
@@ -1085,7 +1354,7 @@ struct RoomSetupSection: View {
         }
         loadError = nil
         do {
-            let read = try await appState.roomSetupClient.state(profile: profile)
+            let read = try await setupClient.state(profile: profile)
             guard key == currentKey else { return }
             show(read, key: key)
         } catch {
@@ -1119,7 +1388,7 @@ struct RoomSetupSection: View {
         Task {
             defer { working = false }
             do {
-                let result = try await appState.roomSetupClient.setUp(profile: profile, ceiling: ceiling, mcpServers: servers,
+                let result = try await setupClient.setUp(profile: profile, ceiling: ceiling, mcpServers: servers,
                                                                       interrupt: interrupt)
                 guard key == currentKey else { return }
                 Haptics.success()
@@ -1164,7 +1433,7 @@ struct RoomSetupSection: View {
         for check in 1...15 {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled, key == currentKey else { return }
-            guard let read = try? await appState.roomSetupClient.state(profile: profile), key == currentKey else { continue }
+            guard let read = try? await setupClient.state(profile: profile), key == currentKey else { continue }
             show(read, key: key)
             let server = read.apiServer
             if server.running {
@@ -1182,5 +1451,40 @@ struct RoomSetupSection: View {
         }
         outcome = Outcome(text: AppLocalization.string("The gateway is taking a while to start its API server.", table: .rooms), checksAgain: true)
         restartWait = nil
+    }
+}
+
+/// Multiplayer > Shared with you: the owners sharing bots with this device as
+/// their guest, opening the guest app over the full one.
+struct GuestSharedWithYouSection: View {
+    @ObservedObject var app: GuestApp
+    let open: () -> Void
+    let join: () -> Void
+
+    var body: some View {
+        ConduitSettingsSection(title: AppLocalization.string("Shared with you", table: .rooms), symbol: "person.2.wave.2", tint: .conduitAccent) {
+            ForEach(app.store.all) { access in
+                Button(action: open) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: access.ownerName).scaledFont(.body)
+                            Text(verbatim: GuestSettingsView.botsLine(access))
+                                .scaledFont(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("multiplayer.shared-with-you")
+            }
+            // Someone else's invite, scanned or pasted here: a dashboard doesn't hide Join as guest.
+            Button(action: join) {
+                Label(AppLocalization.string("Join as guest"), systemImage: "person.badge.plus")
+            }
+            .accessibilityIdentifier("multiplayer.join-as-guest")
+        }
     }
 }

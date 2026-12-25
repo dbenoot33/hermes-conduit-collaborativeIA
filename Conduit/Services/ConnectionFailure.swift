@@ -154,9 +154,11 @@ enum ConnectionFailureClassifier {
             return .invalidAddress
         case .loginFailed(let status, _):
             return classifyHTTPStatus(status, stage: .passwordLogin)
-        case .ticketFailed:
-            // The password was accepted; whatever failed now is not a
-            // credentials problem. Never present this as "wrong password".
+        case .ticketFailed(let status, _):
+            // The password was accepted. Only a server error makes the
+            // dashboard unavailable; 401/403 and 429 here are neither a
+            // rejected password nor a login cooldown.
+            if let status, (500...599).contains(status) { return .dashboardUnavailable }
             return .sessionTicketFailure
         case .providerDiscoveryFailed(let status, _):
             return classifyHTTPStatus(status, stage: .providerDiscovery)
@@ -172,9 +174,20 @@ enum ConnectionFailureClassifier {
         switch bridgeError {
         case .signInRequired:
             return .loginRequired
+        case .http(let status, _) where status == 0:
+            // No answer at all: the request failed on the way (a stalled
+            // link, a host down or restarting), as the page's fetch and the
+            // native read both report it. A server that never answered
+            // didn't answer unexpectedly, and the offline copy and the
+            // combined group's others are for exactly this (issue 4705).
+            return .unreachable
         case .http(let status, _):
             return classifyHTTPStatus(status, stage: .ticketMint)
-        case .notReady, .answeredAfterSwitch, .requestFailed, .oversizedResponse:
+        case .notReady:
+            // The dashboard's page never loaded (a page parked on sign-in
+            // is `.signInRequired`): the host isn't answering yet.
+            return .unreachable
+        case .answeredAfterSwitch, .requestFailed, .oversizedResponse:
             return .unexpectedServerResponse
         }
     }
@@ -462,7 +475,7 @@ extension ConnectionFailure {
         case .hostNotFound: return AppLocalization.string("Dashboard not found", table: .connection)
         case .unreachable, .connectionRefused: return AppLocalization.string("Couldn’t reach Hermes", table: .connection)
         case .timedOut: return AppLocalization.string("Connection timed out", table: .connection)
-        case .offline: return AppLocalization.string("No network connection", table: .connection)
+        case .offline: return AppLocalization.string("No network connection")
         case .localNetworkDenied: return AppLocalization.string("Local Network access is off", table: .connection)
         case .tlsUntrusted: return AppLocalization.string("Secure connection failed", table: .connection)
         case .tlsBadDate: return AppLocalization.string("Certificate date problem", table: .connection)

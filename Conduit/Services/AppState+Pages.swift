@@ -65,6 +65,15 @@ extension AppState {
         return servesHere ? PageSource(profile: profile) : nil
     }
 
+    /// A kept dashboard can replace its bridge without changing the set of
+    /// profiles or the connection of the dashboard on screen.
+    func pageBridge(for source: PageSource) -> ObjectIdentifier? {
+        if let id = source.dashboardID {
+            return keptDashboardRuntimes[id].map { ObjectIdentifier($0.bridge) }
+        }
+        return isConnected ? dashboardTicketBridge.map { ObjectIdentifier($0) } : nil
+    }
+
     /// Whether any store the list reads keeps pages: the dashboard on
     /// screen's, or another combined one's.
     var offersPages: Bool {
@@ -79,8 +88,10 @@ extension AppState {
     /// A store's pages: the dashboard on screen's, or another combined
     /// dashboard's through its kept connection, while it has one.
     func pagesClient(for source: PageSource) -> PagesClient {
+        if let pagesClientOverride { return pagesClientOverride(source) }
         let visit = dashboardSwitchGeneration
-        return PagesClient(profile: source.profile) { [weak self] path, method, body in
+        let plugin = if let id = source.dashboardID { runtime(for: id)?.notifierPlugin } else { Optional(notifierPlugin) }
+        return PagesClient(profile: source.profile, request: { [weak self] path, method, body in
             // A request a switch outdated would read or write another
             // dashboard's page of the same id.
             guard let self, visit == self.dashboardSwitchGeneration else { throw DashboardTicketBridgeError.notReady }
@@ -93,6 +104,6 @@ extension AppState {
             guard let bridge else { throw DashboardTicketBridgeError.notReady }
             return try await bridge.requestJSON(path: path, method: method, body: body,
                                                 timeoutMilliseconds: method == "GET" ? 30_000 : 20_000)
-        }
+        }, exports: plugin?.reports(CardExportAccess.capability) == true)
     }
 }

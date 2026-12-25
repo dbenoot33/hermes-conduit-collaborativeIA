@@ -108,7 +108,10 @@ final class WidgetSnapshotAppStateTests: XCTestCase {
         let reloadsBefore = reloadCount
         appState.widgetSettledCatalogOwner = nil
 
+        var needsYouReloads = 0
+        appState.needsYouWidgetReloadOverride = { needsYouReloads += 1 }
         appState.publishWidgetLanguage()
+        XCTAssertEqual(needsYouReloads, 1, "Needs you refreshes its language even without a count snapshot")
 
         let after = try XCTUnwrap(store.read())
         XCTAssertEqual(after.workspaces, before.workspaces)
@@ -125,7 +128,10 @@ final class WidgetSnapshotAppStateTests: XCTestCase {
         let writesBefore = writeCount
         let reloadsBefore = reloadCount
 
+        var needsYouReloads = 0
+        appState.needsYouWidgetReloadOverride = { needsYouReloads += 1 }
         appState.publishWidgetLanguage()
+        XCTAssertEqual(needsYouReloads, 1, "Needs you refreshes its language even without a count snapshot")
 
         XCTAssertEqual(store.read()?.appLanguage, AppLanguageStore.shared.selection.rawValue)
         XCTAssertEqual(writeCount - writesBefore, 1, "settled language update collapses to a single write")
@@ -146,6 +152,19 @@ final class WidgetSnapshotAppStateTests: XCTestCase {
 
         XCTAssertFalse(debouncer.isPending, "entering background flushes pending debounced widget reload")
         XCTAssertEqual(flushed, [true])
+    }
+
+    /// Guest access stage 2 (#5002 review): the dashboard on screen's last
+    /// chat isn't a Private guest's, though it was the last one resumed.
+    func testAPrivateGuestChatIsNotTheWidgetsLastChat() async throws {
+        await appState.loadSessions(forceRefresh: true)
+        let active = try XCTUnwrap(appState.sessions.first(where: { $0.id == "first" }))
+        appState.adoptActiveSessionForWidgetTesting(active.id)
+        XCTAssertEqual(try XCTUnwrap(store.read()).workspaces.first?.lastConversation?.sessionID, active.id)
+        let dashboard = try XCTUnwrap(appState.activeDashboardID)
+        appState.guestPrivateSessions[dashboard] = [active.id]
+        appState.publishWidgetSnapshot()
+        XCTAssertNil(try XCTUnwrap(store.read()).workspaces.first?.lastConversation)
     }
 
     func testActiveArchivePublishesOnlySettledSnapshotOnce() async throws {

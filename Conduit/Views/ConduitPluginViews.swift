@@ -167,7 +167,7 @@ struct ConduitPluginSettingsDetail: View {
 
             ConduitSettingsSection(title: AppLocalization.string("Update notices", table: .notifications), symbol: "bell.badge", tint: .conduitAccent) {
                 ConduitMenuPicker(
-                    value: appState.notifierPluginNoticeChannel,
+                    value: noticeChannel,
                     choices: NotifierPluginNoticeChannel.allCases.map { (id: $0, title: Self.title(of: $0)) },
                     onSelect: { channel in
                         Haptics.selection()
@@ -180,6 +180,18 @@ struct ConduitPluginSettingsDetail: View {
                 Text(verbatim: noticeChannelDetail)
                     .scaledFont(.footnote)
                     .foregroundStyle(.secondary)
+                if let held = hostChannelDetail {
+                    Text(verbatim: held)
+                        .scaledFont(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if !status.isManaged {
+                    // A plugin that doesn't keep the choice: Hermes' own daily
+                    // plugin update installs the newest version whichever one
+                    // is made here (issue 5289).
+                    Text(AppLocalization.string("This choice is only about Conduit's notices. Hermes may also update its plugins by itself, to the newest version. To turn that off, run hermes plugins auto-update off on the dashboard's host.", table: .notifications))
+                        .scaledFont(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if case .reported = status.state {
@@ -254,14 +266,35 @@ struct ConduitPluginSettingsDetail: View {
         }
     }
 
+    /// The choice as this dashboard keeps it (`NotifierPluginHostChannel`).
+    private var noticeChannel: NotifierPluginNoticeChannel {
+        appState.notifierPlugin.shownChannel(for: appState.notifierPluginNoticeChannel)
+    }
+
+    /// What the choice does to Hermes' own nightly plugin update here. Nil
+    /// where the plugin doesn't keep one.
+    private var hostChannelDetail: String? {
+        switch appState.notifierPlugin.hostChannel {
+        case .stable(let version):
+            return AppLocalization.string("On this dashboard, Hermes' own nightly plugin update stops at \(version) until you update Conduit.", table: .notifications)
+        case .latest:
+            return AppLocalization.string("On this dashboard, Hermes' own nightly plugin update brings the newest version.", table: .notifications)
+        case .unset, nil:
+            return nil
+        }
+    }
+
     private var noticeChannelDetail: String {
         if appState.notifierPlugin.isManaged {
             return AppLocalization.string("This dashboard's host keeps the plugin up to date, so Conduit doesn't ask to update it here. This choice is for your other dashboards.", table: .notifications)
         }
-        guard appState.notifierPluginNoticeChannel.asksToUpdate else {
-            return AppLocalization.string("Conduit doesn't ask you to update. New versions, security fixes included, wait here until you update. An update you start still asks for its restart.", table: .notifications)
+        guard noticeChannel.asksToUpdate else {
+            return AppLocalization.string("Conduit doesn't ask you to update, even for security fixes. An update you start still asks for its restart.", table: .notifications)
         }
-        return appState.notifierPluginNoticeChannel.followsMain
+        if appState.notifierPlugin.heldVersion != nil {
+            return AppLocalization.string("Conduit asks you to update only to the stable plugin version.", table: .notifications)
+        }
+        return noticeChannel.followsMain
             ? AppLocalization.string("Conduit asks you to update whenever a new plugin version is out.", table: .notifications)
             : AppLocalization.string("Conduit asks you to update only when a plugin version is marked stable, or this app needs a newer one. You can still update here any time.", table: .notifications)
     }
@@ -498,6 +531,11 @@ private struct OtherDashboardPluginRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // What its restart waits on, and Restart now, on that
+                // dashboard through its kept connection, as the screen's.
+                if case .updating(.restartingGateway(.draining)) = update {
+                    GatewayWaitView(dashboard: id).padding(.leading, 28)
+                }
             }
         }
         .padding(.vertical, 4)
@@ -705,10 +743,11 @@ struct NotifierPluginUpdateStatusView: View {
             return nil
         case .updating(let step):
             return Row(title: title(for: step))
-        case .updated(let version):
+        case .updated(let version, let stashedEdits):
             return Row(
                 title: version.map { AppLocalization.string("Conduit plugin \($0) is ready", table: .notifications) }
                     ?? AppLocalization.string("The Conduit plugin is up to date", table: .notifications),
+                detail: stashedEdits ? NotifierPluginUpdater.stashedEditsNote : nil,
                 symbol: "checkmark.circle.fill",
                 tint: .green
             )

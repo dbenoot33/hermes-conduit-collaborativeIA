@@ -37,17 +37,23 @@ protocol GeminiLiveSessionControlling: AnyObject {
     /// answered once a job runs, a fast one holds the call. nil for
     /// sessions that leave the bridge as it was set up (Grok, Local).
     var connectionThinks: Bool? { get }
+    /// Whether the connected model takes a photo from the call screen's
+    /// Camera: every one but the Bailian Token Plan's voice-only qwen-audio.
+    var takesPhotos: Bool { get }
     func start()
     func stop()
     /// `onSent` runs once the socket took the message; `onFailure` when it
     /// never reached the socket.
     func send(_ message: LiveVoiceClientMessage, onSent: (@MainActor () -> Void)?, onFailure: (@MainActor () -> Void)?)
+    func sendPrivate(_ message: LiveVoiceClientMessage, permitted: @escaping @MainActor () -> Bool, onFailure: (@MainActor () -> Void)?)
     /// The user stopped the reply (the Interrupt button): the server stops
     /// it too. A requirement, so the controller's call reaches Local Live's.
     func cancelResponse()
 }
 
 extension GeminiLiveSessionControlling {
+    // Local Live has no private context lane.
+    func sendPrivate(_ message: LiveVoiceClientMessage, permitted: @escaping @MainActor () -> Bool, onFailure: (@MainActor () -> Void)?) { onFailure?() }
     var connectionGeneration: Int { 0 }
     /// Sessions that never resume (Grok Live) never start one fresh, so
     /// setting this on them does nothing, on purpose.
@@ -58,6 +64,7 @@ extension GeminiLiveSessionControlling {
     var stateDescription: String { "" }
     var transcribesWholeUtterances: Bool { false }
     var connectionThinks: Bool? { nil }
+    var takesPhotos: Bool { true }
     /// Only Local Live has a mode of its own; every other session here is
     /// the live model itself.
     var runsAgentTurns: Bool { false }

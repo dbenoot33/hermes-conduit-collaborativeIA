@@ -82,7 +82,10 @@ extension DashboardTicketBridge {
         encodedBody: Data? = nil,
         timeoutMilliseconds: Int = 12_000,
         maxResponseBytes: Int = DataURLLimits.maxJSONResponseBytes,
-        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil
+        beforeSend: (@MainActor @Sendable () throws -> Void)? = nil,
+        raisesDroppedTransport: Bool = false,
+        // Lets the caller read an accepted 2xx answer whose body decides ok.
+        acceptAfterSwitch: Bool = false
     ) async throws -> [String: Any] {
         guard !isInvalidated else { throw DashboardTicketBridgeError.notReady }
         guard let url = Self.pageRequestURL(path: path, baseURL: baseURL) else {
@@ -132,15 +135,29 @@ extension DashboardTicketBridge {
             if error.code == .cancelled || Task.isCancelled { throw CancellationError() }
             // What the page's fetch reports for a network failure or its
             // abort: status 0.
-            throw DashboardTicketBridgeError.http(status: 0, detail: error.localizedDescription)
+            let failure = DashboardTicketBridgeError.http(status: 0, detail: error.localizedDescription)
+            // A read that may be asked again learns the death by its code,
+            // which every locale and host keeps; the caller still hears the
+            // same words (#4845).
+            if raisesDroppedTransport, DashboardTicketBridge.droppedTransportCodes.contains(error.code) {
+                throw DashboardDroppedTransport(failure: failure)
+            }
+            throw failure
         }
         // invalidate() doesn't cancel this request: an answer that lands
         // after a dashboard switch is the old dashboard's, as on the page.
-        guard !isInvalidated else {
-            if let http = result.response as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                throw DashboardTicketBridgeError.answeredAfterSwitch
+        if isInvalidated {
+            let status = (result.response as? HTTPURLResponse)?.statusCode
+            let accepted = status.map { (200...299).contains($0) } ?? false
+            if accepted, !acceptAfterSwitch { throw DashboardTicketBridgeError.answeredAfterSwitch }
+            if !accepted {
+                if acceptAfterSwitch, status == 404 {
+                    throw DashboardTicketBridgeError.http(
+                        status: 404,
+                        detail: AppLocalization.string("Dashboard request failed (\(String(404))).", table: .connection))
+                }
+                throw DashboardTicketBridgeError.notReady
             }
-            throw DashboardTicketBridgeError.notReady
         }
         let (data, response, oversized) = result
         guard let http = response as? HTTPURLResponse else {
@@ -198,9 +215,16 @@ extension DashboardTicketBridge {
             // the main thread, as the page's answers are (issues 2355,
             // 2357); a switch meanwhile drops it, as above.
             value = await Self.parsedOffMain(data)
-            guard !isInvalidated else {
-                if (200...299).contains(http.statusCode) { throw DashboardTicketBridgeError.answeredAfterSwitch }
-                throw DashboardTicketBridgeError.notReady
+            if isInvalidated {
+                if (200...299).contains(http.statusCode) {
+                    if !acceptAfterSwitch { throw DashboardTicketBridgeError.answeredAfterSwitch }
+                } else if acceptAfterSwitch, http.statusCode == 404 {
+                    throw DashboardTicketBridgeError.http(
+                        status: 404,
+                        detail: AppLocalization.string("Dashboard request failed (\(String(404))).", table: .connection))
+                } else {
+                    throw DashboardTicketBridgeError.notReady
+                }
             }
         } else {
             value = data.isEmpty ? nil : try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
@@ -409,6 +433,27 @@ enum DashboardBackgroundSession {
     }()
 
     private final class SameOriginRedirects: NSObject, URLSessionTaskDelegate {
+        /// A proxy in front of the dashboard that asks for a client certificate gets the one chosen for it (ClientCertificates.swift).
+        func urlSession(
+            _ session: URLSession,
+            didReceive challenge: URLAuthenticationChallenge,
+            completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+        ) {
+            ClientCertificateChallenge.handle(challenge, completionHandler: completionHandler)
+        }
+
+        /// The async calls (`bytes(for:)`, `upload(for:)`) ask for the client
+        /// certificate here, per task, and never at the session level above:
+        /// without this their handshake fails before any request is sent.
+        func urlSession(
+            _ session: URLSession,
+            task: URLSessionTask,
+            didReceive challenge: URLAuthenticationChallenge,
+            completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+        ) {
+            urlSession(session, didReceive: challenge, completionHandler: completionHandler)
+        }
+
         func urlSession(
             _ session: URLSession,
             task: URLSessionTask,
@@ -438,4 +483,11 @@ enum DashboardBackgroundSession {
         }
         return followed
     }
+}
+
+/// A read's request that died in transport on the page-free path, raised
+/// only to `sendJSON`'s one retry (`raisesDroppedTransport`), which hands
+/// `failure`, the words every caller already hears, on once it gives up.
+struct DashboardDroppedTransport: Error {
+    let failure: DashboardTicketBridgeError
 }

@@ -211,19 +211,82 @@ extension AppState {
         return (normalizedSlashName(String(first)), parts.count > 1 ? String(parts[1]) : "", cleaned)
     }
 
+    /// The profile whose commands the open chat takes, and the one the
+    /// catalog read names: a Bot Chat's bot's, which it runs in whatever
+    /// profile is in use (nil for any other chat, which `scopeParams`
+    /// scopes as before); and the key the catalog is kept under, which
+    /// also counts the profile a chat was opened under (issue 4808).
+    func slashCatalogScope(using client: HermesClient) -> (named: String?, owner: String) {
+        guard let sessionID = activeSessionId, !sessionID.isEmpty else { return (nil, activeProfile) }
+        let named = botChatStoreProfile(forSessionID: sessionID)
+        return (named, named ?? client.sessionProfile(for: sessionID) ?? activeProfile)
+    }
+
+    /// Back to the built-in commands, which stand in until a profile's own
+    /// catalog is read, every profile's kept catalog forgotten (another
+    /// server, or another profile in use).
+    func resetSlashCatalog() {
+        showSlashCatalog(of: nil)
+        slashCatalogAskedOwner = nil
+        slashCatalogPayloads = [:]
+        slashCommandsByOwner = [:]
+    }
+
+    /// Shows `owner`'s last catalog read on this runtime, or the built-in
+    /// commands when there is none: never another profile's.
+    func showSlashCatalog(of owner: String?) {
+        if let owner, let payload = slashCatalogPayloads[owner] {
+            lastSlashCatalogPayload = payload
+            slashCommands = slashCommandsByOwner[owner] ?? Self.normalizedSlashCatalog(payload)
+            slashSubcommands = Self.slashSubcommandMap(payload)
+            slashCatalogOwner = owner
+        } else {
+            slashCommands = Self.builtInSlashCommands
+            slashSubcommands = Self.conduitSlashSubcommands
+            lastSlashCatalogPayload = nil
+            slashCatalogOwner = nil
+        }
+    }
+
     func loadSlashCommands() async {
         guard let client else { return }
         let profile = activeProfile
         let sessionID = activeSessionId
+        let scope = slashCatalogScope(using: client)
+        // Another profile's commands aren't this chat's: a specialist's
+        // Bot Chat showed the default profile's list, and kept it when its
+        // own read failed (issue 4808). Its profile's last list, else the
+        // built-in ones, stand in.
+        if slashCatalogOwner != scope.owner { showSlashCatalog(of: scope.owner) }
+        slashCatalogAskedOwner = scope.owner
         do {
-            let result = try await client.commandsCatalog(sessionId: sessionID)
-            guard profile == activeProfile, self.client === client else { return }
-            lastSlashCatalogPayload = result
-            slashCommands = Self.normalizedSlashCatalog(result)
-            slashSubcommands = Self.slashSubcommandMap(result)
+            let result = try await client.commandsCatalog(sessionId: sessionID, profile: scope.named)
+            guard profile == activeProfile, self.client === client,
+                  slashCatalogScope(using: client).owner == scope.owner else { return }
+            slashCatalogPayloads[scope.owner] = result
+            slashCommandsByOwner[scope.owner] = Self.normalizedSlashCatalog(result)
+            showSlashCatalog(of: scope.owner)
         } catch {
-            // Non-fatal — keep whatever we have
+            // Non-fatal: the chat's profile's last list stays, else the
+            // built-in commands; never another profile's.
         }
+    }
+
+    /// A chat that opened under another profile than the catalog's (a Bot
+    /// Chat after one of the profile in use, or back) reads its own: the
+    /// catalog is read on a connect, a return and a profile switch, which
+    /// opening a chat is none of (issue 4808).
+    func readSlashCatalogIfItIsAnotherProfiles() {
+        // Before the first read (a connect's, which waits for this open)
+        // there is nothing to replace; a read left for a chat since closed
+        // counts as the one shown, as its answer is dropped.
+        guard let client, let shown = slashCatalogOwner ?? slashCatalogAskedOwner else { return }
+        let owner = slashCatalogScope(using: client).owner
+        guard shown != owner else { return }
+        // Its profile's last list, if this runtime read one, until its own
+        // read lands; the built-in commands otherwise.
+        showSlashCatalog(of: owner)
+        Task { [weak self] in await self?.loadSlashCommands() }
     }
 
     /// Re-resolves the slash command list after an in-app App Language
@@ -231,6 +294,7 @@ extension AppState {
     /// server catalog is a stored protocol payload (descriptions are server
     /// data and stay raw), so only the merge is re-run — no refetch.
     func appLanguageDidChange() {
+        slashCommandsByOwner = slashCatalogPayloads.mapValues { Self.normalizedSlashCatalog($0) }
         if let payload = lastSlashCatalogPayload {
             slashCommands = Self.normalizedSlashCatalog(payload)
         } else {
@@ -294,13 +358,13 @@ extension AppState {
                 return
             }
             guard !isBranchingChat, !isProfileSwitching else { return }
-            guard let assistantMessage = messages.last(where: { $0.role == .assistant }) else {
+            guard let assistantMessage = messages.last(where: { $0.isAssistantReply }) else {
                 errorMessage = AppLocalization.string("There is no assistant response to branch from yet.")
                 return
             }
             guard let messageIndex = messages.firstIndex(where: { $0.id == assistantMessage.id }),
                   messages[...messageIndex].contains(where: { message in
-                      guard message.role == .user || message.role == .assistant else {
+                      guard message.role == .user || message.isAssistantReply else {
                           return false
                       }
                       let content = (message.role == .user ? message.rawContent : nil)
@@ -757,6 +821,13 @@ extension AppState {
                 appendSlashOutput(AppLocalization.string("/retry can only send a text message again."), context: context)
                 return true
             }
+            // Edit and resend has nothing to put back for a turn whose words
+            // aren't text alone (a clip line Hermes wrote, #4698), so it
+            // takes nothing back either (#4762's review).
+            if editing != nil, target.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true {
+                appendSlashOutput(AppLocalization.string("Only a typed message can be edited and sent again."), context: context)
+                return true
+            }
             // `hermes dashboard`'s `/undo N` has no fence: N is counted in
             // the snapshot (issue 2431). The turns are read again just
             // before it, so a chat another writer moved meanwhile (another
@@ -850,7 +921,7 @@ extension AppState {
         // construction; the rewound chat must still be the one on screen.
         guard composerSessionIDsAreEquivalent(context.sessionID, current.sessionID)
             || composerSessionIDsAreEquivalent(context.durableSessionID, current.sessionID) else { return keepWordsInTheirChat() }
-        if reopened == .failed {
+        if reopened == .failed || reopened == .restoreFailed {
             // Taken back, but the chat on screen still shows it: say so,
             // and keep the words (a /retry's too) in the composer.
             appendSlashOutput(
@@ -883,14 +954,18 @@ extension AppState {
             return true
         }
         if retry {
-            _ = await performComposerSubmission(
-                text: text,
-                attachments: [],
-                submissionContext: current,
-                onBusy: nil,
-                busyMode: chatBusyInputMode,
-                runsSlashCommands: false
-            )
+            // Asked for in the composer, but the message didn't leave it now
+            // (SentBubbleDrip).
+            _ = await SentBubbleDeparture.$isUnderWay.withValue(false) {
+                await performComposerSubmission(
+                    text: text,
+                    attachments: [],
+                    submissionContext: current,
+                    onBusy: nil,
+                    busyMode: chatBusyInputMode,
+                    runsSlashCommands: false
+                )
+            }
             return true
         }
         guard !text.isEmpty else {
@@ -1011,7 +1086,7 @@ extension AppState {
             guard composerSessionIDsAreEquivalent(context.sessionID, current.sessionID)
                 || composerSessionIDsAreEquivalent(context.durableSessionID, current.sessionID) else { return true }
             appendSlashOutput(
-                reopened == .failed
+                reopened != .opened
                     ? note + "\n\n" + AppLocalization.string("Open the chat again to see the messages the restore took back.")
                     : note,
                 context: current
@@ -1382,7 +1457,8 @@ extension AppState {
 
     /// The words after `/reload-mcp` that go ahead without asking first,
     /// as in Hermes' own clients. `always` also stops Hermes asking again
-    /// where Hermes keeps that setting (`hermes dashboard`).
+    /// where Hermes keeps that setting (`hermes dashboard`, and the session
+    /// authority since Hermes 1.0.4).
     static let mcpReloadConfirmWords: Set<String> = ["now", "yes", "once", "approve", "always"]
 
     /// `/reload-mcp` through `reload.mcp`. Bare, Hermes may ask first: its
@@ -1722,6 +1798,19 @@ extension AppState {
                context.clientEpoch == activeClientEpoch {
                 persistLeftChatNote(text, id: id, timestamp: timestamp, profile: context.profile, runtimeSessionID: sessionID)
             }
+            return
+        }
+        // Over a saved copy whose restore failed for now, a row of the live
+        // chat's own would take the copy's place: the note is saved with the
+        // chat and shows once a Retry brings its rows back.
+        if showsOfflineChatCopy, openChatOpenFailureCanBeRetried, let activeSessionId {
+            persistLocalNote(LocalChatNoteRecord(
+                id: id,
+                profile: activeProfile,
+                sessionId: reviewRecordSessionID(eventSessionId: activeSessionId),
+                timestamp: timestamp,
+                content: text
+            ))
             return
         }
         // Mid-turn ordering rule: slash output must not land below the live

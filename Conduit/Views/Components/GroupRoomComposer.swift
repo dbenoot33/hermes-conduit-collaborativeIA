@@ -66,6 +66,10 @@ struct GroupRoomComposer: View {
     @State private var dictationPrefix = ""
     /// The draft as dictation last wrote it, to tell its writes from typing.
     @State private var dictatedDraft: String?
+    /// The whole draft as dictation last wrote it, read against the sent
+    /// message for the corrections the person made (issue 4858).
+    @State private var draftAsDictated: String?
+    @State private var correctionOffer: [DictationCorrection] = []
     @AppStorage(AttachmentSizeLimit.preferenceKey) private var attachmentLimitMegabytes = AttachmentSizeLimit.defaultMegabytes
 
     private let controlSize = ComposerBar.controlSize
@@ -84,7 +88,8 @@ struct GroupRoomComposer: View {
             isCopy: isCopy,
             copyTakesPosts: appState.activeRoomCopyTakesPosts,
             hostSends: appState.readingRoomRuntime { appState.groupCapabilities?.supports("groups.send") == true },
-            isDisbanded: surface?.room.isDisbanded
+            isDisbanded: surface?.room.isDisbanded,
+            showsSavedCopy: appState.activeRoomSavedAt != nil
         )
     }
 
@@ -97,7 +102,8 @@ struct GroupRoomComposer: View {
         isCopy: Bool,
         copyTakesPosts: Bool,
         hostSends: Bool,
-        isDisbanded: Bool?
+        isDisbanded: Bool?,
+        showsSavedCopy: Bool
     ) -> Bool {
         !sendInFlight
             // An ambiguous-outcome pending message owns the composer: retry
@@ -105,6 +111,9 @@ struct GroupRoomComposer: View {
             // message typed meanwhile would be silently swallowed.
             && !hasPendingMessage
             && (isCopy ? copyTakesPosts : hostSends && isDisbanded == false)
+            // Nothing goes from a room showing the phone's copy: its words
+            // stay in the draft until Hermes is back.
+            && !showsSavedCopy
     }
 
     /// A room someone else hosts: posts go through your Hermes, and files
@@ -181,7 +190,15 @@ struct GroupRoomComposer: View {
         colorScheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.09)
     }
 
+    // The composer's type is cut into stages, each over an erased view, so
+    // no one type is long: iOS 27 decodes a view's type on the main
+    // thread's stack as it first draws, and the chat composer's, spelled
+    // out whole, ran it past its end (issue 4539, #4993).
     var body: some View {
+        pickerStage(AnyView(handlerStage(AnyView(chromeStage(AnyView(stack))))))
+    }
+
+    private var stack: some View {
         VStack(spacing: 0) {
             notices
             if !mentionCandidates.isEmpty {
@@ -224,7 +241,12 @@ struct GroupRoomComposer: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+    }
+
+    private func chromeStage(_ content: AnyView) -> some View {
+        content
         .background(foundation, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background { SentBubbleOrigin() }
         .overlay {
             RoundedRectangle(cornerRadius: 30, style: .continuous)
                 .strokeBorder(stroke, lineWidth: 1)
@@ -236,6 +258,10 @@ struct GroupRoomComposer: View {
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 10)
+    }
+
+    private func handlerStage(_ content: AnyView) -> some View {
+        content
         // The view is keyed by room, so appear/change bracket exactly one
         // room: the draft and its files come back on reopen and are kept
         // as they change.
@@ -286,6 +312,7 @@ struct GroupRoomComposer: View {
         }
         .onChange(of: draft) { _, text in
             appState.saveActiveRoomDraft(text)
+            if text.isEmpty { draftAsDictated = nil }
             mentionHighlight = nil
             if mentionsDismissedFor != text { mentionsDismissedFor = nil }
             composerError = nil
@@ -313,6 +340,10 @@ struct GroupRoomComposer: View {
             // A transcript paste still waiting for focus belongs to this room.
             ReturnKeyTextView.cancelPendingPaste()
         }
+    }
+
+    private func pickerStage(_ content: AnyView) -> some View {
+        content
         .photosPicker(
             isPresented: $showPhotoPicker,
             selection: $photoItems,
@@ -359,7 +390,7 @@ struct GroupRoomComposer: View {
                 canSubmitFromReturn: canSubmitFromReturn,
                 onSubmitFromReturn: { submitFromReturnKey() },
                 onDropFiles: surface?.room.isDisbanded == false ? { providers in importDroppedFiles(providers) } : nil,
-                onLongTextPaste: { pasted in attachLongPaste(pasted) },
+                onLongTextPaste: { attachLongPaste($0, fitsField: $1) },
                 attachments: {
                     // A drop on the editor that left files out says so here,
                     // not only behind the sheet.
@@ -424,6 +455,9 @@ struct GroupRoomComposer: View {
             delivering: appState.dictationClipsOnTheirWay,
             onRetry: retryDictationClip
         )
+        if !correctionOffer.isEmpty {
+            DictationCorrectionOfferNotice(offer: $correctionOffer)
+        }
         // The session surface's error banner lives inside ChatView, which
         // this room surface replaces: room errors must render here.
         if let error = composerError ?? appState.errorMessage, !error.isEmpty {
@@ -485,7 +519,7 @@ struct GroupRoomComposer: View {
             maxLines: 6,
             canSubmitFromReturn: canSubmitFromReturn,
             onSubmitFromReturn: { submitFromReturnKey() },
-            onLongTextPaste: { pasted in attachLongPaste(pasted) },
+            onLongTextPaste: { attachLongPaste($0, fitsField: $1) },
             suggestionKeys: mentionKeys
         )
             .background(alignment: .topLeading) {
@@ -743,6 +777,9 @@ struct GroupRoomComposer: View {
     private func send() {
         guard canSend else { return }
         let typed = draft
+        // Words typed over the dictation's: offered to remember (issue 4858).
+        correctionOffer = draftAsDictated.map { DictationCorrectionLearner.candidates(dictated: $0, sent: typed) } ?? []
+        draftAsDictated = nil
         let reply = replyReference
         let picked = recipients
         // The picked bots' tags lead the user's own words, so they show in
@@ -777,7 +814,9 @@ struct GroupRoomComposer: View {
                 // The pending row owns the text only once AppState REGISTERS
                 // the send. A declined send (connection or room changed
                 // before the guards ran) hands the text back.
-                let registered = await appState.sendGroupRoomMessage(text, threadID: sendsReply ? reply?.threadID : nil)
+                let registered = await SentBubbleDeparture.$isUnderWay.withValue(true) {
+                    await appState.sendGroupRoomMessage(text, threadID: sendsReply ? reply?.threadID : nil)
+                }
                 if !registered {
                     // Anything typed since goes after the text handed back.
                     draft = draft.isEmpty ? typed : typed + "\n" + draft
@@ -831,11 +870,13 @@ struct GroupRoomComposer: View {
                 draft = String(draft.dropFirst(typed.count)).trimmingCharacters(in: .whitespacesAndNewlines)
             }
             attachments.removeAll { file in files.contains { $0.id == file.id } }
-            let registered = await appState.sendGroupRoomMessage(
-                message.text,
-                threadID: sendsReply ? reply?.threadID : nil,
-                attachments: message.attachments
-            )
+            let registered = await SentBubbleDeparture.$isUnderWay.withValue(true) {
+                await appState.sendGroupRoomMessage(
+                    message.text,
+                    threadID: sendsReply ? reply?.threadID : nil,
+                    attachments: message.attachments
+                )
+            }
             if registered {
                 files.forEach(ComposerBar.discardStagedFile)
             } else {
@@ -1038,6 +1079,7 @@ struct GroupRoomComposer: View {
             }
             let next = ComposerDictation.draft(before: prefix, dictated: transcript)
             dictatedDraft = next
+            draftAsDictated = next
             draft = next
         }
         dictation.onFinish = { _ in Haptics.light() }
@@ -1074,7 +1116,8 @@ struct GroupRoomComposer: View {
         composerError = nil
         Task {
             do {
-                let words = try await dictationClips.retry(clip, transcribe: gateway.transcribe)
+                // With the person's corrections made, as a dictation's are (issue 4858).
+                let words = try await DictationCorrections.apply(dictationClips.retry(clip, transcribe: gateway.transcribe))
                 guard !words.isEmpty else {
                     composerError = AppLocalization.string("No speech was captured.")
                     return
@@ -1214,35 +1257,42 @@ struct GroupRoomComposer: View {
         }
     }
 
-    /// A long paste goes in as a text attachment, written off the main
-    /// actor and uploaded to the room's files like any other. Where the
+    /// A long paste goes in as a text attachment, written before this
+    /// answers and uploaded to the room's files like any other. Where the
     /// room can't store files it stays in the field as before
-    /// (`PastedText.roomComposerTakesPaste`). False leaves the paste to the
-    /// field.
-    private func attachLongPaste(_ pasted: String) -> Bool {
-        guard PastedText.roomComposerTakesPaste(
+    /// (`PastedText.roomComposerTakesPaste`), unless the field can't hold
+    /// it: that one is left out with a notice.
+    private func attachLongPaste(_ pasted: String, fitsField: Bool) -> LongPasteOutcome {
+        let takesFiles = PastedText.roomComposerTakesPaste(
             canStoreFiles: appState.canAttachRoomFiles,
             disbanded: surface?.room.isDisbanded != false
-        ) else { return false }
+        )
         let limit = GroupRoomFilesClient.stagingLimit(preference: attachmentLimitMegabytes, roomCap: appState.roomFileCapMegabytes)
         let target = Self.importTarget(surface)
-        // Past the attachment limit it can't go as a file: the words go in
-        // the field, as every paste did before.
-        guard PastedText.fits(pasted, limitMegabytes: limit) else { return false }
-        composerError = nil
-        Task {
-            let outcome = await Task.detached(priority: .userInitiated) {
-                PastedText.stage(pasted, limitMegabytes: limit)
-            }.value
-            if case .failed = outcome, Self.importTarget(appState.activeRoomSurface) == target {
-                // The file couldn't be written: the words go in the field
-                // after all, so the paste isn't lost.
-                draft = PastedText.joined(draft, with: pasted)
-                return
-            }
-            finishImport([outcome], target: target)
+        switch PastedText.destination(of: pasted, fitsField: fitsField, takesFiles: takesFiles, attachesPastes: takesFiles, limitMegabytes: limit) {
+        case .attachment:
+            break
+        case .field:
+            return .field
+        case .overAttachmentLimit:
+            finishImport([.tooLarge(PastedText.displayName)], target: target)
+            return .refused
+        case .noFiles:
+            composerError = PastedText.noFilesMessage
+            Haptics.error()
+            return .refused
         }
-        return true
+        let outcome = PastedText.stage(pasted, limitMegabytes: limit)
+        guard case .staged = outcome else {
+            // The file couldn't be written: the words go in the field after
+            // all, so the paste isn't lost, or stay on the clipboard.
+            if fitsField { return .field }
+            finishImport([outcome], target: target)
+            return .refused
+        }
+        composerError = nil
+        finishImport([outcome], target: target)
+        return .attached
     }
 
     /// The sheet behind a pasted text's chip: edits replace its file, and
