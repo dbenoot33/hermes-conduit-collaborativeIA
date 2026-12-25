@@ -308,7 +308,7 @@ struct ShareWithGuestSheet: View {
     }
 
     private var botFields: some View {
-        ConduitSettingsSection(title: AppLocalization.string("Bots"), symbol: "face.smiling", tint: .conduitAccent) {
+        ConduitSettingsSection(title: AppLocalization.string("Agents"), symbol: "face.smiling", tint: .conduitAccent) {
             GuestBotRows(checks: model.checks, bots: model.bots, stale: model.staleBots, remove: removeBot,
                          refreshGuest: { await model.refreshGuest() })
             if model.blockedByStale {

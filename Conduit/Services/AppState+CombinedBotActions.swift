@@ -184,7 +184,7 @@ extension AppState {
     func setCombinedBotPinned(_ bot: BotProfile, in dashboardID: UUID, pinned: Bool) async -> String? {
         guard dashboardID != activeDashboardID, let kept = keptDashboardRuntimes[dashboardID],
               kept.client.isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let saved = await writeCombinedBotMeta(bot, in: dashboardID, patch: ["pinned": pinned])
         return saved ? nil : AppLocalization.string("Could not update \(bot.displayLabel).")
@@ -194,7 +194,7 @@ extension AppState {
     func setCombinedBotHidden(_ bot: BotProfile, in dashboardID: UUID, hidden: Bool) async -> String? {
         guard dashboardID != activeDashboardID, let kept = keptDashboardRuntimes[dashboardID],
               kept.client.isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let saved = await writeCombinedBotMeta(bot, in: dashboardID, patch: ["hidden": hidden])
         return saved ? nil : AppLocalization.string("Could not update \(bot.displayLabel).")
@@ -234,14 +234,14 @@ extension AppState {
     func duplicateCombinedBot(_ bot: BotProfile, in dashboardID: UUID) async -> String {
         guard dashboardID != activeDashboardID, let kept = keptDashboardRuntimes[dashboardID],
               kept.client.isConnected, !bot.isKeptCopy else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         let client = kept.client
         let roster: BotRosterSnapshot
         do {
             roster = try await client.botRoster()
         } catch {
-            return AppLocalization.string("Could not duplicate the bot: \(UserFacingError.message(for: error))")
+            return AppLocalization.string("Could not duplicate the agent: \(UserFacingError.message(for: error))")
         }
         let source = roster.bots.first { $0.name.caseInsensitiveCompare(bot.name) == .orderedSame } ?? bot
         guard let name = BotDuplicate.name(for: source.name, taken: roster.bots.map(\.name)) else {
@@ -250,7 +250,7 @@ extension AppState {
         do {
             _ = try await client.createBotProfile(params: BotDuplicate.createParams(name: name, source: source))
         } catch {
-            return AppLocalization.string("Could not duplicate the bot: \(UserFacingError.message(for: error))")
+            return AppLocalization.string("Could not duplicate the agent: \(UserFacingError.message(for: error))")
         }
         // A clone copies the config, not the asset store: the photo is copied first, so the look only claims one
         // the copy holds. The phone's copy of that dashboard's pictures takes the copy's too, so Bots Home draws
@@ -314,7 +314,7 @@ extension AppState {
             return AppLocalization.string("This profile can't be deleted from here.")
         }
         guard let kept = keptDashboardRuntimes[dashboardID], kept.client.isConnected else {
-            return AppLocalization.string("Connect to Hermes to manage bots.")
+            return AppLocalization.string("Connect to Hermes to manage agents.")
         }
         var allowed = CharacterSet.alphanumerics
         allowed.insert(charactersIn: "-_.~")

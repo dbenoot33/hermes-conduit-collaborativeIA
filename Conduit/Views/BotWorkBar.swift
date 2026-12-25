@@ -332,7 +332,7 @@ struct BotWorkBar: View {
         }
         .accessibilityLabel(whole)
         .accessibilityValue(waiting > 0 ? AppLocalization.string("\(Int(waiting)) needs you", table: .bots) : "")
-        .accessibilityHint(AppLocalization.string("Shows this bot's work", table: .bots))
+        .accessibilityHint(AppLocalization.string("Shows this agent's work", table: .bots))
         .accessibilityIdentifier("botWork.all")
     }
 }

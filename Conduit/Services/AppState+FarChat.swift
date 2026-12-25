@@ -558,7 +558,7 @@ extension AppState {
             // Made, but its dashboard's roster doesn't list it here (the
             // kept connection dropped, or the read after the write failed):
             // Bots Home says so rather than staying silent.
-            botsListNotice = AppLocalization.string("Could not open \(name)'s Bot Chat.")
+            botsListNotice = AppLocalization.string("Could not open \(name)'s Agent Chat.")
             return
         }
         beginOpeningBotChat(bot.name, label: bot.displayLabel)
@@ -585,7 +585,7 @@ extension AppState {
                     self.botsListNotice = error
                     self.errorMessage = nil
                 } else {
-                    self.botsListNotice = AppLocalization.string("Could not open \(bot.displayLabel)'s Bot Chat.")
+                    self.botsListNotice = AppLocalization.string("Could not open \(bot.displayLabel)'s Agent Chat.")
                 }
             }
             // The open's done, landed or not: the list's hold on it ends.
