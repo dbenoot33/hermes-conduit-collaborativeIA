@@ -5689,84 +5689,84 @@
         }
       }
     },
-    "Conduit couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to Conduit." : {
+    "CollaborativeIA couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to CollaborativeIA." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit konnte diese Liste gerade nicht auf diesem iPhone speichern. Beim nächsten Ändern und wenn du zu Conduit zurückkehrst, versucht es Conduit erneut."
+            "value" : "CollaborativeIA konnte diese Liste gerade nicht auf diesem iPhone speichern. Beim nächsten Ändern und wenn du zu CollaborativeIA zurückkehrst, versucht es CollaborativeIA erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit no pudo guardar esta lista en este iPhone ahora mismo. Lo intentará de nuevo con tu próximo cambio y cuando vuelvas a Conduit."
+            "value" : "CollaborativeIA no pudo guardar esta lista en este iPhone ahora mismo. Lo intentará de nuevo con tu próximo cambio y cuando vuelvas a CollaborativeIA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit n’a pas pu enregistrer cette liste sur cet iPhone pour le moment. Il réessaiera à votre prochaine modification et quand vous reviendrez dans Conduit."
+            "value" : "CollaborativeIA n’a pas pu enregistrer cette liste sur cet iPhone pour le moment. Il réessaiera à votre prochaine modification et quand vous reviendrez dans CollaborativeIA."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit tidak dapat menyimpan daftar ini di iPhone ini barusan. Conduit akan mencoba lagi saat Anda membuat perubahan berikutnya dan saat Anda kembali ke Conduit."
+            "value" : "CollaborativeIA tidak dapat menyimpan daftar ini di iPhone ini barusan. CollaborativeIA akan mencoba lagi saat Anda membuat perubahan berikutnya dan saat Anda kembali ke CollaborativeIA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit non è riuscito a salvare questo elenco su questo iPhone. Riproverà alla prossima modifica e quando tornerai in Conduit."
+            "value" : "CollaborativeIA non è riuscito a salvare questo elenco su questo iPhone. Riproverà alla prossima modifica e quando tornerai in CollaborativeIA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit はいまこの iPhone にこのリストを保存できませんでした。次に変更したときと、Conduit に戻ったときにもう一度試します。"
+            "value" : "CollaborativeIA はいまこの iPhone にこのリストを保存できませんでした。次に変更したときと、CollaborativeIA に戻ったときにもう一度試します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit이 방금 이 iPhone에 이 목록을 저장하지 못했습니다. 다음에 변경하거나 Conduit으로 돌아올 때 다시 시도합니다."
+            "value" : "CollaborativeIA이 방금 이 iPhone에 이 목록을 저장하지 못했습니다. 다음에 변경하거나 CollaborativeIA으로 돌아올 때 다시 시도합니다."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit nie mógł teraz zapisać tej listy na tym iPhonie. Spróbuje ponownie przy następnej zmianie i gdy wrócisz do Conduit."
+            "value" : "CollaborativeIA nie mógł teraz zapisać tej listy na tym iPhonie. Spróbuje ponownie przy następnej zmianie i gdy wrócisz do CollaborativeIA."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Conduit não conseguiu salvar esta lista neste iPhone agora. Ele tenta de novo na sua próxima alteração e quando você voltar ao Conduit."
+            "value" : "O CollaborativeIA não conseguiu salvar esta lista neste iPhone agora. Ele tenta de novo na sua próxima alteração e quando você voltar ao CollaborativeIA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit не удалось сохранить этот список на этом iPhone. Он попробует снова при следующем изменении и когда вы вернётесь в Conduit."
+            "value" : "CollaborativeIA не удалось сохранить этот список на этом iPhone. Он попробует снова при следующем изменении и когда вы вернётесь в CollaborativeIA."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit bu listeyi şu anda bu iPhone'a kaydedemedi. Bir sonraki değişikliğinizde ve Conduit'e döndüğünüzde yeniden dener."
+            "value" : "CollaborativeIA bu listeyi şu anda bu iPhone'a kaydedemedi. Bir sonraki değişikliğinizde ve CollaborativeIA'e döndüğünüzde yeniden dener."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 刚才无法在这台 iPhone 上保存此列表。它会在你下次更改以及你回到 Conduit 时再试一次。"
+            "value" : "CollaborativeIA 刚才无法在这台 iPhone 上保存此列表。它会在你下次更改以及你回到 CollaborativeIA 时再试一次。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduit 剛才無法在這部 iPhone 上儲存此列表。它會在你下次變更以及你回到 Conduit 時再試一次。"
+            "value" : "CollaborativeIA 剛才無法在這部 iPhone 上儲存此列表。它會在你下次變更以及你回到 CollaborativeIA 時再試一次。"
           }
         }
       }
@@ -45871,84 +45871,84 @@
         }
       }
     },
-    "Point the camera at the code on the screen of the person sharing their bots." : {
+    "Point the camera at the code on the screen of the person sharing their agents." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richte die Kamera auf den Code auf dem Bildschirm der Person, die ihre Bots teilt."
+            "value" : "Richte die Kamera auf den Code auf dem Bildschirm der Person, die ihre Agenten teilt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta la cámara al código en la pantalla de la persona que comparte sus bots."
+            "value" : "Apunta la cámara al código en la pantalla de la persona que comparte sus agentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pointez l'appareil photo vers le code affiché sur l'écran de la personne qui partage ses bots."
+            "value" : "Pointez l'appareil photo vers le code affiché sur l'écran de la personne qui partage ses agents."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arahkan kamera ke kode di layar orang yang membagikan botnya."
+            "value" : "Arahkan kamera ke kode di layar orang yang membagikan agennya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inquadra con la fotocamera il codice sullo schermo della persona che condivide i suoi bot."
+            "value" : "Inquadra con la fotocamera il codice sullo schermo della persona che condivide i suoi agenti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ボットを共有している人の画面に表示されたコードにカメラを向けてください。"
+            "value" : "エージェントを共有している人の画面に表示されたコードにカメラを向けてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "봇을 공유하는 사람의 화면에 있는 코드에 카메라를 맞추세요."
+            "value" : "에이전트를 공유하는 사람의 화면에 있는 코드에 카메라를 맞추세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skieruj aparat na kod na ekranie osoby, która udostępnia swoje boty."
+            "value" : "Skieruj aparat na kod na ekranie osoby, która udostępnia swoich agentów."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aponte a câmera para o código na tela da pessoa que está compartilhando os bots."
+            "value" : "Aponte a câmera para o código na tela da pessoa que está compartilhando os agentes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Наведите камеру на код на экране человека, который делится своими ботами."
+            "value" : "Наведите камеру на код на экране человека, который делится своими агентами."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamerayı, botlarını paylaşan kişinin ekranındaki koda tutun."
+            "value" : "Kamerayı, ajanlarını paylaşan kişinin ekranındaki koda tutun."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将相机对准共享机器人的人屏幕上的二维码。"
+            "value" : "将相机对准共享智能体的人屏幕上的二维码。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將相機對準共享機器人的人螢幕上的條碼。"
+            "value" : "將相機對準共享代理的人螢幕上的條碼。"
           }
         }
       }

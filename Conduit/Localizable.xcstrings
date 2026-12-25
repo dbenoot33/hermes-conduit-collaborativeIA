@@ -232422,7 +232422,7 @@
         }
       }
     },
-    "Someone shared a bot with you? You don't need a Hermes of your own." : {
+    "Someone shared an agent with you? You don't need a Hermes of your own." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

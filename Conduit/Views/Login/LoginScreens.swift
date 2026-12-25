@@ -742,7 +742,7 @@ struct LoginDashboardsScreen: View {
                 .settingsCard()
                 if appState.savedDashboardsUnsaved {
                     // A removal the store refused keeps the row (issue 4710).
-                    Label(AppLocalization.string("Conduit couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to Conduit.", table: .connection),
+                    Label(AppLocalization.string("CollaborativeIA couldn't save this list on this iPhone just now. It tries again with your next change and when you come back to CollaborativeIA.", table: .connection),
                           systemImage: "exclamationmark.triangle.fill")
                         .scaledFont(.footnote)
                         .foregroundStyle(.orange)
@@ -1596,7 +1596,7 @@ struct GuestJoinEntry: View {
             .tint(.conduitAccent)
             .accessibilityIdentifier("login.join-as-guest")
             // Short: the sheet says how (scan, open or paste), and the first screen is already tall.
-            Text(AppLocalization.string("Someone shared a bot with you? You don't need a Hermes of your own."))
+            Text(AppLocalization.string("Someone shared an agent with you? You don't need a Hermes of your own."))
                 .scaledFont(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
